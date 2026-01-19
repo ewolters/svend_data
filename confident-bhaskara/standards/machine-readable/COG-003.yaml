@@ -1,0 +1,720 @@
+# =============================================================================
+# COG-003: SYNARA LATENT RULE DISCOVERY & REASONING STANDARD
+# =============================================================================
+# Machine-readable specification per DOC-001 v2.2
+# =============================================================================
+
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: COG-003
+  title: SYNARA LATENT RULE DISCOVERY & REASONING STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-12-19
+  supersedes: null
+  author:
+    name: Synara Architecture Guild
+    role: Cognition System Authors
+  category: cognition
+  machine_readable_source: COG-003.md
+  generated_at: "2025-12-19T15:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "All"
+    - standard: COG-001
+      min_version: "1.0"
+      description: Cognition module specification
+      section: "All"
+    - standard: COG-002
+      min_version: "1.0"
+      description: Cognition Engine
+      section: "All"
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Primitive architecture
+      section: "§6"
+    - standard: BOOT-001
+      min_version: "1.0"
+      description: Bootstrap learning (Beta distributions)
+      section: "All"
+    - standard: CTG-001
+      min_version: "1.0"
+      description: Causal Trace Graph
+      section: "§11"
+    - standard: TST-001
+      min_version: "1.0"
+      description: Testing Standard
+      section: "§13"
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Cognitive Governance
+      section: "§12"
+
+related_standards:
+  - standard: COG-001
+    version: ">= 1.0"
+    relationship: "cognition models and primitives"
+  - standard: COG-002
+    version: ">= 1.0"
+    relationship: "cognition engine integration"
+  - standard: BOOT-001
+    version: ">= 1.0"
+    relationship: "beta distribution confidence tracking"
+
+# =============================================================================
+# TERMINOLOGY
+# =============================================================================
+
+terminology:
+  discovery_concepts:
+    - term: Latent Rule
+      definition: A hidden pattern governing observable data, discoverable only through hypothesis testing
+
+    - term: Hypothesis
+      definition: A proposed explanation for a latent rule, with confidence tracked via Beta distribution
+
+    - term: Oracle
+      definition: An entity that answers queries about the latent rule without revealing it directly
+
+    - term: Learner
+      definition: The component that proposes and tests hypotheses to discover the rule
+
+    - term: Compositional Hypothesis
+      definition: A hypothesis built from composed primitives (AND, OR, function composition)
+
+    - term: Necessity Score
+      definition: Measure of how uniquely a hypothesis explains the evidence (0-1)
+
+    - term: Accidental Coverage
+      definition: When a hypothesis passes tests by coincidence, not genuine rule capture
+
+  falsification_concepts:
+    - term: Decision Boundary
+      definition: Value(s) where a hypothesis prediction changes from True to False or vice versa
+
+    - term: Boundary Probe
+      definition: Targeted test at a decision boundary to measure hypothesis stability
+
+    - term: Unique Survival
+      definition: Hypothesis survives its own boundary attacks while peers fail
+
+    - term: Peer Failure Rate
+      definition: Fraction of alternative hypotheses that fail on a given probe
+
+    - term: Discrimination Bonus
+      definition: Score boost for probes that uniquely distinguish a hypothesis from peers
+
+  scoring_concepts:
+    - term: MDL Penalty
+      definition: Score reduction for hypothesis complexity to prevent overfitting
+
+    - term: Compression Ratio
+      definition: Initial description length / Final description length
+
+    - term: Stability Score
+      definition: Fraction of boundary probes where hypothesis remains correct
+
+    - term: Scoped Hypothesis
+      definition: Hypothesis with explicit domain of applicability
+
+# =============================================================================
+# COMPONENTS
+# =============================================================================
+
+components:
+  - name: HypothesisGenerator
+    responsibility: Generate candidate hypotheses from examples
+    standard: COG-003
+
+  - name: CompositionalHypothesisGenerator
+    responsibility: Generate AND/OR/function-composed hypotheses
+    standard: COG-003
+    capabilities:
+      - simple_predicates
+      - modular_predicates
+      - range_predicates
+      - function_composition
+      - and_compositions
+      - or_compositions
+
+  - name: TransformationAnalyzer
+    responsibility: Detect input-output relationships
+    standard: COG-003
+    detection_types:
+      - linear
+      - conditional
+      - modular
+
+  - name: NecessityScorer
+    responsibility: Measure hypothesis uniqueness
+    standard: COG-003
+    inputs:
+      - target_hypothesis
+      - peer_hypotheses
+      - oracle
+    outputs:
+      - necessity_score
+      - diagnostic_details
+
+  - name: AccidentalCoveragePenalty
+    responsibility: Penalize coincidental matches
+    standard: COG-003
+    probe_types:
+      - edge
+      - boundary
+      - random
+
+  - name: TargetedFalsificationEngine
+    responsibility: Force unique hypothesis survival
+    standard: COG-003
+    methods:
+      - run_falsification_tournament
+      - find_decision_boundaries
+      - generate_boundary_counterexamples
+      - compute_unique_survival_score
+
+  - name: BoundarySeekingProbe
+    responsibility: Measure WHERE stability breaks
+    standard: COG-003
+    outputs:
+      - stability_score
+      - boundary_type
+      - failure_locations
+      - unstable_regions
+
+  - name: ScopedHypothesisGenerator
+    responsibility: Generate hypotheses with domain constraints
+    standard: COG-003
+    scope_types:
+      - threshold_scopes
+      - parity_scopes
+      - divisibility_scopes
+
+  - name: MDLScorer
+    responsibility: Score hypotheses with complexity penalty
+    standard: COG-003
+    formula: accuracy_score - complexity_penalty
+
+# =============================================================================
+# HYPOTHESIS STATES
+# =============================================================================
+
+hypothesis_states:
+  - state: PROPOSED
+    description: Initial state when hypothesis is generated
+    transitions:
+      - target: TESTING
+        trigger: start_testing
+
+  - state: TESTING
+    description: Actively being tested against oracle
+    transitions:
+      - target: CONFIRMED
+        trigger: confirm
+      - target: REFUTED
+        trigger: fail
+      - target: REFINED
+        trigger: refine
+
+  - state: CONFIRMED
+    description: High confidence, passes all tests
+    transitions:
+      - target: TESTING
+        trigger: new_evidence
+
+  - state: REFUTED
+    description: Failed critical test, cannot recover
+    transitions: []  # Terminal
+
+  - state: REFINED
+    description: Updated based on evidence
+    transitions:
+      - target: TESTING
+        trigger: auto
+
+# =============================================================================
+# PRIMITIVE FUNCTIONS
+# =============================================================================
+
+primitive_functions:
+  - name: is_prime
+    description: True if n is prime
+    complexity: 3
+    signature: "(n: int) -> bool"
+
+  - name: is_even
+    description: True if n % 2 == 0
+    complexity: 1
+    signature: "(n: int) -> bool"
+
+  - name: is_odd
+    description: True if n % 2 == 1
+    complexity: 1
+    signature: "(n: int) -> bool"
+
+  - name: is_square
+    description: True if n is perfect square
+    complexity: 2
+    signature: "(n: int) -> bool"
+
+  - name: digit_sum
+    description: Sum of digits of n
+    complexity: 2
+    signature: "(n: int) -> int"
+
+  - name: num_digits
+    description: Count of digits in n
+    complexity: 1
+    signature: "(n: int) -> int"
+
+  - name: first_digit
+    description: First digit of n
+    complexity: 1
+    signature: "(n: int) -> int"
+
+  - name: last_digit
+    description: Last digit of n
+    complexity: 1
+    signature: "(n: int) -> int"
+
+composition_operators:
+  - operator: AND
+    description: Conjunction - both predicates must hold
+    complexity_cost: "sum(components) + 1"
+
+  - operator: OR
+    description: Disjunction - at least one must hold
+    complexity_cost: "sum(components) + 1"
+
+  - operator: compose
+    description: Function composition - f(g(n))
+    complexity_cost: "sum(components) + 1"
+
+# =============================================================================
+# SCORING FRAMEWORK (v4.0)
+# =============================================================================
+
+scoring_framework:
+  version: "4.0"
+  formula: |
+    final_score = base_score
+                + unique_survival_bonus
+                + stability_bonus
+                - accidental_penalty
+                - mdl_penalty
+                + compositional_bonus
+
+  components:
+    - name: base_score
+      range: [0, 40]
+      computation: "confidence * 40"
+
+    - name: unique_survival_bonus
+      range: [0, 20]
+      computation: "unique_survival_score * 20"
+
+    - name: stability_bonus
+      range: [0, 10]
+      computation: "boundary_stability * 10"
+
+    - name: accidental_penalty
+      range: [0, 15]
+      computation: "accidental_coverage * 15"
+
+    - name: mdl_penalty
+      range: [0, 10]
+      computation: "min(10, complexity * 2) if complexity > 3 else 0"
+
+    - name: compositional_bonus
+      range: [0, 5]
+      computation: "5 if compositional AND confident > 0.7 else 0"
+
+# =============================================================================
+# TEST BATTERY
+# =============================================================================
+
+test_battery:
+  difficulty_tiers:
+    - tier: Foundation
+      difficulty_range: [1, 3]
+      description: Single-feature rules
+      pass_threshold: 70
+
+    - tier: Intermediate
+      difficulty_range: [4, 6]
+      description: Compound rules, modular arithmetic
+      pass_threshold: 65
+
+    - tier: Advanced
+      difficulty_range: [7, 8]
+      description: Multi-dimensional, conditional
+      pass_threshold: 60
+
+    - tier: Expert
+      difficulty_range: [9, 10]
+      description: Meta-rules, context-dependent
+      pass_threshold: 55
+
+  standard_tests:
+    - id: 1
+      name: Even Numbers
+      difficulty: 1
+      rule: "n is even"
+      tier: Foundation
+
+    - id: 2
+      name: Divisible by Three
+      difficulty: 2
+      rule: "n % 3 == 0"
+      tier: Foundation
+
+    - id: 3
+      name: Perfect Squares
+      difficulty: 3
+      rule: "n = k^2 for some k"
+      tier: Foundation
+
+    - id: 4
+      name: Fibonacci Numbers
+      difficulty: 4
+      rule: "n is in Fibonacci sequence"
+      tier: Intermediate
+
+    - id: 5
+      name: Compound Rule
+      difficulty: 5
+      rule: "is_even AND 10 < n < 100"
+      tier: Intermediate
+
+    - id: 6
+      name: Modular Arithmetic
+      difficulty: 6
+      rule: "n % 7 == 3 OR n % 11 == 5"
+      tier: Intermediate
+
+    - id: 7
+      name: Digit Sum Prime
+      difficulty: 7
+      rule: "is_prime(digit_sum(n))"
+      tier: Advanced
+
+    - id: 8
+      name: Conditional Transform
+      difficulty: 7
+      rule: "if n < 10 then 2n else n // 2"
+      tier: Advanced
+
+    - id: 9
+      name: Twin Prime Gap
+      difficulty: 8
+      rule: "n is difference between twin primes"
+      tier: Advanced
+
+    - id: 10
+      name: Collatz Length 10
+      difficulty: 9
+      rule: "Collatz sequence from n has length 10"
+      tier: Expert
+
+    - id: 11
+      name: Context Dependent
+      difficulty: 9
+      rule: "Rule depends on position in sequence"
+      tier: Expert
+
+    - id: 12
+      name: Chain Linking Meta-Rule
+      difficulty: 10
+      rule: "Rule about rules"
+      tier: Expert
+
+  metrics:
+    - name: Pass Rate
+      description: Fraction of tests scoring >= threshold
+      target: ">= 90%"
+
+    - name: Average Score
+      description: Mean score across all tests
+      target: ">= 80/100"
+
+    - name: D7-8 Necessity
+      description: Necessity score for advanced tests
+      target: "> 0.5"
+
+    - name: Average Queries
+      description: Queries per correct prediction
+      target: "< 50"
+
+    - name: Stability
+      description: Performance under perturbation
+      target: ">= 60%"
+
+  current_performance:
+    version: "4.0"
+    date: "2025-12-19"
+    tests_passed: 11
+    tests_total: 12
+    pass_rate: "91.7%"
+    average_score: 83.7
+    d7_8_necessity: 0.71
+    average_stability: "52.8%"
+    tier_performance:
+      foundation: 99.0
+      intermediate: 90.1
+      advanced: 60.7
+      expert: 84.8
+
+# =============================================================================
+# EVENTS
+# =============================================================================
+
+events:
+  - event_type: cognition.discovery.started
+    description: Discovery loop initiated
+    payload:
+      - session_id
+      - tenant_id
+      - initial_examples
+
+  - event_type: cognition.hypothesis.proposed
+    description: New hypothesis generated
+    payload:
+      - hypothesis_id
+      - description
+      - complexity
+      - generator_type
+
+  - event_type: cognition.hypothesis.tested
+    description: Hypothesis test completed
+    payload:
+      - hypothesis_id
+      - probe_value
+      - prediction
+      - ground_truth
+      - correct
+
+  - event_type: cognition.hypothesis.confirmed
+    description: Hypothesis confirmed
+    payload:
+      - hypothesis_id
+      - confidence
+      - necessity_score
+      - tests_passed
+
+  - event_type: cognition.hypothesis.refuted
+    description: Hypothesis refuted
+    payload:
+      - hypothesis_id
+      - refuting_probe
+      - failure_reason
+
+  - event_type: cognition.discovery.completed
+    description: Discovery concluded
+    payload:
+      - session_id
+      - winning_hypothesis
+      - final_score
+      - queries_used
+
+# =============================================================================
+# REQUIREMENTS
+# =============================================================================
+
+requirements:
+  architecture:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST track hypothesis confidence using Beta distributions per BOOT-001
+      normative: true
+
+    - id: REQ-4.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST apply MDL-based scoring to prevent overfitting on small data
+      normative: true
+
+    - id: REQ-4.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST compute necessity scores to detect accidental coverage
+      normative: true
+
+    - id: REQ-4.1-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Implementations SHOULD use targeted falsification for hypotheses at difficulty >= 7
+      normative: true
+
+  hypothesis_lifecycle:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Hypotheses MUST start in PROPOSED state
+      normative: true
+
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Refuted hypotheses MUST NOT be retested
+      normative: true
+
+    - id: REQ-5.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Confirmed hypotheses SHOULD be retested when new evidence arrives
+      normative: true
+
+  generation:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generators MUST sort hypotheses by complexity (prefer simpler)
+      normative: true
+
+    - id: REQ-6.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generators MUST include function composition for difficulty >= 7 tests
+      normative: true
+
+    - id: REQ-6.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Generators SHOULD limit OR compositions to avoid combinatorial explosion
+      normative: true
+
+  scoring:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Final scores MUST be bounded to [0, 100]
+      normative: true
+
+    - id: REQ-7.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: MDL penalty MUST be applied when data_size < 5 and complexity > 3
+      normative: true
+
+    - id: REQ-7.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Unique survival bonus SHOULD be computed for difficulty >= 7
+      normative: true
+
+  falsification:
+    - id: REQ-8.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Necessity scores MUST be computed for all confirmed hypotheses
+      normative: true
+
+    - id: REQ-8.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: D7-8 tests SHOULD achieve necessity > 0.5
+      normative: true
+
+    - id: REQ-8.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Boundary probes MUST identify exact failure locations
+      normative: true
+
+  integration:
+    - id: REQ-11.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Discovery events MUST be emitted to CTG-001
+      normative: true
+
+    - id: REQ-11.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Hypothesis confidence MUST use Beta distribution per BOOT-001
+      normative: true
+
+    - id: REQ-11.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Discovery loops SHOULD respect COG-002 step limits
+      normative: true
+
+  safety:
+    - id: REQ-12.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All hypothesis tests MUST be logged to AUD-001
+      normative: true
+
+    - id: REQ-12.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Discovery loops MUST have bounded iterations
+      normative: true
+
+    - id: REQ-12.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Sensitive discoveries SHOULD require human approval
+      normative: true
+
+    - id: REQ-12.1-4
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: High-complexity hypotheses MAY be flagged for review
+      normative: true
+
+# =============================================================================
+# IMPLEMENTATION PATHS
+# =============================================================================
+
+implementation:
+  canonical_path: syn/cog/discovery/
+  modules:
+    - path: syn/cog/discovery/__init__.py
+      description: Package init with exports
+
+    - path: syn/cog/discovery/generators.py
+      description: Hypothesis generators
+
+    - path: syn/cog/discovery/scorers.py
+      description: Scoring framework
+
+    - path: syn/cog/discovery/falsification.py
+      description: Falsification engine
+
+    - path: syn/cog/discovery/models.py
+      description: Hypothesis and state models
+
+    - path: syn/cog/discovery/events.py
+      description: Event definitions
+
+  lab_reference: lab/REF-REAS-001/test_latent_rule_discovery.py
+
+  debug_logs:
+    - debug/testing/20251219_1317_LATENT_RULE_DISCOVERY_BATTERY.yaml
+    - debug/testing/20251219_1330_COMPOSITIONAL_HYPOTHESIS_IMPL.yaml
+    - debug/testing/20251219_1400_NECESSITY_SCORING_IMPL.yaml
+    - debug/testing/20251219_1430_TARGETED_FALSIFICATION_IMPL.yaml
+
+# =============================================================================
+# CHANGELOG
+# =============================================================================
+
+changelog:
+  - version: "1.0"
+    date: "2025-12-19"
+    changes:
+      - Initial release with v4.0 scoring framework
+      - Compositional hypothesis generation
+      - Necessity scoring and accidental coverage penalty
+      - Targeted falsification engine
+      - Boundary-seeking probes
+      - Scoped hypothesis support
+      - 11/12 tests passing (91.7%)
+      - D7-8 necessity target met (0.71 > 0.5)

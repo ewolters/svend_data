@@ -1,0 +1,586 @@
+# REF-001: Reflex Orchestration Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: REF-001
+  title: "Reflex Orchestration Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: "REF-001 v1.0 (Added Security/Error/CTG Integration)"
+  author: "Claude (Systems Architect)"
+  machine_readable: REF-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.4-6.10"
+      requirement: "Biological Layering - Layers 4-10 Reflex Pipeline"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§8.2, §8.6"
+      requirement: "System Architecture - Reflex System, User-Defined Process Composition"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4.1, §5"
+      requirement: "Event Taxonomy - Trigger Pattern Format"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§8, §9"
+      requirement: "Primitive Architecture - Action Binding"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§6.1, §7.1"
+      requirement: "Input/Output Contracts - Payload Mapping"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 05, 06"
+      requirement: "Governance - Rule Lifecycle, Audit Trail"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§4, §5.2, §6, §7"
+      requirement: "Security Architecture - Governance-Before-Autonomy, Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4, §7, §8"
+      requirement: "Security Operations - SIEM Integration, Incident Response"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§3, §4, §5, §6"
+      requirement: "Error Handling - Exception Hierarchy, Recovery Strategies"
+    - standard: ERR-002
+      version: "≥ 0.1"
+      section: "§4, §7, §12"
+      requirement: "Error Envelope - Retryability, Error Codes"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4, §5, §9, §10"
+      requirement: "Causal Trace Graph - Execution Tracking, Lineage"
+    - standard: VAL-001
+      version: "≥ 1.1"
+      section: "§5.4, §5.5, §6.7"
+      requirement: "Validation - AST Validation, Relationship Validation"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§4, §5, §14"
+      requirement: "Audit Logging - Execution Audit, SIEM"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4"
+      requirement: "Documentation Structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Cross-Reference Engine"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Systems Thinking - Event-Driven Architecture"
+    - standard: FLD-001
+      version: "≥ 1.0"
+      section: "§3.1, §4.1, §5.1"
+      requirement: "Field Naming Conventions"
+    - standard: SER-001
+      version: "≥ 1.0"
+      section: "§2.4, §4.1, §5.1"
+      requirement: "Serializer Patterns"
+    - standard: API-001
+      version: "≥ 1.0"
+      section: "§5.2, §16, §17"
+      requirement: "REST API Design - Reflex Endpoints"
+    - standard: DRF-001
+      version: "≥ 1.0"
+      section: "§4.2, §5.1"
+      requirement: "Drift Detection - Reflex Compliance"
+    - standard: TST-001
+      version: "≥ 1.0"
+      section: "§6.2, §7.1, §8.2"
+      requirement: "Testing Requirements"
+  external:
+    - standard: "ISO/IEC 25010:2011"
+      section: "4.2.4, 4.2.7"
+      requirement: "Functional Appropriateness, Reliability"
+    - standard: "JSON Logic 2.0"
+      section: "Specification"
+      requirement: "Condition Evaluation"
+
+related_standards:
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "execution pipeline"
+  - standard: PRM-001
+    version: "≥ 1.0"
+    relationship: "action binding"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "trigger events"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "execution audit"
+  - standard: IO-001
+    version: "≥ 1.0"
+    relationship: "payload contracts"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "domain-aware execution"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security rules"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security monitoring"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "error handling"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "error envelope"
+  - standard: VAL-001
+    version: "≥ 1.1"
+    relationship: "condition validation"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit logging"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "ISO and Industry Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Reflex Terms"
+        type: normative
+      - number: "3.2"
+        title: "Bayesian Confidence Terms"
+        type: normative
+      - number: "3.3"
+        title: "Execution and Audit Terms"
+        type: normative
+      - number: "3.4"
+        title: "Pattern Matching Terms"
+        type: normative
+      - number: "3.5"
+        title: "Orchestration Terms"
+        type: normative
+
+  - number: 4
+    title: "REFLEX ANATOMY"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Canonical Reflex Schema"
+        type: normative
+      - number: "4.2"
+        title: "Field Specifications"
+        type: normative
+
+  - number: 5
+    title: "REFLEX EXECUTION LIFECYCLE"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "10-Layer Pipeline (SBL-001)"
+        type: normative
+      - number: "5.2"
+        title: "Layer 4: Reflex Matching"
+        type: normative
+      - number: "5.3"
+        title: "Layer 5: Condition Evaluation"
+        type: normative
+      - number: "5.4"
+        title: "Layer 6: Payload Mapping"
+        type: normative
+      - number: "5.5"
+        title: "Layer 7: Primitive Execution"
+        type: normative
+      - number: "5.6"
+        title: "Layer 8: Learning"
+        type: normative
+      - number: "5.7"
+        title: "Layer 9: Memory"
+        type: normative
+      - number: "5.8"
+        title: "Layer 10: Cascade"
+        type: normative
+
+  - number: 6
+    title: "BAYESIAN CONFIDENCE MODEL"
+    type: normative
+    rule: mandatory
+
+  - number: 7
+    title: "CASCADE ORCHESTRATION"
+    type: normative
+    rule: mandatory
+
+  - number: 8
+    title: "PAYLOAD MAPPING"
+    type: normative
+
+  - number: 9
+    title: "REFLEXEXECUTION AUDIT MODEL"
+    type: normative
+    rule: mandatory
+
+  - number: 10
+    title: "GOVERNANCE INTEGRATION"
+    type: normative
+    rule: mandatory
+
+  - number: 11
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 12
+    title: "REFLEX EXECUTION INVARIANTS AND SCALING"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "12.1"
+        title: "Transaction Boundaries"
+        type: normative
+      - number: "12.2"
+        title: "Retry Semantics"
+        type: normative
+      - number: "12.3"
+        title: "Concurrency Limits"
+        type: normative
+      - number: "12.4"
+        title: "Timeout Specifications"
+        type: normative
+      - number: "12.5"
+        title: "Memory Bounds"
+        type: normative
+      - number: "12.6"
+        title: "Throughput and Scaling"
+        type: normative
+      - number: "12.7"
+        title: "Long-Running Operation Patterns"
+        type: normative
+        rule: mandatory
+      - number: "12.8"
+        title: "Domain-Aware Reflex Evaluation"
+        type: normative
+        rule: mandatory
+        cross_references:
+          - standard: ORG-001
+            section: "§4"
+            description: "OrgDomain Model"
+          - standard: ORG-001
+            section: "§5"
+            description: "Materialized Path Architecture"
+          - standard: ORG-001
+            section: "§6"
+            description: "Hierarchy Invariants"
+          - standard: SEC-001
+            section: "§9.8"
+            description: "Domain-Linked Security Patterns"
+
+  - number: 13
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 14
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 15
+    title: "DIRECTORY STRUCTURE"
+    type: informative
+
+  - number: 16
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+# Reflex anatomy required fields
+reflex_anatomy:
+  required_fields:
+    - field: "id"
+      type: "UUIDField"
+      description: "Unique reflex identifier"
+
+    - field: "name"
+      type: "CharField"
+      description: "Human-readable name (unique)"
+
+    - field: "description"
+      type: "TextField"
+      description: "What this reflex does"
+
+    - field: "trigger_event"
+      type: "CharField"
+      description: "EVT-001 event pattern (supports wildcards)"
+
+    - field: "condition"
+      type: "JSONField"
+      description: "JSONLogic expression for condition evaluation"
+
+    - field: "action"
+      type: "ForeignKey(LimbicPrimitive)"
+      description: "Primitive to execute"
+
+    - field: "payload_schema"
+      type: "JSONField"
+      description: "Event → Primitive input mapping"
+
+    - field: "next_emission"
+      type: "CharField(nullable)"
+      description: "EVT-001 event name for cascade"
+
+    - field: "next_payload_schema"
+      type: "JSONField"
+      description: "Result → Next event mapping"
+
+    - field: "confidence"
+      type: "FloatField"
+      description: "Bayesian confidence (0.1-0.95)"
+
+    - field: "alpha"
+      type: "FloatField"
+      description: "Beta distribution α parameter"
+
+    - field: "beta"
+      type: "FloatField"
+      description: "Beta distribution β parameter"
+
+    - field: "enabled"
+      type: "BooleanField"
+      description: "Reflex active status"
+
+    - field: "confidence_floor"
+      type: "FloatField"
+      description: "Auto-disable threshold (default: 0.3)"
+
+    - field: "tenant_id"
+      type: "UUIDField(nullable)"
+      description: "Multi-tenant isolation (null = global)"
+
+# Bayesian confidence model
+bayesian_confidence:
+  formula: "confidence = α / (α + β)"
+  update_algorithm: "Bayesian EMA with α=0.1"
+  initial_values:
+    confidence: 0.75
+    alpha: 1.0
+    beta: 1.0
+  bounds:
+    minimum: 0.1
+    maximum: 0.95
+  auto_disable:
+    threshold: "confidence_floor (default: 0.3)"
+    action: "Set enabled=False"
+
+# Pattern matching
+pattern_matching:
+  formats:
+    - pattern: "domain.entity.action"
+      example: "qms.capa.created"
+      description: "Exact match"
+    - pattern: "domain.*"
+      example: "qms.*"
+      description: "All events in domain"
+    - pattern: "*.action"
+      example: "*.created"
+      description: "Action across all domains"
+    - pattern: "*.*"
+      example: "*.*"
+      description: "All events (global)"
+  priority: "Exact matches > wildcards, highest confidence first"
+
+# Cascade orchestration
+cascade_orchestration:
+  chain_pattern: "Event → Reflex → Primitive → next_emission → Event (loop)"
+  correlation_propagation:
+    - "correlation_id carried through chain"
+    - "parent_correlation_id captures upstream lineage"
+  loop_prevention:
+    method: "CTG ancestry tracking"
+    max_depth: 100
+    action: "Block and emit governance warning"
+
+# Anti-patterns
+anti_patterns:
+  - id: "REF-001-AP-001"
+    name: "Direct Primitive Calls"
+    description: "Bypassing reflex orchestration for primitive execution"
+    rule: prohibited
+
+  - id: "REF-001-AP-002"
+    name: "Hardcoded subscribe()"
+    description: "Using subscribe() instead of database reflexes"
+    rule: prohibited
+
+  - id: "REF-001-AP-003"
+    name: "Event Emission in Primitives"
+    description: "Primitives emitting events directly (use next_emission)"
+    rule: prohibited
+
+  - id: "REF-001-AP-004"
+    name: "Bypass Governance"
+    description: "Reflex execution without Layer 2 governance check"
+    rule: prohibited
+
+  - id: "REF-001-AP-005"
+    name: "Missing Audit Trail"
+    description: "Reflex execution without ReflexExecution record"
+    rule: prohibited
+
+  - id: "REF-001-AP-006"
+    name: "Circular Cascade"
+    description: "Reflex chains creating infinite loops"
+    rule: prohibited
+
+  - id: "REF-001-AP-007"
+    name: "Double-Write Patterns"
+    description: "Writing to multiple stores in a single reflex/primitive without saga coordination"
+    section: "§13.6"
+    rule: prohibited
+    invariant_violated: "SYS-200 INV-002"
+    severity: high
+
+  - id: "REF-001-AP-008"
+    name: "Fire-and-Forget Reflexes"
+    description: "Reflexes without CTG edge tracking, missing correlation propagation or next_emission"
+    section: "§13.7"
+    rule: prohibited
+    invariant_violated: "SYS-200 INV-003"
+    severity: high
+
+  - id: "REF-001-AP-009"
+    name: "Missing Status Heartbeats in Long Operations"
+    description: "Long-running operations without status updates, causing premature watchdog timeouts"
+    section: "§12.7"
+    rule: prohibited
+    severity: medium
+
+# Long-running operation patterns
+long_running_operations:
+  status_aware_timeout:
+    description: "Timeout triggers only when status unchanged within watchdog interval"
+    execution_statuses:
+      - status: "pending"
+        description: "Queued, awaiting execution"
+      - status: "running"
+        description: "Active execution started"
+      - status: "processing"
+        description: "Actively processing data (heartbeat)"
+      - status: "chunking"
+        description: "Processing chunk N of M"
+      - status: "waiting"
+        description: "Waiting for external resource"
+      - status: "success"
+        description: "Completed successfully"
+      - status: "failed"
+        description: "Completed with failure"
+      - status: "timeout"
+        description: "Watchdog timeout (no status change)"
+      - status: "cancelled"
+        description: "Manually cancelled"
+
+  watchdog_intervals:
+    - type: "standard"
+      interval_seconds: 60
+      governance_level: "None"
+    - type: "extended"
+      interval_seconds: 300
+      governance_level: "Team lead"
+    - type: "long_running"
+      interval_seconds: 900
+      governance_level: "Architecture review"
+    - type: "exceptional"
+      interval_seconds: 3600
+      governance_level: "CGS-1001 governance board"
+
+  chunking:
+    default_chunk_size: 1000
+    max_chunk_size: 10000
+    heartbeat_interval_seconds: 30
+
+# Cross-references
+cross_references:
+  - source: "REF-001 §4"
+    target: "PRM-001 §8"
+    relationship: "Primitive binding"
+
+  - source: "REF-001 §5.1"
+    target: "SBL-001 §6.4-6.10"
+    relationship: "10-layer pipeline execution"
+
+  - source: "REF-001 §5.3"
+    target: "JSON Logic 2.0"
+    relationship: "Condition evaluation specification"
+
+  - source: "REF-001 §6"
+    target: "SBL-001 §6.8"
+    relationship: "Layer 8 Bayesian learning"
+
+  - source: "REF-001 §7"
+    target: "SBL-001 §6.10"
+    relationship: "Layer 10 cascade orchestration"
+
+  - source: "REF-001 §9"
+    target: "CTG-001 §10.2"
+    relationship: "CTG edge creation for reflexes"
+
+  - source: "REF-001 §10"
+    target: "CGS-1001 Clause 05"
+    relationship: "Governance rule lifecycle"
+
+  - source: "REF-001 §12.7"
+    target: "CTG-001 §10.2"
+    relationship: "Status tracking integration"
+
+  - source: "REF-001 §12.7"
+    target: "SBL-001 §6.7"
+    relationship: "Layer 7 execution lifecycle"
+
+  - source: "REF-001 §12"
+    target: "EVT-CATALOG-002"
+    relationship: "API specification for compatibility suggestions"
+    added: "2025-12-17"
+    notes: |
+      EVT-CATALOG-002 provides API endpoints for:
+      - suggest-primitives: Get compatible primitives for trigger events
+      - generate-mapping: Generate payload_mapping templates from field mappings
+      Advisory thresholds defined in syn/reflex/constants.py.
+      Invariants INV-CATALOG-002-003 and INV-CATALOG-002-004 apply.
+
+  - source: "REF-001 §4 (Bundle Chains)"
+    target: "VIS-ARC-001"
+    relationship: "Visual Arc Editor implementation"
+    added: "2025-12-25"
+    notes: |
+      VIS-ARC-001 implements visual editing of reflex bundles/arcs:
+      - Canvas-based UI for chaining reflexes
+      - arc_position field (JSONField) stores canvas coordinates
+      - ArcValidator enforces cascade depth (max 10) and cycle detection
+      - ArcSimulator provides sandboxed execution testing
+      - API at /api/arcs/ for CRUD + validate + simulate actions
+      See: proposals/VIS-ARC-001/ for full design documentation.

@@ -1,0 +1,686 @@
+# SEC-001: Security Architecture & Governance Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: SEC-001
+  title: Security Architecture & Governance Standard
+  version: "2.0"
+  status: APPROVED
+  date: "2025-11-25"
+  supersedes: "SEC-001 v1.0 (Split into SEC-001/002)"
+  author: "Claude (Systems Architect)"
+  machine_readable: SEC-001.yaml
+
+compliance:
+  internal:
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Standards hierarchy"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.2, §6.9"
+      requirement: "Security layers"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§8.2"
+      requirement: "Security architecture"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "§4-§6"
+      requirement: "Governance rules"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§18"
+      requirement: "Canonical triplet alignment"
+    - standard: SEC-002
+      version: "≥ 1.0"
+      section: "§4-10"
+      requirement: "Security controls implementation"
+    - standard: ENC-001
+      version: "≥ 1.0"
+      section: "§4-8"
+      requirement: "Cryptographic controls"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.5.1"
+      requirement: "Policies for information security"
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented information"
+
+related_standards:
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "implements runtime controls"
+  - standard: ENC-001
+    version: "≥ 1.0"
+    relationship: "cryptographic controls"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "security event audit"
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "security context logging"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "security error sanitization §11, correlation §6"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "security error codes §7, disclosure prevention §12"
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "pipeline integration"
+  - standard: CGS-1001
+    version: "≥ 2025-RC3"
+    relationship: "governance framework"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "domain-linked security boundaries"
+  - standard: DB-001
+    version: "≥ 1.1"
+    relationship: "tenant index isolation §4.2"
+  - standard: SCHEMA-001
+    version: "≥ 1.1"
+    relationship: "security governance tags §7"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is Cognitive Security?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Security Architecture Terms"
+        type: normative
+      - number: "3.2"
+        title: "Security Governance Terms"
+        type: normative
+
+  - number: 4
+    title: "SECURITY PHILOSOPHY"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Governance-Before-Autonomy Principle"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Security as Code Principle"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Defense in Depth Layers"
+        type: normative
+
+  - number: 5
+    title: "SECURITY GOVERNANCE PIPELINE"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Pipeline Architecture"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Layer 2 Security Evaluation"
+        type: normative
+      - number: "5.3"
+        title: "CGS-1001 Tier Integration"
+        type: normative
+
+  - number: 6
+    title: "SECURITY AS GOVERNANCE RULES"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Security Rule Structure"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Example Security Rules"
+        type: normative
+      - number: "6.3"
+        title: "Security Rule Lifecycle"
+        type: normative
+
+  - number: 7
+    title: "THREAT DETECTION ARCHITECTURE"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Security Reflexes"
+        type: normative
+      - number: "7.2"
+        title: "Bayesian Security Learning"
+        type: normative
+      - number: "7.3"
+        title: "Incident Response Automation"
+        type: normative
+
+  - number: 8
+    title: "DREAM STATE SECURITY TESTING"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Pre-Deployment Validation"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Attack Simulation"
+        type: normative
+      - number: "8.3"
+        title: "Dream State Metrics"
+        type: normative
+
+  - number: 9
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Security Bolt-Ons"
+        type: normative
+        rule: prohibited
+      - number: "9.2"
+        title: "Hardcoded Security Policies"
+        type: normative
+        rule: prohibited
+      - number: "9.3"
+        title: "Missing Tenant Isolation"
+        type: normative
+        rule: prohibited
+      - number: "9.4"
+        title: "Missing Correlation IDs"
+        type: normative
+        rule: prohibited
+      - number: "9.5"
+        title: "Cross-Tenant Data Leakage"
+        type: normative
+        rule: prohibited
+      - number: "9.6"
+        title: "Unscoped Queries in Shared Code"
+        type: normative
+        rule: prohibited
+      - number: "9.7"
+        title: "Cache Security Patterns"
+        type: normative
+        rule: mandatory
+      - number: "9.8"
+        title: "Domain-Linked Security Patterns"
+        type: normative
+        rule: mandatory
+        cross_references:
+          - standard: ORG-001
+            section: "§4"
+            description: "OrgDomain Model"
+          - standard: ORG-001
+            section: "§5"
+            description: "Materialized Path Architecture"
+          - standard: ORG-001
+            section: "§10"
+            description: "IAM Integration"
+
+  - number: 10
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "10.2"
+        title: "Quality Gates"
+        type: normative
+
+  - number: 11
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "11.2"
+        title: "ISO 27001:2022"
+        type: normative
+      - number: "11.3"
+        title: "SOC 2 (2023 TSC)"
+        type: normative
+
+# Security governance rule classifications
+security_rule_classifications:
+  - classification: "security.authentication"
+    purpose: "Login, session, MFA"
+    rules:
+      - sec-auth-001
+      - sec-auth-002
+      - sec-auth-003
+      - sec-auth-004
+      - sec-auth-005
+
+  - classification: "security.authorization"
+    purpose: "RBAC, permissions"
+    rules:
+      - sec-authz-001
+      - sec-authz-002
+      - sec-authz-003
+      - sec-authz-004
+      - sec-authz-005
+
+  - classification: "security.data"
+    purpose: "Encryption, exfiltration"
+    rules:
+      - sec-data-001
+      - sec-data-002
+      - sec-data-003
+      - sec-data-004
+      - sec-data-005
+
+  - classification: "security.network"
+    purpose: "Network boundaries"
+    rules:
+      - sec-network-001
+      - sec-network-002
+      - sec-network-003
+      - sec-network-004
+      - sec-network-005
+
+  - classification: "security.api"
+    purpose: "API protection"
+    rules:
+      - sec-api-001
+      - sec-api-002
+      - sec-api-003
+      - sec-api-004
+      - sec-api-005
+
+  - classification: "security.incident"
+    purpose: "Incident response"
+    rules:
+      - sec-incident-001
+      - sec-incident-002
+      - sec-incident-003
+      - sec-incident-004
+      - sec-incident-005
+
+# Security properties
+security_properties:
+  - property: "Fail-Secure"
+    description: "Governance evaluation timeout → BLOCK (never fail-open)"
+    enforcement: "Default judgment"
+
+  - property: "Deterministic"
+    description: "Same event + same rules = same judgment"
+    enforcement: "JSONLogic evaluation"
+
+  - property: "Auditable"
+    description: "Every decision logged with correlation_id"
+    enforcement: "GovernanceEventLog"
+
+  - property: "Adaptive"
+    description: "Rules learn from false positives/negatives"
+    enforcement: "Bayesian EMA"
+
+  - property: "Preventive"
+    description: "Threats blocked before execution"
+    enforcement: "Layer 2 first"
+
+# Security rule lifecycle states
+rule_lifecycle_states:
+  - state: DRAFT
+    confidence: 0.50
+    enforcement: "None"
+    validation: "Schema only"
+
+  - state: TESTING
+    confidence: "Variable"
+    enforcement: "Shadow evaluation"
+    validation: "Dream State"
+
+  - state: CANARY
+    confidence: "Improving"
+    enforcement: "5% traffic"
+    validation: "Monitoring"
+
+  - state: ENABLED
+    confidence: "≥0.80"
+    enforcement: "Full"
+    validation: "Production"
+
+  - state: DISABLED
+    confidence: "Preserved"
+    enforcement: "None"
+    validation: "Archived"
+
+# Bayesian confidence thresholds
+confidence_thresholds:
+  - range: "≥0.90"
+    status: "High confidence"
+    action: "Full enforcement"
+
+  - range: "0.80-0.89"
+    status: "Good"
+    action: "Enforce with monitoring"
+
+  - range: "0.70-0.79"
+    status: "Moderate"
+    action: "Review for false positives"
+
+  - range: "<0.70"
+    status: "Low"
+    action: "Consider disabling"
+
+# Dream State metrics
+dream_state_metrics:
+  - metric: "Attack scenarios tested"
+    target: ">1000 nightly"
+    alert_threshold: "<500"
+
+  - metric: "Detection rate"
+    target: ">95%"
+    alert_threshold: "<90%"
+
+  - metric: "False positive rate"
+    target: "<5%"
+    alert_threshold: ">10%"
+
+  - metric: "New threats identified"
+    target: "Report & mitigate"
+    alert_threshold: "Critical undetected"
+
+  - metric: "Rule improvements proposed"
+    target: "Review weekly"
+    alert_threshold: "Backlog >20"
+
+# Incident severity levels
+incident_severity:
+  - severity: "Critical"
+    response_time: "Immediate"
+    escalation: "CEO + CISO"
+    automation: "Full"
+
+  - severity: "High"
+    response_time: "<15 min"
+    escalation: "CISO"
+    automation: "Full"
+
+  - severity: "Medium"
+    response_time: "<1 hour"
+    escalation: "Security team"
+    automation: "Partial"
+
+  - severity: "Low"
+    response_time: "<4 hours"
+    escalation: "Logged"
+    automation: "None"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Governance Rules"
+      metric: "All security policies as GovernanceRule"
+      validation: "Database query"
+
+    - criterion: "Layer 2 Enforcement"
+      metric: "100% security checks in Layer 2"
+      validation: "Architectural test"
+
+    - criterion: "Dream State Testing"
+      metric: "Rules validated before deployment"
+      validation: "Test execution"
+
+    - criterion: "Bayesian Learning"
+      metric: "Confidence updates operational"
+      validation: "Metric tracking"
+
+    - criterion: "Threat Reflexes"
+      metric: "Automated incident response"
+      validation: "Reflex execution"
+
+    - criterion: "Audit Trail"
+      metric: "100% correlation_id propagation"
+      validation: "CTG integrity"
+
+  quality_gates:
+    - gate: "Security Rule Coverage"
+      requirement: "All sec-* rules implemented"
+      evidence: "GovernanceRule export"
+
+    - gate: "Dream State Validation"
+      requirement: ">95% detection, <5% FP"
+      evidence: "Nightly report"
+
+    - gate: "Tenant Isolation"
+      requirement: "Zero cross-tenant leaks"
+      evidence: "1000-event simulation"
+
+    - gate: "Governance Latency"
+      requirement: "<100ms p95"
+      evidence: "Performance metrics"
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "SEC-001-AP-001"
+    name: "Security Bolt-Ons"
+    description: "Adding security after design"
+    rule: prohibited
+
+  - id: "SEC-001-AP-002"
+    name: "Hardcoded Security Policies"
+    description: "Security thresholds in application code"
+    rule: prohibited
+
+  - id: "SEC-001-AP-003"
+    name: "Missing Tenant Isolation"
+    description: "Database queries without tenant_id filter"
+    rule: prohibited
+
+  - id: "SEC-001-AP-004"
+    name: "Missing Correlation IDs"
+    description: "Security events without correlation_id"
+    rule: prohibited
+
+  - id: "SEC-001-AP-005"
+    name: "Cross-Tenant Data Leakage"
+    description: "Any operation that exposes data across tenant boundaries (admin reports, aggregates, cache keys)"
+    section: "§9.5"
+    rule: prohibited
+    invariant_violated: "SYS-200 INV-001"
+    severity: critical
+
+  - id: "SEC-001-AP-006"
+    name: "Unscoped Queries in Shared Code"
+    description: "Queries in utility functions or management commands without tenant_id filter"
+    section: "§9.6"
+    rule: prohibited
+    invariant_violated: "SYS-200 INV-001"
+    severity: high
+
+  - id: "SEC-001-AP-007"
+    name: "Unprefixed Cache Keys"
+    description: "Cache operations without tenant-prefixed keys, enabling cross-tenant data leakage or cache poisoning"
+    section: "§9.7"
+    rule: prohibited
+    invariant_violated: "SYS-200 INV-001"
+    severity: critical
+
+# Cache security patterns
+cache_security:
+  key_format: "{tenant_id}:{domain}:{entity}:{identifier}[:{variant}]"
+  requirements:
+    - id: "REQ-9.7.1"
+      name: "Cache Key Builder"
+      description: "Centralized tenant-aware cache key builder"
+      rule: mandatory
+
+    - id: "REQ-9.7.2"
+      name: "Cache Middleware Validation"
+      description: "Runtime validation of tenant prefixes on all cache operations"
+      rule: mandatory
+
+    - id: "REQ-9.7.3"
+      name: "Global Cache Keys"
+      description: "Explicit global: prefix with governance approval for non-tenant data"
+      rule: conditional
+
+  enforcement:
+    - method: "Linter Rule"
+      description: "Flags cache operations without tenant parameter"
+    - method: "Pre-commit Hook"
+      description: "Blocks hardcoded cache keys without tenant prefix"
+    - method: "Runtime Validation"
+      description: "TenantCacheMiddleware raises SecurityError on violations"
+    - method: "Audit Log"
+      description: "All cache operations logged with correlation_id"
+
+# =============================================================================
+# SECURITY INVARIANTS (SEC-INV)
+# =============================================================================
+# Critical security rules that MUST be enforced at runtime.
+# Violations are blocking - operations will fail if these are not met.
+
+invariants:
+  - id: SEC-INV-001
+    name: "Test Auth Bypass Prevention"
+    description: "TEST_BYPASS_AUTH MUST only be active during pytest execution"
+    severity: CRITICAL
+    enforcement: "synara_core/settings.py: _IS_PYTEST check required"
+    implementation:
+      condition: "TEST_BYPASS_AUTH = _TEST_BYPASS_REQUESTED and _IS_PYTEST"
+      file: "synara_core/settings.py"
+    compliance: ["SOC 2 CC6.1", "ISO 27001 A.9.4.2"]
+    failure_action: "IGNORE - bypass request denied with SecurityWarning"
+
+  - id: SEC-INV-002
+    name: "Production CSP No Unsafe-Inline"
+    description: "Content Security Policy MUST NOT use unsafe-inline in production"
+    severity: HIGH
+    enforcement: "synara_core/settings.py: DEBUG-conditional CSP"
+    implementation:
+      production_csp: "script-src 'self' 'strict-dynamic'"
+      development_csp: "script-src 'self' 'unsafe-inline'"
+      file: "synara_core/settings.py"
+    compliance: ["OWASP CSP Cheat Sheet", "CWE-79"]
+    failure_action: "N/A - compile-time setting"
+
+  - id: SEC-INV-003
+    name: "Tenant Isolation on All Queries"
+    description: "All database queries MUST include tenant_id filter"
+    severity: CRITICAL
+    enforcement: "SynaraEntity base class + QuerySet.for_tenant()"
+    implementation:
+      base_class: "syn/core/base_models.py: SynaraEntity"
+      manager: "SynaraEntityManager.for_tenant()"
+    compliance: ["SOC 2 CC6.1", "ISO 27001 A.9.4.1"]
+    failure_action: "Query returns cross-tenant data (violation)"
+
+  - id: SEC-INV-004
+    name: "Correlation ID Propagation"
+    description: "All operations MUST include correlation_id for audit tracing"
+    severity: HIGH
+    enforcement: "SynaraEntity.correlation_id auto-generated"
+    implementation:
+      field: "correlation_id = models.UUIDField(default=uuid.uuid4)"
+      base_class: "syn/core/base_models.py"
+    compliance: ["SOC 2 CC7.2", "ISO 27001 A.12.4.1"]
+    failure_action: "Audit trail incomplete (violation)"
+
+  - id: SEC-INV-005
+    name: "Immutable Audit Logs"
+    description: "Audit logs MUST be write-once with hash chain integrity"
+    severity: CRITICAL
+    enforcement: "SynaraImmutableLog base class"
+    implementation:
+      base_class: "syn/core/base_models.py: SynaraImmutableLog"
+      hash_chain: "_compute_entry_hash() SHA-256"
+    compliance: ["21 CFR Part 11 §11.10(e)", "SOC 2 CC7.2"]
+    failure_action: "Log tampering detected (integrity failure)"
+
+  - id: SEC-INV-006
+    name: "Encrypted Secrets at Rest"
+    description: "All credentials and secrets MUST be AES-256-GCM encrypted"
+    severity: CRITICAL
+    enforcement: "SecretManager with ENC-001 compliance"
+    reference: "ENC-001 §4"
+    compliance: ["ISO 27001 A.10.1", "SOC 2 CC6.7"]
+    failure_action: "BLOCK - plaintext secrets rejected"
+
+  - id: SEC-INV-007
+    name: "Session Validation Required"
+    description: "All authenticated requests MUST have valid session or JWT"
+    severity: CRITICAL
+    enforcement: "Django REST Framework authentication classes"
+    implementation:
+      authentication_classes:
+        - "rest_framework.authentication.SessionAuthentication"
+        - "rest_framework_simplejwt.authentication.JWTAuthentication"
+    compliance: ["SOC 2 CC6.1", "ISO 27001 A.9.4"]
+    failure_action: "401 Unauthorized"
+
+  - id: SEC-INV-008
+    name: "Fail-Closed Security Exception Handling"
+    description: "All security/governance exception handlers MUST return BLOCK/DENY on ANY exception"
+    severity: CRITICAL
+    enforcement: "SEC-001 §9.20"
+    discovered: "Debug log analysis 2025-12-25"
+    implementation:
+      wrong_pattern: |
+        except Exception:
+            return GovernanceJudgement.ALLOW  # SECURITY BYPASS!
+      correct_pattern: |
+        except Exception as e:
+            logger.critical(f"SEC-001 §9.20: Governance error: {e}")
+            return GovernanceJudgement.BLOCK  # Fail closed
+      affected_files:
+        - "syn/cog/engine.py:918-932"
+        - "syn/synara/governance_core.py"
+        - "syn/engine/governance.py"
+    compliance: ["CWE-280", "OWASP Fail-Safe Defaults"]
+    failure_action: "SECURITY_BYPASS - adversary can DoS governance to unlock restrictions"
+    rationale: |
+      An adversary could DoS the governance service to trigger exceptions,
+      causing all operations to be permitted. Fail-closed prevents this attack vector.
+
+# Cross-references
+cross_references:
+  - source: "SEC-001 §4.1"
+    target: "CGS-1001 CR-04.2.2"
+    relationship: "Governance-before-autonomy principle"
+
+  - source: "SEC-001 §5.1"
+    target: "SBL-001 §6.2"
+    relationship: "Layer 2 security evaluation"
+
+  - source: "SEC-001 §6.1"
+    target: "CGS-1001 §5"
+    relationship: "Governance rule structure"
+
+  - source: "SEC-001 §7.1"
+    target: "REF-001 §5.2"
+    relationship: "Security reflexes"
+
+  - source: "SEC-001 §8.1"
+    target: "CGS-1001 Tier 8"
+    relationship: "Dream State testing"

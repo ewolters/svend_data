@@ -1,0 +1,615 @@
+# REF-002: Reflex Implementation Standard
+# Machine-readable specification per DOC-001 §8 and XRF-001 §3
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: REF-002
+  title: Reflex Implementation Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  author: Claude (Systems Architect)
+  machine_readable: REF-002.yaml
+  parent_standard: REF-001
+
+compliance:
+  required:
+    - standard: REF-001
+      version: ">=1.1"
+      sections: ["§3", "§10"]
+      purpose: Reflex orchestration model schema
+    - standard: SBL-001
+      version: ">=1.0"
+      sections: ["§6.4-6.10"]
+      purpose: Layer integration points
+    - standard: SBL-002
+      version: ">=1.0"
+      sections: ["§6.5-6.7"]
+      purpose: Layer class implementations
+    - standard: EVT-001
+      version: ">=1.0"
+      sections: ["§4.1"]
+      purpose: Event naming conventions
+    - standard: EVT-002
+      version: ">=1.0"
+      sections: ["§5"]
+      purpose: EventRegistry patterns
+    - standard: PRM-001
+      version: ">=1.0"
+      sections: ["§8"]
+      purpose: Primitive FK binding
+    - standard: SEC-001
+      version: ">=2.0"
+      sections: ["§5.2"]
+      purpose: Tenant isolation enforcement
+    - standard: VAL-001
+      version: ">=1.1"
+      sections: ["§5.4"]
+      purpose: JSONLogic validation
+    - standard: VAL-002
+      version: ">=1.0"
+      sections: ["§4"]
+      purpose: Validator implementations
+    - standard: CTG-001
+      version: ">=2.0"
+      sections: ["§4", "§5"]
+      purpose: CTG node/edge schema
+    - standard: ERR-001
+      version: ">=1.0"
+      sections: ["§3"]
+      purpose: Exception hierarchy
+    - standard: AUD-001
+      version: ">=1.1"
+      sections: ["§4", "§5"]
+      purpose: Audit field requirements
+    - standard: DOC-001
+      version: ">=3.0"
+      sections: ["§4"]
+      purpose: Documentation structure
+    - standard: XRF-001
+      version: ">=1.0"
+      sections: ["§3"]
+      purpose: Cross-reference compliance
+
+  related:
+    - standard: IO-001
+      version: ">=1.0"
+      purpose: Payload schemas
+    - standard: TST-001
+      version: ">=1.0"
+      purpose: Reflex unit tests
+
+models:
+  reflex:
+    table_name: reflex
+    description: Database-driven event-action mapping
+    module: syn.reflex.models
+    class_name: Reflex
+    fields:
+      # Identity
+      - name: id
+        type: UUIDField
+        primary_key: true
+        default: uuid.uuid4
+        indexed: true
+      - name: name
+        type: CharField
+        max_length: 255
+        unique: true
+        indexed: true
+        blank: false
+      - name: description
+        type: TextField
+        blank: true
+        default: ""
+
+      # Tenant isolation
+      - name: tenant_id
+        type: UUIDField
+        indexed: true
+        required: true
+        compliance: SEC-001 §5.2
+
+      # Event matching
+      - name: trigger_event
+        type: CharField
+        max_length: 255
+        indexed: true
+        validator: validate_event_pattern
+        compliance: EVT-001 §4.1
+
+      # Condition evaluation
+      - name: condition
+        type: JSONField
+        default: {}
+        blank: true
+        validator: validate_jsonlogic
+        compliance: VAL-001 §5.4
+
+      # Action binding
+      - name: action
+        type: ForeignKey
+        target: primitive.LimbicPrimitive
+        on_delete: PROTECT
+        related_name: reflexes
+        compliance: PRM-001 §8
+      - name: payload_schema
+        type: JSONField
+        default: {}
+        blank: true
+        validator: validate_jmespath
+
+      # Cascade orchestration
+      - name: next_emission
+        type: CharField
+        max_length: 255
+        null: true
+        blank: true
+        indexed: true
+        validator: validate_event_pattern
+      - name: next_payload_schema
+        type: JSONField
+        default: {}
+        blank: true
+        validator: validate_jmespath
+
+      # Bayesian confidence
+      - name: confidence
+        type: DecimalField
+        max_digits: 5
+        decimal_places: 4
+        default: "0.5000"
+        validators:
+          - MinValueValidator: "0"
+          - MaxValueValidator: "1"
+        indexed: true
+      - name: alpha
+        type: PositiveIntegerField
+        default: 1
+      - name: beta
+        type: PositiveIntegerField
+        default: 1
+      - name: confidence_threshold
+        type: DecimalField
+        max_digits: 5
+        decimal_places: 4
+        default: "0.3000"
+        validators:
+          - MinValueValidator: "0"
+          - MaxValueValidator: "1"
+
+      # Lifecycle
+      - name: enabled
+        type: BooleanField
+        default: false
+        indexed: true
+      - name: is_template
+        type: BooleanField
+        default: false
+      - name: priority
+        type: PositiveIntegerField
+        default: 100
+        indexed: true
+
+      # Timestamps
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+
+    indexes:
+      - name: idx_reflex_trigger_tenant
+        fields: [trigger_event, tenant_id, enabled]
+        purpose: Primary lookup for event matching
+      - name: idx_reflex_next_emission
+        fields: [next_emission, enabled]
+        purpose: Cascade chain queries
+      - name: idx_reflex_confidence
+        fields: [confidence, enabled]
+        purpose: Confidence-gated queries
+
+    constraints:
+      - name: reflex_confidence_bounds
+        type: CheckConstraint
+        check: confidence >= 0 AND confidence <= 1
+      - name: reflex_threshold_bounds
+        type: CheckConstraint
+        check: confidence_threshold >= 0 AND confidence_threshold <= 1
+
+  reflex_execution_record:
+    table_name: reflex_execution_record
+    description: Immutable audit record for reflex executions
+    module: syn.reflex.models
+    class_name: ReflexExecutionRecord
+    compliance: AUD-001 §5
+    immutable: true
+    mutable_fields:
+      - status
+      - completed_at
+      - duration_ms
+      - primitive_result
+      - error_message
+      - error_code
+      - confidence_after
+      - next_emission_triggered
+      - ctg_node_id
+    fields:
+      # Identity
+      - name: id
+        type: UUIDField
+        primary_key: true
+        default: uuid.uuid4
+      - name: correlation_id
+        type: UUIDField
+        indexed: true
+        compliance: AUD-001 §4
+
+      # Tenant isolation
+      - name: tenant_id
+        type: UUIDField
+        indexed: true
+        compliance: SEC-001 §5.2
+
+      # Reflex reference
+      - name: reflex
+        type: ForeignKey
+        target: reflex.Reflex
+        on_delete: PROTECT
+        related_name: executions
+      - name: reflex_name
+        type: CharField
+        max_length: 255
+        denormalized: true
+      - name: reflex_version
+        type: PositiveIntegerField
+        default: 1
+
+      # Event context
+      - name: trigger_event_name
+        type: CharField
+        max_length: 255
+        indexed: true
+      - name: event_payload
+        type: JSONField
+        default: {}
+
+      # Condition evaluation
+      - name: condition_result
+        type: BooleanField
+        null: true
+      - name: condition_snapshot
+        type: JSONField
+        default: {}
+
+      # Payload mapping
+      - name: mapped_payload
+        type: JSONField
+        default: {}
+
+      # Execution result
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: ExecutionStatus
+        default: PENDING
+        indexed: true
+      - name: primitive_result
+        type: JSONField
+        null: true
+        blank: true
+      - name: error_message
+        type: TextField
+        blank: true
+        default: ""
+      - name: error_code
+        type: CharField
+        max_length: 50
+        blank: true
+        default: ""
+
+      # Confidence tracking
+      - name: confidence_before
+        type: DecimalField
+        max_digits: 5
+        decimal_places: 4
+      - name: confidence_after
+        type: DecimalField
+        max_digits: 5
+        decimal_places: 4
+        null: true
+
+      # Cascade tracking
+      - name: next_emission_triggered
+        type: CharField
+        max_length: 255
+        blank: true
+        default: ""
+      - name: cascade_depth
+        type: PositiveIntegerField
+        default: 0
+
+      # CTG integration
+      - name: ctg_node_id
+        type: UUIDField
+        null: true
+        blank: true
+        indexed: true
+        compliance: CTG-001 §4
+      - name: parent_execution_id
+        type: UUIDField
+        null: true
+        blank: true
+        indexed: true
+
+      # Timing
+      - name: started_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: completed_at
+        type: DateTimeField
+        null: true
+        blank: true
+      - name: duration_ms
+        type: PositiveIntegerField
+        null: true
+        blank: true
+        computed: true
+
+    indexes:
+      - name: idx_exec_reflex_status
+        fields: [reflex, status, -started_at]
+      - name: idx_exec_correlation
+        fields: [correlation_id, -started_at]
+      - name: idx_exec_tenant
+        fields: [tenant_id, -started_at]
+      - name: idx_exec_event
+        fields: [trigger_event_name, -started_at]
+      - name: idx_exec_ctg_node
+        fields: [ctg_node_id]
+      - name: idx_exec_parent
+        fields: [parent_execution_id]
+
+enums:
+  execution_status:
+    module: syn.reflex.models
+    class_name: ExecutionStatus
+    type: TextChoices
+    values:
+      - name: PENDING
+        value: PENDING
+        label: Pending execution
+      - name: CONDITION_FAILED
+        value: CONDITION_FAILED
+        label: Condition not satisfied
+      - name: CONFIDENCE_GATED
+        value: CONFIDENCE_GATED
+        label: Below confidence threshold
+      - name: GOVERNANCE_DENIED
+        value: GOVERNANCE_DENIED
+        label: Governance rule blocked
+      - name: EXECUTING
+        value: EXECUTING
+        label: Primitive running
+      - name: SUCCESS
+        value: SUCCESS
+        label: Completed successfully
+      - name: FAILURE
+        value: FAILURE
+        label: Execution failed
+      - name: TIMEOUT
+        value: TIMEOUT
+        label: Execution timed out
+      - name: SKIPPED
+        value: SKIPPED
+        label: Skipped (duplicate/superseded)
+
+registry:
+  reflex_registry:
+    module: syn.reflex.registry
+    class_name: ReflexRegistry
+    description: Registry for reflex lookup with Redis caching
+    cache_prefix: "reflex:registry"
+    cache_ttl_seconds: 300
+    methods:
+      - name: get_for_event
+        signature: "(event_name: str, tenant_id: UUID, include_wildcards: bool = True, confidence_threshold: float = None) -> QuerySet[Reflex]"
+        description: Get all active reflexes matching an event
+        compliance: [SEC-001 §5.2, EVT-001 §4.1]
+      - name: invalidate_cache
+        signature: "(tenant_id: UUID, event_name: str = None) -> None"
+        description: Invalidate reflex cache for tenant
+      - name: get_by_id
+        signature: "(reflex_id: UUID, tenant_id: UUID) -> Optional[Reflex]"
+        description: Get specific reflex with tenant validation
+      - name: get_cascade_chain
+        signature: "(reflex_id: UUID, tenant_id: UUID) -> list[Reflex]"
+        description: Get cascade chain starting from reflex
+        max_depth: 10
+
+validators:
+  - name: validate_event_pattern
+    module: syn.reflex.validators
+    pattern: "^([a-z][a-z0-9_]*|\\*)\\.([a-z][a-z0-9_]*|\\*)\\.([a-z][a-z0-9_]*|\\*)$"
+    compliance: EVT-001 §4.1
+    examples:
+      valid:
+        - qms.document.created
+        - qms.*.created
+        - "*.document.*"
+      invalid:
+        - qms.document
+        - QMS.Document.Created
+        - qms_document_created
+
+  - name: validate_jsonlogic
+    module: syn.reflex.validators
+    compliance: [VAL-001 §5.4, SEC-001 §6]
+    blocked_operators:
+      - log
+      - throw
+      - eval
+
+  - name: validate_jmespath
+    module: syn.reflex.validators
+    description: Validate JMESPath expressions in payload schemas
+
+layer_integration:
+  layers:
+    - layer_number: 4
+      layer_name: Matcher
+      module: syn.kernel.layers.matcher
+      class_name: MatcherLayer
+      compliance: SBL-002 §6.5
+      uses: ReflexRegistry.get_for_event()
+      sets:
+        - packet.matched_reflexes
+
+    - layer_number: 5
+      layer_name: ConditionEvaluator
+      module: syn.kernel.layers.condition
+      class_name: ConditionEvaluatorLayer
+      compliance: SBL-002 §6.6
+      library: json_logic
+      sets:
+        - packet.selected_reflex
+        - packet.condition_result
+
+    - layer_number: 6
+      layer_name: PayloadMapper
+      module: syn.kernel.layers.payload
+      class_name: PayloadMapperLayer
+      compliance: SBL-002 §6.7
+      library: jmespath
+      sets:
+        - packet.mapped_payload
+
+exceptions:
+  base_class: SynaraError
+  module: syn.reflex.exceptions
+  hierarchy:
+    - name: ReflexError
+      parent: SynaraError
+      error_domain: reflex
+      children:
+        - name: ReflexNotFoundError
+          error_code: reflex.not_found
+          http_status: 404
+        - name: ReflexDisabledError
+          error_code: reflex.disabled
+          http_status: 409
+        - name: ConditionEvaluationError
+          error_code: reflex.condition_evaluation_failed
+          http_status: 422
+        - name: PayloadMappingError
+          error_code: reflex.payload_mapping_failed
+          http_status: 422
+        - name: ConfidenceGatedError
+          error_code: reflex.confidence_gated
+          http_status: 409
+          retryable: false
+        - name: CascadeDepthExceededError
+          error_code: reflex.cascade_depth_exceeded
+          http_status: 422
+        - name: CascadeCycleDetectedError
+          error_code: reflex.cascade_cycle_detected
+          http_status: 422
+
+anti_patterns:
+  - pattern: Direct DB queries for reflexes
+    issue: Bypasses caching, no tenant isolation
+    correct: Use ReflexRegistry.get_for_event()
+
+  - pattern: Hardcoded event handlers
+    issue: Not database-driven, no learning
+    correct: Create Reflex records in database
+
+  - pattern: Manual confidence updates
+    issue: Inconsistent Bayesian updates
+    correct: Let Layer 8 handle learning
+
+  - pattern: Skipping condition evaluation
+    issue: Security bypass, no audit
+    correct: Always run through Layer 5
+
+  - pattern: Inline JMESPath evaluation
+    issue: No error handling, no tracing
+    correct: Use PayloadMapperLayer
+
+  - pattern: Mutating ReflexExecutionRecord
+    issue: Audit trail corruption
+    correct: Records are append-only
+
+  - pattern: Unbounded cascade chains
+    issue: Stack overflow, infinite loops
+    correct: Enforce MAX_CASCADE_DEPTH=10
+
+acceptance_criteria:
+  model_implementation:
+    - id: AC-REF-001
+      requirement: Reflex model has all fields per §4.1
+      verification: Unit test
+    - id: AC-REF-002
+      requirement: Reflex indexes exist per Meta class
+      verification: Migration check
+    - id: AC-REF-003
+      requirement: Reflex constraints enforced (confidence bounds)
+      verification: Unit test
+    - id: AC-REF-004
+      requirement: ReflexExecutionRecord immutability enforced
+      verification: Unit test
+    - id: AC-REF-005
+      requirement: ReflexExecutionRecord calculates duration
+      verification: Unit test
+
+  registry_implementation:
+    - id: AC-REG-001
+      requirement: ReflexRegistry.get_for_event() returns QuerySet
+      verification: Unit test
+    - id: AC-REG-002
+      requirement: Wildcard matching works (qms.*.created)
+      verification: Unit test
+    - id: AC-REG-003
+      requirement: Cache invalidation on reflex save
+      verification: Integration test
+    - id: AC-REG-004
+      requirement: Tenant isolation enforced in all queries
+      verification: Security test
+    - id: AC-REG-005
+      requirement: Confidence gating filters low-confidence reflexes
+      verification: Unit test
+
+  validation_implementation:
+    - id: AC-VAL-001
+      requirement: validate_event_pattern() accepts valid patterns
+      verification: Unit test
+    - id: AC-VAL-002
+      requirement: validate_event_pattern() rejects invalid patterns
+      verification: Unit test
+    - id: AC-VAL-003
+      requirement: validate_jsonlogic() blocks dangerous operators
+      verification: Security test
+    - id: AC-VAL-004
+      requirement: validate_jmespath() validates all expressions
+      verification: Unit test
+
+  layer_integration:
+    - id: AC-LYR-001
+      requirement: MatcherLayer sets matched_reflexes
+      verification: Unit test
+    - id: AC-LYR-002
+      requirement: ConditionEvaluatorLayer sets selected_reflex
+      verification: Unit test
+    - id: AC-LYR-003
+      requirement: PayloadMapperLayer transforms payload correctly
+      verification: Unit test
+    - id: AC-LYR-004
+      requirement: Layers add trace entries per SBL-002
+      verification: Integration test
+
+revision_history:
+  - version: "1.0"
+    date: "2025-11-28"
+    author: Claude
+    changes: Initial release

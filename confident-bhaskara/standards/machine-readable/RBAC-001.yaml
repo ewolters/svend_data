@@ -1,0 +1,1097 @@
+# =============================================================================
+# RBAC-001: Advanced Role-Based & Attribute-Based Access Control Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# =============================================================================
+# Version: 1.0.0
+# Status: APPROVED
+# Generated: 2025-12-12
+# Author: Synara Architecture Guild
+# =============================================================================
+
+metadata:
+  code: RBAC-001
+  title: "Advanced Role-Based & Attribute-Based Access Control Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author: "Synara Architecture Guild"
+  machine_readable_source: RBAC-001.yaml
+  generated_at: "2025-12-12T00:00:00Z"
+  compliance:
+    internal:
+      - standard: SEC-001
+        version: "≥ 2.0"
+        section: "§5-6"
+        requirement: "Security governance framework"
+      - standard: SEC-002
+        version: "≥ 2.0"
+        section: "§4"
+        requirement: "Runtime access controls"
+      - standard: GOV-001
+        version: "≥ 1.1"
+        section: "§4-7"
+        requirement: "Governance rule patterns"
+      - standard: ORG-001
+        version: "≥ 1.1"
+        section: "§10"
+        requirement: "Domain-scoped governance"
+      - standard: AUD-001
+        version: "≥ 1.1"
+        section: "§5"
+        requirement: "Access control audit logging"
+      - standard: EVT-001
+        version: "≥ 1.0"
+        section: "§4"
+        requirement: "Event taxonomy"
+      - standard: SSO-001
+        version: "≥ 1.0"
+        section: "§5"
+        requirement: "SSO role mapping"
+    external:
+      - standard: "ISO 27001:2022"
+        section: "A.9.1-9.4"
+        requirement: "Access control policy"
+      - standard: "NIST SP 800-162"
+        section: "§3-7"
+        requirement: "ABAC definition and considerations"
+      - standard: "NIST SP 800-53 Rev. 5"
+        section: "AC-2, AC-3, AC-6"
+        requirement: "Access control family"
+      - standard: "SOC 2 (2023 TSC)"
+        section: "CC6.1, CC6.2, CC6.3"
+        requirement: "Logical access security"
+      - standard: "HIPAA"
+        section: "§164.312(d)"
+        requirement: "Person/entity authentication"
+      - standard: "21 CFR Part 11"
+        section: "§11.10"
+        requirement: "Access controls for electronic records"
+
+sections:
+  - title: "SCOPE AND PURPOSE"
+    content: |
+      This standard defines the Advanced Role-Based Access Control (RBAC) and
+      Attribute-Based Access Control (ABAC) hybrid architecture for Synara OS,
+      enabling fine-grained authorization with policy inheritance.
+    subsections:
+      - title: "Purpose"
+        content: |
+          RBAC-001 establishes requirements for:
+          1. Hierarchical RBAC with role inheritance
+          2. ABAC policy engine with attribute conditions
+          3. Policy inheritance across organizational domains
+          4. Field-level permissions for sensitive data
+          5. Dynamic permission evaluation at runtime
+          6. Delegation and temporary access grants
+          7. Audit trail for all access decisions
+      - title: "Scope"
+        content: |
+          This standard applies to all authorization decisions within Synara OS.
+          It extends the basic Role/Permission model in IAM to support:
+          - Enterprise org hierarchies (ORG-001 domains)
+          - Compliance requirements (HIPAA, SOX, GDPR field-level)
+          - Multi-tenant RBAC isolation
+          - Cross-domain policy inheritance
+      - title: "Enterprise Authorization Requirements"
+        content: |
+          Enterprises require advanced access control to:
+          - Enforce separation of duties (SoD)
+          - Support complex organizational hierarchies
+          - Meet regulatory field-level access requirements
+          - Enable time-bounded and conditional access
+          - Provide demonstrable access controls for auditors
+
+  - title: "NORMATIVE REFERENCES"
+    content: "Standards and specifications referenced by this document."
+    subsections:
+      - title: "Synara Standards"
+        content: |
+          - SEC-001: Security Architecture Standard
+          - SEC-002: Security Operations Standard
+          - GOV-001: Governance Patterns Standard
+          - ORG-001: Organizational Hierarchy Standard
+          - AUD-001: Audit Logging Standard
+          - SSO-001: Single Sign-On Standard
+      - title: "External Standards"
+        content: |
+          - NIST SP 800-162: Guide to ABAC
+          - XACML 3.0: eXtensible Access Control Markup Language
+          - ISO 27001:2022: Access Control
+
+  - title: "TERMINOLOGY"
+    content: "Definitions of key terms used in this standard."
+    subsections:
+      - title: "RBAC Terms"
+        content: |
+          - Role: Named collection of permissions assigned to users
+          - Permission: Atomic authorization to perform an action on a resource
+          - Role Hierarchy: Parent roles inherit child role permissions
+          - Role Assignment: Binding of user to role within scope
+      - title: "ABAC Terms"
+        content: |
+          - Policy: Rule combining subject, resource, action, and environment
+          - Attribute: Property of subject, resource, action, or environment
+          - Condition: Boolean expression evaluated at runtime
+          - Policy Effect: ALLOW, DENY, or REQUIRE_APPROVAL
+      - title: "Inheritance Terms"
+        content: |
+          - Domain Policy: Policy scoped to an organizational domain
+          - Policy Inheritance Mode: INHERIT, EXTEND, OVERRIDE
+          - Effective Permissions: Computed permissions after inheritance
+
+# =============================================================================
+# RBAC MODEL SPECIFICATION
+# =============================================================================
+
+rbac_model:
+  role:
+    table: "rbac_role"
+    description: "Role definition with optional parent for hierarchy"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Primary key"
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+        description: "Owning tenant"
+      - name: name
+        type: string
+        max_length: 100
+        required: true
+        description: "Role name (unique per tenant)"
+      - name: slug
+        type: slug
+        max_length: 100
+        required: true
+        description: "URL-safe identifier"
+      - name: description
+        type: text
+        description: "Role description"
+      - name: parent_role_id
+        type: UUID
+        nullable: true
+        fk_to: "rbac_role.id"
+        description: "Parent role for inheritance"
+      - name: domain_id
+        type: UUID
+        nullable: true
+        fk_to: "org_domain.id"
+        description: "Scoped to org domain (null=global)"
+      - name: is_system
+        type: boolean
+        default: false
+        description: "Protected system role"
+      - name: is_active
+        type: boolean
+        default: true
+        indexed: true
+        description: "Whether role is enabled"
+      - name: max_assignments
+        type: integer
+        nullable: true
+        description: "Max users with this role (SoD)"
+      - name: requires_approval
+        type: boolean
+        default: false
+        description: "Requires approval for assignment"
+      - name: metadata
+        type: jsonb
+        default: "{}"
+        description: "Custom role metadata"
+    constraints:
+      - type: unique
+        fields: ["tenant_id", "slug"]
+        name: "rbac_role_tenant_slug_unique"
+      - type: check
+        condition: "parent_role_id != id"
+        name: "rbac_role_no_self_parent"
+    indexes:
+      - fields: ["tenant_id", "is_active"]
+        name: "rbac_role_tenant_active_idx"
+      - fields: ["domain_id"]
+        name: "rbac_role_domain_idx"
+
+  permission:
+    table: "rbac_permission"
+    description: "Granular permission definition"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Primary key"
+      - name: tenant_id
+        type: UUID
+        nullable: true
+        indexed: true
+        description: "Null for global permissions"
+      - name: code
+        type: string
+        max_length: 100
+        required: true
+        description: "Permission code (resource.action)"
+      - name: resource_type
+        type: string
+        max_length: 50
+        required: true
+        description: "Resource type (e.g., 'document', 'user')"
+      - name: action
+        type: string
+        max_length: 50
+        required: true
+        description: "Action (create, read, update, delete, etc.)"
+      - name: description
+        type: text
+        description: "Permission description"
+      - name: field_restrictions
+        type: jsonb
+        default: "[]"
+        description: "Field-level restrictions if any"
+      - name: is_sensitive
+        type: boolean
+        default: false
+        description: "Marks access to sensitive data"
+      - name: requires_mfa
+        type: boolean
+        default: false
+        description: "Requires MFA for this permission"
+      - name: is_active
+        type: boolean
+        default: true
+        description: "Whether permission is enabled"
+    constraints:
+      - type: unique
+        fields: ["tenant_id", "code"]
+        name: "rbac_perm_tenant_code_unique"
+    indexes:
+      - fields: ["resource_type", "action"]
+        name: "rbac_perm_resource_action_idx"
+
+  role_permission:
+    table: "rbac_role_permission"
+    description: "M2M binding role to permission"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+      - name: role_id
+        type: UUID
+        required: true
+        fk_to: "rbac_role.id"
+      - name: permission_id
+        type: UUID
+        required: true
+        fk_to: "rbac_permission.id"
+      - name: conditions
+        type: jsonb
+        default: "{}"
+        description: "ABAC conditions for this binding"
+      - name: granted_at
+        type: datetime
+        auto_now_add: true
+      - name: granted_by_id
+        type: UUID
+        nullable: true
+        description: "User who granted"
+    constraints:
+      - type: unique
+        fields: ["role_id", "permission_id"]
+        name: "rbac_role_perm_unique"
+
+  user_role:
+    table: "rbac_user_role"
+    description: "User to role assignment with scope"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+      - name: user_id
+        type: UUID
+        required: true
+        indexed: true
+      - name: role_id
+        type: UUID
+        required: true
+        fk_to: "rbac_role.id"
+      - name: domain_id
+        type: UUID
+        nullable: true
+        fk_to: "org_domain.id"
+        description: "Scope to org domain (null=tenant-wide)"
+      - name: assigned_at
+        type: datetime
+        auto_now_add: true
+      - name: assigned_by_id
+        type: UUID
+        nullable: true
+      - name: expires_at
+        type: datetime
+        nullable: true
+        indexed: true
+        description: "Temporary assignment expiration"
+      - name: is_active
+        type: boolean
+        default: true
+        indexed: true
+      - name: revoked_at
+        type: datetime
+        nullable: true
+      - name: revoked_by_id
+        type: UUID
+        nullable: true
+      - name: revocation_reason
+        type: text
+        default: ""
+    constraints:
+      - type: unique
+        fields: ["tenant_id", "user_id", "role_id", "domain_id"]
+        name: "rbac_user_role_unique"
+    indexes:
+      - fields: ["user_id", "is_active"]
+        name: "rbac_user_role_user_active_idx"
+      - fields: ["role_id", "is_active"]
+        name: "rbac_user_role_role_active_idx"
+
+# =============================================================================
+# ABAC POLICY MODEL
+# =============================================================================
+
+abac_model:
+  policy:
+    table: "rbac_policy"
+    description: "ABAC policy definition"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+      - name: name
+        type: string
+        max_length: 100
+        required: true
+      - name: slug
+        type: slug
+        max_length: 100
+        required: true
+      - name: description
+        type: text
+      - name: priority
+        type: integer
+        default: 0
+        description: "Higher = evaluated first"
+      - name: domain_id
+        type: UUID
+        nullable: true
+        fk_to: "org_domain.id"
+        description: "Scope to org domain"
+      - name: effect
+        type: enum
+        values: ["ALLOW", "DENY", "REQUIRE_APPROVAL"]
+        default: "ALLOW"
+        description: "Policy effect when matched"
+      - name: target
+        type: jsonb
+        required: true
+        description: "Target matching criteria"
+      - name: conditions
+        type: jsonb
+        default: "[]"
+        description: "ABAC conditions to evaluate"
+      - name: is_active
+        type: boolean
+        default: true
+        indexed: true
+      - name: valid_from
+        type: datetime
+        nullable: true
+        description: "Policy effective start"
+      - name: valid_until
+        type: datetime
+        nullable: true
+        description: "Policy expiration"
+    constraints:
+      - type: unique
+        fields: ["tenant_id", "slug"]
+        name: "rbac_policy_tenant_slug_unique"
+    indexes:
+      - fields: ["tenant_id", "is_active", "priority"]
+        name: "rbac_policy_active_priority_idx"
+
+  policy_condition_schema:
+    description: "Schema for ABAC conditions"
+    properties:
+      attribute:
+        type: string
+        description: "Attribute path (e.g., 'subject.department')"
+        examples:
+          - "subject.department"
+          - "resource.classification"
+          - "environment.time"
+          - "action.name"
+      operator:
+        type: enum
+        values:
+          - "eq"        # Equals
+          - "ne"        # Not equals
+          - "in"        # In list
+          - "not_in"    # Not in list
+          - "contains"  # Contains substring
+          - "gt"        # Greater than
+          - "gte"       # Greater than or equal
+          - "lt"        # Less than
+          - "lte"       # Less than or equal
+          - "matches"   # Regex match
+          - "exists"    # Attribute exists
+      value:
+        type: any
+        description: "Value to compare against"
+      logic:
+        type: enum
+        values: ["AND", "OR"]
+        default: "AND"
+        description: "How to combine with next condition"
+
+  policy_target_schema:
+    description: "Schema for policy target matching"
+    properties:
+      subjects:
+        type: array
+        items:
+          type: object
+          properties:
+            type:
+              type: enum
+              values: ["user", "role", "group", "any"]
+            id:
+              type: string
+              nullable: true
+            attributes:
+              type: object
+      resources:
+        type: array
+        items:
+          type: object
+          properties:
+            type:
+              type: string
+              description: "Resource type (e.g., 'document')"
+            id:
+              type: string
+              nullable: true
+            attributes:
+              type: object
+      actions:
+        type: array
+        items:
+          type: string
+          description: "Action name (e.g., 'read', 'delete')"
+
+# =============================================================================
+# FIELD-LEVEL PERMISSIONS
+# =============================================================================
+
+field_level_permissions:
+  field_policy:
+    table: "rbac_field_policy"
+    description: "Field-level access restrictions"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+      - name: resource_type
+        type: string
+        max_length: 50
+        required: true
+        description: "Model/resource type"
+      - name: field_name
+        type: string
+        max_length: 100
+        required: true
+        description: "Field name to restrict"
+      - name: classification
+        type: enum
+        values: ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED", "PII", "PHI"]
+        default: "INTERNAL"
+        description: "Data classification"
+      - name: read_roles
+        type: jsonb
+        default: "[]"
+        description: "Roles that can read this field"
+      - name: write_roles
+        type: jsonb
+        default: "[]"
+        description: "Roles that can write this field"
+      - name: mask_pattern
+        type: string
+        nullable: true
+        description: "Mask pattern for unauthorized (e.g., '***-**-1234')"
+      - name: redact_in_logs
+        type: boolean
+        default: false
+        description: "Redact from audit logs"
+      - name: requires_consent
+        type: boolean
+        default: false
+        description: "Requires explicit consent to access"
+    constraints:
+      - type: unique
+        fields: ["tenant_id", "resource_type", "field_name"]
+        name: "rbac_field_policy_unique"
+    indexes:
+      - fields: ["resource_type", "classification"]
+        name: "rbac_field_policy_type_class_idx"
+
+# =============================================================================
+# POLICY INHERITANCE
+# =============================================================================
+
+policy_inheritance:
+  domain_policy_binding:
+    table: "rbac_domain_policy"
+    description: "Binds policies to org domains with inheritance mode"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+      - name: domain_id
+        type: UUID
+        required: true
+        fk_to: "org_domain.id"
+        indexed: true
+      - name: policy_id
+        type: UUID
+        required: true
+        fk_to: "rbac_policy.id"
+      - name: inheritance_mode
+        type: enum
+        values: ["INHERIT", "EXTEND", "OVERRIDE"]
+        default: "INHERIT"
+        description: |
+          INHERIT: Policy applies to domain and all children
+          EXTEND: Domain adds to parent policies
+          OVERRIDE: Domain policies replace parent policies
+      - name: priority
+        type: integer
+        default: 0
+        description: "Priority within domain"
+    constraints:
+      - type: unique
+        fields: ["domain_id", "policy_id"]
+        name: "rbac_domain_policy_unique"
+
+  inheritance_rules:
+    - rule: "INHERIT policies cascade to all descendant domains"
+    - rule: "EXTEND policies add to inherited set, evaluated after"
+    - rule: "OVERRIDE policies replace all inherited policies at that domain"
+    - rule: "Child OVERRIDE does not affect sibling domains"
+    - rule: "DENY always wins regardless of inheritance mode"
+
+# =============================================================================
+# DELEGATION MODEL
+# =============================================================================
+
+delegation:
+  delegation_grant:
+    table: "rbac_delegation"
+    description: "Temporary permission delegation"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+      - name: delegator_id
+        type: UUID
+        required: true
+        description: "User granting delegation"
+      - name: delegate_id
+        type: UUID
+        required: true
+        indexed: true
+        description: "User receiving delegation"
+      - name: permission_id
+        type: UUID
+        nullable: true
+        fk_to: "rbac_permission.id"
+        description: "Specific permission (null=all)"
+      - name: role_id
+        type: UUID
+        nullable: true
+        fk_to: "rbac_role.id"
+        description: "Specific role (null=current)"
+      - name: resource_type
+        type: string
+        nullable: true
+        description: "Limit to resource type"
+      - name: resource_id
+        type: UUID
+        nullable: true
+        description: "Limit to specific resource"
+      - name: reason
+        type: text
+        required: true
+        description: "Business justification"
+      - name: starts_at
+        type: datetime
+        required: true
+      - name: expires_at
+        type: datetime
+        required: true
+        indexed: true
+      - name: is_active
+        type: boolean
+        default: true
+        indexed: true
+      - name: revoked_at
+        type: datetime
+        nullable: true
+      - name: revoked_by_id
+        type: UUID
+        nullable: true
+    constraints:
+      - type: check
+        condition: "expires_at > starts_at"
+        name: "rbac_delegation_valid_period"
+    indexes:
+      - fields: ["delegate_id", "is_active", "expires_at"]
+        name: "rbac_delegation_delegate_active_idx"
+
+# =============================================================================
+# PERMISSION EVALUATION
+# =============================================================================
+
+permission_evaluation:
+  algorithm: |
+    1. Gather subject attributes (user, roles, groups, domain membership)
+    2. Gather resource attributes (type, classification, owner)
+    3. Gather environment attributes (time, IP, device)
+    4. Check explicit DENY policies (highest priority)
+    5. Check RBAC permissions via role assignments
+    6. Check ABAC policies matching target
+    7. Check delegations
+    8. Apply field-level restrictions
+    9. Return decision with audit trail
+
+  decision_schema:
+    result:
+      type: enum
+      values: ["ALLOW", "DENY", "REQUIRE_APPROVAL", "INDETERMINATE"]
+    reason:
+      type: string
+      description: "Human-readable reason"
+    matched_policies:
+      type: array
+      items:
+        type: object
+        properties:
+          policy_id: UUID
+          policy_name: string
+          effect: enum
+    field_restrictions:
+      type: array
+      items:
+        type: object
+        properties:
+          field: string
+          access: enum [allow, deny, mask]
+          mask_value: string
+    audit_id:
+      type: UUID
+      description: "Reference to access decision log"
+
+# =============================================================================
+# SEPARATION OF DUTIES (SoD)
+# =============================================================================
+
+separation_of_duties:
+  sod_rule:
+    table: "rbac_sod_rule"
+    description: "Separation of Duties constraints"
+    fields:
+      - name: id
+        type: UUID
+        required: true
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+      - name: name
+        type: string
+        max_length: 100
+        required: true
+      - name: description
+        type: text
+      - name: rule_type
+        type: enum
+        values: ["STATIC", "DYNAMIC"]
+        default: "STATIC"
+        description: |
+          STATIC: Roles cannot be assigned together
+          DYNAMIC: Roles cannot be used in same transaction
+      - name: conflicting_roles
+        type: jsonb
+        required: true
+        description: "Array of role IDs that conflict"
+      - name: is_active
+        type: boolean
+        default: true
+    constraints:
+      - type: unique
+        fields: ["tenant_id", "name"]
+        name: "rbac_sod_rule_name_unique"
+
+# =============================================================================
+# EVENT TAXONOMY
+# =============================================================================
+
+events:
+  - event: "rbac.role.created"
+    description: "Role created"
+    payload:
+      - role_id
+      - name
+      - tenant_id
+      - domain_id
+
+  - event: "rbac.role.updated"
+    description: "Role modified"
+    payload:
+      - role_id
+      - changes
+
+  - event: "rbac.role.deleted"
+    description: "Role deleted"
+    payload:
+      - role_id
+      - name
+
+  - event: "rbac.permission.granted"
+    description: "Permission added to role"
+    payload:
+      - role_id
+      - permission_id
+      - granted_by_id
+
+  - event: "rbac.permission.revoked"
+    description: "Permission removed from role"
+    payload:
+      - role_id
+      - permission_id
+      - revoked_by_id
+
+  - event: "rbac.user_role.assigned"
+    description: "User assigned to role"
+    payload:
+      - user_id
+      - role_id
+      - domain_id
+      - expires_at
+
+  - event: "rbac.user_role.revoked"
+    description: "User removed from role"
+    payload:
+      - user_id
+      - role_id
+      - reason
+
+  - event: "rbac.policy.evaluated"
+    description: "ABAC policy evaluated"
+    payload:
+      - policy_id
+      - subject_id
+      - resource_type
+      - resource_id
+      - action
+      - decision
+      - duration_ms
+
+  - event: "rbac.access.denied"
+    description: "Access denied"
+    payload:
+      - user_id
+      - resource_type
+      - resource_id
+      - action
+      - reason
+      - policies_evaluated
+
+  - event: "rbac.delegation.created"
+    description: "Delegation grant created"
+    payload:
+      - delegation_id
+      - delegator_id
+      - delegate_id
+      - expires_at
+
+  - event: "rbac.delegation.revoked"
+    description: "Delegation grant revoked"
+    payload:
+      - delegation_id
+      - revoked_by_id
+
+  - event: "rbac.sod.violation"
+    description: "Separation of duties violation detected"
+    payload:
+      - user_id
+      - sod_rule_id
+      - conflicting_roles
+      - action_blocked
+
+# =============================================================================
+# GOVERNANCE RULES
+# =============================================================================
+
+governance_rules:
+  - id: "rbac-001"
+    name: "Enforce SoD on role assignment"
+    trigger: "rbac.user_role.assigned"
+    condition: "role conflicts with existing user roles per SoD rules"
+    judgment: BLOCK
+    message: "Role assignment violates separation of duties"
+
+  - id: "rbac-002"
+    name: "Require approval for privileged roles"
+    trigger: "rbac.user_role.assigned"
+    condition: "role.requires_approval = true"
+    judgment: REQUIRE_APPROVAL
+    approvers: ["domain_admin", "security_admin"]
+
+  - id: "rbac-003"
+    name: "Audit sensitive field access"
+    trigger: "field access to classification >= CONFIDENTIAL"
+    condition: "always"
+    judgment: AUDIT
+    log_level: "enhanced"
+
+  - id: "rbac-004"
+    name: "Block expired delegations"
+    trigger: "permission check with delegation"
+    condition: "delegation.expires_at < now"
+    judgment: BLOCK
+
+  - id: "rbac-005"
+    name: "Enforce MFA for sensitive permissions"
+    trigger: "permission check where permission.requires_mfa = true"
+    condition: "session.mfa_verified = false"
+    judgment: BLOCK
+    message: "MFA required for this action"
+
+# =============================================================================
+# API ENDPOINTS
+# =============================================================================
+
+api_endpoints:
+  roles:
+    - method: GET
+      path: "/api/v1/rbac/roles"
+      description: "List roles"
+      permissions: ["rbac.role.read"]
+
+    - method: POST
+      path: "/api/v1/rbac/roles"
+      description: "Create role"
+      permissions: ["rbac.role.create"]
+
+    - method: GET
+      path: "/api/v1/rbac/roles/{id}"
+      description: "Get role details"
+      permissions: ["rbac.role.read"]
+
+    - method: PATCH
+      path: "/api/v1/rbac/roles/{id}"
+      description: "Update role"
+      permissions: ["rbac.role.update"]
+
+    - method: DELETE
+      path: "/api/v1/rbac/roles/{id}"
+      description: "Delete role"
+      permissions: ["rbac.role.delete"]
+
+    - method: POST
+      path: "/api/v1/rbac/roles/{id}/permissions"
+      description: "Add permission to role"
+      permissions: ["rbac.role.update"]
+
+    - method: DELETE
+      path: "/api/v1/rbac/roles/{id}/permissions/{perm_id}"
+      description: "Remove permission from role"
+      permissions: ["rbac.role.update"]
+
+  assignments:
+    - method: GET
+      path: "/api/v1/rbac/users/{id}/roles"
+      description: "List user's roles"
+      permissions: ["rbac.assignment.read"]
+
+    - method: POST
+      path: "/api/v1/rbac/users/{id}/roles"
+      description: "Assign role to user"
+      permissions: ["rbac.assignment.create"]
+
+    - method: DELETE
+      path: "/api/v1/rbac/users/{id}/roles/{role_id}"
+      description: "Revoke role from user"
+      permissions: ["rbac.assignment.delete"]
+
+  policies:
+    - method: GET
+      path: "/api/v1/rbac/policies"
+      description: "List ABAC policies"
+      permissions: ["rbac.policy.read"]
+
+    - method: POST
+      path: "/api/v1/rbac/policies"
+      description: "Create ABAC policy"
+      permissions: ["rbac.policy.create"]
+
+    - method: GET
+      path: "/api/v1/rbac/policies/{id}"
+      description: "Get policy details"
+      permissions: ["rbac.policy.read"]
+
+    - method: PATCH
+      path: "/api/v1/rbac/policies/{id}"
+      description: "Update policy"
+      permissions: ["rbac.policy.update"]
+
+    - method: DELETE
+      path: "/api/v1/rbac/policies/{id}"
+      description: "Delete policy"
+      permissions: ["rbac.policy.delete"]
+
+  evaluation:
+    - method: POST
+      path: "/api/v1/rbac/check"
+      description: "Check permission (returns decision)"
+      permissions: ["rbac.check"]
+      body:
+        subject_id: UUID
+        resource_type: string
+        resource_id: UUID
+        action: string
+
+    - method: GET
+      path: "/api/v1/rbac/users/{id}/effective-permissions"
+      description: "Get computed effective permissions"
+      permissions: ["rbac.assignment.read"]
+
+  delegations:
+    - method: POST
+      path: "/api/v1/rbac/delegations"
+      description: "Create delegation"
+      permissions: ["rbac.delegation.create"]
+
+    - method: DELETE
+      path: "/api/v1/rbac/delegations/{id}"
+      description: "Revoke delegation"
+      permissions: ["rbac.delegation.delete"]
+
+# =============================================================================
+# COMPLIANCE MAPPING
+# =============================================================================
+
+compliance_mapping:
+  iso_27001:
+    - control: "A.9.1.1"
+      requirement: "Access control policy"
+      section: "§4"
+      evidence: "RBAC/ABAC policy definitions"
+
+    - control: "A.9.2.3"
+      requirement: "Management of privileged access"
+      section: "§5 SoD"
+      evidence: "SoD rules, approval workflows"
+
+    - control: "A.9.4.1"
+      requirement: "Information access restriction"
+      section: "§5 Field-level"
+      evidence: "Field policies, classification"
+
+  soc2:
+    - criteria: "CC6.1"
+      requirement: "Logical access security"
+      section: "§3-4"
+      evidence: "RBAC model, role assignments"
+
+    - criteria: "CC6.2"
+      requirement: "Prior to issuing credentials"
+      section: "§4 Governance"
+      evidence: "Approval workflows"
+
+    - criteria: "CC6.3"
+      requirement: "Removal of access"
+      section: "§4 Revocation"
+      evidence: "Revocation audit trail"
+
+  hipaa:
+    - section: "164.312(d)"
+      requirement: "Person authentication"
+      rbac_section: "§3-4"
+      evidence: "Role-based access, MFA"
+
+    - section: "164.312(a)(1)"
+      requirement: "Access control"
+      rbac_section: "§5 Field-level"
+      evidence: "PHI field restrictions"
+
+# =============================================================================
+# ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  implementation:
+    - criterion: "RBAC Model Complete"
+      metric: "All tables from §3 exist"
+      validation: "Schema inspection"
+
+    - criterion: "ABAC Engine Functional"
+      metric: "Policy evaluation returns decision"
+      validation: "Integration test"
+
+    - criterion: "Field-Level Working"
+      metric: "Sensitive fields masked for unauthorized"
+      validation: "API test"
+
+    - criterion: "Inheritance Correct"
+      metric: "Domain policies inherit properly"
+      validation: "Hierarchy test"
+
+    - criterion: "SoD Enforced"
+      metric: "Conflicting roles blocked"
+      validation: "Assignment test"
+
+    - criterion: "Audit Trail Complete"
+      metric: "All decisions logged"
+      validation: "AUD-001 compliance"
+
+  quality_gates:
+    - gate: "Permission Check Latency"
+      requirement: "<50ms p99"
+      evidence: "Metrics"
+
+    - gate: "Policy Evaluation Coverage"
+      requirement: "100% code paths tested"
+      evidence: "pytest coverage"
+
+    - gate: "No Permission Bypass"
+      requirement: "Zero unprotected endpoints"
+      evidence: "Security scan"

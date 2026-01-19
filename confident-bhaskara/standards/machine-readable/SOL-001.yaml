@@ -1,0 +1,729 @@
+# SOL-001: Synara OS Interlink Layer Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: SOL-001
+  title: "Synara OS Interlink Layer Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: "Eric Wolters, Claude (Systems Architect)"
+    role: "Systems Architect"
+  category: core
+  module_path: syn/os/interlink/
+  machine_readable_source: standards/SOL-001.md
+  generated_at: "2025-12-12T00:00:00Z"
+
+# =============================================================================
+# PURPOSE AND SCOPE
+# =============================================================================
+
+purpose: |
+  SOL-001 defines the Synara OS Interlink Layer - the consolidation fabric
+  that transforms eight independent subsystems into a unified cognitive
+  operating system.
+
+  This layer provides:
+  - Event Grammar Consolidation: Single event language
+  - Unified Context Envelope: Shared semantic metadata
+  - Classification Middleware: Kernel-level data protection
+  - Invariant Engine: Runtime doctrine enforcement
+  - Operation ID (OpID): Quantum of execution traceability
+
+scope:
+  in_scope:
+    - "Event grammar unification across all subsystems"
+    - "Context envelope specification and propagation"
+    - "Classification-aware middleware for all data flows"
+    - "Cross-subsystem invariant enforcement"
+    - "Operation ID generation and correlation"
+    - "Integration with CTG-001 lineage tracking"
+  out_of_scope:
+    - "Individual subsystem implementation details"
+    - "UI/UX consolidation"
+    - "External API versioning"
+    - "Database schema changes"
+
+# =============================================================================
+# COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: EVT-001
+      min_version: "1.0"
+      description: "Event taxonomy and emission"
+    - standard: CTG-001
+      min_version: "1.0"
+      description: "Causal trace graph"
+    - standard: DCS-001
+      min_version: "1.0"
+      description: "Data classification"
+    - standard: POL-001
+      min_version: "1.0"
+      description: "Cognitive policy framework"
+    - standard: POL-002
+      min_version: "1.0"
+      description: "Global redaction policy"
+    - standard: SEC-001
+      min_version: "2.0"
+      description: "Security architecture"
+    - standard: GOV-001
+      min_version: "1.0"
+      description: "Governance framework"
+    - standard: AUD-001
+      min_version: "1.1"
+      description: "Audit logging"
+    - standard: WFL-001
+      min_version: "1.0"
+      description: "Workflow orchestration"
+    - standard: REF-001
+      min_version: "1.0"
+      description: "Reflex primitives"
+
+integrated_subsystems:
+  - subsystem: "Enterprise SSO"
+    standard: SSO-001
+    integration_points: ["auth_context", "actor_identity"]
+  - subsystem: "Advanced RBAC"
+    standard: RBAC-001
+    integration_points: ["policy_evaluation", "permissions"]
+  - subsystem: "Compliance Dashboard"
+    standard: CMP-002
+    integration_points: ["findings", "posture_events"]
+  - subsystem: "Rate Limiting"
+    standard: RLT-001
+    integration_points: ["throttle_decisions", "limit_events"]
+  - subsystem: "Marketplace"
+    standard: MKT-002
+    integration_points: ["app_events", "certification"]
+  - subsystem: "Anomaly Detection"
+    standard: ADT-001
+    integration_points: ["findings", "risk_scores"]
+  - subsystem: "Data Classification"
+    standard: DCS-001
+    integration_points: ["classification", "redaction"]
+  - subsystem: "HA/DR"
+    standard: HA-001
+    integration_points: ["state_replication_events"]
+
+# =============================================================================
+# EVENT GRAMMAR
+# =============================================================================
+
+event_grammar:
+  syntax: "{category}.{domain}.{resource}.{action}"
+
+  categories:
+    - name: security
+      description: "Authentication, authorization, threats"
+      subsystems: [SSO-001, RBAC-001, SEC-001]
+    - name: compliance
+      description: "Regulatory posture, findings, evidence"
+      subsystems: [CMP-002, AUD-001]
+    - name: classification
+      description: "Data sensitivity, redaction"
+      subsystems: [DCS-001, POL-002]
+    - name: workflow
+      description: "Process orchestration, tasks"
+      subsystems: [WFL-001]
+    - name: reflex
+      description: "Cognitive primitives, learning"
+      subsystems: [REF-001]
+    - name: governance
+      description: "Policy decisions, approvals"
+      subsystems: [GOV-001, POL-001]
+    - name: marketplace
+      description: "Apps, certifications, listings"
+      subsystems: [MKT-002]
+    - name: anomaly
+      description: "Detection, risk, alerts"
+      subsystems: [ADT-001]
+    - name: rate
+      description: "Throttling, limits, quotas"
+      subsystems: [RLT-001]
+    - name: infrastructure
+      description: "HA/DR, replication, health"
+      subsystems: [HA-001]
+    - name: lineage
+      description: "CTG nodes, traces, correlation"
+      subsystems: [CTG-001]
+    - name: os
+      description: "Interlink layer events"
+      subsystems: [SOL-001]
+
+  actions:
+    - name: created
+      description: "Entity created"
+      lifecycle_phase: start
+    - name: updated
+      description: "Entity modified"
+      lifecycle_phase: ongoing
+    - name: deleted
+      description: "Entity removed"
+      lifecycle_phase: end
+    - name: started
+      description: "Process/operation began"
+      lifecycle_phase: start
+    - name: completed
+      description: "Process/operation finished"
+      lifecycle_phase: end
+    - name: failed
+      description: "Process/operation failed"
+      lifecycle_phase: end
+    - name: triggered
+      description: "Rule/reflex activated"
+      lifecycle_phase: event
+    - name: blocked
+      description: "Action prevented"
+      lifecycle_phase: decision
+    - name: allowed
+      description: "Action permitted"
+      lifecycle_phase: decision
+    - name: escalated
+      description: "Severity increased"
+      lifecycle_phase: decision
+    - name: detected
+      description: "Anomaly/pattern found"
+      lifecycle_phase: discovery
+    - name: verified
+      description: "Human confirmation"
+      lifecycle_phase: verification
+    - name: expired
+      description: "Time-based termination"
+      lifecycle_phase: end
+
+# =============================================================================
+# UNIFIED CONTEXT ENVELOPE
+# =============================================================================
+
+unified_context_envelope:
+  description: "The semantic passport for all Synara operations"
+
+  fields:
+    # Identity
+    - name: tenant_id
+      type: UUID
+      required: true
+      description: "Tenant isolation boundary"
+      standard_ref: "SEC-001 §5.2"
+
+    - name: actor_id
+      type: UUID
+      required: false
+      description: "User or service account performing operation"
+
+    - name: actor_type
+      type: enum
+      values: [user, service, system, reflex]
+      required: true
+      description: "Type of actor"
+
+    # Authentication
+    - name: auth_method
+      type: enum
+      values: [jwt, sso, api_key, service]
+      required: false
+      description: "How actor was authenticated"
+
+    - name: auth_provider
+      type: string
+      required: false
+      description: "IdP or auth source"
+      standard_ref: "SSO-001"
+
+    - name: session_id
+      type: UUID
+      required: false
+      description: "Active session ID"
+
+    # Authorization
+    - name: roles
+      type: list[string]
+      required: true
+      default: []
+      description: "Actor's roles"
+      standard_ref: "RBAC-001"
+
+    - name: permissions
+      type: list[string]
+      required: true
+      default: []
+      description: "Effective permissions"
+
+    - name: policy_context
+      type: dict
+      required: false
+      description: "ABAC policy attributes"
+
+    # Classification
+    - name: max_classification_level
+      type: string
+      required: true
+      default: "PUBLIC"
+      description: "Highest classification actor can access"
+      standard_ref: "DCS-001"
+
+    - name: classification_context
+      type: dict
+      required: false
+      description: "Field-level classification overrides"
+
+    # Risk & Compliance
+    - name: risk_score
+      type: float
+      required: true
+      default: 0.0
+      min: 0.0
+      max: 1.0
+      description: "Current risk score"
+      standard_ref: "ADT-001"
+
+    - name: compliance_flags
+      type: list[string]
+      required: true
+      default: []
+      description: "Active compliance requirements"
+      standard_ref: "CMP-002"
+
+    - name: governance_flags
+      type: list[string]
+      required: true
+      default: []
+      description: "Governance states"
+      standard_ref: "GOV-001"
+
+    # Lineage
+    - name: opid
+      type: string
+      required: true
+      description: "Operation ID"
+      standard_ref: "SOL-001 §8"
+
+    - name: parent_opid
+      type: string
+      required: false
+      description: "Parent operation for causal chain"
+
+    - name: correlation_id
+      type: UUID
+      required: true
+      description: "Request correlation"
+      standard_ref: "CTG-001"
+
+    - name: ctg_trace_id
+      type: UUID
+      required: false
+      description: "CTG trace identifier"
+
+    # Rate Limiting
+    - name: rate_limit_tier
+      type: enum
+      values: [standard, elevated, unlimited]
+      required: true
+      default: standard
+      description: "Rate limit tier"
+      standard_ref: "RLT-001"
+
+    - name: rate_limit_remaining
+      type: integer
+      required: false
+      description: "Remaining requests in window"
+
+    # Metadata
+    - name: timestamp
+      type: datetime
+      required: true
+      description: "When context was created"
+
+    - name: source_ip
+      type: string
+      required: false
+      description: "Originating IP address"
+
+    - name: user_agent
+      type: string
+      required: false
+      description: "Client user agent"
+
+    - name: request_path
+      type: string
+      required: false
+      description: "API request path"
+
+    - name: idempotency_key
+      type: string
+      required: false
+      description: "Idempotency key for retries"
+
+  propagation:
+    - channel: http_headers
+      format: "base64(gzip(json(UCE)))"
+      header_name: "X-Synara-Context"
+    - channel: event_payload
+      format: "embedded JSON"
+    - channel: workflow_task
+      format: "task context field"
+    - channel: ctg_node
+      format: "node metadata"
+
+# =============================================================================
+# CLASSIFICATION MIDDLEWARE
+# =============================================================================
+
+classification_middleware:
+  description: "Kernel-level safety layer for data protection"
+
+  enforcement_points:
+    - channel: api_response
+      hook: response_serializer
+      standard_ref: "SRX-001"
+    - channel: event_emission
+      hook: event_bus_pre_emit
+      standard_ref: "EVT-001"
+    - channel: ctg_node
+      hook: node_creation
+      standard_ref: "CTG-001"
+    - channel: audit_log
+      hook: log_filter
+      standard_ref: "AUD-001"
+    - channel: workflow_output
+      hook: task_output_filter
+      standard_ref: "WFL-001"
+    - channel: reflex_output
+      hook: reflex_response_filter
+      standard_ref: "REF-001"
+    - channel: marketplace_sdk
+      hook: sdk_response_wrapper
+      standard_ref: "MKT-002"
+
+  clearance_matrix:
+    - actor_clearance: PUBLIC
+      can_access: [PUBLIC]
+    - actor_clearance: INTERNAL
+      can_access: [PUBLIC, INTERNAL]
+    - actor_clearance: CONFIDENTIAL
+      can_access: [PUBLIC, INTERNAL, CONFIDENTIAL]
+    - actor_clearance: RESTRICTED
+      can_access: [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED]
+      exceptions: ["PHI/PII require explicit grant"]
+    - actor_clearance: FULL_CLEARANCE
+      can_access: [ALL]
+
+  pipeline:
+    - step: 1
+      action: "Extract UCE Context"
+    - step: 2
+      action: "Lookup Field Registry"
+      standard_ref: "DCS-001"
+    - step: 3
+      action: "Check Actor Clearance vs Field Classification"
+    - step: 4
+      action: "Apply Redaction Strategy"
+    - step: 5
+      action: "Create Audit Record"
+      standard_ref: "AUD-001"
+
+# =============================================================================
+# INVARIANT ENGINE
+# =============================================================================
+
+invariant_engine:
+  description: "Runtime doctrine enforcement"
+
+  categories:
+    - name: security
+      description: "Authentication & authorization"
+    - name: classification
+      description: "Data protection"
+    - name: rate_limiting
+      description: "Throttling"
+    - name: governance
+      description: "Policy compliance"
+    - name: workflow
+      description: "Process integrity"
+    - name: reflex
+      description: "Cognitive safety"
+    - name: marketplace
+      description: "App sandboxing"
+
+  violation_responses:
+    - response: block
+      description: "Prevent operation"
+    - response: warn
+      description: "Log warning, allow operation"
+    - response: audit
+      description: "Create audit record, allow operation"
+    - response: escalate
+      description: "Trigger governance review"
+
+  core_invariants:
+    # Security
+    - id: INV-SEC-001
+      name: "Tenant Isolation"
+      category: security
+      condition: "context.tenant_id == resource.tenant_id"
+      severity: critical
+      on_violation: block
+      standard_ref: "SEC-001 §5.2"
+
+    - id: INV-SEC-002
+      name: "Session Validity"
+      category: security
+      condition: "context.session_id is valid and not expired"
+      severity: critical
+      on_violation: block
+      standard_ref: "AUTH-001 §4"
+
+    # Classification
+    - id: INV-DCS-001
+      name: "No PII in Logs"
+      category: classification
+      condition: "output.contains_pii == false when context == 'log'"
+      severity: critical
+      on_violation: block
+      standard_ref: "DCS-001 §7"
+
+    - id: INV-DCS-002
+      name: "Clearance Enforcement"
+      category: classification
+      condition: "actor.clearance >= data.classification"
+      severity: critical
+      on_violation: block
+      standard_ref: "DCS-001 §6"
+
+    # Rate Limiting
+    - id: INV-RLT-001
+      name: "Quota Enforcement"
+      category: rate_limiting
+      condition: "rate_limit.remaining > 0 or actor.tier == 'unlimited'"
+      severity: high
+      on_violation: block
+      standard_ref: "RLT-001 §4"
+
+    # Governance
+    - id: INV-GOV-001
+      name: "Approval Required"
+      category: governance
+      condition: "action.requires_approval implies approval.granted"
+      severity: critical
+      on_violation: block
+      standard_ref: "GOV-001 §6"
+
+    # Workflow-Reflex
+    - id: INV-WFL-001
+      name: "No Reflex in Approval Tasks"
+      category: workflow
+      condition: "task.type == 'approval' implies invoker.type != 'reflex'"
+      severity: critical
+      on_violation: block
+      standard_ref: "WFL-001 §8"
+
+    - id: INV-REF-001
+      name: "Recursion Limit"
+      category: reflex
+      condition: "cascade_depth <= MAX_CASCADE_DEPTH"
+      severity: high
+      on_violation: block
+      standard_ref: "REF-001 §7"
+
+    # Marketplace
+    - id: INV-MKT-001
+      name: "Certification Required"
+      category: marketplace
+      condition: "app.published implies app.certified"
+      severity: high
+      on_violation: block
+      standard_ref: "MKT-002 §5"
+
+# =============================================================================
+# OPERATION ID (OpID)
+# =============================================================================
+
+opid:
+  description: "Quantum of execution for traceability"
+
+  generation:
+    algorithm: "SHA256"
+    inputs:
+      - event_type
+      - payload_hash
+      - classification_hash
+      - timestamp_ms
+      - tenant_id
+      - actor_id
+      - random_nonce
+    output_length: 16  # First 16 chars
+
+  use_cases:
+    - name: debugging
+      description: "Trace entire operation chain"
+    - name: audit
+      description: "Link all related events"
+    - name: recursion_detection
+      description: "Track cascade depth"
+    - name: idempotency
+      description: "Dedupe retry attempts"
+    - name: ctg_lineage
+      description: "Build causal graph"
+    - name: billing
+      description: "Attribute resource usage"
+
+# =============================================================================
+# METRICS
+# =============================================================================
+
+metrics:
+  - name: sol_uce_creation_total
+    type: counter
+    description: "UCE contexts created"
+
+  - name: sol_invariant_violations_total
+    type: counter
+    labels: [invariant_id, category, severity]
+    description: "Invariant violations by type"
+    alert_threshold: ">10/min for critical"
+
+  - name: sol_classification_redactions_total
+    type: counter
+    labels: [classification_level, channel]
+    description: "Redaction operations"
+
+  - name: sol_opid_collision_total
+    type: counter
+    description: "OpID collisions"
+    alert_threshold: "any"
+
+  - name: sol_event_grammar_violations_total
+    type: counter
+    description: "Invalid event types"
+    alert_threshold: "any"
+
+  - name: sol_cascade_depth_max
+    type: gauge
+    description: "Maximum cascade depth seen"
+    alert_threshold: ">8 warning"
+
+# =============================================================================
+# ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  - criterion: "UCE propagation coverage"
+    target: "100% of operations"
+  - criterion: "Event grammar compliance"
+    target: "100% of events"
+  - criterion: "Invariant evaluation latency"
+    target: "<5ms p95"
+  - criterion: "Classification middleware latency"
+    target: "<10ms p95"
+  - criterion: "OpID collision rate"
+    target: "0"
+  - criterion: "Cross-subsystem correlation"
+    target: "100% traceable"
+
+# =============================================================================
+# ANTI-PATTERNS
+# =============================================================================
+
+anti_patterns:
+  - id: AP-SOL-001
+    name: "Bypassing UCE"
+    description: "Creating operations without UCE context"
+    rule: prohibited
+    enforcement: "Middleware validation"
+
+  - id: AP-SOL-002
+    name: "Direct Event Emission"
+    description: "Emitting events without interlink layer"
+    rule: prohibited
+    enforcement: "Event bus wrapper"
+
+  - id: AP-SOL-003
+    name: "Ignoring Invariant Violations"
+    description: "Catching and ignoring invariant exceptions"
+    rule: prohibited
+    enforcement: "Exception propagation"
+
+  - id: AP-SOL-004
+    name: "Manual OpID Generation"
+    description: "Generating OpIDs outside interlink layer"
+    rule: prohibited
+    enforcement: "Code review"
+
+# =============================================================================
+# REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-12"
+    status: APPROVED
+    changes:
+      - "Initial release of Synara OS Interlink Layer Standard"
+      - "Event grammar consolidation for all subsystems"
+      - "Unified Context Envelope specification"
+      - "Classification middleware definition"
+      - "Invariant engine with core invariants"
+      - "Operation ID specification"
+
+# =============================================================================
+# CROSS-REFERENCES
+# =============================================================================
+
+xrefs:
+  - target: EVT-001
+    description: "Event taxonomy"
+    type: internal
+  - target: CTG-001
+    description: "Causal trace graph"
+    type: internal
+  - target: DCS-001
+    description: "Data classification"
+    type: internal
+  - target: POL-001
+    description: "Cognitive policy"
+    type: internal
+  - target: POL-002
+    description: "Global redaction"
+    type: internal
+  - target: SEC-001
+    description: "Security architecture"
+    type: internal
+  - target: GOV-001
+    description: "Governance framework"
+    type: internal
+  - target: AUD-001
+    description: "Audit logging"
+    type: internal
+  - target: WFL-001
+    description: "Workflow orchestration"
+    type: internal
+  - target: REF-001
+    description: "Reflex primitives"
+    type: internal
+  - target: SSO-001
+    description: "Enterprise SSO"
+    type: internal
+  - target: RBAC-001
+    description: "Advanced RBAC"
+    type: internal
+  - target: CMP-002
+    description: "Compliance dashboard"
+    type: internal
+  - target: RLT-001
+    description: "Rate limiting"
+    type: internal
+  - target: MKT-002
+    description: "Marketplace"
+    type: internal
+  - target: ADT-001
+    description: "Anomaly detection"
+    type: internal
+  - target: HA-001
+    description: "High availability"
+    type: internal

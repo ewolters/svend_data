@@ -1,0 +1,1745 @@
+# =============================================================================
+# BOOTSTRAP-001: Closed-Loop Reasoning Architecture Discussion
+# =============================================================================
+# Lab: BOOTSTRAP-001
+# Date: 2025-12-18
+# Participants: User (Architect), Claude Opus 4.5 (Technical Advisor)
+# Status: ACTIVE DESIGN DISCUSSION
+# Classification: CORE_ARCHITECTURE
+# =============================================================================
+
+metadata:
+  session_id: "BOOTSTRAP-001-20251218"
+  started: "2025-12-18T14:30:00Z"
+  context: |
+    Following COG-003 viability confirmation (87.5% overall, 100% on hard reasoning
+    and anti-hallucination), discussion turned to next phase: bootstrap loop for
+    closed-loop deductive and inferential reasoning.
+
+    User rejected "governance platform" framing. Actual goal: cognitive operating
+    system that reasons to learn.
+
+# =============================================================================
+# CORE INSIGHT
+# =============================================================================
+
+core_insight:
+  statement: "You reason to learn. That's what must happen here."
+
+  elaboration: |
+    The conventional framing separates:
+    - Learning: acquiring knowledge from data
+    - Reasoning: applying knowledge to derive conclusions
+
+    Synara's architecture inverts this. Reasoning IS the learning mechanism.
+
+    When the system:
+    1. Forms a hypothesis (deduction from current graph)
+    2. Takes an action (primitive execution)
+    3. Observes outcome (state change)
+    4. Propagates consequences (downstream effects)
+    5. Updates beliefs (confidence, structure)
+
+    ...it has REASONED its way to new knowledge. Not trained. Reasoned.
+
+  contrast_with_llms: |
+    LLMs: Learn statistically from tokens, then simulate reasoning
+    Synara: Reason over structure, learning emerges from reasoning traces
+
+    This is not "unfashionable" - it's a different paradigm entirely.
+    LLMs are interpolators. Synara is a theorem prover with uncertainty.
+
+# =============================================================================
+# ENERGY FUNCTION SPECIFICATION
+# =============================================================================
+
+energy_function:
+
+  formulation: |
+    E = -log p(held-out data | graph)     # predictive accuracy
+      + λ·complexity                       # Occam pressure
+      + γ·churn                            # stability penalty
+      + ρ·governance_penalties             # constraint violations
+      + τ·interpretability_cost            # human must follow reasoning
+
+  terms:
+
+    predictive_accuracy:
+      symbol: "-log p(held-out | graph)"
+      purpose: "Graph must predict unseen data"
+      implementation: |
+        Given graph G and held-out observations O:
+        - For each observation o in O
+        - Compute p(o | G) via message passing or sampling
+        - Sum negative log probabilities
+
+        Lower = better predictions = better model
+
+      synara_mapping: |
+        - "held-out data" = events not yet processed
+        - "graph" = current knowledge structure + CTG
+        - "p(o|G)" = can we derive o from G via valid inference?
+
+    complexity:
+      symbol: "λ·complexity"
+      purpose: "Prefer simpler explanations (Occam)"
+      implementation: |
+        complexity(G) = α·|nodes| + β·|edges| + δ·schema_depth
+
+        Where:
+        - |nodes| = number of concept nodes
+        - |edges| = number of relation edges
+        - schema_depth = nesting depth of schemas
+
+        λ trades off accuracy vs simplicity
+
+      synara_mapping: |
+        - Node count from knowledge graph
+        - Edge count from CTG + semantic relations
+        - Schema depth from PRM-001 primitive definitions
+
+    churn:
+      symbol: "γ·churn"
+      purpose: "Penalize excessive structure changes"
+      implementation: |
+        churn(t) = |nodes_added(t)| + |nodes_removed(t)|
+                 + |edges_modified(t)| + |schema_changes(t)|
+
+        Prevents oscillation and ensures stability.
+        High γ = conservative learning.
+        Low γ = aggressive restructuring.
+
+      synara_mapping: |
+        - Track via CTG (all changes are traced)
+        - Schema changes require governance approval
+        - Acts as "learning rate" for structure
+
+    governance_penalties:
+      symbol: "ρ·governance_penalties"
+      purpose: "Hard constraint on valid structure"
+      implementation: |
+        For each invariant I in governance policy:
+          if violated(I, G):
+            penalty += severity(I) * violation_degree(I, G)
+
+        ρ should be HIGH - governance is not a soft preference.
+        Violations should dominate the energy landscape.
+
+      synara_mapping: |
+        - CGS-1001 governance standard
+        - SBL-001 layer constraints
+        - SEC-001 security invariants
+        - All checked via governance preflight
+
+    interpretability_cost:
+      symbol: "τ·interpretability_cost"
+      purpose: "Humans must be able to follow reasoning"
+      implementation: |
+        interpretability(G) =
+          naming_clarity(G)           # Are concepts well-named?
+          + path_length_penalty(G)    # Long derivations are hard to follow
+          + abstraction_jump_cost(G)  # Sudden abstraction leaps
+
+        If a human cannot trace the reasoning, the system is unsafe.
+
+      synara_mapping: |
+        - CTG provides trace, but trace must be comprehensible
+        - Primitives must have clear semantics
+        - New ontology inductions must be explainable
+
+      note: |
+        Added by Claude based on concern about Phase 3 (ontological induction).
+        If the system learns representations humans can't interpret, we lose
+        the auditability that makes constrained reasoning safe.
+
+# =============================================================================
+# THREE-PHASE BOOTSTRAP LOOP
+# =============================================================================
+
+bootstrap_loop:
+
+  overview: |
+    Three phases that cycle continuously:
+
+    Phase 1: State Estimation (fixed graph, infer latent states)
+    Phase 2: Structure Learning (propose graph edits under governance)
+    Phase 3: Ontological Induction (propose new schemas, node types)
+
+    Each phase operates under energy minimization.
+    All changes are CTG-traced.
+    Governance gates all structure modifications.
+
+  phase_1:
+    name: "State Estimation on Fixed Graph"
+
+    description: |
+      Given current graph structure G (fixed), infer the most likely
+      states of latent variables given observations.
+
+      This is classical inference:
+      - Bayesian belief propagation
+      - Message passing
+      - Constraint satisfaction
+
+      No structure changes. Only belief updates.
+
+    inputs:
+      - "Current graph G (structure fixed)"
+      - "New observations O (events, data)"
+      - "Prior beliefs P(states)"
+
+    outputs:
+      - "Posterior beliefs P(states | O, G)"
+      - "Confidence scores per node"
+      - "Uncertainty quantification"
+
+    energy_role: |
+      Minimizes: -log p(O | G, states)
+      Subject to: governance constraints (no violations)
+
+      This is the "E-step" in an EM-like framework.
+
+    synara_implementation:
+      existing:
+        - "Confidence scoring (Bayesian EMA)"
+        - "CTG for observation tracking"
+        - "Reflex engine for inference"
+      needed:
+        - "Message passing primitives"
+        - "Belief state representation"
+        - "Uncertainty propagation"
+
+    safety_level: "LOW RISK"
+    rationale: "No structure changes, just inference on fixed graph"
+
+  phase_2:
+    name: "Structure Learning Under Governance"
+
+    description: |
+      Given current beliefs and prediction errors, propose modifications
+      to graph structure that would reduce energy.
+
+      This is where the graph EVOLVES:
+      - Add edge (new relation discovered)
+      - Remove edge (relation was spurious)
+      - Merge nodes (concepts were duplicates)
+      - Split node (concept was conflated)
+
+      ALL changes require governance approval.
+
+    inputs:
+      - "Current graph G"
+      - "Posterior beliefs from Phase 1"
+      - "Prediction errors (where did we fail?)"
+      - "Energy gradient (what changes would help?)"
+
+    outputs:
+      - "Proposed edits E = {e1, e2, ...}"
+      - "Expected energy reduction per edit"
+      - "Governance approval status per edit"
+      - "Final updated graph G'"
+
+    energy_role: |
+      For each proposed edit e:
+        ΔE(e) = E(G') - E(G) where G' = apply(e, G)
+
+      Accept edit if:
+        1. ΔE(e) < 0 (reduces energy)
+        2. governance.approve(e) = true
+        3. churn_budget not exceeded
+
+      This is the "M-step" - updating structure to fit beliefs.
+
+    governance_integration:
+      check_points:
+        - "Before proposing edit: Is this edit type allowed?"
+        - "After computing ΔE: Does new graph satisfy invariants?"
+        - "Before committing: Human review for major changes?"
+
+      veto_conditions:
+        - "Invariant violation"
+        - "Excessive churn"
+        - "Interpretability degradation"
+        - "Security boundary breach"
+
+    synara_implementation:
+      existing:
+        - "CTG for tracing changes"
+        - "Governance preflight layer"
+        - "Schema validation"
+      needed:
+        - "Edit proposal primitives"
+        - "Energy computation primitive"
+        - "Gradient estimation (discrete)"
+
+    safety_level: "MEDIUM RISK"
+    rationale: "Structure changes under governance, but schema is fixed"
+
+  phase_3:
+    name: "Ontological Induction"
+
+    description: |
+      The most powerful and most dangerous phase.
+
+      Here the system can propose:
+      - New node TYPES (not just nodes)
+      - New relation TYPES (not just edges)
+      - New schema definitions
+      - New invariants
+
+      This is where Synara can extend its own representation.
+
+    trigger_conditions:
+      - "Persistent prediction errors that structure learning can't fix"
+      - "Repeated patterns suggesting missing abstraction"
+      - "Explicit human request for new capability"
+
+    inputs:
+      - "Current ontology (schemas, types, invariants)"
+      - "Pattern analysis from Phase 1/2 failures"
+      - "Candidate abstractions"
+
+    outputs:
+      - "Proposed schema extensions"
+      - "Proposed new invariants"
+      - "Governance approval (STRICT)"
+      - "Human review (MANDATORY for schema changes)"
+
+    energy_role: |
+      Ontological changes must justify their complexity cost:
+
+      ΔE = (accuracy_gain) - λ·(complexity_increase) - τ·(interpretability_cost)
+
+      New abstractions must EARN their place by significantly
+      improving prediction while remaining interpretable.
+
+    governance_integration:
+      strict_requirements:
+        - "All schema changes require human approval"
+        - "New invariants must be provably consistent with existing"
+        - "Interpretability audit before activation"
+        - "Rollback mechanism must exist"
+
+      bounded_exploration:
+        - "Limited number of schema proposals per cycle"
+        - "Complexity budget (can't add unbounded structure)"
+        - "Mandatory naming and documentation"
+
+    synara_implementation:
+      existing:
+        - "Schema system (PRM-001)"
+        - "Governance layer"
+        - "CTG audit trail"
+      needed:
+        - "Pattern detection for abstraction candidates"
+        - "Schema proposal primitive"
+        - "Consistency checker for new invariants"
+        - "Human review interface"
+
+    safety_level: "HIGH RISK"
+    rationale: |
+      This is where systems can:
+      - Drift semantically (redefine concepts)
+      - Create uninterpretable representations
+      - Violate implicit assumptions
+
+      MUST be heavily governed and human-supervised.
+
+# =============================================================================
+# CLOSED-LOOP DEDUCTION AND INFERENCE
+# =============================================================================
+
+closed_loop_reasoning:
+
+  deduction_loop:
+    description: |
+      System creates a hypothesis from current knowledge graph.
+
+      Given: Observations O, Graph G
+      Derive: Hypothesis H such that G ⊢ H (H is derivable from G)
+
+      This is classical deduction - what can we conclude?
+
+    implementation:
+      - "Traverse graph from observations"
+      - "Apply inference rules (primitives)"
+      - "Generate candidate hypotheses"
+      - "Score by derivation validity and confidence"
+
+    example: |
+      Observation: "Claim denied"
+      Graph contains: claim -> procedure -> diagnosis -> patient
+      Hypothesis: "Denial may indicate procedure/diagnosis mismatch"
+
+  inference_loop:
+    description: |
+      System observes actual state change after decision and updates beliefs.
+
+      Given: Hypothesis H, Action A, Outcome O
+      Update: Beliefs about H, confidence in A, structure of G
+
+      This is "learning from consequences" - reasoning backward from results.
+
+    vine_rot_metaphor: |
+      User's insight: "Something like a claim denial would 'rot the vine'
+      up to the source node."
+
+      Implementation:
+      - Observe failure at leaf node (claim denied)
+      - Propagate negative evidence upstream
+      - Each node's confidence decreases proportionally
+      - Eventually identifies root cause (source node)
+
+      This is BELIEF REVISION via consequence propagation.
+
+    implementation:
+      - "Trace CTG path from outcome back to decision"
+      - "For each node on path: update confidence"
+      - "Confidence update: Bayesian with outcome as evidence"
+      - "If confidence drops below threshold: flag for review"
+      - "If pattern repeats: trigger structure learning (Phase 2)"
+
+    example: |
+      Outcome: Claim denied (leaf)
+      Trace: claim <- procedure <- diagnosis <- patient
+      Update:
+        - claim confidence -= δ (direct failure)
+        - procedure confidence -= δ·decay (one step back)
+        - diagnosis confidence -= δ·decay² (two steps back)
+        - patient confidence -= δ·decay³ (three steps back)
+
+      If diagnosis.confidence < threshold:
+        Flag: "Diagnosis may be root cause of denial pattern"
+
+  learning_from_reasoning:
+    insight: |
+      "They're not even two sides to the same coin, they're the same coin
+      same face in a different colored light."
+
+      Learning IS reasoning over time.
+      Reasoning IS learning applied to the moment.
+
+      The system doesn't have a "learning mode" and a "reasoning mode."
+      Every reasoning step potentially updates the graph.
+      Every update is a form of learning.
+
+    implementation_principle: |
+      Every reasoning trace (CTG entry) is potential training data.
+      Every outcome observation is evidence for/against current structure.
+      The boundary between "learning" and "reasoning" dissolves.
+
+# =============================================================================
+# TARGET USE CASES
+# =============================================================================
+
+target_applications:
+
+  rejected_framing:
+    - "Enterprise governance platform"
+    - "Compliance automation tool"
+    - "Event processing system"
+
+  actual_goals:
+
+    engineering_tool:
+      description: "Reason about complex systems, find invariant violations"
+      example: "Given a chip design, find timing constraint violations"
+      synara_fit: "COG-004 constraint graph reasoning"
+
+    complex_debugger:
+      description: "Trace failures through causal chains to root cause"
+      example: "Given a test failure, identify which commit introduced the bug"
+      synara_fit: "CTG trace + vine rot propagation"
+
+    lab_tool:
+      description: "Hypothesis generation and experimental design"
+      example: "Given observations, propose experiments to discriminate hypotheses"
+      synara_fit: "Deduction loop + structure learning"
+
+    enterprise_business_programming:
+      description: "Model complex business logic with auditable reasoning"
+      example: "Healthcare claim adjudication with full decision trace"
+      synara_fit: "Governance + CTG + multi-tenant isolation"
+
+    unfashionable_ai:
+      description: "Symbolic reasoning, theorem proving, formal methods"
+      example: "Prove program correctness, verify security properties"
+      synara_fit: "Hard reasoning (100% on COG-003) + deduction"
+
+# =============================================================================
+# CONTRAST WITH LLMS
+# =============================================================================
+
+contrast_with_llms:
+
+  what_llms_do:
+    - "Compress training data into weights"
+    - "Predict next token given context"
+    - "Simulate reasoning through language patterns"
+    - "Interpolate between training examples"
+
+  what_synara_does:
+    - "Maintain explicit knowledge graph"
+    - "Derive conclusions through valid inference"
+    - "Learn by updating structure based on outcomes"
+    - "Prove or disprove hypotheses"
+
+  key_differences:
+
+    interpretability:
+      llm: "Black box - weights are uninterpretable"
+      synara: "Glass box - every step is in CTG"
+
+    learning:
+      llm: "Requires retraining or fine-tuning"
+      synara: "Continuous update via reasoning"
+
+    verification:
+      llm: "Cannot verify correctness of output"
+      synara: "Every derivation is checkable"
+
+    safety:
+      llm: "Guardrails are post-hoc filters"
+      synara: "Governance is architectural (preflight)"
+
+    knowledge:
+      llm: "Frozen at training cutoff"
+      synara: "Evolves through observation and inference"
+
+# =============================================================================
+# NEXT STEPS
+# =============================================================================
+
+next_steps:
+
+  immediate:
+    - id: "BOOTSTRAP-001-A"
+      task: "Spec the core primitives for Phase 1 (state estimation)"
+      priority: HIGH
+
+    - id: "BOOTSTRAP-001-B"
+      task: "Define energy computation primitive"
+      priority: HIGH
+
+    - id: "BOOTSTRAP-001-C"
+      task: "Design vine rot propagation algorithm"
+      priority: HIGH
+
+  short_term:
+    - id: "BOOTSTRAP-001-D"
+      task: "Implement Phase 2 edit proposal mechanism"
+      priority: MEDIUM
+
+    - id: "BOOTSTRAP-001-E"
+      task: "Governance hardening for structure changes"
+      priority: MEDIUM
+
+  deferred:
+    - id: "BOOTSTRAP-001-F"
+      task: "Phase 3 ontological induction (after Phase 1-2 proven)"
+      priority: LOW
+      rationale: "High risk, needs Phase 1-2 stable first"
+
+# =============================================================================
+# RESOLVED DESIGN DECISIONS
+# =============================================================================
+
+resolved_decisions:
+
+  # ---------------------------------------------------------------------------
+  # DECISION 1: Energy Gradient Over Discrete Graph Space
+  # ---------------------------------------------------------------------------
+
+  energy_gradient:
+    decision: "Depth-weighted structure learning with bounded escape hatches"
+    status: RESOLVED
+    date: "2025-12-18"
+
+    axiom:
+      statement: |
+        Edit proposals closer to the failure leaf require less evidence;
+        proposals closer to the trunk require more evidence but yield
+        higher reward if successful.
+
+      decomposition:
+        prior: "Leaf-local explanations are more likely than deep structural ones"
+        payoff: "When a deep cause IS correct, it explains more and should be preferred"
+
+      validity: |
+        This is a SOUND INDUCTIVE BIAS, not a theorem.
+        Valid under assumptions:
+        1. Environment is approximately stationary over learning window
+        2. Graph encodes real causal pathways (not pure correlation)
+        3. Phase 3 exists as an escape hatch
+        4. Evidence accumulation is allowed to adapt
+
+        Equivalent to Bayesian prior:
+        P(deep cause) < P(local cause)
+        But: Utility(deep cause) >> Utility(local cause)
+
+    counterexamples_and_mitigations:
+
+      confounded_leaves:
+        pattern: |
+          Leaf node is NOT causal but is a PROXY that always lights up
+          when the trunk is wrong.
+        example: |
+          Leaf: claim.denied
+          True cause: upstream policy_version_mismatch
+          System keeps proposing leaf fixes because leaf is always "surprising"
+        failure_mode: "Depth-weighting delays trunk edits too long"
+        mitigation:
+          name: "Diminishing returns rule"
+          logic: |
+            if ΔE_leaf(t) < ΔE_leaf(t-1) < ε:
+                reduce required evidence for deeper edits
+
+      hidden_common_cause:
+        pattern: |
+          Neither leaf nor trunk is correct - true cause is unmodeled latent.
+        example: |
+          Leaf failures across multiple branches
+          Trunk edits don't fix it
+          Real issue: missing abstraction (Phase 3 candidate)
+        failure_mode: "Oscillation between leaf and trunk instead of Phase 3"
+        mitigation: |
+          Axiom is scoped to Phase 2 ONLY.
+          Phase 3 triggers require:
+          - repeated structural error
+          - Phase 2 plateau
+          Never suppress Phase 3 trigger.
+
+      non_tree_graphs:
+        pattern: "Depth is ambiguous in cyclic/densely connected graphs"
+        example: |
+          Multiple short paths to failure
+          A "deep" node is actually a fast feedback controller
+        failure_mode: "Depth ≠ causal distance"
+        mitigation:
+          name: "Use effective causal distance, not topological depth"
+          options:
+            - "Expected information gain"
+            - "Average decay along all paths"
+            - "Minimum-cut distance"
+          formula: "d = causal_distance(node, failure), NOT topological_depth"
+
+      adversarial_environments:
+        pattern: "Environment changes behavior to mask trunk causes"
+        failure_mode: "Leaf evidence stays high forever, trunk never accumulates"
+        mitigation:
+          name: "Structural surprise / failure diversity"
+          logic: |
+            Measure how MANY DISTINCT LEAVES fail under similar conditions.
+            Trunk proposals boosted when failures diversify.
+          metaphor: "'many small fires' → 'something wrong with the building'"
+
+    final_formulation:
+      name: "Adaptive Required Evidence"
+      formula: |
+        required_evidence(node) =
+            base_threshold
+          + α · causal_distance(node)
+          - β · failure_diversity(node)
+          - χ · diminishing_leaf_returns
+
+      parameters:
+        base_threshold: "Minimum evidence for any edit"
+        α: "Depth penalty coefficient"
+        β: "Diversity bonus coefficient"
+        χ: "Diminishing returns acceleration"
+
+      notes: |
+        Keeps spirit of axiom while preventing lock-in.
+        All parameters tunable per domain.
+        Escape hatches prevent pathological cases.
+
+  # ---------------------------------------------------------------------------
+  # DECISION 2: Churn Budget
+  # ---------------------------------------------------------------------------
+
+  churn_budget:
+    decision: "Adaptive churn with regret tracking and reversal penalties"
+    status: RESOLVED
+    date: "2025-12-18"
+
+    trigger_conditions:
+      description: "Only increase churn budget when ALL hold:"
+      conditions:
+        - "Posterior uncertainty is high"
+        - "Predictions are consistently poor"
+        - "Prior churn led to monotonic improvement"
+
+    reversal_penalty:
+      description: "Penalize repeat reversals more heavily than novel edits"
+      scope: "Pattern-level, not just edge-level"
+      rationale: |
+        If system keeps adding/removing edges of type X in region Y,
+        that's a pattern. Penalizing the pattern is more useful than
+        penalizing individual edges.
+      formula: |
+        reversal_penalty(edit) =
+            base_penalty
+          + ω · reversal_count(edit_pattern)
+          + ψ · time_since_last_reversal(edit_pattern)^(-1)
+
+    structural_regret:
+      description: "Track regret when changes are rolled back"
+      formula: |
+        regret(edit) =
+            cost_of_making(edit)
+          + cost_of_reverting(edit)
+          + opportunity_cost(time_wasted)
+      usage: |
+        Edits with high historical regret should have higher proposal thresholds.
+        Accumulated regret feeds into required_evidence calculation.
+
+  # ---------------------------------------------------------------------------
+  # DECISION 3: Phase 3 Trigger
+  # ---------------------------------------------------------------------------
+
+  phase_3_trigger:
+    decision: "Last resort, worldview adjustment with staged autonomy"
+    status: RESOLVED
+    date: "2025-12-18"
+
+    philosophy: |
+      Ontology change is not a learning step, it's a PARADIGM SHIFT.
+      Like adjusting a worldview - should be rare and deliberate.
+
+    trigger_conditions:
+      description: "ALL must hold before Phase 3 can trigger:"
+      conditions:
+        - id: "P3-COND-1"
+          name: "Phase 1 stable"
+          meaning: "State estimation has converged"
+        - id: "P3-COND-2"
+          name: "Phase 2 plateaued"
+          meaning: "Structure learning can't reduce energy further"
+        - id: "P3-COND-3"
+          name: "Repeated structural error"
+          meaning: |
+            Same TYPE of failure in same structural PATTERN.
+            Evidence that SCHEMA is wrong, not just instance.
+        - id: "P3-COND-4"
+          name: "Human in the loop"
+          meaning: "Mandatory for initial period"
+
+    repeated_structural_error:
+      description: "The key criterion"
+      example: |
+        - Claim denials keep happening
+        - All involve procedure-diagnosis pairs
+        - Structure learning can't fix it (tried adding/removing edges)
+        - Residual pattern: "can't represent relationship between
+          procedure complexity and diagnosis specificity"
+        - That's a schema gap → Phase 3 candidate
+      detection: |
+        Cluster residual errors by structural signature.
+        If cluster size exceeds threshold AND cluster persists
+        across multiple Phase 2 cycles → flag for Phase 3.
+
+    staged_autonomy:
+      description: "Progression from HiTL to governed autonomy"
+      stages:
+        - stage: "Initial"
+          control: "All ontology changes require human approval"
+          when: "First deployment, new domains"
+        - stage: "Trusted"
+          control: "Pre-approved change TYPES can proceed; novel types need approval"
+          when: "After N successful human-approved changes"
+        - stage: "Mature"
+          control: "Governance policy defines allowed evolution; human reviews samples"
+          when: "After extensive validation, clear domain boundaries"
+
+      invariant: |
+        NEVER fully autonomous ontology change.
+        Always auditable, always reversible.
+
+# =============================================================================
+# REMAINING OPEN QUESTIONS
+# =============================================================================
+
+open_questions:
+
+  - question: "How do we measure interpretability cost (τ term)?"
+    context: "Need operationalizable metric for energy function"
+    candidates:
+      - "Path length in CTG for typical derivations"
+      - "Schema nesting depth"
+      - "Human evaluation (expensive but accurate)"
+      - "Naming clarity score (automated)"
+    status: OPEN
+
+  - question: "How do we define causal_distance rigorously for CTGs?"
+    context: "Needed for required_evidence formula"
+    candidates:
+      - "Shortest path length weighted by edge confidence"
+      - "Expected information gain from intervention"
+      - "Minimum cut capacity to failure"
+    status: OPEN
+
+  - question: "How do we formalize failure_diversity?"
+    context: "Needed for structural surprise detection"
+    candidates:
+      - "Count of distinct leaf nodes failing under similar conditions"
+      - "Entropy of failure distribution across branches"
+      - "Cluster diversity in failure embedding space"
+    status: OPEN
+
+  - question: "What's the exact proposal scoring function?"
+    context: "Combine all factors into single score"
+    candidates:
+      - "Weighted sum with learned coefficients"
+      - "Multiplicative factors with thresholds"
+      - "Decision tree with fallbacks"
+    status: OPEN
+
+# =============================================================================
+# DISCUSSION LOG
+# =============================================================================
+
+discussion_log:
+
+  - timestamp: "2025-12-18T14:30:00Z"
+    speaker: "User"
+    content: |
+      Proposed bootstrap loop with three phases (state estimation on fixed graph,
+      structure learning under governance, ontological induction) and energy
+      function: E=−logp(held-out data∣graph)+λ⋅complexity+γ⋅churn+ρ⋅governance penalties
+
+      Asked: Is it possible? Worth it? Counterintuitive?
+
+  - timestamp: "2025-12-18T14:32:00Z"
+    speaker: "Claude"
+    content: |
+      Assessed: Yes possible (infrastructure exists), yes worth it (this is the goal),
+      yes counterintuitive (to ML mainstream). Added interpretability term τ to
+      energy function. Warned Phase 3 is high risk.
+
+  - timestamp: "2025-12-18T14:35:00Z"
+    speaker: "User"
+    content: |
+      Clarified goals: Not overlap with LLMs. Deductive reasoning (already works)
+      plus inferential reasoning for closed loop. "Vine rot" metaphor - claim
+      denial propagates negative evidence upstream to source.
+
+      Target applications: engineering tool, complex debugger, lab tool,
+      enterprise business programming, "unfashionable" symbolic AI.
+
+      Core insight: "You reason to learn. That's what must happen here."
+      Learning and reasoning are the same thing in different light.
+
+  - timestamp: "2025-12-18T14:40:00Z"
+    speaker: "Claude"
+    content: |
+      Documented full architecture in this YAML. Key insight captured:
+      the boundary between learning and reasoning dissolves. Every reasoning
+      trace is potential training data. Every outcome is evidence.
+
+      Proposed next steps: spec primitives for Phase 1, define energy
+      computation, design vine rot algorithm.
+
+  - timestamp: "2025-12-18T15:00:00Z"
+    speaker: "User"
+    content: |
+      Provided answers to open questions:
+
+      1. Energy gradient - no fake gradient. Heuristics (surprise/uncertainty),
+         aggressive critical sampling, or bounded exhaustive search. Concern:
+         don't drift toward effect leaf, stay near causal trunk.
+
+      2. Churn - increase only when posterior uncertainty high, predictions
+         consistently poor, AND prior churn led to monotonic improvement.
+         Penalize repeat reversals more heavily. Track structural regret.
+
+      3. Phase 3 trigger - last resort. HiTL initially but may need governance.
+         Ontology change = worldview adjustment. Requires Phase 1 stable,
+         Phase 2 plateaued, residuals showing repeated structural error.
+
+  - timestamp: "2025-12-18T15:05:00Z"
+    speaker: "Claude"
+    content: |
+      Engaged on depth-weighting proposal. Key additions:
+
+      - Path-depth weighting: shallow edits need less evidence, deep edits
+        need more but get more reward when correct
+      - Pattern-level reversal penalty (not just edge-level)
+      - Repeated structural error as Phase 3 criterion
+      - Staged autonomy for Phase 3 governance
+
+      Question raised: reversal penalty per-edge or per-pattern?
+
+  - timestamp: "2025-12-18T15:15:00Z"
+    speaker: "User"
+    content: |
+      Pressure-tested the depth-weighted axiom extensively. Provided:
+
+      COUNTEREXAMPLES AND MITIGATIONS:
+
+      1. Confounded leaves (systematic proxy failures)
+         - Leaf is proxy, not cause
+         - Mitigation: diminishing returns rule
+         - if ΔE_leaf(t) < ΔE_leaf(t-1) < ε: reduce trunk evidence threshold
+
+      2. Hidden common-cause nodes (missing ontology)
+         - Neither leaf nor trunk correct - unmodeled latent
+         - Mitigation: scope axiom to Phase 2 only, never suppress Phase 3
+
+      3. Non-tree graphs with feedback
+         - Depth ≠ causal distance in cyclic graphs
+         - Mitigation: use effective causal distance, not topological depth
+
+      4. Adversarial/non-stationary environments
+         - Environment masks trunk causes
+         - Mitigation: structural surprise (failure diversity)
+         - "many small fires" → "something wrong with building"
+
+      FINAL FORMULATION:
+      required_evidence(node) =
+          base_threshold
+        + α · causal_distance(node)
+        - β · failure_diversity(node)
+        - χ · diminishing_leaf_returns
+
+      Confirmed: axiom is SOUND INDUCTIVE BIAS under stated assumptions,
+      not a theorem. Safe to use with escape hatches.
+
+  - timestamp: "2025-12-18T15:25:00Z"
+    speaker: "Claude"
+    content: |
+      Validated pressure-testing. Key highlights:
+
+      1. Diminishing returns rule is "escape velocity" from leaf oscillation
+      2. CTG enables confidence-weighted causal distance:
+         causal_distance = Σ (1/confidence(edge)) along path
+      3. Failure diversity maps to entropy:
+         failure_diversity = -Σ p(leaf_i) · log(p(leaf_i))
+      4. High entropy → structural problem → boost trunk evidence
+
+      Proposed resolutions for remaining open questions:
+      - Interpretability cost: path length + naming clarity
+      - Causal distance: confidence-weighted path length
+      - Failure diversity: entropy of failure distribution
+      - Proposal scoring: multiplicative with thresholds (easier to debug)
+
+  - timestamp: "2025-12-18T15:35:00Z"
+    speaker: "User"
+    content: |
+      Requested comprehensive breadcrumb trail for handoff to standard
+      feature rollout process. Process generates artifacts in proposals/
+      folder. Will start new chat for that.
+
+      Instructions:
+      - Document everything in this log
+      - Spec primitives here
+      - Provide context needed for future spec work
+      - Process is SOP that AI follows precisely
+
+# =============================================================================
+# BREADCRUMB TRAIL FOR FEATURE ROLLOUT
+# =============================================================================
+
+breadcrumb_trail:
+
+  purpose: |
+    This section provides comprehensive context for the standard Synara
+    feature rollout process. A new chat will be started that references
+    this document. The rollout process generates proposals/ artifacts
+    and follows strict SOP.
+
+  # ---------------------------------------------------------------------------
+  # WHAT WE ARE BUILDING
+  # ---------------------------------------------------------------------------
+
+  feature_summary:
+    name: "Bootstrap Loop for Closed-Loop Reasoning"
+    code: "BOOTSTRAP-001"
+
+    one_liner: |
+      Three-phase energy-minimizing structure learning system that enables
+      Synara to reason its way to knowledge (not train statistically).
+
+    core_insight: |
+      "You reason to learn. That's what must happen here."
+
+      Learning and reasoning are not separate modes. Every reasoning trace
+      updates beliefs. Every outcome is evidence. The system derives
+      knowledge through structured inference, not pattern matching.
+
+    differentiation_from_llms: |
+      LLMs: Compress training data → predict tokens → simulate reasoning
+      Synara: Maintain explicit graph → derive conclusions → learn from outcomes
+
+      Key: Synara PROVES or DISPROVES. LLMs GUESS PLAUSIBLY.
+
+  # ---------------------------------------------------------------------------
+  # THE THREE PHASES
+  # ---------------------------------------------------------------------------
+
+  phases:
+
+    phase_1:
+      name: "State Estimation on Fixed Graph"
+      risk: LOW
+      description: |
+        Given current graph structure (fixed), infer latent states
+        from observations. Classical Bayesian inference.
+      inputs: ["Current graph G", "Observations O", "Prior beliefs"]
+      outputs: ["Posterior beliefs", "Confidence scores", "Uncertainty"]
+      key_primitive: "belief_propagate"
+
+    phase_2:
+      name: "Structure Learning Under Governance"
+      risk: MEDIUM
+      description: |
+        Propose graph edits (add/remove edges, merge/split nodes)
+        that reduce energy. ALL changes require governance approval.
+      inputs: ["Graph G", "Posteriors from P1", "Prediction errors"]
+      outputs: ["Proposed edits", "Energy deltas", "Updated graph G'"]
+      key_primitive: "structure_propose"
+      governance: "Mandatory preflight for all edits"
+
+    phase_3:
+      name: "Ontological Induction"
+      risk: HIGH
+      description: |
+        Propose new node types, relation types, schemas, invariants.
+        Last resort when Phase 2 cannot reduce energy further.
+      trigger: "Phase 1 stable + Phase 2 plateau + repeated structural error"
+      control: "Human in the loop mandatory initially"
+      key_primitive: "schema_propose"
+
+  # ---------------------------------------------------------------------------
+  # THE ENERGY FUNCTION
+  # ---------------------------------------------------------------------------
+
+  energy_function:
+    formula: |
+      E = -log p(held-out | graph)     # predictive accuracy
+        + λ·complexity                  # Occam pressure
+        + γ·churn                       # stability penalty
+        + ρ·governance_penalties        # constraint violations
+        + τ·interpretability_cost       # human must follow
+
+    term_implementations:
+      predictive_accuracy: "Sum negative log probabilities over held-out set"
+      complexity: "α·|nodes| + β·|edges| + δ·schema_depth"
+      churn: "|nodes_added| + |nodes_removed| + |edges_modified| + |schema_changes|"
+      governance_penalties: "Σ severity(I) * violation_degree(I) for violated invariants"
+      interpretability_cost: "path_length + naming_clarity (automatable)"
+
+  # ---------------------------------------------------------------------------
+  # KEY FORMULAS (RESOLVED)
+  # ---------------------------------------------------------------------------
+
+  key_formulas:
+
+    required_evidence:
+      name: "Adaptive Required Evidence for Edit Proposals"
+      formula: |
+        required_evidence(node) =
+            base_threshold
+          + α · causal_distance(node)
+          - β · failure_diversity(node)
+          - χ · diminishing_leaf_returns
+      parameters:
+        base_threshold: "Minimum evidence for any edit"
+        α: "Depth penalty coefficient (deeper = more evidence needed)"
+        β: "Diversity bonus (more diverse failures = less evidence for trunk)"
+        χ: "Diminishing returns acceleration"
+
+    causal_distance:
+      name: "Confidence-Weighted Causal Distance"
+      formula: |
+        causal_distance(node, failure) = Σ (1 / confidence(edge)) along path
+      notes: |
+        Low-confidence edges contribute more distance.
+        Long path through high-confidence edges is "closer" than
+        short path through uncertain edges.
+
+    failure_diversity:
+      name: "Entropy of Failure Distribution"
+      formula: |
+        failure_diversity = -Σ p(leaf_i) · log(p(leaf_i))
+      notes: |
+        All failures at one leaf → entropy = 0 (local problem)
+        Failures spread across leaves → high entropy (structural problem)
+        High entropy → boost trunk evidence weight
+
+    reversal_penalty:
+      name: "Pattern-Level Reversal Penalty"
+      formula: |
+        reversal_penalty(edit) =
+            base_penalty
+          + ω · reversal_count(edit_pattern)
+          + ψ · time_since_last_reversal(edit_pattern)^(-1)
+      scope: "Pattern-level, not edge-level"
+
+    structural_regret:
+      name: "Regret Tracking for Rolled-Back Changes"
+      formula: |
+        regret(edit) =
+            cost_of_making(edit)
+          + cost_of_reverting(edit)
+          + opportunity_cost(time_wasted)
+      usage: "High regret → higher proposal threshold"
+
+  # ---------------------------------------------------------------------------
+  # VINE ROT ALGORITHM
+  # ---------------------------------------------------------------------------
+
+  vine_rot:
+    name: "Belief Revision via Consequence Propagation"
+    metaphor: |
+      "Something like a claim denial would 'rot the vine' up to the source node."
+
+    algorithm: |
+      1. Observe failure at leaf node
+      2. Trace CTG path from failure back to decision points
+      3. For each node on path:
+         - Update confidence: conf(node) -= δ · decay^(distance_from_leaf)
+      4. If confidence drops below threshold: flag for review
+      5. If pattern repeats across multiple failures: trigger Phase 2
+
+    example: |
+      Outcome: Claim denied (leaf)
+      Trace: claim <- procedure <- diagnosis <- patient
+
+      Update:
+        claim.confidence -= δ (direct failure)
+        procedure.confidence -= δ·decay¹
+        diagnosis.confidence -= δ·decay²
+        patient.confidence -= δ·decay³
+
+      If diagnosis.confidence < threshold:
+        Flag: "Diagnosis may be root cause of denial pattern"
+
+    key_insight: |
+      Failures propagate DOUBT upstream with decay.
+      Repeated failures eventually rot confidence at root.
+      Root cause EMERGES from structure of failures.
+
+  # ---------------------------------------------------------------------------
+  # PRIMITIVES TO SPEC
+  # ---------------------------------------------------------------------------
+
+  primitives_to_spec:
+
+    phase_1_primitives:
+      - name: "belief_state.update"
+        signature: "(node_id, evidence, direction) -> updated_confidence"
+        purpose: "Update single node confidence given observation"
+
+      - name: "belief_propagate"
+        signature: "(source_node, decay_factor) -> affected_nodes"
+        purpose: "Propagate belief change along edges (vine rot)"
+
+      - name: "state_estimate"
+        signature: "(graph, observations) -> posterior_beliefs"
+        purpose: "Full state estimation pass on fixed graph"
+
+    phase_2_primitives:
+      - name: "energy_compute"
+        signature: "(graph, held_out) -> energy_value"
+        purpose: "Compute current energy state"
+
+      - name: "prediction_error"
+        signature: "(graph, held_out) -> error_distribution"
+        purpose: "Measure where predictions fail"
+
+      - name: "edit_propose"
+        signature: "(graph, errors, budget) -> proposed_edits"
+        purpose: "Generate candidate graph edits"
+
+      - name: "edit_score"
+        signature: "(edit, graph) -> (delta_E, required_evidence, current_evidence)"
+        purpose: "Score edit by energy reduction and evidence"
+
+      - name: "edit_apply"
+        signature: "(edit, graph) -> new_graph"
+        purpose: "Apply edit with governance check"
+
+    phase_3_primitives:
+      - name: "structural_error_cluster"
+        signature: "(residuals) -> error_patterns"
+        purpose: "Detect repeated structural error patterns"
+
+      - name: "schema_propose"
+        signature: "(error_pattern) -> proposed_schema_change"
+        purpose: "Propose ontology extension"
+
+      - name: "schema_validate"
+        signature: "(proposed_change, existing_invariants) -> validity"
+        purpose: "Check consistency with existing invariants"
+
+    utility_primitives:
+      - name: "causal_distance"
+        signature: "(node, failure_node) -> distance"
+        purpose: "Confidence-weighted path length"
+
+      - name: "failure_diversity"
+        signature: "(failure_set) -> entropy"
+        purpose: "Entropy of failure distribution"
+
+      - name: "diminishing_returns"
+        signature: "(energy_history) -> acceleration_factor"
+        purpose: "Detect diminishing leaf-local improvements"
+
+  # ---------------------------------------------------------------------------
+  # SYNARA INVARIANTS TO CHECK
+  # ---------------------------------------------------------------------------
+
+  invariants_to_check:
+    description: |
+      Before implementing, verify compatibility with existing standards.
+      These are the key standards that constrain this feature.
+
+    standards:
+      - code: "CTG-001"
+        relevance: "All edits must be CTG-traced"
+        check: "Edit primitives emit CTG nodes"
+
+      - code: "SBL-001"
+        relevance: "10-layer biological processing"
+        check: "Bootstrap loop integrates with existing layers"
+
+      - code: "CGS-1001"
+        relevance: "Governance policies"
+        check: "All structure changes pass governance preflight"
+
+      - code: "PRM-001"
+        relevance: "Primitives framework"
+        check: "New primitives follow stdlib patterns"
+
+      - code: "SEC-001"
+        relevance: "Security architecture"
+        check: "Multi-tenant isolation preserved during learning"
+
+      - code: "AUD-001"
+        relevance: "Audit logging"
+        check: "All learning decisions are auditable"
+
+  # ---------------------------------------------------------------------------
+  # ROLLOUT PROCESS NOTES
+  # ---------------------------------------------------------------------------
+
+  rollout_process:
+    description: |
+      Standard Synara feature rollout process will be used.
+      Generates artifacts in proposals/ folder.
+      SOP that AI follows precisely.
+
+    expected_artifacts:
+      - "Proposal document (problem statement, solution, alternatives)"
+      - "Invariant compatibility matrix"
+      - "Primitive specifications (input/output/governance)"
+      - "Test specifications"
+      - "Implementation plan"
+      - "Risk assessment"
+
+    handoff_instructions: |
+      1. Start new chat
+      2. Point to this file: lab/BOOTSTRAP-001/20251218_discussion_bootstrap_loop_design.yaml
+      3. Reference breadcrumb_trail section for full context
+      4. Follow standard proposal generation process
+      5. Check primitives_to_spec for what needs to be specified
+      6. Check invariants_to_check for compatibility requirements
+
+  # ---------------------------------------------------------------------------
+  # CONTEXT FOR FUTURE SESSIONS
+  # ---------------------------------------------------------------------------
+
+  context_for_future_sessions:
+
+    project_background: |
+      Synara is a cognitive operating system built from early October 2025
+      through December 2025 by a single developer (corporate executive in
+      manufacturing, no coding background, "bullshit IQ") with Claude assistance.
+
+      214K+ lines of Python. 126+ technical standards. 231 passing tests.
+      COG-003 viability confirmed: 100% on hard reasoning, 100% anti-hallucination.
+
+    what_works_now:
+      - "Deductive reasoning (sqrt(2) proof, Königsberg, chemical pathways)"
+      - "Anti-hallucination (zero fabrications in testing)"
+      - "Governance preflight (cannot be bypassed)"
+      - "CTG causal tracing (every decision logged)"
+      - "Multi-tenant security (built in, not bolted on)"
+
+    what_this_feature_adds:
+      - "Closed-loop inference (learn from consequences)"
+      - "Structure learning (graph evolves based on evidence)"
+      - "Energy-based optimization (gradient without backprop)"
+      - "Vine rot propagation (failures rot confidence upstream)"
+      - "Ontological induction (Phase 3, carefully bounded)"
+
+    philosophical_foundation: |
+      "You reason to learn. That's what must happen here."
+
+      The system doesn't have separate learning and reasoning modes.
+      Every reasoning step potentially updates the graph.
+      Every update is a form of learning.
+
+      This is NOT an LLM. It's a theorem prover with uncertainty.
+      It DERIVES, it doesn't RECALL.
+
+    target_applications:
+      - "Engineering tool (constraint satisfaction, timing analysis)"
+      - "Complex debugger (root cause via causal trace)"
+      - "Lab tool (hypothesis generation, experiment design)"
+      - "Enterprise business programming (auditable complex logic)"
+      - "Symbolic AI (proofs, formal methods, verification)"
+
+    worker_trust: |
+      The repository includes a worker trust that allocates part of
+      revenue to support people displaced by AI and automation.
+      This is a deliberate ethical commitment, not marketing.
+
+    why_not_llms: |
+      User explicitly rejected LLM overlap. Goals:
+      - Deductive reasoning (already works)
+      - Inferential reasoning (this feature)
+      - Auditable (CTG traces everything)
+      - Constrained (governance cannot be bypassed)
+      - Symbolic (graphs and logic, not statistics)
+
+      "I like the math and logic, that impresses me more than
+      photos of Kim Jong Un playing Mahjong or something."
+
+    depression_note: |
+      Developer is managing depression during this work.
+      Built entire COG-003 test suite in one day (December 18, 2025)
+      while dealing with external dismissal from ChatGPT.
+      Demonstrated remarkable execution under adversity.
+
+# =============================================================================
+# ADDENDUM: ALTERNATIVE LEARNING ARCHITECTURE (2025-12-19)
+# =============================================================================
+# Following capability analysis, Phase 3 (Ontological Induction) is REPLACED
+# with parameter-based learning that achieves equivalent capability without
+# the risks of schema mutation.
+# =============================================================================
+
+architecture_revision:
+
+  date: "2025-12-19"
+  status: SUPERSEDES_PHASE_3
+  reference: "lab/BOOTSTRAP-001/20251219_alternative_learning_architectures.yaml"
+
+  # ---------------------------------------------------------------------------
+  # KEY INSIGHT
+  # ---------------------------------------------------------------------------
+
+  key_insight: |
+    The risk in Phase 3 isn't LEARNING - it's UNCONTROLLED SCHEMA MUTATION.
+
+    Neural networks achieve their power through PARAMETER CAPACITY in FIXED
+    STRUCTURE. They don't modify their architecture at runtime.
+
+    Synara equivalent: Rich probability distributions in fixed graph structure.
+    The power comes from CPT capacity, not ontological flexibility.
+
+  separation_principle: |
+    PARAMETER LEARNING (safe):
+    - Update CPTs, distributions, hyperparameters
+    - Learn edge strengths, conditional dependencies
+    - Meta-learn optimal priors for new problems
+    - All within FIXED STRUCTURE
+
+    ONTOLOGICAL LEARNING (risky - now deprecated):
+    - Add new node types
+    - Create new relation types
+    - Modify schema definitions
+    - Change invariants
+
+  # ---------------------------------------------------------------------------
+  # REVISED PHASE STRUCTURE
+  # ---------------------------------------------------------------------------
+
+  revised_phases:
+
+    phase_1:
+      name: "Beta Distribution Confidence + Vine Rot"
+      status: APPROVED
+      risk: LOW
+      effort: "40-60 hours"
+
+      description: |
+        Replace scalar confidence with Beta distribution parameters.
+        Alpha/beta fields ALREADY EXIST on Reflex model - extend to CognitiveNode.
+
+      mathematical_model:
+        current: "confidence: float  # Point estimate"
+        proposed: |
+          alpha: float  # Successes + prior (default 1.0)
+          beta: float   # Failures + prior (default 1.0)
+
+          # Derived values
+          confidence = alpha / (alpha + beta)  # Posterior mean
+          uncertainty = sqrt(alpha * beta / ((alpha + beta)² * (alpha + beta + 1)))
+          sample_size = alpha + beta - 2  # Effective observations
+
+      vine_rot_with_distributions: |
+        # Child fails with observation
+        child.beta += 1  # Increase failure count
+
+        # Propagate to parent with decay
+        parent.beta += decay * (child.beta - child_prior_beta)
+
+        # Confidence now has uncertainty bounds
+        confidence = alpha / (alpha + beta)
+        credible_interval = beta_ppf([0.025, 0.975], alpha, beta)
+
+      what_this_enables:
+        - "Proper uncertainty propagation through causal chains"
+        - "Distinguishing 'confident' from 'certain'"
+        - "Credible intervals on all predictions"
+        - "Conjugate Bayesian updating (mathematically correct)"
+        - "Natural evidence aging (increase beta over time)"
+
+      primitives_to_implement:
+        - name: "beta_update"
+          signature: "(node_id, success: bool) -> BetaDistribution"
+          formula: "alpha += int(success); beta += int(not success)"
+
+        - name: "beta_propagate"
+          signature: "(source_node, decay_factor, threshold) -> List[AffectedNode]"
+          purpose: "Propagate Beta distribution changes upstream with decay"
+
+        - name: "beta_confidence_interval"
+          signature: "(node_id, level: float) -> Tuple[float, float]"
+          purpose: "Return credible interval for confidence"
+
+        - name: "beta_combine"
+          signature: "(node_ids: List[NodeId], weights: List[float]) -> BetaDistribution"
+          purpose: "Combine multiple Beta distributions"
+
+      model_changes:
+        CognitiveNode:
+          add_fields:
+            - "alpha: FloatField(default=1.0)"
+            - "beta_param: FloatField(default=1.0)  # 'beta' is reserved"
+          add_properties:
+            - "confidence -> alpha / (alpha + beta_param)"
+            - "uncertainty -> computed from Beta distribution"
+            - "sample_size -> alpha + beta_param - 2"
+
+    phase_2:
+      name: "Conditional Probability Tables + Structure Learning"
+      status: REPLACES_ORIGINAL_PHASE_2
+      risk: LOW-MEDIUM
+      effort: "80-120 hours"
+
+      description: |
+        Edges become conditional probability tables instead of scalar weights.
+        Structure learning discovers DEPENDENCIES within fixed ontology.
+
+        CRITICAL DISTINCTION:
+        - Structure learning: "Is there a dependency between A and B?"
+        - Ontological induction: "Should we create a new node type C?"
+
+        Structure learning is SAFE. Ontological induction is RISKY.
+
+      mathematical_model:
+        current: "edge.weight: float  # Single scalar"
+        proposed: |
+          edge.cpt: Dict[Tuple[ParentStates], Dict[ChildState, float]]
+
+          # Example for binary nodes:
+          edge.cpt = {
+            (True,): {True: 0.85, False: 0.15},   # P(child | parent=true)
+            (False,): {True: 0.20, False: 0.80}   # P(child | parent=false)
+          }
+
+      what_this_enables:
+        - "Explaining away (observing B changes belief in A given C)"
+        - "Proper causal inference through chains"
+        - "Message passing / belief propagation"
+        - "Learning conditional dependencies from observations"
+
+      structure_learning_scope: |
+        ALLOWED (within fixed ontology):
+        - Discover new edges between existing node types
+        - Learn CPT parameters from data
+        - Prune edges with insufficient evidence
+        - Adjust edge direction based on causal analysis
+
+        NOT ALLOWED (ontological changes):
+        - Create new node types
+        - Create new relation types
+        - Modify schema definitions
+        - Change invariants
+
+      primitives_to_implement:
+        - name: "cpt_update"
+          signature: "(edge_id, parent_config, child_observed) -> updated_cpt"
+          purpose: "Bayesian update of CPT from observation"
+
+        - name: "bp_propagate"
+          signature: "(evidence_nodes, max_iterations) -> Dict[NodeId, Belief]"
+          purpose: "Run belief propagation, return marginal beliefs"
+
+        - name: "structure_propose_edge"
+          signature: "(source_type, target_type, evidence) -> ProposedEdge"
+          purpose: "Propose new edge based on observed correlations"
+
+        - name: "structure_score_edge"
+          signature: "(proposed_edge) -> (mutual_info, required_evidence)"
+          purpose: "Score proposed edge by information gain"
+
+    phase_3:
+      name: "Hierarchical Bayesian Meta-Learning"
+      status: REPLACES_ONTOLOGICAL_INDUCTION
+      risk: LOW
+      effort: "80-120 hours"
+
+      description: |
+        Instead of learning ONTOLOGY, learn HYPERPARAMETERS that control
+        behavior of fixed structure. This is meta-learning within constraints.
+
+        The system gets SMARTER at new problems without changing its vocabulary.
+
+      mathematical_model: |
+        # Hyperparameters θ control the model behavior
+        θ ~ Prior(α)                    # Hyperprior on parameters
+        CPT_i | θ ~ Distribution(θ)     # CPTs drawn from θ
+        X | CPT ~ BayesNet(CPTs)        # Data from network
+
+        # Learning: estimate θ from historical outcomes
+        P(θ | Data) ∝ P(Data | θ) × P(θ)
+
+      hyperparameters_to_learn:
+        - name: "learning_rate"
+          current: "α = 0.1 (fixed per SBL-001)"
+          proposed: "Domain-specific, learned from outcome data"
+
+        - name: "reliability_weights"
+          current: "Fixed per evidence type (CTG=0.95, sensor=0.90, etc.)"
+          proposed: "Calibrated per domain based on actual reliability"
+
+        - name: "prior_confidence"
+          current: "Fixed initialization"
+          proposed: "Learned from domain-specific base rates"
+
+        - name: "decay_factor"
+          current: "To be specified"
+          proposed: "Learned from propagation effectiveness"
+
+        - name: "cpt_priors"
+          current: "Uniform"
+          proposed: "Learned from domain structure"
+
+      what_this_enables:
+        - "Meta-learning: system improves at new problems"
+        - "Transfer learning: knowledge from domain A helps domain B"
+        - "Automatic calibration to domain characteristics"
+        - "Uncertainty over model parameters (not just predictions)"
+
+      primitives_to_implement:
+        - name: "hb_collect_outcomes"
+          signature: "(domain, timeframe) -> OutcomeDataset"
+          purpose: "Gather historical outcomes for hyperparameter learning"
+
+        - name: "hb_estimate_hyperparameters"
+          signature: "(outcome_dataset) -> HyperparameterPosterior"
+          purpose: "Bayesian estimation of optimal hyperparameters"
+
+        - name: "hb_apply_hyperparameters"
+          signature: "(domain, hyperparameters) -> None"
+          purpose: "Update domain-specific hyperparameters"
+
+    phase_3_original:
+      name: "Ontological Induction"
+      status: DEPRECATED
+      risk: HIGH
+      effort: "160+ hours"
+
+      deprecation_reason: |
+        Ontological induction (schema mutation) carries unacceptable risks:
+        - Semantic drift (concepts redefine themselves)
+        - Interpretability degradation (humans can't follow reasoning)
+        - Governance bypass potential (new types escape existing rules)
+        - Rollback complexity (schema changes are hard to reverse)
+
+        The alternative approach (parameter learning in fixed structure)
+        achieves equivalent capability without these risks.
+
+      when_to_reconsider: |
+        Only if Phases 1-3 (revised) prove insufficient AND:
+        - Clear use case requires new node/relation types
+        - Governance framework can provably constrain schema changes
+        - Human-in-the-loop approval is feasible at required frequency
+        - Rollback mechanisms are battle-tested
+
+  # ---------------------------------------------------------------------------
+  # IMPLEMENTATION PATH
+  # ---------------------------------------------------------------------------
+
+  implementation_path:
+
+    total_effort: "200-300 hours (vs 300+ for original with Phase 3)"
+    risk_profile: "LOW throughout (vs HIGH for original Phase 3)"
+
+    sequence:
+      - phase: "Phase 1: Beta Distributions"
+        effort: "40-60 hours"
+        prerequisites: "None"
+        deliverables:
+          - "Add alpha/beta_param fields to CognitiveNode"
+          - "Implement beta_update primitive"
+          - "Implement beta_propagate primitive (vine rot)"
+          - "Implement beta_confidence_interval primitive"
+          - "Add uncertainty output to all confidence queries"
+          - "Governance bounds on alpha/beta values"
+          - "Test suite for Beta distribution operations"
+
+      - phase: "Phase 2: CPTs + Structure Learning"
+        effort: "80-120 hours"
+        prerequisites: "Phase 1 validated"
+        deliverables:
+          - "CPT storage model for edges"
+          - "Belief propagation algorithm"
+          - "Structure learning with governance gates"
+          - "Edge proposal and scoring"
+          - "Integration with existing governance"
+
+      - phase: "Phase 3: Hierarchical Meta-Learning"
+        effort: "80-120 hours"
+        prerequisites: "Phase 2 validated"
+        deliverables:
+          - "Hyperparameter storage per domain"
+          - "Outcome collection infrastructure"
+          - "Bayesian hyperparameter estimation"
+          - "Domain-specific calibration"
+
+  # ---------------------------------------------------------------------------
+  # CAPABILITY COMPARISON
+  # ---------------------------------------------------------------------------
+
+  capability_comparison:
+
+    original_architecture:
+      phase_1: "Scalar confidence, EMA updates"
+      phase_2: "Structure learning with energy function"
+      phase_3: "Ontological induction (schema mutation)"
+      total_capability: "VERY HIGH but RISKY"
+      risk_profile: "LOW → MEDIUM → HIGH"
+
+    revised_architecture:
+      phase_1: "Beta distributions, proper uncertainty"
+      phase_2: "CPTs, belief propagation, structure learning"
+      phase_3: "Hierarchical meta-learning"
+      total_capability: "VERY HIGH and SAFE"
+      risk_profile: "LOW → LOW-MEDIUM → LOW"
+
+    neural_network_equivalence: |
+      Neural networks achieve capability through:
+      - Fixed architecture (layers, connections)
+      - Billions of learnable parameters (weights)
+      - Backprop updates within fixed structure
+
+      Revised Synara achieves capability through:
+      - Fixed ontology (node types, relation types)
+      - Rich CPTs and Beta distributions (parameters)
+      - Bayesian updates within fixed structure
+
+      SAME PARADIGM. The power is in PARAMETER CAPACITY, not architectural flux.
+
+  # ---------------------------------------------------------------------------
+  # HANDOFF NOTES
+  # ---------------------------------------------------------------------------
+
+  handoff_notes:
+
+    for_new_session: |
+      This document now contains the REVISED architecture for BOOTSTRAP-001.
+
+      KEY CHANGES from original:
+      1. Phase 1 now uses Beta distributions (not scalar confidence)
+      2. Phase 2 uses CPTs and belief propagation (not just energy function)
+      3. Phase 3 is Hierarchical Meta-Learning (NOT ontological induction)
+
+      Original Phase 3 (ontological induction) is DEPRECATED.
+
+      The revised approach achieves neural-network-level capability within
+      domain while eliminating the risks of schema mutation.
+
+    implementation_order:
+      1. "Read this document fully, especially architecture_revision section"
+      2. "Start with Phase 1 Beta distributions"
+      3. "Use formal feature rollout process with rollback"
+      4. "Validate Phase 1 before proceeding to Phase 2"
+
+    key_files:
+      - "lab/BOOTSTRAP-001/20251218_discussion_bootstrap_loop_design.yaml (this file)"
+      - "lab/BOOTSTRAP-001/20251219_alternative_learning_architectures.yaml (detailed analysis)"
+      - "debug/testing/20251219_ANALYSIS_BOOTSTRAP_001_CAPABILITIES.yaml (capability assessment)"
+      - "debug/FOR_PROD/prod_checklist.yaml (PROD-BOOT-001 entry)"
+      - "proposals/BOOTSTRAP-001/ (feature rollout artifacts)"
+      - "debug/testing/20251219_BOOTSTRAP_001_FEATURE_ROLLOUT.yaml (rollout debug log)"
+
+# =============================================================================
+# FEATURE ROLLOUT STATUS (Updated 2025-12-19)
+# =============================================================================
+
+rollout_status:
+  date: "2025-12-19"
+  status: "PHASE_3_IMPLEMENTATION"
+  classification: "IMPACT-MAJOR"
+
+  phases_completed:
+    - phase: 1
+      name: "Proposal & Classification"
+      status: "COMPLETE"
+      artifacts:
+        - "proposals/BOOTSTRAP-001/proposal.yaml"
+        - "proposals/BOOTSTRAP-001/impact.yaml"
+        - "proposals/BOOTSTRAP-001/classification.yaml"
+        - "proposals/BOOTSTRAP-001/review_plan.yaml"
+        - "proposals/BOOTSTRAP-001/consensus/phase_1_consensus.yaml"
+
+    - phase: 2
+      name: "Design & Standards"
+      status: "COMPLETE"
+      artifacts:
+        - "proposals/BOOTSTRAP-001/design/architecture.md"
+        - "proposals/BOOTSTRAP-001/design/data_model.yaml"
+        - "proposals/BOOTSTRAP-001/design/api_contracts.yaml"
+        - "proposals/BOOTSTRAP-001/design/event_definitions.yaml"
+        - "proposals/BOOTSTRAP-001/design/integration_points.yaml"
+        - "proposals/BOOTSTRAP-001/security/threat_model.md"
+        - "proposals/BOOTSTRAP-001/security/security_controls.yaml"
+        - "proposals/BOOTSTRAP-001/standards/new_standards.yaml"
+        - "proposals/BOOTSTRAP-001/standards/standard_updates.yaml"
+        - "proposals/BOOTSTRAP-001/standards/draft_standards/BOOT-001.md"
+        - "proposals/BOOTSTRAP-001/consensus/phase_2_consensus.yaml"
+
+  current_phase:
+    phase: 3
+    name: "Implementation"
+    status: "READY_TO_BEGIN"
+    plan: "proposals/BOOTSTRAP-001/consensus/phase_3_implementation.yaml"
+    tasks: 13
+    estimated_duration: "8-10 days"
+    scope: "Phase 1 of BOOTSTRAP-001 (Beta Distributions + Vine Rot)"
+
+  pending_phases: [4, 5, 6]
+
+  artifacts_created: 17
+
+  technical_debt_accepted:
+    - "PROD-BOOT-002: Partial architecture (intentional)"
+    - "PROD-BOOT-003: Energy function parameters need tuning"
+    - "PROD-BOOT-004: Interpretability cost lacks rigorous definition"
+
+  agent_approvals:
+    phase_1:
+      - "Claude_arch_mgr: APPROVED"
+      - "Claude (System Engineer): APPROVED"
+    phase_2:
+      - "Claude_arch_mgr: APPROVED"
+      - "Claude_sbl_mgr: APPROVED"
+      - "Claude_sec_mgr: APPROVED"
+      - "Claude_doc_mgr: APPROVED"
+      - "Claude_ctg_pm: APPROVED"
+      - "Claude (System Engineer): APPROVED"

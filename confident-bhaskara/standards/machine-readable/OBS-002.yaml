@@ -1,0 +1,905 @@
+# OBS-002: Advanced Observability & Anomaly Detection Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: OBS-002-v1.0
+
+metadata:
+  code: OBS-002
+  title: "Advanced Observability & Anomaly Detection Standard"
+  version: "1.0.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: observability
+  machine_readable_source: OBS-002.md
+  generated_at: "2025-12-12T00:00:00Z"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4-7"
+      description: "Documentation structure & format"
+    - standard: XRF-001
+      min_version: "1.0"
+      section: "§4-5"
+      description: "Cross-reference patterns"
+    - standard: TEL-001
+      min_version: "2.0"
+      section: "§4-8"
+      description: "Native telemetry data source"
+    - standard: VIZ-001
+      min_version: "1.0"
+      section: "§4-5"
+      description: "Visualization engine"
+    - standard: VIZ-002
+      min_version: "1.0"
+      section: "§4"
+      description: "Visualization implementation"
+    - standard: VIZ-003
+      min_version: "1.0"
+      section: "§4"
+      description: "Cognitive visualization"
+    - standard: SBL-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Biological layering"
+    - standard: CTG-001
+      min_version: "1.0"
+      section: "§4-5"
+      description: "Causal trace graph for RCA"
+    - standard: RCONF-001
+      min_version: "2.0"
+      section: "§4-6"
+      description: "Reflex configuration for alerts"
+    - standard: GOV-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Governance confidence scoring"
+  external:
+    - framework: "ISO 27001:2022"
+      clause: "A.8.16"
+      description: "Monitoring activities"
+    - framework: "SOC 2 (2023 TSC)"
+      clause: "CC7.3"
+      description: "Anomaly detection"
+    - framework: "NIST SP 800-53 Rev. 5"
+      clause: "SI-4"
+      description: "System monitoring"
+
+related_standards:
+  - standard: OBS-001
+    min_version: "1.0"
+    relationship: "Alias to TEL-001"
+  - standard: SLA-999
+    min_version: "1.0"
+    relationship: "Performance thresholds"
+  - standard: CGS-1001
+    min_version: "2025-RC3"
+    relationship: "Cognitive governance"
+
+# Detection Configuration
+detection_configuration:
+  rolling_statistics:
+    class: RollingStatistics
+    module: syn.analytics.anomaly
+    configuration:
+      window_size:
+        type: int
+        default: 50
+        min: 10
+        max: 1000
+      min_samples:
+        type: int
+        default: 10
+      z_score_threshold:
+        type: float
+        default: 3.0
+      cache_ttl:
+        type: int
+        default: 300
+        unit: seconds
+
+  anomaly_detector:
+    class: AnomalyDetector
+    module: syn.analytics.anomaly
+    configuration:
+      tenant_id:
+        type: UUID
+        required: true
+      metric_name:
+        type: str
+        required: true
+      window_size:
+        type: int
+        default: 50
+      threshold:
+        type: float
+        default: 3.0
+
+# Severity Thresholds
+severity_thresholds:
+  - level: CRITICAL
+    z_score_min: 5.0
+    description: "Greater than 5 sigma deviation"
+    alert_action: immediate_escalation
+    response_slo: 5m
+
+  - level: HIGH
+    z_score_min: 4.0
+    description: "4-5 sigma deviation"
+    alert_action: oncall_notification
+    response_slo: 15m
+
+  - level: MEDIUM
+    z_score_min: 3.5
+    description: "3.5-4 sigma deviation"
+    alert_action: team_notification
+    response_slo: 1h
+
+  - level: LOW
+    z_score_min: 3.0
+    description: "3-3.5 sigma deviation"
+    alert_action: log_and_monitor
+    response_slo: 4h
+
+  - level: NONE
+    z_score_min: 0.0
+    description: "Within normal range"
+    alert_action: none
+
+# Alert Reflexes
+alert_reflexes:
+  - reflex_id: RCONF-OBS-001
+    name: observability.alert.latency_anomaly
+    description: "Trigger when latency exhibits anomalous behavior"
+    trigger_event: telemetry.metric.pipeline.duration
+    condition:
+      all:
+        - field: context.z_score
+          operator: ">="
+          value: 3.0
+        - field: context.sample_count
+          operator: ">="
+          value: 10
+    severity: "{{ context.severity }}"
+    confidence: 0.85
+    energy_cost: 0.5
+    payload_template:
+      alert_name: "LatencyAnomaly"
+      metric_name: "pipeline.latency"
+      annotations:
+        summary: "Latency anomaly detected"
+        runbook: "runbooks/latency-anomaly"
+
+  - reflex_id: RCONF-OBS-002
+    name: observability.alert.error_rate_anomaly
+    description: "Trigger when error rate exhibits anomalous behavior"
+    trigger_event: telemetry.metric.pipeline.errors
+    condition:
+      all:
+        - field: context.z_score
+          operator: ">="
+          value: 3.0
+        - field: context.sample_count
+          operator: ">="
+          value: 10
+    severity: "{{ context.severity }}"
+    confidence: 0.85
+    payload_template:
+      alert_name: "ErrorRateAnomaly"
+
+  - reflex_id: RCONF-OBS-003
+    name: observability.alert.confidence_drift
+    description: "Trigger when governance rule confidence drops"
+    trigger_event: telemetry.metric.governance.confidence
+    condition:
+      all:
+        - field: payload.delta
+          operator: "<"
+          value: -0.15
+        - field: context.duration_hours
+          operator: ">="
+          value: 1
+    severity: MEDIUM
+    confidence: 0.80
+    payload_template:
+      alert_name: "GovernanceConfidenceDrift"
+
+  - reflex_id: RCONF-OBS-004
+    name: observability.alert.energy_anomaly
+    description: "Trigger when energy consumption is anomalously high"
+    trigger_event: telemetry.energy.primitive.consumed
+    condition:
+      all:
+        - field: context.z_score
+          operator: ">="
+          value: 3.5
+    severity: "{{ context.severity }}"
+    confidence: 0.75
+    payload_template:
+      alert_name: "EnergyConsumptionAnomaly"
+
+  - reflex_id: RCONF-OBS-005
+    name: observability.alert.security_anomaly
+    description: "Trigger on anomalous access patterns"
+    trigger_event: telemetry.metric.auth.attempt
+    condition:
+      any:
+        - field: context.z_score
+          operator: ">="
+          value: 4.0
+        - all:
+            - field: payload.failed_count
+              operator: ">"
+              value: 5
+            - field: context.window_minutes
+              operator: "<="
+              value: 5
+    severity: HIGH
+    confidence: 0.90
+    cascade_actions:
+      - security.log_incident
+    payload_template:
+      alert_name: "SecurityAnomaly"
+
+# Alert Routing
+alert_routing:
+  severity_mapping:
+    CRITICAL:
+      channels:
+        - pagerduty
+        - slack_oncall
+      create_incident: true
+      response_slo: 5m
+    HIGH:
+      channels:
+        - slack_oncall
+        - email_oncall
+      create_incident: false
+      response_slo: 15m
+    MEDIUM:
+      channels:
+        - slack_engineering
+      create_incident: false
+      response_slo: 1h
+    LOW:
+      channels:
+        - email_digest
+      create_incident: false
+      response_slo: 4h
+
+  deduplication:
+    key_fields:
+      - alert_name
+      - metric_name
+      - tenant_id
+    window: 10m
+    strategy: first_seen
+
+  suppression:
+    maintenance_mode: suppress_all
+    confidence_threshold: 0.5
+
+# Root Cause Analysis
+rca_framework:
+  trigger:
+    event: governance.anomaly_detected
+    conditions:
+      - field: severity
+        values: [HIGH, CRITICAL]
+      - field: correlation_id
+        required: true
+
+  primitives:
+    - name: observability.analyze_anomaly
+      namespace: catalog.observability
+      description: "Perform automated root cause analysis"
+      input:
+        anomaly_id:
+          type: UUID
+          required: true
+        correlation_id:
+          type: UUID
+          required: true
+        tenant_id:
+          type: UUID
+          required: true
+        depth:
+          type: int
+          default: 10
+          max: 50
+      output:
+        root_cause:
+          event_id: UUID
+          event_type: str
+          timestamp: datetime
+          layer: int
+        causal_path:
+          type: list
+        contributing_factors:
+          type: list
+        total_confidence:
+          type: float
+        analysis_duration_ms:
+          type: float
+      performance:
+        slo_p95: 500ms
+        energy_cost: 2.0
+
+    - name: observability.get_anomaly_context
+      namespace: catalog.observability
+      description: "Get contextual telemetry around anomaly"
+      input:
+        anomaly_id:
+          type: UUID
+          required: true
+        correlation_id:
+          type: UUID
+          required: true
+        tenant_id:
+          type: UUID
+          required: true
+        time_window_minutes:
+          type: int
+          default: 5
+      output:
+        metrics:
+          type: list
+        logs:
+          type: list
+        traces:
+          type: list
+        related_anomalies:
+          type: list
+      performance:
+        slo_p95: 200ms
+
+  contributing_factors:
+    - type: layer_latency
+      description: "Specific SBL-001 layer caused delay"
+      detection: "Layer duration > 2x baseline"
+    - type: resource_exhaustion
+      description: "Energy budget or resource limits approached"
+      detection: "energy.budget.remaining < 10%"
+    - type: external_dependency
+      description: "External API/service slowdown"
+      detection: "External call duration > 3x baseline"
+    - type: governance_block
+      description: "Governance rules caused rejection/delay"
+      detection: "Layer 2 judgment == BLOCK"
+    - type: data_volume
+      description: "Unusually large data volume"
+      detection: "Payload size > 3x average"
+    - type: concurrent_load
+      description: "High concurrent request load"
+      detection: "Active requests > 90th percentile"
+
+# Limbic Confidence Integration
+limbic_integration:
+  initial_confidence:
+    default: 0.85
+    range:
+      min: 0.5
+      max: 0.95
+
+  feedback_loop:
+    - event: observability.anomaly.confirmed
+      action: increase_confidence
+      delta: 0.05
+      max: 0.99
+
+    - event: observability.anomaly.dismissed
+      action: decrease_confidence
+      delta: -0.10
+      min: 0.30
+
+    - event: observability.alert.resolved
+      true_positive_delta: 0.03
+      false_positive_delta: -0.08
+
+  decay:
+    enabled: true
+    rate: 0.01
+    period: 7d
+
+  confidence_weighting:
+    - confidence_range: [0.9, 1.0]
+      severity_adjustment: 0
+    - confidence_range: [0.7, 0.9]
+      severity_adjustment: -1
+    - confidence_range: [0.5, 0.7]
+      severity_adjustment: -2
+    - confidence_range: [0.0, 0.5]
+      severity_adjustment: suppress
+
+  minimum_confidence_to_alert: 0.5
+
+# Dashboard Configuration
+dashboards:
+  - id: DASHBOARD-OBS-ANOMALY
+    name: "Anomaly Detection Overview"
+    visibility: system
+    refresh_interval: 30s
+    panels:
+      - id: anomaly_timeline
+        title: "Anomaly Timeline"
+        type: metric_chart
+        viz_type: line
+        features:
+          - anomaly_markers
+          - baseline_band
+          - severity_coloring
+        query:
+          primitive: telemetry.query_metrics
+          params:
+            metric_name: "pipeline.latency.p95"
+            resolution: 1m
+        anomaly_detection:
+          enabled: true
+          threshold: 3.0
+          highlight: true
+
+      - id: anomaly_heatmap
+        title: "Anomaly Heatmap by Layer"
+        type: heatmap
+        features:
+          - anomaly_highlighting
+          - severity_gradient
+        query:
+          primitive: observability.query_anomalies
+          params:
+            group_by: [layer, hour]
+
+      - id: severity_distribution
+        title: "Anomaly Severity Distribution"
+        type: donut
+        segments: [CRITICAL, HIGH, MEDIUM, LOW]
+        query:
+          primitive: observability.query_anomalies
+          params:
+            group_by: severity
+            time_range: 24h
+
+      - id: confidence_gauge
+        title: "Detection Confidence"
+        type: confidence_gauge
+        thresholds:
+          - value: 0.9
+            label: "High Confidence"
+            color: green
+          - value: 0.7
+            label: "Moderate"
+            color: yellow
+          - value: 0.5
+            label: "Low"
+            color: red
+        query:
+          primitive: observability.get_detection_confidence
+
+      - id: rca_trace
+        title: "Root Cause Analysis"
+        type: ctg_trace
+        features:
+          - show_anomaly_path
+          - highlight_root
+        query:
+          primitive: observability.get_latest_rca
+
+      - id: top_anomalies
+        title: "Top Anomalies (24h)"
+        type: table
+        columns:
+          - metric_name
+          - z_score
+          - severity
+          - timestamp
+          - rca_status
+        query:
+          primitive: observability.query_anomalies
+          params:
+            order_by: z_score
+            direction: desc
+            limit: 20
+
+# Query Primitives
+primitives:
+  - name: observability.query_anomalies
+    namespace: catalog.observability
+    description: "Query detected anomalies with filtering"
+    input:
+      tenant_id:
+        type: UUID
+        required: true
+      start_time:
+        type: datetime
+        required: true
+      end_time:
+        type: datetime
+        required: true
+      metric_name:
+        type: str
+        required: false
+      severity:
+        type: str
+        choices: [CRITICAL, HIGH, MEDIUM, LOW]
+        required: false
+      layer:
+        type: int
+        min: 1
+        max: 10
+        required: false
+      group_by:
+        type: str
+        choices: [severity, layer, hour, metric]
+        required: false
+      order_by:
+        type: str
+        default: timestamp
+      direction:
+        type: str
+        choices: [asc, desc]
+        default: desc
+      limit:
+        type: int
+        default: 100
+        max: 1000
+    output:
+      anomalies:
+        type: list
+      total_count:
+        type: int
+      grouped_counts:
+        type: dict
+        optional: true
+    performance:
+      slo_p95: 150ms
+      energy_cost: 0.3
+
+  - name: observability.get_detection_confidence
+    namespace: catalog.observability
+    description: "Get overall detection confidence metrics"
+    input:
+      tenant_id:
+        type: UUID
+        required: true
+      time_range:
+        type: str
+        default: "24h"
+    output:
+      overall_confidence:
+        type: float
+      true_positive_rate:
+        type: float
+      false_positive_rate:
+        type: float
+      precision:
+        type: float
+      recall:
+        type: float
+    performance:
+      slo_p95: 100ms
+
+  - name: observability.get_baseline_status
+    namespace: catalog.observability
+    description: "Get baseline learning status"
+    input:
+      tenant_id:
+        type: UUID
+        required: true
+      metric_name:
+        type: str
+        required: false
+    output:
+      baselines:
+        type: list
+        fields:
+          - metric_name
+          - sample_count
+          - mean
+          - std_dev
+          - last_updated
+          - is_stable
+    performance:
+      slo_p95: 50ms
+
+# Models
+models:
+  - name: AnomalyRecord
+    module: syn.analytics
+    table: analytics_anomaly_record
+    inherits: [TenantScopedModel]
+    fields:
+      id:
+        type: UUIDField
+        primary_key: true
+      tenant_id:
+        type: UUIDField
+        db_index: true
+      metric_name:
+        type: CharField
+        max_length: 255
+        db_index: true
+      value:
+        type: FloatField
+      z_score:
+        type: FloatField
+      mean:
+        type: FloatField
+      std_dev:
+        type: FloatField
+      severity:
+        type: CharField
+        max_length: 20
+        choices: [CRITICAL, HIGH, MEDIUM, LOW]
+      detection_type:
+        type: CharField
+        max_length: 50
+        default: "z_score"
+      correlation_id:
+        type: UUIDField
+        db_index: true
+        null: true
+      layer:
+        type: SmallIntegerField
+        null: true
+      timestamp:
+        type: DateTimeField
+        db_index: true
+      status:
+        type: CharField
+        max_length: 20
+        choices: [detected, confirmed, dismissed, resolved]
+        default: "detected"
+      feedback_by:
+        type: UUIDField
+        null: true
+      feedback_at:
+        type: DateTimeField
+        null: true
+      rca_id:
+        type: UUIDField
+        null: true
+      metadata:
+        type: JSONField
+        default: {}
+    indexes:
+      - fields: [tenant_id, metric_name, timestamp]
+        name: anomaly_tenant_metric_ts
+      - fields: [tenant_id, severity, status]
+        name: anomaly_tenant_severity_status
+      - fields: [correlation_id]
+        name: anomaly_correlation
+
+  - name: AnomalyBaseline
+    module: syn.analytics
+    table: analytics_anomaly_baseline
+    inherits: [TenantScopedModel]
+    fields:
+      id:
+        type: UUIDField
+        primary_key: true
+      tenant_id:
+        type: UUIDField
+        db_index: true
+      metric_name:
+        type: CharField
+        max_length: 255
+        db_index: true
+      window_size:
+        type: IntegerField
+        default: 50
+      sample_count:
+        type: IntegerField
+        default: 0
+      mean:
+        type: FloatField
+        null: true
+      std_dev:
+        type: FloatField
+        null: true
+      min_value:
+        type: FloatField
+        null: true
+      max_value:
+        type: FloatField
+        null: true
+      p50:
+        type: FloatField
+        null: true
+      p95:
+        type: FloatField
+        null: true
+      p99:
+        type: FloatField
+        null: true
+      data_points:
+        type: JSONField
+        default: []
+      is_stable:
+        type: BooleanField
+        default: false
+      last_updated:
+        type: DateTimeField
+        auto_now: true
+      created_at:
+        type: DateTimeField
+        auto_now_add: true
+    indexes:
+      - fields: [tenant_id, metric_name]
+        name: baseline_tenant_metric
+        unique: true
+
+  - name: AnomalyConfidence
+    module: syn.analytics
+    table: analytics_anomaly_confidence
+    inherits: [TenantScopedModel]
+    fields:
+      id:
+        type: UUIDField
+        primary_key: true
+      tenant_id:
+        type: UUIDField
+        db_index: true
+      metric_name:
+        type: CharField
+        max_length: 255
+        db_index: true
+      detection_type:
+        type: CharField
+        max_length: 50
+        default: "z_score"
+      confidence:
+        type: FloatField
+        default: 0.85
+      true_positives:
+        type: IntegerField
+        default: 0
+      false_positives:
+        type: IntegerField
+        default: 0
+      total_detections:
+        type: IntegerField
+        default: 0
+      last_feedback_at:
+        type: DateTimeField
+        null: true
+      last_updated:
+        type: DateTimeField
+        auto_now: true
+    indexes:
+      - fields: [tenant_id, metric_name, detection_type]
+        name: confidence_tenant_metric_type
+        unique: true
+
+  - name: RCAReport
+    module: syn.analytics
+    table: analytics_rca_report
+    inherits: [TenantScopedModel]
+    fields:
+      id:
+        type: UUIDField
+        primary_key: true
+      tenant_id:
+        type: UUIDField
+        db_index: true
+      anomaly_id:
+        type: UUIDField
+        db_index: true
+      correlation_id:
+        type: UUIDField
+        db_index: true
+      root_cause_event_id:
+        type: UUIDField
+        null: true
+      root_cause_type:
+        type: CharField
+        max_length: 100
+        null: true
+      causal_path:
+        type: JSONField
+        default: []
+      contributing_factors:
+        type: JSONField
+        default: []
+      confidence:
+        type: FloatField
+      analysis_duration_ms:
+        type: FloatField
+      status:
+        type: CharField
+        max_length: 20
+        choices: [pending, analyzing, completed, failed]
+      error_message:
+        type: TextField
+        null: true
+      created_at:
+        type: DateTimeField
+        auto_now_add: true
+      completed_at:
+        type: DateTimeField
+        null: true
+    indexes:
+      - fields: [tenant_id, anomaly_id]
+        name: rca_tenant_anomaly
+      - fields: [correlation_id]
+        name: rca_correlation
+
+# API Endpoints
+api:
+  base_url: "/api/v1/observability/"
+  endpoints:
+    - method: GET
+      path: "/anomalies/"
+      description: "List detected anomalies"
+      permission: "obs:read"
+    - method: GET
+      path: "/anomalies/{anomaly_id}/"
+      description: "Get anomaly details"
+      permission: "obs:read"
+    - method: POST
+      path: "/anomalies/{anomaly_id}/feedback/"
+      description: "Provide feedback on anomaly"
+      permission: "obs:write"
+    - method: GET
+      path: "/rca/{anomaly_id}/"
+      description: "Get RCA report"
+      permission: "obs:read"
+    - method: POST
+      path: "/rca/{anomaly_id}/trigger/"
+      description: "Trigger manual RCA"
+      permission: "obs:write"
+    - method: GET
+      path: "/baselines/"
+      description: "List baseline configurations"
+      permission: "obs:read"
+    - method: POST
+      path: "/baselines/{metric_name}/reset/"
+      description: "Reset baseline"
+      permission: "obs:admin"
+    - method: GET
+      path: "/confidence/"
+      description: "Get confidence metrics"
+      permission: "obs:read"
+    - method: GET
+      path: "/dashboard/"
+      description: "Get dashboard data"
+      permission: "obs:read"
+
+# Permissions
+permissions:
+  - code: "obs:read"
+    description: "View anomalies and RCA reports"
+  - code: "obs:write"
+    description: "Provide feedback, trigger RCA"
+  - code: "obs:admin"
+    description: "Reset baselines, configure detection"
+
+# Cross-References
+cross_references:
+  - source: "OBS-002 §4"
+    target: "TEL-001 §4"
+    relationship: "Data source for detection"
+  - source: "OBS-002 §5"
+    target: "RCONF-001 §4"
+    relationship: "Alert reflex definitions"
+  - source: "OBS-002 §6"
+    target: "CTG-001 §4-5"
+    relationship: "Causal chain analysis"
+  - source: "OBS-002 §7"
+    target: "VIZ-001 §4-5"
+    relationship: "Dashboard rendering"
+  - source: "OBS-002 §8"
+    target: "GOV-001 §4"
+    relationship: "Confidence scoring"
+
+# Revision History
+revision_history:
+  - version: "1.0.0"
+    date: "2025-12-12"
+    changes: "Initial specification: detection framework, RCA, visualization, limbic integration"
+    author: "Claude"

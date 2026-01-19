@@ -1,0 +1,443 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: CMP-001
+  title: COMPLIANCE & SECURITY TESTING STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Compliance Office
+    role: Compliance & Security Engineering
+  category: compliance
+  machine_readable_source: standards/CMP-001.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Tenant isolation, secret handling, permission boundaries
+      section: "§4–§7"
+    - standard: POL-002
+      min_version: "1.0"
+      description: Redaction, masking, field-level compliance rules
+      section: "All"
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event lineage, metadata, correlation invariants
+      section: "§4–§6"
+    - standard: IO-001
+      min_version: "1.0"
+      description: I/O contract form and schema compliance
+      section: "§3–§6"
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Governance-before-autonomy testing, policy gating
+      section: "Clause 6–8"
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Primitive purity and context safety rules
+      section: "§6–§7"
+    - standard: TST-001
+      min_version: "1.0"
+      description: Core test architecture
+    - standard: TST-002
+      min_version: "1.0"
+      description: Canonical fixtures (tenant, event, context)
+    - standard: TST-003
+      min_version: "1.0"
+      description: Strict isolation mocking rules
+    - standard: PRF-001
+      min_version: "1.0"
+      description: Governance performance baselines
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    CMP-001 establishes Synara’s authoritative compliance and security testing
+    framework. It ensures that tenant isolation, event lineage, privacy rules,
+    redaction guarantees, governance enforcement, and I/O boundary correctness
+    are tested deterministically and continuously.
+
+  subsections:
+    - title: Purpose
+      content: >
+        Compliance tests verify:
+        - tenant isolation  
+        - permission enforcement  
+        - secret access boundaries  
+        - redaction/masking behavior  
+        - correlation & lineage invariants  
+        - I/O contract validity  
+        - governance gating correctness  
+        - audit trail completeness  
+
+      requirements:
+        - id: REQ-1.1-1
+          rfc2119_keyword: MUST
+          content: All security- and governance-relevant code paths MUST have CMP-001 compliant tests.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - primitives (PRM-001)
+          - reflexes (REF-001)
+          - governance engine (CGS-1001)
+          - event pipeline (EVT-001)
+          - scheduler boundaries (SCH-001)
+          - redaction/masking engine (POL-002)
+          - I/O schemas (IO-001)
+        excludes:
+          - non-security functional tests
+          - performance-only tests (see PRF-001)
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. TENANT ISOLATION TESTS
+# -------------------------------------------------------------------
+- title: TENANT ISOLATION TESTS
+  content: >
+    Tenant isolation is the foundational security dimension of Synara. All
+    multi-tenant or tenant-affecting code paths MUST validate isolation rules.
+
+  subsections:
+    - title: Isolation Rules
+      content:
+        invariants:
+          - cross_tenant_access_forbidden
+          - tenant_id_required_in_all_events
+          - tenant_id_required_in_all_outputs
+          - tenant_specific_queries_only
+      requirements:
+        - id: REQ-2.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST verify that no cross-tenant data access is possible.
+          normative: true
+        - id: REQ-2.1-2
+          rfc2119_keyword: MUST
+          content: All event and primitive output schemas MUST include tenant_id (per IO-001 & EVT-001).
+          normative: true
+
+    - title: Required Tenant Tests
+      content:
+        - simulate_two_tenants_in_parallel
+        - attempt_cross_tenant_read
+        - verify_forbidden_error_triggered
+        - ensure_correlation_boundary_preserved
+      requirements:
+        - id: REQ-2.2-1
+          rfc2119_keyword: MUST NOT
+          content: No test may mock tenant_id or its enforcement (see TST-003 strict mode).
+          normative: true
+
+# -------------------------------------------------------------------
+# 3. PERMISSION & GOVERNANCE TESTS
+# -------------------------------------------------------------------
+- title: PERMISSION & GOVERNANCE TESTS
+  content: >
+    Governance-before-autonomy (CGS-1001) requires explicit tests that policies
+    are honored, enforced, and non-bypassable.
+
+  subsections:
+    - title: Permission Enforcement
+      content:
+        invariants:
+          - permission_required_for_sensitive_operations
+          - explicit_denial_enforced
+          - governance_preflight_required
+      requirements:
+        - id: REQ-3.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST validate that governance preflight blocks unauthorized behavior.
+          normative: true
+
+    - title: Governance Policy Tests
+      content:
+        required_tests:
+          - allow_rule
+          - deny_rule
+          - conditional_rule
+          - escalation_rule
+        forbidden_mocks:
+          - policy_engine
+          - preflight_decisions
+      requirements:
+        - id: REQ-3.2-1
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock governance decisions; real CGS-1001 evaluation MUST be used.
+          normative: true
+
+# -------------------------------------------------------------------
+# 4. SECRETS & SECURITY TESTS
+# -------------------------------------------------------------------
+- title: SECRETS & SECURITY TESTS
+  content: >
+    Secret access MUST follow SEC-001. Tests ensure secret retrieval respects
+    permissions, audit trails, and context integrity.
+
+  subsections:
+    - title: Secret Access Control
+      content:
+        invariants:
+          - secret_requires_permission
+          - secret_access_recorded_in_audit
+      requirements:
+        - id: REQ-4.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST verify that secrets are only retrievable with explicit permission in context.permissions.
+          normative: true
+
+    - title: Secret Provider Mocks
+      content:
+        allowed:
+          - deterministic_fake_secret_provider
+        forbidden:
+          - bypassing_permission_checks
+      requirements:
+        - id: REQ-4.2-1
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock secret access in a way that bypasses SEC-001 enforcement.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. REDACTION & PRIVACY TESTS
+# -------------------------------------------------------------------
+- title: REDACTION & PRIVACY TESTS
+  content: >
+    POL-002 defines redaction, masking, and minimum-necessary rules. CMP-001
+    enforces testing for these invariants to prevent leakage of PII/PHI or
+    sensitive operational metadata.
+
+  subsections:
+    - title: Redaction Rules
+      content:
+        required_tests:
+          - pii_field_masking
+          - phi_field_masking
+          - free_text_redaction
+          - partial_struct_redaction
+      requirements:
+        - id: REQ-5.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST confirm all POL-002 redaction rules operate correctly on sample payloads.
+          normative: true
+
+    - title: Forbidden Patterns
+      content:
+        - mocking_redaction_logic
+        - manually_constructing_unredacted_outputs
+      requirements:
+        - id: REQ-5.2-1
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT bypass redaction by mocking or replacing masking functions.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. EVENT & LINEAGE TESTS
+# -------------------------------------------------------------------
+- title: EVENT & LINEAGE TESTS
+  content: >
+    All event-based tests MUST validate EVT-001 lineage invariants, correlation
+    propagation, and timestamp correctness.
+
+  subsections:
+    - title: Event Invariants
+      content:
+        invariants:
+          - event_name_standardized
+          - correlation_id_required
+          - timestamp_iso8601
+          - parent_id_preserved_on_chain
+      requirements:
+        - id: REQ-6.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST validate correlation_id integrity across reflex → primitive → scheduler chains.
+          normative: true
+
+    - title: Lineage Tests
+      content:
+        chain_tests:
+          - reflex_chain_lineage
+          - scheduler_edge_lineage
+          - ctg_write_lineage
+      requirements:
+        - id: REQ-6.2-1
+          rfc2119_keyword: MUST
+          content: Lineage tests MUST verify event parent-child relationships stored in CTG.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. I/O CONTRACT TESTS
+# -------------------------------------------------------------------
+- title: I/O CONTRACT TESTS
+  content: >
+    IO-001 defines boundary schemas; compliance tests validate strict
+    adherence to those schemas in all primitives, reflexes, and tasks.
+
+  subsections:
+    - title: Schema Validation
+      content:
+        tests:
+          - input_schema_fields_present
+          - output_schema_fields_present
+          - metadata_fields_always_present
+          - rejection_of_invalid_input
+      requirements:
+        - id: REQ-7.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST reject any payload missing IO-001-required fields.
+          normative: true
+
+    - title: Contract Drift Tests
+      content:
+        invariants:
+          - version_bump_required_on_breaking_change
+          - strict_output_schema_enforcement
+      requirements:
+        - id: REQ-7.2-1
+          rfc2119_keyword: MUST
+          content: Contract drift tests MUST detect changes requiring PRM-001 version bumps.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. AUDIT TRAIL TESTS
+# -------------------------------------------------------------------
+- title: AUDIT TRAIL TESTS
+  content: >
+    All audit-critical code paths (governance, secrets, lineage, security
+    boundaries) must generate complete audits.
+
+  subsections:
+    - title: Audit Assertions
+      content:
+        required:
+          - audit_records_written
+          - correlation_id_in_audit
+          - tenant_id_in_audit
+          - timestamp_accurate
+          - governance_state_saved
+      requirements:
+        - id: REQ-8.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST verify that governance decisions are written to audit logs.
+          normative: true
+
+    - title: Forbidden Patterns
+      content:
+        - mocking_audit_layer
+        - skipping_audit_metadata
+      requirements:
+        - id: REQ-8.2-1
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT bypass audit logging by mocking audit functions.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Canonical list of forbidden compliance test behaviors.
+
+  subsections:
+    - title: Forbidden Test Behaviors
+      content:
+        - mocking_correlated_ids
+        - bypassing_tenant_isolation_rules
+        - mocking_redaction
+        - using_production_secrets
+        - disabling_governance_checks
+        - manually_forging_audit_records
+      requirements:
+        - id: REQ-9.1-1
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT disable or mock governance or redaction logic.
+          normative: true
+
+# -------------------------------------------------------------------
+# 10. MIGRATION PATH
+# -------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Steps for upgrading test suites to CMP-001 compliance.
+
+  subsections:
+    - title: Phases
+      content:
+        - "Phase 1: Audit and remove forbidden mocks (see TST-003)."
+        - "Phase 2: Introduce canonical tenant/event fixtures (TST-002)."
+        - "Phase 3: Add redaction and governance tests."
+        - "Phase 4: Validate audit and lineage behavior."
+      requirements: []
+
+# -------------------------------------------------------------------
+# 11. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content:
+    - tenant_isolation_verified
+    - redaction_rules_verified
+    - event_lineage_verified
+    - governance_enforcement_verified
+    - audit_logging_verified
+    - no_forbidden_mocks_present
+    - schema_contracts_enforced
+
+# -------------------------------------------------------------------
+# 12. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    Mapping CMP-001 to security, privacy, governance, and I/O standards.
+
+  subsections:
+    - title: SEC-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Control, Enforcement, Evidence]
+          rows:
+            - ["Tenant isolation", "Isolation tests", "Parallel tenant test logs"]
+            - ["Secret access enforcement", "Secret permission tests", "Audit logs"]
+
+    - title: POL-002 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Rule, Enforcement, Evidence]
+          rows:
+            - ["PII masking", "Redaction tests", "Masked payload snapshots"]
+            - ["Minimum necessary", "Payload reduction tests", "Test fixtures"]
+
+    - title: EVT-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Lineage Rule, Enforcement, Evidence]
+          rows:
+            - ["Correlation tracking", "Lineage chain tests", "CTG trace logs"]
+
+    - title: CGS-1001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Governance Rule, Enforcement, Evidence]
+          rows:
+            - ["Preflight gating", "Permission denial tests", "Audit trail"]
+
+xrefs:
+  - target: SEC-001
+  - target: POL-002
+  - target: PRM-001
+  - target: PRM-002
+  - target: IO-001
+  - target: EVT-001
+  - target: CGS-1001
+  - target: SBL-001
+  - target: TST-001
+  - target: TST-002
+  - target: TST-003

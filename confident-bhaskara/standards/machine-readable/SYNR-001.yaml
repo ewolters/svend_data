@@ -1,0 +1,486 @@
+# SYNR-001: R Primitive Contract Standard
+# Machine-readable specification
+
+metadata:
+  id: SYNR-001
+  title: "R Primitive Contract Standard"
+  version: "1.1.0"
+  status: active
+  created: "2025-12-30"
+  updated: "2025-12-30"
+  author: "Synara Core Team"
+  changelog:
+    - version: "1.1.0"
+      date: "2025-12-30"
+      changes:
+        - "Added semantic_class metadata field (analysis/canonicalization/feature)"
+        - "Added idempotent metadata flag for observable idempotency"
+        - "Added second-order intelligence patterns for reflexive governance"
+
+critical_invariant:
+  statement: "All R functions callable from Synara primitives MUST share a common entrypoint shape."
+  rationale:
+    - "Uniform validation: All functions validated identically"
+    - "Governance reasoning: Artifact types enable policy enforcement"
+    - "Audit trails: Metadata provides full provenance"
+    - "Capability scoping: Function prefixes determine permissions"
+
+design_principles:
+  uniform_entrypoint:
+    description: "Single input list, canonical artifact return"
+    enforcement: "stopifnot() assertions at function entry"
+
+  artifact_typing:
+    description: "Every return is typed as transform or proposal"
+    enforcement: "artifact_type field validation in Python wrapper"
+
+  metadata_provenance:
+    description: "Every return includes function name, version, assumptions"
+    enforcement: "Schema validation on metadata structure"
+
+  capability_scoping:
+    description: "Function prefix determines runtime capabilities"
+    enforcement: "Function name regex at registration"
+
+  pure_functions:
+    description: "No side effects, no I/O operations"
+    enforcement: "R sandbox prevents file/network access"
+
+function_signature:
+  naming_pattern: "synara_<prefix>_<noun>"
+  input:
+    type: "Named R list"
+    required_fields:
+      - name: "data"
+        type: "list or data.frame"
+        required: true
+        description: "Primary data for computation"
+      - name: "config"
+        type: "list"
+        required: false
+        description: "Optional configuration parameters"
+      - name: "context"
+        type: "list"
+        required: false
+        description: "Execution context (tenant_id, correlation_id)"
+
+  output:
+    type: "Named R list (Artifact)"
+    required_fields:
+      - name: "artifact_type"
+        type: "character"
+        required: true
+        values: ["transform", "proposal"]
+        description: "Type of artifact returned"
+      - name: "data"
+        type: "any"
+        required: true
+        description: "Computation result"
+      - name: "metadata"
+        type: "list"
+        required: true
+        description: "Provenance and assumptions"
+
+  validation_pattern: |
+    synara_<prefix>_<noun> <- function(input) {
+        stopifnot(is.list(input))
+        stopifnot(!is.null(input$data))
+
+        # ... computation ...
+
+        list(
+            artifact_type = "transform",
+            data = result,
+            metadata = list(
+                function_name = "synara_<prefix>_<noun>",
+                version = "X.Y.Z",
+                assumptions = list()
+            )
+        )
+    }
+
+artifact_types:
+  transform:
+    description: "Deterministic data transformation"
+    characteristics:
+      - "Same input always produces same output"
+      - "Full provenance in metadata"
+      - "Idempotency may be declared via metadata.idempotent flag"
+    function_prefixes:
+      - "canonicalize_"
+      - "analyze_"
+    semantic_classes:
+      - "canonicalization: State-shaping artifacts (normalization, feature construction)"
+      - "analysis: Non-state-shaping, read-only artifacts"
+      - "feature: Feature construction transforms"
+
+  proposal:
+    description: "Suggestion requiring governance approval"
+    characteristics:
+      - "Subject to governance review"
+      - "Evidence-based with supporting data"
+      - "Non-binding until approved"
+    function_prefixes:
+      - "propose_"
+      - "simulate_"
+
+# =============================================================================
+# SEMANTIC CLASS SYSTEM (SYNR-001 v1.1)
+# =============================================================================
+# Separates artifact semantics from execution phase.
+# Why: Governance may allow analyze_* in more contexts than canonicalize_*
+#      while treating both as non-proposals. Avoids inventing third artifact type.
+
+semantic_classes:
+  description: "Semantic classification within artifact_type='transform'"
+  rationale:
+    - "Governance may want to allow analyze_* in more places than canonicalize_*"
+    - "Both still classified as non-proposals (artifact_type='transform')"
+    - "Avoids inventing a third artifact type"
+    - "Encoded in metadata, not artifact_type"
+
+  valid_classes:
+    - value: "canonicalization"
+      description: "State-shaping artifacts (normalization, standardization)"
+      examples: ["synara_canonicalize_zscore", "synara_canonicalize_minmax"]
+      typical_prefixes: ["canonicalize_"]
+
+    - value: "analysis"
+      description: "Non-state-shaping, read-only artifacts"
+      examples: ["synara_analyze_descriptive", "synara_analyze_normality"]
+      typical_prefixes: ["analyze_"]
+
+    - value: "feature"
+      description: "Feature construction transforms"
+      examples: ["synara_canonicalize_onehot", "synara_canonicalize_binning"]
+      typical_prefixes: ["canonicalize_"]
+
+  governance_implications:
+    - "analyze_* may be allowed in Phase 1 for diagnostics"
+    - "canonicalize_* may require stricter phase gating"
+    - "feature may require additional schema versioning"
+
+# =============================================================================
+# IDEMPOTENCY DECLARATION (SYNR-001 v1.1)
+# =============================================================================
+# Makes idempotency observable rather than assumed.
+# Why: Strong claim that should be declarable, testable, and trust-revocable.
+
+idempotency:
+  description: "Observable idempotency declaration"
+  rationale:
+    - "Idempotent: re-applying produces identical result - strong claim"
+    - "Don't enforce yet, but allow declaration"
+    - "Later Synara can: test it, rely on it, revoke trust if violated"
+    - "Epistemic honesty about function behavior"
+
+  metadata_field:
+    name: "idempotent"
+    type: "boolean"
+    required: false
+    default: null  # Null means "not declared" (unknown)
+    values:
+      - value: true
+        meaning: "Function claims idempotency (same input → identical output)"
+      - value: false
+        meaning: "Function explicitly not idempotent (may vary on re-application)"
+      - value: null
+        meaning: "Idempotency not declared (unknown/untested)"
+
+  future_enforcement:
+    - "Synara can test declared idempotency via repeated execution"
+    - "Trust can be revoked if declared idempotent but observed to vary"
+    - "Governance can require idempotency for certain operations"
+
+capability_scopes:
+  canonicalize:
+    prefix: "canonicalize_*"
+    artifact_type: "transform"
+    usage: "Deterministic transforms only"
+    capabilities: ["data_normalization", "feature_construction"]
+    phase: 1
+
+  analyze:
+    prefix: "analyze_*"
+    artifact_type: "transform"
+    usage: "Read-only analysis"
+    capabilities: ["statistical_tests", "diagnostics"]
+    phase: 2
+
+  propose:
+    prefix: "propose_*"
+    artifact_type: "proposal"
+    usage: "Suggestion generation"
+    capabilities: ["threshold_recommendations", "parameter_tuning"]
+    phase: 2
+
+  simulate:
+    prefix: "simulate_*"
+    artifact_type: "proposal"
+    usage: "Counterfactual simulation"
+    capabilities: ["what_if_analysis", "monte_carlo"]
+    phase: 3
+
+metadata_requirements:
+  required_fields:
+    - name: "function_name"
+      type: "character"
+      description: "Canonical function name"
+      pattern: "^synara_(canonicalize|analyze|propose|simulate)_[a-z_]+$"
+
+    - name: "version"
+      type: "character"
+      description: "Semantic version (X.Y.Z)"
+      pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+
+    - name: "assumptions"
+      type: "list"
+      description: "Domain assumptions (may be empty)"
+
+  optional_fields:
+    - name: "semantic_class"
+      type: "character"
+      description: "Semantic classification (SYNR-001 v1.1)"
+      values: ["canonicalization", "analysis", "feature"]
+      introduced_in: "1.1.0"
+
+    - name: "idempotent"
+      type: "boolean"
+      description: "Declares idempotency behavior (SYNR-001 v1.1)"
+      values: [true, false, null]
+      introduced_in: "1.1.0"
+
+    - name: "execution_time_ms"
+      type: "numeric"
+      description: "Function execution duration"
+
+    - name: "r_version"
+      type: "character"
+      description: "R version used"
+
+    - name: "packages_used"
+      type: "character[]"
+      description: "R packages loaded"
+
+    - name: "warnings"
+      type: "character[]"
+      description: "R warnings generated"
+
+    - name: "lossy_conversions"
+      type: "list"
+      description: "Type conversions with precision loss"
+
+input_validation:
+  required_assertions:
+    - assertion: "stopifnot(is.list(input))"
+      purpose: "Validate input is a list"
+      error: "Input must be a named list"
+
+    - assertion: "stopifnot(!is.null(input$data))"
+      purpose: "Validate data field exists"
+      error: "Input must contain $data field"
+
+  optional_assertions:
+    - pattern: "stopifnot(is.numeric(input$data$values))"
+      purpose: "Type-specific validation"
+
+    - pattern: "stopifnot(length(input$data$values) > 0)"
+      purpose: "Non-empty data validation"
+
+anti_patterns:
+  - name: "missing_contract_enforcement"
+    severity: "critical"
+    description: "No stopifnot assertions"
+    detection: "Static analysis of function body"
+
+  - name: "non_canonical_return"
+    severity: "critical"
+    description: "Missing artifact_type, data, or metadata"
+    detection: "Output schema validation"
+
+  - name: "wrong_naming_convention"
+    severity: "high"
+    description: "Function name doesn't match synara_<prefix>_<noun>"
+    detection: "Regex validation at registration"
+
+  - name: "side_effects"
+    severity: "critical"
+    description: "File or network I/O operations"
+    detection: "R sandbox enforcement"
+
+  - name: "missing_metadata"
+    severity: "high"
+    description: "Incomplete metadata block"
+    detection: "Schema validation on metadata"
+
+acceptance_criteria:
+  - criterion: "Input Validation"
+    metric: "100% of functions have stopifnot()"
+    validation: "Static analysis"
+
+  - criterion: "Artifact Structure"
+    metric: "All returns have artifact_type, data, metadata"
+    validation: "Output schema validation"
+
+  - criterion: "Naming Convention"
+    metric: "All functions match synara_<prefix>_<noun>"
+    validation: "Regex validation"
+
+  - criterion: "Metadata Complete"
+    metric: "function_name, version, assumptions present"
+    validation: "Schema validation"
+
+  - criterion: "Pure Functions"
+    metric: "No file/network I/O"
+    validation: "Sandbox enforcement"
+
+compliance:
+  - standard: "PRM-001 §5"
+    requirement: "Pure functions"
+    implementation: "No side effects, no I/O"
+
+  - standard: "PRM-001 §4.1"
+    requirement: "Schema validation"
+    implementation: "Artifact structure validation"
+
+  - standard: "R-BRIDGE-001 §3"
+    requirement: "Named function execution"
+    implementation: "Canonical function form"
+
+  - standard: "R-BRIDGE-001 §4.2"
+    requirement: "Sandboxed execution"
+    implementation: "Pure functions, no I/O"
+
+  - standard: "IO-001 §3.1"
+    requirement: "Input validation"
+    implementation: "stopifnot() assertions"
+
+file_structure:
+  root: "syn/primitives/stdlib/r_bridge/scripts/"
+  naming: "<scope>_<domain>.R"
+  examples:
+    - "stats_canonicalization.R"
+    - "stats_analysis.R"
+    - "ml_proposals.R"
+
+# =============================================================================
+# SECOND-ORDER INTELLIGENCE (SYNR-001 v1.1)
+# =============================================================================
+# The payoff: Because SYNR-001 exists and is enforced, Synara can now build
+# reflexes that reason about computation itself, not just outputs.
+#
+# This is second-order intelligence. Very few systems ever get here.
+
+second_order_intelligence:
+  description: |
+    With SYNR-001 enforced, Synara can build reflexes that reason about
+    the nature of computation itself - not just outputs, but how they
+    were produced, what assumptions were made, and whether the process
+    can be trusted.
+
+  enabled_by:
+    - "artifact_type: Distinguishes deterministic transforms from tentative proposals"
+    - "semantic_class: Distinguishes state-shaping from read-only analysis"
+    - "idempotent: Declares (and enables testing of) reproducibility"
+    - "metadata.assumptions: Makes implicit assumptions explicit"
+    - "metadata.version: Tracks evolution of computation logic"
+    - "function_name pattern: Enables capability scoping by prefix"
+
+  example_reflexes:
+    - name: "Reject lossy derivations"
+      description: "Reject proposals derived from lossy conversions"
+      trigger: "artifact_type == 'proposal'"
+      condition: "metadata.lossy_conversions is not empty"
+      action: "BLOCK with 'Proposal based on lossy data conversion'"
+      rationale: "Proposals should not be based on data that lost precision"
+
+    - name: "Downweight implicit assumptions"
+      description: "Downweight simulations lacking explicit assumptions"
+      trigger: "function_name matches 'synara_simulate_*'"
+      condition: "metadata.assumptions is empty"
+      action: "MODIFY confidence_modifier = 0.5"
+      rationale: "Simulations without stated assumptions deserve less trust"
+
+    - name: "Block early simulations"
+      description: "Block simulate_* calls before Phase 3"
+      trigger: "function_name matches 'synara_simulate_*'"
+      condition: "execution_phase < 3"
+      action: "BLOCK with 'Simulations only allowed in Phase 3+'"
+      rationale: "Counterfactual analysis requires validated data foundation"
+
+    - name: "Require review for versioned proposals"
+      description: "Require human review for propose_* with new version"
+      trigger: "artifact_type == 'proposal'"
+      condition: "metadata.version != previous_version"
+      action: "REQUIRE_APPROVAL with 'New version requires review'"
+      rationale: "Version changes may introduce behavioral changes"
+
+    - name: "Allow analysis in early phases"
+      description: "Allow analyze_* functions in Phase 1 for diagnostics"
+      trigger: "function_name matches 'synara_analyze_*'"
+      condition: "metadata.semantic_class == 'analysis'"
+      action: "ALLOW even in Phase 1"
+      rationale: "Read-only analysis is safe for early exploration"
+
+    - name: "Gate canonicalization"
+      description: "Require Phase 1+ for canonicalization transforms"
+      trigger: "metadata.semantic_class == 'canonicalization'"
+      condition: "execution_phase < 1"
+      action: "BLOCK with 'Canonicalization requires Phase 1+'"
+      rationale: "State-shaping transforms need structured context"
+
+    - name: "Verify idempotency claims"
+      description: "Periodically test declared idempotent functions"
+      trigger: "metadata.idempotent == true"
+      condition: "last_idempotency_test > 7 days ago"
+      action: "SCHEDULE idempotency_verification_task"
+      rationale: "Trust but verify - idempotency claims should be tested"
+
+    - name: "Flag undeclared idempotency"
+      description: "Warn on transforms with null idempotency"
+      trigger: "artifact_type == 'transform'"
+      condition: "metadata.idempotent is null"
+      action: "WARN with 'Consider declaring idempotency'"
+      rationale: "Explicit declarations improve governance reasoning"
+
+  governance_capabilities:
+    - name: "Computation Introspection"
+      description: "Reason about how results were produced"
+      examples:
+        - "What assumptions were made?"
+        - "Was any data lost in conversion?"
+        - "Is this reproducible?"
+
+    - name: "Trust Calibration"
+      description: "Adjust confidence based on computation properties"
+      examples:
+        - "Downweight implicit assumptions"
+        - "Boost explicitly idempotent functions"
+        - "Penalize lossy conversions"
+
+    - name: "Phase Gating"
+      description: "Control which computations are allowed when"
+      examples:
+        - "Block simulations before Phase 3"
+        - "Allow analysis for diagnostics"
+        - "Require approval for new versions"
+
+    - name: "Provenance Tracking"
+      description: "Track lineage of computational artifacts"
+      examples:
+        - "Which function produced this?"
+        - "What version of the logic?"
+        - "What was the execution context?"
+
+  architectural_significance: |
+    SYNR-001 transforms Synara from a system that executes computations
+    into a system that reasons about computations. This is the foundation
+    for trustworthy AI governance - the ability to explain, justify, and
+    audit not just what was decided, but how and why.
+
+    The semantic_class and idempotent metadata fields are specifically
+    designed to enable governance policies that would otherwise require
+    a third artifact type or hardcoded special cases. By encoding these
+    properties in metadata, governance rules remain general-purpose while
+    still being able to make nuanced decisions about different kinds of
+    transforms.

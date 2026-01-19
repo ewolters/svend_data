@@ -1,0 +1,335 @@
+# VML-001: Synara Virtual Memory Layer Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: VML-001
+  title: "Synara Virtual Memory Layer Standard"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-11-19"
+  supersedes: "None (Foundation Document)"
+  author: "Claude (Systems Architect)"
+  machine_readable: VML-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.7, §6.8, §6.9"
+      requirement: "Biological Layering"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4.1, §5"
+      requirement: "Event Taxonomy"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§6.2, §6.3, §7"
+      requirement: "Primitive Architecture"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§3.1.2, §3.2, §5"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§5.1, §5.5"
+      requirement: "System of Systems"
+  external:
+    - standard: "Redis Protocol Specification"
+      requirement: "High-performance in-memory storage"
+    - standard: "ISO 27001 A.9.4.1"
+      requirement: "Information access restriction"
+    - standard: "SOC 2 CC6.1"
+      requirement: "Logical access controls"
+    - standard: "SOC 2 CC7.2"
+      requirement: "System monitoring"
+
+related_standards:
+  - standard: SBL-001
+    relationship: "Primitive working memory, persistence layer, memory management"
+  - standard: SYS-100
+    relationship: "Cortex integration, cross-layer state management"
+  - standard: SST-001
+    relationship: "Separation of concerns for memory types"
+  - standard: PRM-001
+    relationship: "ExecutionContext access to VML"
+  - standard: EVT-001
+    relationship: "VML operation event emission"
+  - standard: REF-001
+    relationship: "Cross-event state persistence"
+  - standard: SEC-001
+    relationship: "Tenant isolation enforcement"
+  - standard: COG-001
+    relationship: "Cognitive session workspaces"
+  - standard: FRM-001
+    relationship: "Form response draft storage"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Component Standards"
+        type: normative
+      - number: "2.3"
+        title: "Industry Standards"
+        type: informative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Memory Terms"
+        type: normative
+      - number: "3.2"
+        title: "Memory Lifecycle Terms"
+        type: normative
+      - number: "3.3"
+        title: "Memory Operation Terms"
+        type: normative
+
+  - number: 4
+    title: "MEMORY ARCHITECTURE"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Memory Tier Hierarchy"
+        type: normative
+      - number: "4.2"
+        title: "Memory Scope Model"
+        type: normative
+
+  - number: 5
+    title: "MEMORY OPERATIONS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Core VML API"
+        type: normative
+      - number: "5.2"
+        title: "Memory Lifecycle Hooks"
+        type: normative
+
+  - number: 6
+    title: "DECAY AND EXPIRATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Confidence Decay Functions"
+        type: normative
+      - number: "6.2"
+        title: "Automatic Expiration"
+        type: normative
+
+  - number: 7
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Overview"
+        type: normative
+      - number: "7.2"
+        title: "Stateful Primitives (Memory Leak)"
+        type: normative
+        rule: prohibited
+      - number: "7.3"
+        title: "Cross-Tenant Memory Leakage"
+        type: normative
+        rule: prohibited
+
+  - number: 8
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Unit Tests"
+        type: normative
+      - number: "8.2"
+        title: "Integration Tests"
+        type: normative
+
+  - number: 9
+    title: "MIGRATION PATH"
+    type: informative
+    subsections:
+      - number: "9.1"
+        title: "Adoption Strategy"
+        type: informative
+
+  - number: 10
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "10.2"
+        title: "Performance Targets"
+        type: normative
+
+  - number: 11
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "11.2"
+        title: "Security Standards"
+        type: normative
+
+# Memory tiers
+memory_tiers:
+  - tier: "short-term"
+    cache_level: "L1"
+    ttl: "60-300 seconds"
+    decay: "Exponential (half-life: 30s)"
+    use_case: "Scratchpads, temp results, hot context"
+    eviction: "LRU (least recently used)"
+    capacity: "10,000 entries per tenant"
+
+  - tier: "mid-term"
+    cache_level: "L2"
+    ttl: "5-60 minutes"
+    decay: "Linear (0.1% per minute)"
+    use_case: "Workflow state, session context, shared memory"
+    eviction: "Confidence-weighted"
+    capacity: "100,000 entries per tenant"
+
+  - tier: "long-term"
+    cache_level: "L3"
+    ttl: "1-24 hours"
+    decay: "Step-based (thresholds at 1h, 6h, 12h)"
+    use_case: "Session persistence, multi-day workflows"
+    eviction: "Hybrid (confidence + LRU)"
+    capacity: "1,000,000 entries per tenant"
+
+# Memory scope types
+memory_scopes:
+  - type: "session"
+    description: "Cognitive session working memory (COG-001)"
+  - type: "workflow"
+    description: "Multi-step process state"
+  - type: "correlation"
+    description: "Event chain ephemeral context"
+  - type: "tenant"
+    description: "Tenant-wide shared memory"
+  - type: "global"
+    description: "System-level counters, metrics (admin only)"
+
+# Memory key pattern
+memory_key_pattern:
+  format: "{tenant_id}:{scope_type}:{scope_id}:{namespace}:{key}"
+  examples:
+    - "acme-corp:session:rca-123:hypotheses:equipment-failure"
+    - "acme-corp:workflow:capa-456:checkpoints:step-3"
+    - "acme-corp:tenant:shared:event-counts:last-hour"
+    - "acme-corp:correlation:abc-def-123:intermediate:result-1"
+
+# Decay functions
+decay_functions:
+  - type: "exponential"
+    tier: "short-term"
+    formula: "confidence(t) = confidence_initial * e^(-λt)"
+    description: "λ = ln(2) / half_life"
+
+  - type: "linear"
+    tier: "mid-term"
+    formula: "confidence(t) = confidence_initial - (decay_rate * t)"
+    description: "Example: decay_rate = 0.001/min"
+
+  - type: "step"
+    tier: "long-term"
+    formula: "Discrete thresholds at 1h, 6h, 12h"
+    description: "90% at 1h, 70% at 6h, 50% at 12h"
+
+# VML lifecycle events
+lifecycle_events:
+  - event: "vml.memory.allocated"
+    description: "Entry created"
+  - event: "vml.memory.accessed"
+    description: "Entry read"
+  - event: "vml.memory.updated"
+    description: "Entry modified"
+  - event: "vml.memory.expired"
+    description: "TTL reached zero"
+  - event: "vml.memory.decayed"
+    description: "Confidence below threshold"
+  - event: "vml.memory.evicted"
+    description: "Removed by eviction policy"
+  - event: "vml.memory.promoted"
+    description: "Short-term → Mid-term"
+  - event: "vml.memory.flushed"
+    description: "Long-term → Permanent storage"
+
+# Eviction policies
+eviction_policies:
+  - policy: "LRU"
+    description: "Least Recently Used - remove entries with oldest access timestamp"
+  - policy: "LFU"
+    description: "Least Frequently Used - remove entries with lowest access count"
+  - policy: "confidence-weighted"
+    description: "Remove entries with lowest confidence scores"
+  - policy: "hybrid"
+    description: "Combination of confidence + LRU"
+
+# Performance targets
+performance_targets:
+  read_latency_p95: "<1ms"
+  write_latency_p95: "<2ms"
+  capacity_per_tenant: "1M entries (long-term tier)"
+  eviction_throughput: ">10,000 entries/second"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - "All three memory tiers operational"
+    - "TTL expiration working correctly"
+    - "Confidence decay functions implemented (exponential, linear, step)"
+    - "Eviction policies implemented (LRU, LFU, confidence-weighted)"
+    - "Tenant isolation enforced"
+    - "VML events emitted for all lifecycle transitions"
+    - "VML integrated into ExecutionContext (PRM-001)"
+    - "Memory pressure handling operational"
+    - "Shared memory operations working"
+    - "Test coverage ≥90%"
+
+  performance:
+    - "VML read latency P95 < 1ms"
+    - "VML write latency P95 < 2ms"
+    - "Memory capacity: 1M entries per tenant"
+    - "Eviction throughput: >10,000 entries/second"
+
+# Cross-references
+cross_references:
+  - source: "VML-001 §4"
+    target: "SBL-001 §6.9"
+    relationship: "Layer 9 memory management"
+
+  - source: "VML-001 §5"
+    target: "PRM-001 §6.3"
+    relationship: "Primitives use VML via ExecutionContext"
+
+  - source: "VML-001 §7"
+    target: "SEC-001 §3.1.2"
+    relationship: "Tenant isolation enforcement"
+
+  - source: "VML-001 §6"
+    target: "COG-001"
+    relationship: "Confidence decay for hypothesis tracking"

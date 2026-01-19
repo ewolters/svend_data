@@ -1,0 +1,471 @@
+# =============================================================================
+# SIG-001: Signature Capture and Validation Standard (Machine-Readable)
+# =============================================================================
+# Version: 1.0.0
+# Status: DRAFT
+# Date: 2025-12-16
+# Author: Claude_doc_mgr
+# Standard: DOC-001 ≥ 3.0
+# =============================================================================
+
+standard:
+  id: "SIG-001"
+  title: "Signature Capture and Validation Standard"
+  version: "1.0.0"
+  status: "DRAFT"
+  date: "2025-12-16"
+  author: "Claude_doc_mgr"
+  compliance_refs:
+    - "DOC-001 ≥ 3.0"
+
+# =============================================================================
+# NORMATIVE REFERENCES
+# =============================================================================
+normative_references:
+  - standard: "DAT-001"
+    version: "≥ 1.0"
+    sections: ["§5"]
+    purpose: "Audit fields"
+
+  - standard: "SDK-001"
+    version: "≥ 1.0"
+    sections: ["§3"]
+    purpose: "Entity model"
+
+  - standard: "FORM-001"
+    version: "≥ 1.0"
+    sections: ["§field_types.signature"]
+    purpose: "Signature field type"
+
+  - standard: "FORM-002"
+    version: "≥ 1.0"
+    sections: ["§events"]
+    purpose: "Event catalog"
+
+  - standard: "FORM-INV-001"
+    version: "≥ 1.0"
+    sections: ["§correlation_id"]
+    purpose: "Correlation-based linking"
+
+  - standard: "EVT-001"
+    version: "≥ 1.0"
+    sections: ["§event_grammar"]
+    purpose: "Event taxonomy"
+
+  - standard: "CTG-001"
+    version: "≥ 1.0"
+    sections: ["§4"]
+    purpose: "Causal edge creation"
+
+  - standard: "GOV-001"
+    version: "≥ 1.0"
+    sections: ["§validation_rules"]
+    purpose: "Governance rules"
+
+  - standard: "SEC-001"
+    version: "≥ 1.0"
+    sections: ["§3.1.2"]
+    purpose: "Tenant isolation"
+
+  - standard: "AUD-001"
+    version: "≥ 1.0"
+    sections: ["§5"]
+    purpose: "Immutable logging"
+
+  - standard: "21 CFR Part 11"
+    version: "current"
+    sections: ["§11.50", "§11.70", "§11.100"]
+    purpose: "Electronic signature requirements"
+
+# =============================================================================
+# DATA MODEL
+# =============================================================================
+data_model:
+  SignatureRecord:
+    module: "syn.forms.signature_models"
+    base_class: "SynaraEntity"
+    db_table: "forms_signature_record"
+    description: |
+      Captures electronic signature data with full auditability,
+      tamper-evidence, and CTG lineage.
+
+    fields:
+      # Linking
+      form_instance_correlation_id:
+        type: "UUIDField"
+        required: true
+        indexed: true
+        description: "Links to FormInstance via correlation_id"
+        standard_ref: "FORM-INV-001"
+
+      form_schema_version:
+        type: "ForeignKey"
+        to: "forms.FormSchemaVersion"
+        on_delete: "PROTECT"
+        required: true
+        description: "Form version that was signed"
+        standard_ref: "21 CFR Part 11 §11.70"
+
+      field_id:
+        type: "CharField"
+        max_length: 255
+        required: true
+        description: "Field ID within form schema"
+
+      # Signer Identity
+      signer_id:
+        type: "CharField"
+        max_length: 255
+        required: true
+        indexed: true
+        description: "Authenticated user ID"
+        standard_ref: "21 CFR Part 11 §11.100"
+
+      signer_name:
+        type: "CharField"
+        max_length: 255
+        required: true
+        description: "Full name at signing time"
+
+      signer_title:
+        type: "CharField"
+        max_length: 255
+        required: false
+        description: "Job title (optional)"
+
+      signer_role:
+        type: "CharField"
+        max_length: 100
+        required: false
+        choices: "SignerRole"
+        description: "Role context"
+
+      # Signature Meaning
+      signature_meaning:
+        type: "CharField"
+        max_length: 255
+        required: true
+        default: "approval"
+        choices: "SignatureMeaning"
+        description: "Legal meaning per 21 CFR Part 11 §11.50"
+        standard_ref: "21 CFR Part 11 §11.50"
+
+      # Signature Data
+      signature_payload:
+        type: "JSONField"
+        required: true
+        description: "Signature capture data (strokes/image/typed)"
+
+      signature_format:
+        type: "CharField"
+        max_length: 50
+        required: true
+        default: "canvas"
+        choices: "SignatureFormat"
+        description: "Format of capture"
+
+      # Timestamp
+      signed_at:
+        type: "DateTimeField"
+        required: true
+        description: "Capture timestamp"
+        standard_ref: "21 CFR Part 11 §11.10(e)"
+
+      # Context
+      ip_address:
+        type: "GenericIPAddressField"
+        required: false
+        description: "Client IP address"
+
+      user_agent:
+        type: "TextField"
+        required: false
+        description: "Browser user agent"
+
+      session_id:
+        type: "CharField"
+        max_length: 255
+        required: false
+        description: "Session reference"
+
+      # Integrity
+      signature_hash:
+        type: "CharField"
+        max_length: 64
+        required: true
+        description: "SHA-256 tamper-detection hash"
+        standard_ref: "21 CFR Part 11 §11.70"
+
+      form_version_hash:
+        type: "CharField"
+        max_length: 64
+        required: true
+        description: "Form schema hash at signing"
+
+      # Validity
+      is_valid:
+        type: "BooleanField"
+        default: true
+        description: "Current validity status"
+
+      invalidated_at:
+        type: "DateTimeField"
+        required: false
+        description: "Invalidation timestamp"
+
+      invalidation_reason:
+        type: "TextField"
+        required: false
+        description: "Reason for invalidation"
+
+      invalidated_by:
+        type: "CharField"
+        max_length: 255
+        required: false
+        description: "User who invalidated"
+
+      # CTG
+      ctg_event_id:
+        type: "UUIDField"
+        required: false
+        description: "CTG edge correlation"
+
+    indexes:
+      - fields: ["form_instance_correlation_id"]
+      - fields: ["signer_id"]
+      - fields: ["signed_at"]
+      - fields: ["tenant_id", "signed_at"]
+      - fields: ["tenant_id", "signer_id"]
+
+    constraints:
+      - type: "unique_together"
+        fields: ["form_instance_correlation_id", "field_id"]
+
+    methods:
+      - name: "compute_signature_hash"
+        returns: "str"
+        description: "Compute SHA-256 integrity hash"
+
+      - name: "verify"
+        returns: "bool"
+        description: "Verify signature integrity"
+
+      - name: "invalidate"
+        params: ["reason: str", "invalidated_by: str"]
+        description: "Mark signature invalid"
+
+      - name: "to_audit_payload"
+        returns: "dict"
+        description: "Generate audit event payload"
+
+# =============================================================================
+# ENUMERATIONS
+# =============================================================================
+enums:
+  SignerRole:
+    values:
+      - {value: "submitter", label: "Form Submitter"}
+      - {value: "approver", label: "Approver"}
+      - {value: "reviewer", label: "Reviewer"}
+      - {value: "witness", label: "Witness"}
+      - {value: "author", label: "Author"}
+      - {value: "verifier", label: "Verifier"}
+      - {value: "trainee", label: "Trainee"}
+      - {value: "instructor", label: "Instructor"}
+
+  SignatureMeaning:
+    values:
+      - {value: "approval", label: "I have reviewed and approve"}
+      - {value: "authorship", label: "I authored this document"}
+      - {value: "review", label: "I have reviewed this document"}
+      - {value: "responsibility", label: "I am responsible for this content"}
+      - {value: "acknowledgment", label: "I acknowledge receipt and understanding"}
+      - {value: "completion", label: "I confirm completion of this task"}
+      - {value: "training_complete", label: "I confirm completion of training"}
+      - {value: "verification", label: "I have verified this information"}
+      - {value: "witness", label: "I witnessed this action"}
+      - {value: "custom", label: "Custom (see notes)"}
+
+  SignatureFormat:
+    values:
+      - {value: "canvas", label: "Canvas Drawing"}
+      - {value: "image", label: "Image Upload"}
+      - {value: "typed", label: "Typed Name"}
+
+# =============================================================================
+# EVENTS
+# =============================================================================
+events:
+  forms.signature.created:
+    description: "Signature captured and record created"
+    audit: true
+    priority: 2
+    ctg_edge: "FormInstance → SignatureRecord"
+
+  forms.signature.validated:
+    description: "Hash verification completed"
+    audit: true
+    priority: 3
+
+  forms.signature.invalidated:
+    description: "Signature marked invalid"
+    audit: true
+    priority: 1
+
+  forms.signature.verification_failed:
+    description: "Tampering detected"
+    audit: true
+    priority: 1
+    alert: "CRITICAL"
+
+# =============================================================================
+# GOVERNANCE RULES
+# =============================================================================
+governance_rules:
+  SIG-GOV-001:
+    name: "Signature Required"
+    trigger: "forms.instance.submit"
+    condition: "required_signature_fields_without_signature"
+    action: "BLOCK"
+
+  SIG-GOV-002:
+    name: "Authenticated Signer"
+    trigger: "forms.signature.create"
+    condition: "signer_id != authenticated_user"
+    action: "REJECT"
+
+  SIG-GOV-003:
+    name: "Document Lock"
+    trigger: "forms.signature.created"
+    condition: "always"
+    action: "LOCK_FORM_VERSION"
+
+# =============================================================================
+# CTG INTEGRATION
+# =============================================================================
+ctg_integration:
+  edge_patterns:
+    - parent: "FormInstance"
+      child: "SignatureRecord"
+      edge_type: "CAUSED"
+
+    - parent: "SignatureRecord"
+      child: "ValidationEvent"
+      edge_type: "VERIFIED"
+
+    - parent: "SignatureRecord"
+      child: "BinderSignature"
+      edge_type: "DERIVED"
+
+# =============================================================================
+# COMPLIANCE MAPPING
+# =============================================================================
+compliance_mapping:
+  "21 CFR Part 11":
+    "§11.10(e)":
+      - "signer_id from authenticated session"
+      - "ip_address, user_agent capture"
+    "§11.50":
+      - "signature_meaning field"
+    "§11.70":
+      - "signature_hash binding"
+    "§11.100":
+      - "Identity verification via authentication"
+
+  "ESIGN Act":
+    - "Intent: Explicit signature field action"
+    - "Consent: Form submission"
+    - "Association: correlation_id linking"
+    - "Retention: Database + audit trail"
+
+  "eIDAS":
+    - "Linked to signatory: signer_id, signer_name"
+    - "Identifies signatory: Authentication"
+    - "Under sole control: Session binding"
+    - "Linked to data: Hash binding"
+    - "Detects changes: verify() method"
+
+  "ISO 27001":
+    "A.8.2.3": "Payload classification"
+    "A.12.4.1": "Audit logging"
+    "A.14.2.5": "Hash integrity"
+
+  "SOC 2":
+    "CC6.1": "Access controls"
+    "CC7.2": "Audit logging"
+    "CC8.1": "Change management"
+
+# =============================================================================
+# ACCEPTANCE CRITERIA
+# =============================================================================
+acceptance_criteria:
+  functional:
+    - id: "AC-F01"
+      criterion: "SignatureRecord created for signature fields"
+      validation: "Integration test"
+
+    - id: "AC-F02"
+      criterion: "Hash verification passes for valid signatures"
+      validation: "Unit test"
+
+    - id: "AC-F03"
+      criterion: "Hash verification fails for tampered data"
+      validation: "Unit test"
+
+    - id: "AC-F04"
+      criterion: "CTG edge created on signature"
+      validation: "CTG query test"
+
+    - id: "AC-F05"
+      criterion: "Audit events emitted"
+      validation: "Audit log test"
+
+  security:
+    - id: "AC-S01"
+      criterion: "Tenant isolation enforced"
+      validation: "Security test"
+
+    - id: "AC-S02"
+      criterion: "Session authentication required"
+      validation: "Security test"
+
+    - id: "AC-S03"
+      criterion: "Signer ID from session, not input"
+      validation: "Code review"
+
+  performance:
+    - id: "AC-P01"
+      criterion: "Signature creation < 100ms"
+      validation: "Benchmark"
+
+    - id: "AC-P02"
+      criterion: "Hash verification < 10ms"
+      validation: "Benchmark"
+
+# =============================================================================
+# ANTI-PATTERNS
+# =============================================================================
+anti_patterns:
+  - id: "AP-SIG-001"
+    name: "ForeignKey to FormInstance"
+    pattern: "form_instance = ForeignKey(FormInstance)"
+    correct: "form_instance_correlation_id = UUIDField()"
+    rationale: "FORM-INV-001 requires correlation-based linking"
+
+  - id: "AP-SIG-002"
+    name: "Client-Provided Signer ID"
+    pattern: "signer_id = request.data.get('signer_id')"
+    correct: "signer_id = request.user.id"
+    rationale: "21 CFR Part 11 §11.100 requires identity verification"
+
+  - id: "AP-SIG-003"
+    name: "Missing CTG Edge"
+    pattern: "SignatureRecord.objects.create(...) # No CTGHandler"
+    correct: "Create record then CTGHandler.record_event(...)"
+    rationale: "CTG-001 requires causal edges"
+
+  - id: "AP-SIG-004"
+    name: "Mutable Signature Hash"
+    pattern: "record.signature_hash = new_hash"
+    correct: "record.invalidate(reason, user)"
+    rationale: "21 CFR Part 11 §11.70 requires immutable binding"

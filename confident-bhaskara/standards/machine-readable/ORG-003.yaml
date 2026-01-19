@@ -1,0 +1,661 @@
+# ORG-003: Organizational Module Implementation Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: ORG-003
+  title: ORGANIZATIONAL MODULE IMPLEMENTATION STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: '2025-11-27'
+  supersedes: None
+  extends:
+    - ORG-001
+    - ORG-002
+  author:
+    name: Claude
+    role: Systems Architect
+  category: implementation
+  module_location: syn/org/
+  machine_readable_source: ORG-003.md
+  generated_at: '2025-11-27T12:00:00Z'
+
+compliance:
+  internal:
+    - standard: ORG-001
+      min_version: '1.0'
+      description: Organizational Hierarchy Architecture
+    - standard: ORG-002
+      min_version: '1.0'
+      description: Runtime & Operations
+    - standard: SBL-001
+      min_version: '1.0'
+      description: Biological Layering - Layer 7 Primitives, Layer 10 Reflexes
+      sections: ['§6.7', '§6.10']
+    - standard: PRM-001
+      min_version: '1.0'
+      description: Primitive Patterns - Execution Model
+      sections: ['§4']
+    - standard: EVT-001
+      min_version: '1.0'
+      description: Event Taxonomy - Domain Events
+      sections: ['§4.3']
+    - standard: RFL-001
+      min_version: '1.0'
+      description: Reflex Framework - Event-Triggered Actions
+    - standard: DAT-001
+      min_version: '1.0'
+      description: Data Model Design
+    - standard: SEC-001
+      min_version: '2.0'
+      description: Security Architecture - Tenant Isolation
+      sections: ['§5.2']
+    - standard: DOC-001
+      min_version: '2.2'
+      description: Documentation Structure
+    - standard: XRF-001
+      min_version: '1.0'
+      description: Cross-Reference Engine
+  external:
+    - framework: ISO 27001:2022
+      clause: A.9.2
+      description: User Access Management
+    - framework: SOC 2 (2023 TSC)
+      clause: CC6.1-CC6.3
+      description: Logical Access Controls
+
+related_standards:
+  - standard: ORG-001
+    min_version: '1.0'
+    relationship: architecture_foundation
+  - standard: ORG-002
+    min_version: '1.0'
+    relationship: operations_integration
+  - standard: SCG-001
+    min_version: '1.0'
+    relationship: code_generation
+
+split_architecture:
+  org_001:
+    focus: Architecture
+    content:
+      - OrgDomain model
+      - DomainMembership model
+      - Materialized path
+      - Base primitives (3)
+      - Starter reflexes (7)
+  org_002:
+    focus: Operations
+    content:
+      - Runtime configuration
+      - Security integration
+      - CTG tracing
+      - Logging & monitoring
+  org_003:
+    focus: Implementation
+    content:
+      - Supporting models (4)
+      - All primitives (10+)
+      - Event schemas (13+)
+      - Extended reflexes (7)
+      - SCG integration
+
+# Supporting Models
+models:
+  role:
+    table: org_role
+    description: IAM role definition for domain-scoped access control
+    fields:
+      - name: name
+        type: CharField(100)
+        required: true
+      - name: code
+        type: SlugField(50)
+        required: true
+        unique_per_tenant: true
+      - name: description
+        type: TextField
+        required: false
+      - name: category
+        type: CharField(20)
+        choices: [system, custom, template]
+        default: custom
+      - name: permissions
+        type: ArrayField(CharField)
+        description: List of permission codes
+      - name: inheritable
+        type: BooleanField
+        default: true
+      - name: is_active
+        type: BooleanField
+        default: true
+    constraints:
+      - type: UniqueConstraint
+        fields: [tenant_id, code]
+        name: unique_role_code_per_tenant
+
+  permission:
+    table: org_permission
+    description: Atomic permission definition (global, not tenant-scoped)
+    fields:
+      - name: code
+        type: CharField(100)
+        required: true
+        unique: true
+      - name: name
+        type: CharField(100)
+        required: true
+      - name: description
+        type: TextField
+        required: false
+      - name: category
+        type: CharField(20)
+        choices: [domain, membership, role, resource, admin]
+      - name: is_active
+        type: BooleanField
+        default: true
+
+  domain_role_assignment:
+    table: org_domain_role_assignment
+    description: Assigns roles to users within domain scope
+    fields:
+      - name: user
+        type: ForeignKey(User)
+        required: true
+      - name: role
+        type: ForeignKey(Role)
+        required: true
+      - name: domain
+        type: ForeignKey(OrgDomain)
+        required: true
+      - name: inherit_to_children
+        type: BooleanField
+        default: true
+      - name: assigned_by
+        type: ForeignKey(User)
+        required: false
+      - name: assigned_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: reason
+        type: TextField
+        required: false
+      - name: valid_from
+        type: DateTimeField
+        required: false
+      - name: valid_until
+        type: DateTimeField
+        required: false
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: revoked_at
+        type: DateTimeField
+        required: false
+      - name: revoked_by
+        type: ForeignKey(User)
+        required: false
+    constraints:
+      - type: UniqueConstraint
+        fields: [tenant_id, user, role, domain]
+        condition: is_active=True
+        name: unique_active_role_assignment
+
+  domain_resource:
+    table: org_domain_resource
+    description: Binds resources to organizational domains
+    fields:
+      - name: domain
+        type: ForeignKey(OrgDomain)
+        required: true
+      - name: content_type
+        type: ForeignKey(ContentType)
+        required: true
+      - name: object_id
+        type: UUIDField
+        required: true
+      - name: binding_type
+        type: CharField(20)
+        choices: [owned, shared, delegated]
+        default: owned
+      - name: inherit_access
+        type: BooleanField
+        default: true
+      - name: bound_by
+        type: ForeignKey(User)
+        required: false
+      - name: bound_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: is_active
+        type: BooleanField
+        default: true
+    constraints:
+      - type: UniqueConstraint
+        fields: [tenant_id, domain, content_type, object_id]
+        name: unique_resource_binding
+
+# Primitives
+primitives:
+  membership:
+    - name: create_domain_membership
+      description: Create membership between member and domain
+      params:
+        - domain_id (required)
+        - member_id (required)
+        - member_type (required)
+        - membership_type (optional, default: primary)
+        - valid_from (optional)
+        - valid_until (optional)
+      validation:
+        - Domain exists and is active
+        - No duplicate membership
+        - Valid membership_type
+
+    - name: remove_domain_membership
+      description: Soft-delete membership
+      params:
+        - membership_id (required)
+      validation:
+        - Membership exists and is active
+
+    - name: reassign_domain_memberships
+      description: Bulk move memberships between domains
+      params:
+        - source_domain_id (required)
+        - target_domain_id (required)
+      validation:
+        - Both domains exist
+
+  domain:
+    - name: update_org_domain
+      description: Update domain properties
+      params:
+        - domain_id (required)
+        - name (optional)
+        - description (optional)
+        - domain_type (optional)
+        - metadata (optional)
+      validation:
+        - Domain exists and is active
+        - Protected domains require governance
+
+    - name: restore_org_domain
+      description: Restore soft-deleted domain
+      params:
+        - domain_id (required)
+      validation:
+        - Domain is soft-deleted
+        - Parent domain is active
+
+    - name: set_domain_protected
+      description: Change domain protection status
+      params:
+        - domain_id (required)
+        - is_protected (required)
+      validation:
+        - Admin privilege required
+
+  role:
+    - name: assign_role_to_domain
+      description: Assign role to user in domain scope
+      params:
+        - user_id (required)
+        - role_id (required)
+        - domain_id (required)
+        - inherit_to_children (optional, default: true)
+        - reason (optional)
+        - valid_from (optional)
+        - valid_until (optional)
+      validation:
+        - Role exists and is active
+        - Domain exists and is active
+        - No duplicate active assignment
+
+    - name: revoke_role_from_domain
+      description: Revoke role assignment
+      params:
+        - assignment_id (required)
+      validation:
+        - Assignment exists and is active
+
+  resource:
+    - name: bind_resource_to_domain
+      description: Bind resource to domain
+      params:
+        - domain_id (required)
+        - resource_id (required)
+        - resource_type (required)
+        - binding_type (optional, default: owned)
+        - inherit_access (optional, default: true)
+      validation:
+        - Domain exists and is active
+        - Valid binding_type
+
+# Events
+events:
+  domain:
+    - name: org.domain.created
+      trigger: Domain creation complete
+      layer: 8
+      schema_ref: ORG_DOMAIN_CREATED_SCHEMA
+
+    - name: org.domain.updated
+      trigger: Domain properties modified
+      layer: 8
+      schema_ref: ORG_DOMAIN_UPDATED_SCHEMA
+
+    - name: org.domain.reparented
+      trigger: Domain parent changed
+      layer: 8
+      schema_ref: ORG_DOMAIN_REPARENTED_SCHEMA
+
+    - name: org.domain.delete_requested
+      trigger: Soft delete initiated
+      layer: 8
+      schema_ref: ORG_DOMAIN_DELETE_SCHEMA
+
+    - name: org.domain.restored
+      trigger: Domain reactivated
+      layer: 8
+      schema_ref: ORG_DOMAIN_RESTORED_SCHEMA
+
+    - name: org.domain.protected_modified
+      trigger: Protection status changed
+      layer: 8
+      schema_ref: ORG_DOMAIN_PROTECTED_SCHEMA
+
+  membership:
+    - name: org.membership.created
+      trigger: Member added to domain
+      layer: 8
+      schema_ref: ORG_MEMBERSHIP_CREATED_SCHEMA
+
+    - name: org.membership.removed
+      trigger: Member removed from domain
+      layer: 8
+      schema_ref: ORG_MEMBERSHIP_REMOVED_SCHEMA
+
+    - name: org.membership.reassigned
+      trigger: Membership moved to new domain
+      layer: 8
+      schema_ref: ORG_MEMBERSHIP_REASSIGNED_SCHEMA
+
+  role:
+    - name: org.role.assigned
+      trigger: Role assigned to user
+      layer: 8
+      schema_ref: ORG_ROLE_ASSIGNED_SCHEMA
+
+    - name: org.role.revoked
+      trigger: Role revoked from user
+      layer: 8
+      schema_ref: ORG_ROLE_REVOKED_SCHEMA
+
+  resource:
+    - name: org.resource.bound
+      trigger: Resource bound to domain
+      layer: 8
+      schema_ref: ORG_RESOURCE_BOUND_SCHEMA
+
+    - name: org.resource.unbound
+      trigger: Resource unbound from domain
+      layer: 8
+      schema_ref: ORG_RESOURCE_UNBOUND_SCHEMA
+
+# Reflexes (ORG-003 additions beyond ORG-001)
+reflexes:
+  - id: role_assignment_audit
+    trigger: [org.role.assigned, org.role.revoked]
+    action: log_audit_event
+    category: audit
+    confidence: 0.99
+    compliance: ISO 27001 A.9.2.3
+
+  - id: permission_cache_refresh
+    trigger: [org.domain.reparented, org.role.assigned, org.role.revoked]
+    action: invalidate_permission_cache
+    category: operational
+    confidence: 0.95
+
+  - id: role_expiry_handler
+    trigger: system.scheduler.hourly
+    action: revoke_expired_role_assignments
+    category: maintenance
+    confidence: 0.95
+
+  - id: domain_resource_cleanup
+    trigger: org.domain.delete_requested
+    action: handle_domain_resource_bindings
+    category: data_integrity
+    confidence: 0.90
+
+  - id: new_user_default_role
+    trigger: org.membership.created
+    condition: membership_type == primary
+    action: assign_role_to_domain
+    category: onboarding
+    confidence: 0.90
+    compliance: ISO 27001 A.9.2.2
+
+  - id: protected_domain_notifier
+    trigger: org.domain.protected_modified
+    action: send_notification
+    category: security
+    confidence: 0.99
+    compliance: SOC 2 CC6.1
+
+  - id: membership_expiry_warning
+    trigger: system.scheduler.daily
+    action: notify_expiring_memberships
+    category: notification
+    confidence: 0.90
+
+# Default data
+default_permissions:
+  - code: org.domain.create
+    name: Create Domain
+    category: domain
+  - code: org.domain.read
+    name: View Domain
+    category: domain
+  - code: org.domain.update
+    name: Update Domain
+    category: domain
+  - code: org.domain.delete
+    name: Delete Domain
+    category: domain
+  - code: org.domain.reparent
+    name: Reparent Domain
+    category: domain
+  - code: org.membership.create
+    name: Add Member
+    category: membership
+  - code: org.membership.read
+    name: View Membership
+    category: membership
+  - code: org.membership.remove
+    name: Remove Member
+    category: membership
+  - code: org.role.assign
+    name: Assign Role
+    category: role
+  - code: org.role.revoke
+    name: Revoke Role
+    category: role
+  - code: org.role.manage
+    name: Manage Roles
+    category: role
+  - code: org.resource.bind
+    name: Bind Resource
+    category: resource
+  - code: org.resource.unbind
+    name: Unbind Resource
+    category: resource
+  - code: org.admin.protected
+    name: Modify Protected
+    category: admin
+
+default_roles:
+  - code: org_admin
+    name: Organization Admin
+    category: system
+    permissions:
+      - org.domain.*
+      - org.membership.*
+      - org.role.*
+      - org.resource.*
+      - org.admin.*
+
+  - code: org_manager
+    name: Organization Manager
+    category: system
+    permissions:
+      - org.domain.read
+      - org.domain.update
+      - org.membership.*
+      - org.role.assign
+      - org.role.revoke
+
+  - code: org_member
+    name: Organization Member
+    category: system
+    permissions:
+      - org.domain.read
+      - org.membership.read
+      - org.resource.read
+
+  - code: org_viewer
+    name: Organization Viewer
+    category: system
+    permissions:
+      - org.domain.read
+
+# SCG integration
+scg_integration:
+  module: org
+  version: '1.0'
+  templates:
+    models:
+      - org_domain_model
+      - org_role_model
+      - org_permission_model
+      - org_domain_role_assignment_model
+      - org_domain_resource_model
+    primitives:
+      - org_domain_primitives
+      - org_membership_primitives
+      - org_role_primitives
+      - org_resource_primitives
+    events:
+      - org_event_schemas
+    reflexes:
+      - org_reflexes
+  hooks:
+    pre_generate:
+      - validate_org_standards_compliance
+      - check_model_field_conventions
+    post_generate:
+      - run_org_model_migrations
+      - seed_default_permissions
+      - seed_default_roles
+      - register_org_events
+      - activate_org_reflexes
+    validation:
+      - verify_tenant_isolation
+      - verify_primitive_coverage
+      - verify_event_schemas
+
+# Sections
+sections:
+  - number: 1
+    title: Scope and Purpose
+    type: normative
+  - number: 2
+    title: Normative References
+    type: normative
+  - number: 3
+    title: Terminology
+    type: normative
+  - number: 4
+    title: Supporting Models
+    type: normative
+    rule: mandatory
+  - number: 5
+    title: Primitive Implementations
+    type: normative
+    rule: mandatory
+  - number: 6
+    title: Event Schemas
+    type: normative
+    rule: mandatory
+  - number: 7
+    title: Extended Reflexes
+    type: normative
+  - number: 8
+    title: SCG Integration
+    type: normative
+  - number: 9
+    title: Anti-Patterns
+    type: normative
+    rule: prohibited
+  - number: 10
+    title: Acceptance Criteria
+    type: normative
+  - number: 11
+    title: Compliance Mapping
+    type: normative
+  - number: 12
+    title: Revision History
+    type: informative
+
+# Acceptance criteria
+acceptance_criteria:
+  - criterion: Models
+    metric: All 4 supporting models implemented
+    method: Schema inspection
+  - criterion: Primitives
+    metric: All 10+ primitives implemented
+    method: Coverage analysis
+  - criterion: Events
+    metric: All 13+ event schemas defined
+    method: Schema validation
+  - criterion: Reflexes
+    metric: All 14+ reflexes registered
+    method: Reflex registry check
+  - criterion: SCG Integration
+    metric: Templates registered
+    method: SCG validation
+  - criterion: Permissions
+    metric: Default permissions seeded
+    method: Database check
+  - criterion: Roles
+    metric: Default roles created
+    method: Database check
+  - criterion: Test Coverage
+    metric: ">90% for org module"
+    method: Coverage report
+
+# Cross-references
+cross_references:
+  - source: ORG-003 §4
+    target: ORG-001 §4, §7
+    relationship: Extends core models with supporting models
+
+  - source: ORG-003 §5
+    target: ORG-001 §8
+    relationship: Completes primitive coverage
+
+  - source: ORG-003 §6
+    target: ORG-001 §9
+    relationship: Full event schema definitions
+
+  - source: ORG-003 §7
+    target: ORG-001 §13
+    relationship: Extended reflex library
+
+  - source: ORG-003 §8
+    target: SCG-001 §5
+    relationship: Code generation integration

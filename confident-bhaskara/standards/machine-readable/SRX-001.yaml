@@ -1,0 +1,712 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: SRX-001
+  title: SERIALIZER REFLEX BOUNDARY STANDARD
+  version: '1.0.0'
+  status: Active
+  date: '2025-11-19'
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Standards Working Group
+    role: Boundary Architecture
+  category: boundary
+  machine_readable_source: standards/SRX-001.md
+  generated_at: '2025-11-19T00:00:00Z'
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Canonical documentation structure and cross-reference syntax
+    section: §1-§16
+  - standard: IO-001
+    min_version: '1.0'
+    description: Input/Output Contract - Boundary invariants and schema validation
+    section: All
+  - standard: SER-001
+    min_version: '1.0'
+    description: Serializer Patterns - Validation hierarchy and anti-patterns
+    section: All
+  - standard: API-001
+    min_version: '1.0'
+    description: REST API Design - Request/response contracts and error formats
+    section: All
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering - Layer 3/4 integration and pipeline entry
+    section: §3, §6
+  - standard: REF-001
+    min_version: '1.0'
+    description: Reflex Orchestration - Event-driven automation and payload mapping
+    section: All
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy - io.* event naming and payload structure
+    section: §4-§5
+  - standard: AUD-001
+    min_version: '1.0'
+    description: Audit Logging - Immutable audit trail and CTG linkage
+    section: All
+  - standard: CGS-1001
+    min_version: '2025-RC3'
+    description: Cognitive Governance - Preflight evaluation and evidence pipeline
+    section: Clause 04, Clause 06
+  normative_references: []
+sections:
+- title: SCOPE AND PURPOSE
+  content: >
+    SRX-001 defines the Serializer Reflex Boundary layer for Synara APIs. The boundary
+    wraps Django REST Framework serializers as SerializerBoundaryObjects that:
+
+      1. Validate inbound payloads using SER-001 patterns.
+      2. Enforce IO-001 I/O contracts at the API boundary.
+      3. Emit EVT-001 io.* events into the SBL-001 pipeline.
+      4. Execute CGS-1001 governance preflight checks prior to persistence.
+      5. Produce AUD-001-compliant audit trails with correlation_id lineage.
+      6. Delegate complex business logic to primitives via REF-001 reflexes.
+
+    This standard introduces the SerializerBoundary abstraction as the canonical Layer 3/4
+    integration point between HTTP APIs and Synara's biological pipeline, while keeping
+    serializers themselves thin and structurally focused per SER-001.
+  requirements: []
+  subsections:
+  - title: Purpose
+    content: >
+      The purpose of SRX-001 is to formalize a dedicated boundary layer between HTTP
+      requests and Synara's cognitive core. It ensures that all serializer-backed I/O:
+
+        - Respects IO-001 contract invariants at entry.
+        - Flows through SBL-001 Layers 1–10 rather than bypassing the pipeline.
+        - Produces EVT-001 events for reflex orchestration.
+        - Generates AUD-001 audit evidence for every state change.
+        - Submits to CGS-1001 governance evaluation before persistence.
+
+      SerializerBoundaryObjects wrap DRF serializers without subclassing them, preserving
+      serializer purity while centralizing governance, event emission, and I/O contracts.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Scope
+    content: |
+      Applies to:
+      - All Django REST Framework serializers used at HTTP API boundaries.
+      - All write-oriented endpoints (create, update, delete, bulk operations).
+      - All inbound REST requests that enter the SBL-001 pipeline.
+      - All API flows where IO-001 contracts exist for the resource.
+      - All serializer-based workflows that require audit and governance coverage.
+
+      Does NOT apply to:
+      - Pydantic schemas used by primitives (PRM-001 governs those contracts).
+      - Internal serializers used exclusively for in-process transformations.
+      - Read-only serializers that perform no state change (though they MAY use SRX-001 for telemetry).
+      - Non-HTTP ingestion mechanisms (those are governed directly by IO-001 + SBL-001).
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Core Principle
+    content: >
+      API serializers are not the boundary. SerializerBoundaryObjects are the boundary.
+
+      Serializers remain structural validators (SER-001). SerializerBoundaryObjects layer
+      IO-001 contracts, governance, event emission, and audit trails on top of them so that
+      every inbound write flows through the same cognitive nervous system as all other events.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: >
+    SRX-001 depends on existing Synara standards for documentation structure, I/O
+    contracts, layering, reflex orchestration, event taxonomy, audit logging, and
+    governance. These standards define the behavioral and structural constraints that
+    the Serializer Reflex Boundary must enforce.
+  requirements: []
+  subsections:
+  - title: Synara Standards
+    content: |
+      - DOC-001 ≥ 2.2 (Canonical Documentation Structure)
+      - IO-001 ≥ 1.0 (Input/Output Contract)
+      - SER-001 ≥ 1.0 (Serializer Patterns)
+      - API-001 ≥ 1.0 (REST API Design)
+      - SBL-001 ≥ 1.0 (Biological Layering)
+      - REF-001 ≥ 1.0 (Reflex Orchestration)
+      - EVT-001 ≥ 1.0 (Event Taxonomy)
+      - AUD-001 ≥ 1.0 (Audit Logging)
+      - CGS-1001 ≥ 2025-RC3 (Cognitive Governance Systems)
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: >
+    SRX-001 introduces boundary-specific terminology that sits between serializers
+    (SER-001) and the SBL-001 biological pipeline.
+  requirements: []
+  subsections:
+  - title: SerializerBoundaryObject
+    content: >
+      A SerializerBoundaryObject (or simply "Serializer Boundary") is a dedicated
+      boundary-layer construct that wraps a DRF serializer class and orchestrates:
+
+        - Structural validation via the serializer.
+        - IO-001 contract validation.
+        - Governance preflight (CGS-1001).
+        - Event emission into Cortex (EVT-001).
+        - Audit logging (AUD-001).
+        - Correlation propagation and tenant isolation (SEC-001).
+
+      The boundary is responsible for end-to-end pipeline handoff, not the serializer.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Boundary Operation
+    content: >
+      A Boundary Operation is a named action executed via a SerializerBoundaryObject
+      such as "create", "update", "delete", or "bulk_create". Each operation:
+
+        - Maps to one or more IO-001 contracts.
+        - Emits one or more EVT-001 events.
+        - Is captured as an AUD-001 audit entry.
+        - Is subject to governance decisions (ALLOW/BLOCK/ESCALATE).
+
+      Examples: "user.create", "task.update_status", "document.bulk_delete".
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Boundary Context
+    content: >
+      Boundary Context is a structured object passed into the SerializerBoundaryObject
+      containing:
+
+        - tenant_id (required)
+        - correlation_id (required; generated if missing)
+        - user_id (optional; for authenticated requests)
+        - request_metadata (IP address, user agent, etc.)
+        - source (e.g., "api.v1.users.create")
+
+      Boundary Context ensures that all IO, governance, auditing, and events share
+      the same lineage identifiers.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: IO Contract Binding
+    content: >
+      IO Contract Binding is the mapping between a serializer and one or more IO-001
+      machine-readable contracts. Each Boundary Operation MUST declare which
+      IO contract it enforces (e.g., "IO-USER-001" for user creation).
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: ARCHITECTURE OVERVIEW
+  content: >
+    The Serializer Reflex Boundary sits between API views and the SBL-001 pipeline. It
+    wraps serializers but does not subclass them, preserving framework independence
+    while centralizing governance and I/O logic.
+  requirements: []
+  subsections:
+  - title: Boundary Placement in SBL-001
+    content: |
+      The boundary participates in Layers 1–4 as follows:
+
+      - Layer 1 (Hypothalamus):
+        - Assigns correlation_id if not provided by API-001 (X-Correlation-ID).
+        - Normalizes inbound payload into a Packet-like structure.
+
+      - Layer 2 (Governance):
+        - Evaluates CGS-1001 governance rules over boundary context and payload.
+        - Produces ALLOW/BLOCK/ESCALATE judgment.
+
+      - Layer 3 (Sensory / Schema Validation):
+        - Executes DRF serializer structural validation (SER-001).
+        - Verifies IO-001 contract schemas against payload.
+
+      - Layer 4 (Integration / Reflex Entry):
+        - Emits EVT-001 events such as io.validated, io.persisted.create/update.
+        - Hands off to REF-001 reflex chains when necessary.
+
+      SerializerBoundaryObjects live at the intersection of Layer 3 and Layer 4.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: High-Level Flow
+    content: |
+      High-level flow for a typical create operation:
+
+      1) API view receives HTTP request (API-001).
+      2) SerializerBoundary is constructed with:
+         - serializer_cls (SER-001)
+         - io_contract_code (IO-001)
+         - boundary_context (tenant_id, correlation_id, user_id, metadata).
+      3) Boundary calls serializer.is_valid(raise_exception=True).
+      4) Boundary validates against IO-001 contract.
+      5) Boundary emits io.validated (EVT-001) and writes an AUD-001 audit log.
+      6) Boundary invokes CGS-1001 governance preflight.
+      7) If ALLOW:
+         - Boundary performs serializer.save().
+         - Emits io.persisted.create or io.persisted.update.
+         - Writes AUD-001 persistence audit.
+      8) If BLOCK/ESCALATE:
+         - No persistence.
+         - Emits io.governance_blocked or io.governance_escalated.
+         - Writes AUD-001 governance audit.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY CONTRACT
+  content: >
+    This section defines the canonical SerializerBoundary interface and behavioral
+    requirements. Implementations MAY vary internally but MUST adhere to these
+    contracts at the API surface.
+  requirements:
+  - id: REQ-SRX-BOUND-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SerializerBoundaryObjects MUST NOT subclass the serializer class; they MUST wrap serializer classes as composition, preserving serializer purity per SER-001.
+    normative: true
+  - id: REQ-SRX-BOUND-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SerializerBoundaryObjects MUST accept a serializer_cls, boundary_context, and operation name, and MUST drive the complete validate → contract-check → governance → persist → emit → audit cycle.
+    normative: true
+  - id: REQ-SRX-BOUND-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Boundary operations MUST propagate correlation_id and tenant_id into all events and audit entries per IO-001, AUD-001, and SEC-001.
+    normative: true
+  subsections:
+  - title: Canonical Boundary Interface
+    content: |
+      A canonical Python interface for SerializerBoundaryObjects is:
+
+      ```python
+      class SerializerBoundary:
+          def __init__(self, serializer_cls, io_contract_code: str, operation: str, *, context: BoundaryContext):
+              ...
+
+          def validate(self, data: dict) -> dict:
+              """
+              Perform SER-001 structural validation and IO-001 contract validation.
+              Emits io.validated / io.validation_failed events and writes audit logs.
+              Returns validated data or raises a DRF ValidationError.
+              """
+
+          def execute(self, data: dict) -> dict:
+              """
+              Full boundary execution: validate → governance → persist → emit → audit.
+              Returns serialized representation of the persisted object or raises.
+              """
+      ```
+
+      While the precise implementation may differ, SRX-001 requires that:
+
+        - validate() performs no persistence.
+        - execute() either persists or fails atomically.
+        - Both methods respect IO-001, CGS-1001, EVT-001, and AUD-001 invariants.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Boundary Context Schema
+    content: |
+      BoundaryContext MUST contain at least:
+
+      ```yaml
+      tenant_id: UUID (required)
+      correlation_id: UUID (required; generated if absent)
+      user_id: UUID or string (optional)
+      request_ip: string (optional)
+      user_agent: string (optional)
+      source: string  # e.g., "api.v1.users.create"
+      metadata: dict  # arbitrary key-value pairs
+      ```
+
+      Implementations MAY extend this with additional metadata, but canonical
+      fields MUST remain stable to preserve CTG-001 lineage semantics.
+    requirements:
+    - id: REQ-SRX-CTX-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: BoundaryContext MUST include tenant_id and correlation_id and MUST be passed unchanged into audit and event emission functions.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: IO-001 INTEGRATION
+  content: >
+    SerializerBoundaryObjects enforce IO-001 contracts at the HTTP boundary by binding
+    each operation to a specific machine-readable contract and invoking the contract
+    validator after serializer validation.
+  requirements:
+  - id: REQ-SRX-IO-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Each boundary operation MUST declare an io_contract_code and MUST validate payloads against the corresponding IO-001 contract before persistence.
+    normative: true
+  subsections:
+  - title: Contract Binding
+    content: |
+      Each SerializerBoundaryObject MUST be configured with one or more IO-001
+      contract codes, such as "IO-USER-001" or "IO-TASK-001". A simple mapping is:
+
+      ```python
+      boundary = SerializerBoundary(
+          serializer_cls=UserSerializer,
+          io_contract_code="IO-USER-001",
+          operation="create",
+          context=ctx,
+      )
+      ```
+
+      The boundary implementation MUST:
+
+        1) Load the IO contract via the IOContractRegistry or equivalent.
+        2) Validate the serializer.validated_data against the contract.
+        3) Emit io.validation_failed events if the IO contract check fails.
+        4) Prevent persistence on IO contract failure.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Validation Order
+    content: |
+      Validation ordering MUST be:
+
+        1. DRF serializer structural validation (SER-001).
+        2. IO-001 contract validation (schema-level).
+        3. Governance preflight (CGS-1001).
+        4. Persistence (if governance ALLOW).
+
+      IO-001 validation MUST NOT be skipped when a contract exists for the operation.
+    requirements:
+    - id: REQ-SRX-IO-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: IO-001 contract validation MUST occur after serializer validation and before any state-changing persistence.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: EVENT EMISSION AND REFLEX INTEGRATION
+  content: >
+    SRX-001 defines the required EVT-001 events emitted by SerializerBoundaryObjects
+    and how they integrate with REF-001 reflex orchestration.
+  requirements: []
+  subsections:
+  - title: Required io.* Events
+    content: |
+      SerializerBoundaryObjects MUST emit EVT-001-compliant events with the
+      io.* namespace:
+
+      - io.validated
+      - io.validation_failed
+      - io.governance_preflight
+      - io.governance_blocked
+      - io.governance_escalated
+      - io.persisted.create
+      - io.persisted.update
+      - io.persisted.delete
+
+      Event payloads MUST include:
+
+      - contract (IO-001 contract code)
+      - version (contract version)
+      - model/resource name
+      - primary key (when known)
+      - errors (for failure events)
+      - boundary operation name
+      - tenant_id, correlation_id
+    requirements:
+    - id: REQ-SRX-EVT-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SerializerBoundaryObjects MUST emit io.validated or io.validation_failed events for every boundary operation.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Reflex Triggering
+    content: >
+      Boundary-emitted io.* events MAY be used as REF-001 trigger_event patterns.
+      For example, a reflex may listen on:
+
+        - io.persisted.create for downstream workflows.
+        - io.validation_failed for alerting.
+        - io.governance_blocked for escalation.
+
+      SRX-001 does not mandate particular reflex definitions but requires that
+      events contain sufficient context for REF-001 condition evaluation.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: GOVERNANCE AND AUDIT INTEGRATION
+  content: >
+    SerializerBoundaryObjects are direct integration points for CGS-1001 governance
+    and AUD-001 audit logging.
+  requirements: []
+  subsections:
+  - title: Governance Preflight
+    content: |
+      Before persistence, the boundary MUST execute governance preflight checks
+      via CGS-1001. A minimal pattern is:
+
+      ```python
+      judgement = governance_engine.evaluate(
+          ruleset="io.boundary",
+          context={
+              "tenant_id": ctx.tenant_id,
+              "correlation_id": ctx.correlation_id,
+              "user_id": ctx.user_id,
+              "action": self.operation,
+              "model": self.serializer_cls.Meta.model.__name__,
+              "payload": validated_data,
+          },
+      )
+      ```
+
+      If judgement is BLOCK, the boundary MUST:
+
+        - Emit io.governance_blocked.
+        - Write an audit log entry capturing the decision.
+        - Prevent persistence.
+
+      If judgement is ESCALATE, the boundary MUST:
+
+        - Emit io.governance_escalated.
+        - Write an audit log entry.
+        - Follow CGS-1001 escalation semantics.
+
+      If judgement is ALLOW, the boundary MAY proceed.
+    requirements:
+    - id: REQ-SRX-GOV-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance preflight MUST be executed for all state-changing boundary operations, and persistence MUST NOT occur when judgement is BLOCK.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Audit Trail Requirements
+    content: |
+      All boundary operations MUST write AUD-001-compliant audit entries that include:
+
+      - event_name: "io.boundary.operation"
+      - actor_type, actor_id, tenant_id
+      - correlation_id
+      - model/resource_type and resource_id (if available)
+      - operation name (create/update/delete/bulk_*)
+      - governance judgement (ALLOW/BLOCK/ESCALATE)
+      - validation outcome (success/failure)
+      - timestamp
+
+      Audit logs MUST be linked into CTG-001 using correlation_id so that full
+      lineage from API request → boundary → persistence → reflex cascades can be
+      reconstructed.
+    requirements:
+    - id: REQ-SRX-AUD-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Boundary operations MUST produce immutable audit records that capture validation, governance, and persistence outcomes, all linked by correlation_id.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: >
+    SRX-001 forbids patterns that bypass the boundary, duplicate boundary behavior
+    inside serializers, or violate layering invariants.
+  requirements: []
+  subsections:
+  - title: Bypassing the Boundary
+    content: >
+      Direct calls from API views to serializer.save() without going through
+      SerializerBoundaryObjects are forbidden for operations governed by IO-001
+      and CGS-1001. This bypasses governance, IO contracts, and canonical audit
+      behavior.
+    requirements:
+    - id: REQ-SRX-ANT-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: API views MUST NOT call serializer.save() directly for state-changing operations when a SerializerBoundaryObject is defined for that resource.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Boundary Logic Inside Serializers
+    content: >
+      Serializers MUST NOT perform boundary responsibilities such as IO-001
+      contract validation, governance decisions, event emission, or audit
+      logging. Those are boundary responsibilities, not serializer responsibilities.
+    requirements:
+    - id: REQ-SRX-ANT-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Serializers MUST NOT implement IO-001 contract checks, emit events, or write audit logs; these behaviors belong exclusively to SerializerBoundaryObjects.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Multi-Source Boundary Bypass
+    content: >
+      Having multiple alternative code paths for the same operation (some using
+      SerializerBoundaryObjects, others not) is forbidden. It prevents consistent
+      governance and audit behavior.
+    requirements:
+    - id: REQ-SRX-ANT-3
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: For any given resource and operation, there MUST NOT exist parallel implementations that bypass the SerializerBoundaryObject; all paths MUST converge on the boundary.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: >
+    SRX-001 requires that SerializerBoundaryObjects be tested in isolation and in
+    integration with SBL-001, IO-001, and AUD-001 components.
+  requirements: []
+  subsections:
+  - title: Unit Testing the Boundary
+    content: |
+      Unit tests MUST validate:
+
+        - serializer validation and IO-001 validation order.
+        - correct emission of io.validated / io.validation_failed.
+        - correct propagation of tenant_id and correlation_id.
+        - governance ALLOW/BLOCK behavior.
+        - audit log content for success/failure cases.
+
+      Boundary tests MUST NOT require HTTP routing; they should use direct boundary
+      API calls for speed and isolation.
+    requirements:
+    - id: REQ-SRX-TST-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SerializerBoundaryObjects MUST have unit tests that assert IO-001, governance, event, and audit behaviors for both success and failure paths.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Integration Testing with API-001
+    content: |
+      At least one integration test per resource MUST verify:
+
+        - API view → SerializerBoundaryObject → persistence flow.
+        - That bypassing the boundary results in drift detection (DRF-001).
+        - That error responses follow API-001 error structures when boundary
+          validation fails.
+
+      These tests provide evidence for CGS-1001 and DRF-001 compliance.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: >
+    This section provides guidance for migrating existing serializers and API
+    endpoints to use SerializerBoundaryObjects without breaking existing clients.
+  requirements: []
+  subsections:
+  - title: Migration Phases
+    content: |
+      Recommended phases:
+
+      Phase 1: Inventory
+      - Enumerate all serializers used at HTTP boundaries.
+      - Identify which operations map to IO-001 contracts.
+      - Identify where governance rules already exist.
+
+      Phase 2: Introduce Boundaries
+      - Implement SerializerBoundaryObjects for the highest-risk resources first
+        (e.g., users, tasks, documents).
+      - Wrap existing serializers without changing their internal behavior.
+      - Ensure all new code paths use boundaries.
+
+      Phase 3: Enforce Boundaries
+      - Update views to call boundary.execute() instead of serializer.save().
+      - Add DRF-001 checks that flag direct serializer.save() calls as drift.
+      - Add integration tests validating boundary behavior.
+
+      Phase 4: Clean Up
+      - Remove legacy bypass paths.
+      - Update SER-001 references to reflect SRX-001 integration.
+      - Capture compliance evidence for CGS-1001.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: >
+    SRX-001 is considered implemented when all state-changing API endpoints use
+    SerializerBoundaryObjects, IO-001 contracts are enforced at those boundaries,
+    and governance/audit behavior is consistently applied.
+  requirements:
+  - id: REQ-SRX-ACC-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: All state-changing API endpoints MUST route through SerializerBoundaryObjects for their serializer-backed operations.
+    normative: true
+  - id: REQ-SRX-ACC-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: For each boundary-governed resource, there MUST exist evidence of IO-001 validation, governance decisions, emitted io.* events, and audit logs for at least one create and one update scenario.
+    normative: true
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: >
+    SRX-001 contributes directly to IO-001, API-001, SBL-001, AUD-001, and
+    CGS-1001 compliance by providing a controlled, auditable API boundary.
+  requirements: []
+  subsections:
+  - title: Foundation Standards
+    content: |
+      IO-001: Input/Output Contract
+      - SRX-001 enforces IO-001 contracts at API boundaries before persistence.
+
+      API-001: REST API Design
+      - SRX-001 ensures consistent validation and error behavior for state-changing endpoints.
+
+      SBL-001: Biological Layering
+      - SRX-001 defines how HTTP requests enter Layers 1–4 via SerializerBoundaryObjects.
+
+      AUD-001: Audit Logging
+      - SRX-001 mandates boundary-level audit entries for all state changes.
+
+      CGS-1001: Cognitive Governance Systems
+      - SRX-001 integrates governance preflight decisions into API write paths and provides evidence.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []

@@ -1,0 +1,373 @@
+# SCH-006: Governance-Linked Temporal Reflexes Standard
+# Machine-Readable Specification
+# Version: 1.0
+# Date: 2025-12-08
+
+standard:
+  id: SCH-006
+  name: Governance-Linked Temporal Reflexes Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-08"
+  author: Claude (Systems Architect)
+
+module:
+  location: syn/sched/temporal/
+  components:
+    - policy.py      # TemporalPolicy, triggers, actions
+    - reflex.py      # TemporalReflex execution engine
+    - controller.py  # TemporalController adaptive loop
+
+compliance:
+  - standard: SCH-001
+    version: ">=2.0"
+    description: CognitiveScheduler Standard
+  - standard: SCH-004
+    version: ">=1.0"
+    description: Backpressure & Auto-Throttling
+  - standard: GOV-001
+    version: ">=1.0"
+    description: Governance Architecture
+  - standard: DOC-002
+    version: ">=1.0"
+    description: Documentation Standards
+
+purpose:
+  goal: Allow governance rules to affect time
+  capabilities:
+    - Pause schedules when risk > threshold
+    - Accelerate health checks during incidents
+    - Degrade priority for unstable tenants
+    - Schedule compensating tasks (self-healing)
+    - Dynamic TTL adjustments based on load
+
+trigger_types:
+  # Governance triggers
+  RISK_THRESHOLD:
+    metric: governance_risk
+    description: Governance risk score exceeds threshold
+  GOVERNANCE_BLOCKED:
+    metric: governance_blocked_rate
+    description: Governance blocking frequency
+  GOVERNANCE_ESCALATED:
+    metric: governance_escalation_rate
+    description: Escalation frequency
+  CONFIDENCE_LOW:
+    metric: confidence_score
+    description: Confidence below threshold
+
+  # Incident triggers
+  INCIDENT_ACTIVE:
+    metric: incident_active
+    description: Active incident detected
+  INCIDENT_SEVERITY:
+    metric: incident_severity
+    description: Incident severity level
+  CIRCUIT_OPEN:
+    metric: circuits_open
+    description: Circuit breakers open count
+  CIRCUIT_OPEN_RATIO:
+    metric: circuit_open_ratio
+    description: Ratio of open circuits
+
+  # Tenant triggers
+  TENANT_UNSTABLE:
+    metric: tenant_stability
+    description: Tenant stability score
+  TENANT_QUOTA_HIGH:
+    metric: tenant_quota_utilization
+    description: Quota utilization
+  TENANT_FAILURE_RATE:
+    metric: tenant_failure_rate
+    description: Tenant task failure rate
+
+  # Load triggers
+  QUEUE_DEPTH:
+    metric: queue_depth
+    description: Pending tasks count
+  QUEUE_UTILIZATION:
+    metric: queue_utilization
+    description: Queue usage ratio
+  WORKER_UTILIZATION:
+    metric: worker_utilization
+    description: Worker usage ratio
+  THROTTLE_LEVEL:
+    metric: throttle_level_value
+    description: Current throttle level
+
+  # Cascade triggers
+  CASCADE_DEPTH:
+    metric: cascade_depth
+    description: Maximum cascade depth
+  CASCADE_BUDGET_LOW:
+    metric: cascade_budget_remaining
+    description: Remaining cascade budget
+
+  # DLQ triggers
+  DLQ_SIZE:
+    metric: dlq_size
+    description: Dead Letter Queue size
+  DLQ_GROWTH_RATE:
+    metric: dlq_growth_rate
+    description: DLQ growth rate per minute
+
+action_types:
+  # Schedule actions
+  PAUSE_SCHEDULE:
+    effect: Pause matching schedules
+    has_duration: true
+  RESUME_SCHEDULE:
+    effect: Resume paused schedules
+    has_duration: false
+  DELAY_SCHEDULE:
+    effect: Increase schedule interval
+    has_duration: true
+    uses_multiplier: true
+  ACCELERATE_SCHEDULE:
+    effect: Decrease schedule interval
+    has_duration: true
+    uses_multiplier: true
+
+  # Priority actions
+  DEGRADE_PRIORITY:
+    effect: Lower task priority
+    has_duration: true
+    uses_delta: true
+  BOOST_PRIORITY:
+    effect: Raise task priority
+    has_duration: true
+    uses_delta: true
+  SET_PRIORITY:
+    effect: Set absolute priority
+    has_duration: true
+
+  # Task actions
+  SCHEDULE_COMPENSATING:
+    effect: Submit compensating task
+    has_duration: false
+    requires_task_name: true
+  CANCEL_TASKS:
+    effect: Cancel pending tasks
+    has_duration: false
+  EXTEND_TTL:
+    effect: Extend task timeout
+    has_duration: true
+    uses_multiplier: true
+  REDUCE_TTL:
+    effect: Reduce task timeout
+    has_duration: true
+    uses_multiplier: true
+
+  # Tenant actions
+  TENANT_THROTTLE:
+    effect: Apply tenant throttle
+    has_duration: true
+  TENANT_PAUSE:
+    effect: Pause tenant tasks
+    has_duration: true
+
+  # Health actions
+  ACCELERATE_HEALTH_CHECK:
+    effect: Speed up health checks
+    has_duration: true
+    uses_multiplier: true
+  TRIGGER_HEALTH_CHECK:
+    effect: Immediate health check
+    has_duration: false
+
+default_rules:
+  - rule_id: risk_pause_schedules
+    name: High Risk Schedule Pause
+    trigger:
+      type: RISK_THRESHOLD
+      threshold: 0.7
+      comparison: gte
+    actions:
+      - type: PAUSE_SCHEDULE
+        schedule_pattern: "^(?!health_|critical_).*"
+        duration_minutes: 30
+    priority: 10
+    cooldown_minutes: 15
+
+  - rule_id: incident_accelerate_health
+    name: Incident Health Acceleration
+    trigger:
+      type: INCIDENT_ACTIVE
+      threshold: 1
+      comparison: gte
+    actions:
+      - type: ACCELERATE_SCHEDULE
+        schedule_pattern: "^health_.*"
+        interval_multiplier: 0.25
+        duration_minutes: 60
+    priority: 5
+    cooldown_minutes: 5
+
+  - rule_id: tenant_failure_degrade
+    name: Tenant Instability Priority Degradation
+    trigger:
+      type: TENANT_FAILURE_RATE
+      threshold: 0.3
+      comparison: gte
+    actions:
+      - type: DEGRADE_PRIORITY
+        priority_delta: 2
+        duration_minutes: 60
+    priority: 20
+    cooldown_minutes: 30
+
+  - rule_id: cascade_compensate
+    name: Cascade Depth Compensation
+    trigger:
+      type: CASCADE_DEPTH
+      threshold: 4
+      comparison: gte
+    actions:
+      - type: SCHEDULE_COMPENSATING
+        task_name: synara.cascade.cleanup
+        payload:
+          reason: cascade_depth_exceeded
+    priority: 15
+    cooldown_minutes: 10
+    max_activations: 6
+
+  - rule_id: load_extend_ttl
+    name: High Load TTL Extension
+    trigger:
+      type: QUEUE_UTILIZATION
+      threshold: 0.8
+      comparison: gte
+    actions:
+      - type: EXTEND_TTL
+        ttl_multiplier: 1.5
+        duration_minutes: 30
+    priority: 30
+    cooldown_minutes: 10
+
+  - rule_id: dlq_pause_failing
+    name: DLQ Growth Pause
+    trigger:
+      type: DLQ_GROWTH_RATE
+      threshold: 10
+      comparison: gt
+    actions:
+      - type: PAUSE_SCHEDULE
+        duration_minutes: 15
+      - type: SCHEDULE_COMPENSATING
+        task_name: synara.dlq.analyze
+        payload:
+          reason: dlq_growth_rate_exceeded
+    priority: 10
+    cooldown_minutes: 20
+
+  - rule_id: circuit_reduce_load
+    name: Circuit Breaker Load Reduction
+    trigger:
+      type: CIRCUIT_OPEN_RATIO
+      threshold: 0.3
+      comparison: gte
+    actions:
+      - type: DELAY_SCHEDULE
+        schedule_pattern: "^(?!health_|critical_).*"
+        interval_multiplier: 2.0
+        duration_minutes: 30
+      - type: TRIGGER_HEALTH_CHECK
+    priority: 8
+    cooldown_minutes: 10
+
+  - rule_id: throttle_critical_response
+    name: Critical Throttle Emergency
+    trigger:
+      type: THROTTLE_LEVEL
+      threshold: 1.0
+      comparison: gte
+    actions:
+      - type: PAUSE_SCHEDULE
+        schedule_pattern: ".*"
+        duration_minutes: 10
+      - type: ACCELERATE_HEALTH_CHECK
+        interval_multiplier: 0.1
+        duration_minutes: 10
+      - type: SCHEDULE_COMPENSATING
+        task_name: synara.emergency.response
+        payload:
+          reason: critical_throttle
+    priority: 1
+    cooldown_minutes: 5
+    max_activations: 12
+
+controller_config:
+  evaluation_interval_seconds: 5.0
+  expiration_check_interval_seconds: 30.0
+  max_rules_per_cycle: 10
+  max_compensating_tasks_per_cycle: 5
+  context_sources:
+    - governance
+    - scheduler
+    - backpressure
+    - circuit_breakers
+    - dlq
+
+reflex_state:
+  tracked_modifications:
+    - paused_schedules
+    - accelerated_schedules
+    - delayed_schedules
+    - priority_degradations
+    - priority_boosts
+    - ttl_extensions
+    - ttl_reductions
+    - paused_tenants
+    - throttled_tenants
+    - accelerated_health_checks
+  max_history_size: 500
+
+invariants:
+  - id: INV-TMP-001
+    name: Trigger Idempotency
+    description: Triggering the same rule multiple times within its cooldown period MUST be prevented
+    enforcement: cooldown_minutes parameter on rules
+
+  - id: INV-TMP-002
+    name: Outcome Expiration
+    description: Temporal modifications with duration MUST be automatically reverted when expired
+    enforcement: expiration_check loop in TemporalController
+
+  - id: INV-TMP-003
+    name: State Consistency
+    description: Reflex state MUST accurately reflect all active modifications
+    enforcement: ReflexState tracking with add/remove outcome methods
+
+  - id: INV-TMP-004
+    name: Compensating Task Isolation
+    description: Compensating tasks MUST NOT bypass governance or backpressure checks
+    enforcement: Tasks submitted through normal scheduler.submit() method
+
+  - id: INV-TMP-005
+    name: Cycle Limits
+    description: The controller MUST respect max_rules_per_cycle and max_compensating_tasks_per_cycle
+    enforcement: Counters in evaluation_loop
+
+metrics:
+  controller:
+    - evaluation_cycles
+    - last_evaluation
+    - rules_evaluated
+    - rules_activated
+    - rules_by_trigger
+    - outcomes_completed
+    - outcomes_failed
+    - outcomes_reverted
+    - compensating_tasks_scheduled
+    - active_outcomes
+    - paused_schedules
+    - priority_adjustments
+    - ttl_adjustments
+    - avg_evaluation_ms
+    - max_evaluation_ms
+
+references:
+  - SCH-001  # CognitiveScheduler Standard
+  - SCH-004  # Backpressure & Auto-Throttling
+  - SCH-005  # Scheduler Dashboard & Observability
+  - GOV-001  # Governance Architecture

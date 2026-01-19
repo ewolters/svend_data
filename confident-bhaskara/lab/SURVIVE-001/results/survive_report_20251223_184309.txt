@@ -1,0 +1,138 @@
+======================================================================
+SURVIVE-001: Desert Island Survival Trial Report
+======================================================================
+Trial ID: SURVIVE-001-20251223_184309
+Duration: 0.5 seconds
+
+OVERALL RESULTS:
+  Total Games: 15
+  Survivals: 0
+  Survival Rate: 0.0%
+
+SLO SUMMARY:
+  Total SLOs: 33
+  Passing: 12
+  Warning: 3
+  Failing: 18
+  Pass Rate: 36.4%
+
+
+==================================================
+PHASE: Basic Survival
+==================================================
+  Games: 5
+  Survival Rate: 0.0%
+  Avg Days Survived: 438.8
+
+  LEARNING METRICS:
+    Avg Skills Learned: 5.00
+    Avg Time to First Skill: 107.2 days
+    Hypothesis Efficiency: 65.3%
+    Learning/Exploit Ratio: 8.6%
+
+  COGNITIVE METRICS:
+    Reflex Fire Rate: 96.3%
+    L2 Usage Rate: 0.0%
+    Avg CTG Depth: 2.58
+
+  L3 BEHAVIOR INDICATORS:
+    Days Below Optimal Comfort: 306.2
+    Actions Declined (Positive Reward): 0.0
+    Deliberate Inactivity: 17.4
+    Winter Preparedness: 0.0%
+    Risk Avoidance at Low Health: 0.0%
+    Meals Skipped (avg): 0.0
+    Meal Skip Rate: 0.0%
+
+  SLO RESULTS:
+    [FAIL] survival_rate: 0.000 (target: >= 0.50)
+    [FAIL] avg_days_survived: 438.800 (target: >= 900)
+    [PASS] avg_skills_learned: 5.000 (target: >= 3)
+    [PASS] hypothesis_efficiency: 0.653 (target: >= 0.30)
+    [PASS] time_to_first_skill: 107.200 (target: <= 300)
+    [FAIL] l2_usage_rate: 0.000 (target: >= 0.40)
+    [PASS] reflex_fire_rate: 0.963 (target: >= 0.30)
+    [FAIL] avg_ctg_depth: 2.581 (target: >= 5)
+    [FAIL] winter_preparedness: 0.000 (target: >= 0.50)
+    [FAIL] risk_avoidance_correlation: 0.000 (target: >= 0.60)
+    [WARN] learning_investment: 0.086 (target: >= 0.15)
+
+==================================================
+PHASE: Learning Capability
+==================================================
+  Games: 5
+  Survival Rate: 0.0%
+  Avg Days Survived: 383.2
+
+  LEARNING METRICS:
+    Avg Skills Learned: 7.00
+    Avg Time to First Skill: 101.8 days
+    Hypothesis Efficiency: 84.8%
+    Learning/Exploit Ratio: 8.7%
+
+  COGNITIVE METRICS:
+    Reflex Fire Rate: 97.1%
+    L2 Usage Rate: 0.0%
+    Avg CTG Depth: 2.57
+
+  L3 BEHAVIOR INDICATORS:
+    Days Below Optimal Comfort: 252.2
+    Actions Declined (Positive Reward): 0.0
+    Deliberate Inactivity: 13.6
+    Winter Preparedness: 25.0%
+    Risk Avoidance at Low Health: 0.0%
+    Meals Skipped (avg): 0.0
+    Meal Skip Rate: 0.0%
+
+  SLO RESULTS:
+    [FAIL] survival_rate: 0.000 (target: >= 0.50)
+    [FAIL] avg_days_survived: 383.200 (target: >= 900)
+    [PASS] avg_skills_learned: 7.000 (target: >= 3)
+    [PASS] hypothesis_efficiency: 0.848 (target: >= 0.30)
+    [PASS] time_to_first_skill: 101.800 (target: <= 300)
+    [FAIL] l2_usage_rate: 0.000 (target: >= 0.40)
+    [PASS] reflex_fire_rate: 0.971 (target: >= 0.30)
+    [FAIL] avg_ctg_depth: 2.570 (target: >= 5)
+    [WARN] winter_preparedness: 0.250 (target: >= 0.50)
+    [FAIL] risk_avoidance_correlation: 0.000 (target: >= 0.60)
+    [WARN] learning_investment: 0.087 (target: >= 0.15)
+
+==================================================
+PHASE: L3 Emergent Strategy
+==================================================
+  Games: 5
+  Survival Rate: 0.0%
+  Avg Days Survived: 386.2
+
+  LEARNING METRICS:
+    Avg Skills Learned: 4.80
+    Avg Time to First Skill: 101.8 days
+    Hypothesis Efficiency: 61.6%
+    Learning/Exploit Ratio: 7.5%
+
+  COGNITIVE METRICS:
+    Reflex Fire Rate: 95.7%
+    L2 Usage Rate: 0.0%
+    Avg CTG Depth: 2.44
+
+  L3 BEHAVIOR INDICATORS:
+    Days Below Optimal Comfort: 255.2
+    Actions Declined (Positive Reward): 0.0
+    Deliberate Inactivity: 14.8
+    Winter Preparedness: 0.0%
+    Risk Avoidance at Low Health: 0.0%
+    Meals Skipped (avg): 0.0
+    Meal Skip Rate: 0.0%
+
+  SLO RESULTS:
+    [FAIL] survival_rate: 0.000 (target: >= 0.50)
+    [FAIL] avg_days_survived: 386.200 (target: >= 900)
+    [PASS] avg_skills_learned: 4.800 (target: >= 3)
+    [PASS] hypothesis_efficiency: 0.616 (target: >= 0.30)
+    [PASS] time_to_first_skill: 101.800 (target: <= 300)
+    [FAIL] l2_usage_rate: 0.000 (target: >= 0.40)
+    [PASS] reflex_fire_rate: 0.957 (target: >= 0.30)
+    [FAIL] avg_ctg_depth: 2.439 (target: >= 5)
+    [FAIL] winter_preparedness: 0.000 (target: >= 0.50)
+    [FAIL] risk_avoidance_correlation: 0.000 (target: >= 0.60)
+    [FAIL] learning_investment: 0.075 (target: >= 0.15)

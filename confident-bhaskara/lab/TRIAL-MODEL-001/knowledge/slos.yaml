@@ -1,0 +1,304 @@
+# =============================================================================
+# TRIAL-MODEL-001: Performance SLOs
+# =============================================================================
+# Evidence-backed service level objectives from experiments
+# Standards: REF-003 ss8, COG-004 ss8
+# =============================================================================
+
+metadata:
+  version: "1.0"
+  date: "2025-12-22"
+  source_standards:
+    - "REF-003 ss8"
+    - "COG-004 ss8"
+
+# =============================================================================
+# REFLEX SYSTEM SLOs (REF-003 ss8.1)
+# =============================================================================
+
+reflex_system:
+  - id: SLO-REF-001
+    metric: "reflex_fire_rate"
+    description: "Percentage of decisions made via reflex triggers"
+    target: ">= 0.90"
+    evidence:
+      source: "INCIDENT-TRIAGE-002"
+      value: 0.98
+      context: "72,302 reflex fires, 98% of all decisions"
+    standard_ref: "REF-003 ss8.1 REQ-8.1-1"
+    severity: HIGH
+    remediation: |
+      If below target:
+      1. Review reflex trigger coverage
+      2. Add reflexes for uncovered patterns
+      3. Check for overly narrow trigger conditions
+
+  - id: SLO-REF-002
+    metric: "individual_success_rate"
+    description: "Success rate per registered reflex"
+    target: ">= 0.95"
+    evidence:
+      source: "INCIDENT-TRIAGE-002"
+      value: "0.96-0.98"
+      context: "security_to_l3: 97%, data_to_l3: 98.5%, user_error_to_l1: 97.3%"
+    standard_ref: "REF-003 ss8.1 REQ-8.1-2"
+    severity: HIGH
+    remediation: |
+      If below target:
+      1. Analyze failure cases for the reflex
+      2. Review trigger condition specificity
+      3. Consider splitting into more specific reflexes
+
+  - id: SLO-REF-003
+    metric: "generalization_drop"
+    description: "Performance decrease from training to testing phase"
+    target: "<= 0.05"
+    evidence:
+      source: "INCIDENT-TRIAGE-002"
+      value: 0.019
+      context: "Training: 92.29, Testing: 90.4 (only 1.9% drop)"
+    standard_ref: "REF-003 ss8.1 REQ-8.1-3"
+    severity: MEDIUM
+    remediation: |
+      If above target:
+      1. Check for overfitting in training phase
+      2. Ensure test data distribution matches production
+      3. Review belief state abstraction level usage
+
+# =============================================================================
+# BELIEF SYSTEM SLOs (REF-003 ss8.2)
+# =============================================================================
+
+belief_system:
+  - id: SLO-BEL-001
+    metric: "state_space_reduction"
+    description: "Ratio of L3 beliefs to L2 beliefs (reduction factor)"
+    target: ">= 10x"
+    evidence:
+      source: "CHECKERS-LEARN-001 V2"
+      value: "27x"
+      context: "29,552 L3 beliefs reduced to 1,083 L2 beliefs"
+    standard_ref: "REF-003 ss4"
+    severity: HIGH
+    remediation: |
+      If below target:
+      1. Review L2 feature encoder - may be too specific
+      2. Ensure features capture generalizable patterns
+      3. Consider adding feature abstraction layer
+
+  - id: SLO-BEL-002
+    metric: "sample_efficiency"
+    description: "Average observations per L2 belief"
+    target: ">= 2.0"
+    evidence:
+      source: "CHECKERS-LEARN-001 V2"
+      value: 4.0
+      context: "Improved from 0.146 (V1) to 4.0 (V2)"
+    standard_ref: "REF-003 ss4"
+    severity: MEDIUM
+    remediation: |
+      If below target:
+      1. L2 features may be too fine-grained
+      2. Consider coarser feature encoding
+      3. Review observation count thresholds
+
+  - id: SLO-BEL-003
+    metric: "high_confidence_beliefs"
+    description: "Percentage of L2 beliefs with confidence >= 0.7"
+    target: ">= 0.10"
+    evidence:
+      source: "CHECKERS-LEARN-001 V2"
+      value: 0.223
+      context: "241 out of 1,083 L2 beliefs (22.3%)"
+    standard_ref: "REF-003 ss4"
+    severity: MEDIUM
+    remediation: |
+      If below target:
+      1. May need more training episodes
+      2. Check if observations are updating beliefs
+      3. Review Welford decay rate
+
+  - id: SLO-BEL-004
+    metric: "l2_usage_rate"
+    description: "Percentage of decisions using L2 (feature) beliefs"
+    target: ">= 0.40"
+    evidence:
+      source: "CHECKERS-LEARN-001 V2"
+      value: 0.58
+      context: "58% of decisions used L2 level"
+    standard_ref: "REF-003 ss4.2"
+    severity: MEDIUM
+    remediation: |
+      If below target:
+      1. L2 min_observations threshold may be too high
+      2. Features may not repeat enough
+      3. Consider lowering L2_MIN_OBS to 1
+
+  - id: SLO-BEL-005
+    metric: "prior_fallback_rate"
+    description: "Percentage of decisions falling back to L0 (prior)"
+    target: "<= 0.05"
+    evidence:
+      source: "CHECKERS-LEARN-001 V2"
+      value: 0.014
+      context: "Only 1.4% required prior fallback"
+    standard_ref: "REF-003 ss4.2"
+    severity: LOW
+    remediation: |
+      If above target:
+      1. Feature encoding may miss common patterns
+      2. Consider adding L1 action class coverage
+      3. Review whether all states have features defined
+
+# =============================================================================
+# ROBUSTNESS SLOs (COG-004 ss8)
+# =============================================================================
+
+robustness:
+  - id: SLO-ROB-001
+    metric: "trap_resistance"
+    description: "Percentage of adversarial traps correctly handled"
+    target: ">= 0.75"
+    evidence:
+      source: "RCM-DENIALS-003 V13"
+      value: 0.803
+      context: "80.3% trap resistance after simplification"
+    standard_ref: "COG-004 ss8"
+    severity: HIGH
+    remediation: |
+      If below target:
+      1. Review trap types and add specific handling
+      2. Ensure reflexes cover adversarial patterns
+      3. Test each trap type independently
+
+  - id: SLO-ROB-002
+    metric: "honeypot_resistance"
+    description: "Resistance to honeypot traps"
+    target: ">= 0.70"
+    evidence:
+      source: "RCM-DENIALS-003"
+      context: "Honeypot = too-good-to-be-true patterns"
+    standard_ref: "COG-004 ss8.1"
+    severity: MEDIUM
+
+  - id: SLO-ROB-003
+    metric: "camouflage_resistance"
+    description: "Resistance to camouflaged attacks"
+    target: ">= 0.70"
+    evidence:
+      source: "RCM-DENIALS-003"
+      context: "Camouflage = attacks hidden in normal patterns"
+    standard_ref: "COG-004 ss8.1"
+    severity: MEDIUM
+
+  - id: SLO-ROB-004
+    metric: "mimicry_resistance"
+    description: "Resistance to mimicry attacks"
+    target: ">= 0.70"
+    evidence:
+      source: "RCM-DENIALS-003"
+      context: "Mimicry = attacks imitating legitimate patterns"
+    standard_ref: "COG-004 ss8.1"
+    severity: MEDIUM
+
+# =============================================================================
+# PERFORMANCE SLOs (General)
+# =============================================================================
+
+performance:
+  - id: SLO-PERF-001
+    metric: "avg_latency_ms"
+    description: "Average decision latency in milliseconds"
+    target: "<= 1.0"
+    evidence:
+      source: "RCM-DENIALS-003 V13"
+      value: 0.05
+      context: "50 microseconds average"
+    severity: LOW
+    remediation: |
+      If above target:
+      1. Profile belief lookup path
+      2. Consider caching L2 keys
+      3. Optimize feature encoding
+
+  - id: SLO-PERF-002
+    metric: "p99_latency_ms"
+    description: "99th percentile decision latency"
+    target: "<= 5.0"
+    evidence:
+      source: "RCM-DENIALS-003 V13"
+      value: 0.14
+      context: "140 microseconds at p99"
+    severity: LOW
+
+  - id: SLO-PERF-003
+    metric: "throughput_per_sec"
+    description: "Decisions per second capacity"
+    target: ">= 5000"
+    evidence:
+      source: "RCM-DENIALS-003 V13"
+      value: 6554
+      context: "6,554 decisions/second sustained"
+    severity: LOW
+
+# =============================================================================
+# LEARNING SLOs
+# =============================================================================
+
+learning:
+  - id: SLO-LRN-001
+    metric: "exploration_rate_final"
+    description: "Exploration rate at end of training"
+    target: "<= 0.20"
+    evidence:
+      source: "REF-003 ss6.4"
+      context: "Fixed 79% exploration in CHECKERS caused problems"
+    standard_ref: "REF-003 ss6.4"
+    severity: MEDIUM
+    remediation: |
+      If above target:
+      1. Check exploration decay schedule
+      2. Ensure decay is actually being applied
+      3. Consider faster decay factor
+
+  - id: SLO-LRN-002
+    metric: "belief_stability"
+    description: "Variance in high-confidence belief means"
+    target: "<= 0.10"
+    evidence:
+      source: "COG-004 ss4"
+      context: "Beliefs should stabilize after sufficient observations"
+    severity: LOW
+    remediation: |
+      If above target:
+      1. Welford decay may be too high
+      2. Consider lowering from 0.02 to 0.01
+      3. Check for distribution shift in data
+
+# =============================================================================
+# SLO COMPLIANCE SUMMARY
+# =============================================================================
+
+compliance:
+  categories:
+    - name: "Reflex System"
+      slos: ["SLO-REF-001", "SLO-REF-002", "SLO-REF-003"]
+      weight: 0.35
+
+    - name: "Belief System"
+      slos: ["SLO-BEL-001", "SLO-BEL-002", "SLO-BEL-003", "SLO-BEL-004", "SLO-BEL-005"]
+      weight: 0.30
+
+    - name: "Robustness"
+      slos: ["SLO-ROB-001", "SLO-ROB-002", "SLO-ROB-003", "SLO-ROB-004"]
+      weight: 0.25
+
+    - name: "Performance"
+      slos: ["SLO-PERF-001", "SLO-PERF-002", "SLO-PERF-003"]
+      weight: 0.05
+
+    - name: "Learning"
+      slos: ["SLO-LRN-001", "SLO-LRN-002"]
+      weight: 0.05
+
+  passing_threshold: 0.80  # 80% of SLOs must pass

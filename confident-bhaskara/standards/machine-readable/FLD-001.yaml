@@ -1,0 +1,269 @@
+# FLD-001: Field Naming Conventions Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: FLD-001
+  title: "Field Naming Conventions Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-16"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: FLD-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Biological Layering"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§5.2"
+      requirement: "Cognitive Security Architecture"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Primitive Architecture"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Event Taxonomy"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "CR-06.3.5"
+      requirement: "Cognitive Governance Systems"
+  external: []
+
+related_standards:
+  - standard: DAT-001
+    version: "≥ 1.0"
+    relationship: "model field types"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "event payload fields"
+  - standard: API-001
+    version: "≥ 1.0"
+    relationship: "API field naming"
+
+sections:
+  - number: 1
+    title: "PURPOSE & SCOPE"
+    type: informative
+
+  - number: 2
+    title: "STANDARDS INTEGRATION"
+    type: normative
+
+  - number: 3
+    title: "CORE NAMING PRINCIPLES"
+    type: normative
+    rule: mandatory
+
+  - number: 4
+    title: "TIMESTAMP FIELD NAMING"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "BOOLEAN FIELD NAMING"
+    type: normative
+    rule: mandatory
+
+  - number: 6
+    title: "FOREIGN KEY FIELD NAMING"
+    type: normative
+    rule: mandatory
+
+  - number: 7
+    title: "JSONFIELD NAMING"
+    type: normative
+
+  - number: 8
+    title: "NUMERIC FIELD NAMING"
+    type: normative
+
+  - number: 9
+    title: "TEXT FIELD NAMING"
+    type: normative
+
+  - number: 10
+    title: "IDENTIFIER FIELD NAMING"
+    type: normative
+    rule: mandatory
+
+  - number: 11
+    title: "MULTI-TENANT FIELDS"
+    type: normative
+    rule: mandatory
+
+  - number: 12
+    title: "AUTOMATED ENFORCEMENT"
+    type: normative
+
+  - number: 13
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 14
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 15
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 16
+    title: "MIGRATION PATH"
+    type: informative
+
+  - number: 17
+    title: "REVISION HISTORY"
+    type: informative
+
+# Core naming principles
+core_principles:
+  - principle: "snake_case"
+    description: "All field names use lowercase with underscores"
+    example: "created_at, tenant_id, is_active"
+
+  - principle: "Semantic clarity"
+    description: "Field names describe purpose, not implementation"
+    example: "published_at (not timestamp1)"
+
+  - principle: "Consistency"
+    description: "Same concept uses same name across all models"
+    example: "created_at everywhere, not date_created"
+
+# Timestamp field conventions
+timestamp_fields:
+  - pattern: "*_at"
+    description: "Point-in-time events"
+    examples:
+      - field: created_at
+        description: "Record creation timestamp"
+      - field: updated_at
+        description: "Last modification timestamp"
+      - field: deleted_at
+        description: "Soft delete timestamp"
+      - field: published_at
+        description: "Publication timestamp"
+      - field: expires_at
+        description: "Expiration timestamp"
+
+  - pattern: "*_date"
+    description: "Date-only fields (no time component)"
+    examples:
+      - field: birth_date
+        description: "Date of birth"
+      - field: start_date
+        description: "Start date"
+
+# Boolean field conventions
+boolean_fields:
+  - pattern: "is_*"
+    description: "State flags"
+    examples:
+      - field: is_active
+        description: "Active state"
+      - field: is_deleted
+        description: "Soft delete flag"
+      - field: is_verified
+        description: "Verification state"
+
+  - pattern: "has_*"
+    description: "Existence checks"
+    examples:
+      - field: has_children
+        description: "Has child records"
+      - field: has_attachments
+        description: "Has attachments"
+
+  - pattern: "can_*"
+    description: "Permission flags"
+    examples:
+      - field: can_edit
+        description: "Edit permission"
+      - field: can_delete
+        description: "Delete permission"
+
+# Foreign key conventions
+foreign_key_fields:
+  - pattern: "*_id"
+    description: "Reference to related entity"
+    examples:
+      - field: tenant_id
+        description: "Multi-tenant reference"
+      - field: created_by_id
+        description: "Creator user reference"
+      - field: parent_id
+        description: "Self-referential parent"
+
+  - pattern: "*_by"
+    description: "Actor who performed action"
+    examples:
+      - field: created_by
+        description: "User who created"
+      - field: updated_by
+        description: "User who last updated"
+      - field: approved_by
+        description: "User who approved"
+
+# Multi-tenant required fields
+multi_tenant_fields:
+  - field: tenant_id
+    type: UUIDField
+    required: true
+    description: "Multi-tenant isolation key"
+    enforcement: "All models MUST include tenant_id"
+
+# Anti-patterns
+anti_patterns:
+  - id: "FLD-001-AP-001"
+    name: "camelCase fields"
+    description: "Using camelCase instead of snake_case"
+    wrong: "createdAt, tenantId"
+    correct: "created_at, tenant_id"
+    rule: prohibited
+
+  - id: "FLD-001-AP-002"
+    name: "Inconsistent timestamps"
+    description: "Mixing timestamp naming conventions"
+    wrong: "date_created, creation_date, created"
+    correct: "created_at"
+    rule: prohibited
+
+  - id: "FLD-001-AP-003"
+    name: "Ambiguous booleans"
+    description: "Boolean fields without is_/has_/can_ prefix"
+    wrong: "active, deleted, verified"
+    correct: "is_active, is_deleted, is_verified"
+    rule: prohibited
+
+  - id: "FLD-001-AP-004"
+    name: "Missing tenant_id"
+    description: "Multi-tenant models without tenant_id"
+    rule: prohibited
+
+  - id: "FLD-001-AP-005"
+    name: "Abbreviations"
+    description: "Using abbreviations instead of full words"
+    wrong: "usr_id, qty, amt"
+    correct: "user_id, quantity, amount"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "FLD-001 §4"
+    target: "DAT-001 §4"
+    relationship: "Timestamp field types"
+
+  - source: "FLD-001 §10"
+    target: "DAT-001 §4"
+    relationship: "UUID field types"
+
+  - source: "FLD-001 §11"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation"

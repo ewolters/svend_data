@@ -1,0 +1,456 @@
+# SST-001: Synara Systems Thinking Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: SST-001
+  title: "Synara Systems Thinking Standard"
+  version: "1.2"
+  status: APPROVED
+  date: "2025-11-15"
+  supersedes: "SST-001 v1.1"
+  author: "Claude (Systems Architect)"
+  machine_readable: SST-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.0"
+      requirement: "Canonical Documentation Structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      requirement: "Cross-Reference Engine - Validates Standards Hierarchy"
+  external:
+    - standard: "W. Edwards Deming"
+      version: "≥ 1994"
+      requirement: "System of Profound Knowledge"
+    - standard: "Toyota Production System (TPS)"
+      version: "≥ 2001"
+      requirement: "Lean Methodology"
+    - standard: "General Stanley McChrystal"
+      version: "≥ 2015"
+      requirement: "Team of Teams Framework"
+    - standard: "Kaizen A3 Process"
+      version: "≥ 1950s"
+      requirement: "Problem-Solving Methodology"
+    - standard: "Plan-Do-Study-Act (PDSA)"
+      version: "≥ 1950"
+      requirement: "Continuous Improvement Cycle"
+
+related_standards:
+  - standard: SYS-100
+    relationship: "Layer decomposition follows systems thinking hierarchy"
+  - standard: SBL-001
+    relationship: "10-layer separation follows 'respect for specialization' principle"
+  - standard: EVT-001
+    relationship: "Event naming taxonomy reflects system decomposition"
+  - standard: PRM-001
+    relationship: "Pure function contract reflects 'single responsibility' principle"
+  - standard: REF-001
+    relationship: "Event-action mapping reflects 'standard work' principle"
+  - standard: CGS-1001
+    relationship: "Governance-before-autonomy methodology"
+  - standard: SEC-001
+    relationship: "Security as governance reflects 'build quality in' principle"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+      - number: "1.3"
+        title: "Philosophical Foundation"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Architecture Standards"
+        type: normative
+      - number: "2.2"
+        title: "Component Standards"
+        type: normative
+      - number: "2.3"
+        title: "Governance Standards"
+        type: normative
+      - number: "2.4"
+        title: "Methodology Application"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Systems Thinking Terms"
+        type: normative
+      - number: "3.2"
+        title: "Hierarchical Formation Terms"
+        type: normative
+
+  - number: 4
+    title: "ARCHITECTURAL PRINCIPLES"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Principle of Hierarchical Formation"
+        type: normative
+      - number: "4.2"
+        title: "The Law of Precedence"
+        type: normative
+      - number: "4.3"
+        title: "Single-Source Canonical Truth"
+        type: normative
+      - number: "4.4"
+        title: "Continuous Improvement Imperative"
+        type: normative
+
+  - number: 5
+    title: "THE FOUR LAYERS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Layer 1 — Standards (Toyota Definition)"
+        type: normative
+      - number: "5.2"
+        title: "Layer 2 — Processes (Deming Definition)"
+        type: normative
+      - number: "5.3"
+        title: "Layer 3 — Systems (Deming Definition)"
+        type: normative
+      - number: "5.4"
+        title: "Layer 4 — Doctrine (Strategic Layer)"
+        type: normative
+
+  - number: 6
+    title: "CONTINUOUS IMPROVEMENT (PDSA CYCLE)"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Standard Evolution Cycle"
+        type: normative
+      - number: "6.2"
+        title: "Improvement Governance"
+        type: normative
+      - number: "6.3"
+        title: "Kaizen Proposal Process (A3 Format)"
+        type: normative
+      - number: "6.4"
+        title: "Standard Review Cycles"
+        type: normative
+      - number: "6.5"
+        title: "Standard Lifespan & Deprecation"
+        type: normative
+
+  - number: 7
+    title: "GOVERNANCE & ACCOUNTABILITY"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Ownership Model (Distributed Authority)"
+        type: normative
+      - number: "7.2"
+        title: "Change Control (Continuous Flow)"
+        type: normative
+      - number: "7.3"
+        title: "Escalation & Conflict Resolution"
+        type: normative
+
+  - number: 8
+    title: "INVARIANTS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "MUST (Required)"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "MUST NOT (Forbidden)"
+        type: normative
+        rule: prohibited
+
+  - number: 9
+    title: "COMPLIANCE MODEL (INTERNAL)"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Compliance Definition"
+        type: normative
+      - number: "9.2"
+        title: "Audit Process"
+        type: normative
+
+  - number: 10
+    title: "METRICS & HEALTH"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "System Health Dashboard"
+        type: normative
+      - number: "10.2"
+        title: "Trend Analysis"
+        type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Layer Violations"
+        type: normative
+        rule: prohibited
+      - number: "11.2"
+        title: "Ownership Failures"
+        type: normative
+        rule: prohibited
+      - number: "11.3"
+        title: "Process Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "11.4"
+        title: "Improvement Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "11.5"
+        title: "Zombie Patterns"
+        type: normative
+        rule: prohibited
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "12.2"
+        title: "W. Edwards Deming - System of Profound Knowledge"
+        type: normative
+      - number: "12.3"
+        title: "Toyota Production System - Lean Methodology"
+        type: normative
+      - number: "12.4"
+        title: "General Stanley McChrystal - Team of Teams Framework"
+        type: normative
+      - number: "12.5"
+        title: "ISO 9001:2015 - Quality Management System"
+        type: normative
+      - number: "12.6"
+        title: "Evidence Repository"
+        type: normative
+
+  - number: 13
+    title: "IMPLEMENTATION PLAN"
+    type: informative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Repository Infrastructure"
+        type: normative
+      - number: "14.2"
+        title: "Ownership and Governance"
+        type: normative
+      - number: "14.3"
+        title: "Hierarchical Linkage"
+        type: normative
+      - number: "14.4"
+        title: "Continuous Improvement Mechanism"
+        type: normative
+      - number: "14.5"
+        title: "Health Metrics and Transparency"
+        type: normative
+      - number: "14.6"
+        title: "Training and Adoption"
+        type: normative
+      - number: "14.7"
+        title: "Compliance Audit"
+        type: normative
+      - number: "14.8"
+        title: "Zombie Elimination"
+        type: normative
+      - number: "14.9"
+        title: "Kaizen Success Metrics"
+        type: normative
+      - number: "14.10"
+        title: "Strategic Doctrine Alignment"
+        type: normative
+      - number: "14.11"
+        title: "Overall Success Criteria"
+        type: normative
+
+  - number: 15
+    title: "SHARED CONSCIOUSNESS (McChrystal)"
+    type: normative
+    subsections:
+      - number: "15.1"
+        title: "Transparency Requirements"
+        type: normative
+      - number: "15.2"
+        title: "Information Flow"
+        type: normative
+
+  - number: 16
+    title: "FUTURE EXTENSIONS"
+    type: informative
+
+# Hierarchical formation layers
+hierarchical_layers:
+  - layer: 1
+    name: "Standards"
+    description: "The best known way to perform a task or define a truth"
+    time_horizon: "Weeks-Months"
+    change_frequency: "Continuous (PDSA)"
+    review_cycle: "Quarterly"
+
+  - layer: 2
+    name: "Processes"
+    description: "Predictable sequences that convert Standards into routine execution"
+    time_horizon: "Months-Quarters"
+    change_frequency: "Quarterly review"
+    review_cycle: "Quarterly"
+
+  - layer: 3
+    name: "Systems"
+    description: "Interconnected processes forming a self-regulating whole"
+    time_horizon: "Quarters-Years"
+    change_frequency: "Annual review"
+    review_cycle: "Monthly (health check)"
+
+  - layer: 4
+    name: "Doctrine"
+    description: "Overarching philosophy for when and why systems are applied"
+    time_horizon: "Years-Decades"
+    change_frequency: "Event-triggered"
+    review_cycle: "Annual"
+
+# Law of Precedence
+law_of_precedence:
+  - rule: "Standards overrule Processes"
+  - rule: "Processes overrule Systems"
+  - rule: "Systems overrule Doctrine when Doctrine lacks specificity"
+  - rule: "Doctrine NEVER overrides Standards"
+
+# Key invariants
+invariants:
+  must:
+    - "Build every new component bottom-up"
+    - "Maintain traceability through the hierarchy"
+    - "Version control all layers"
+    - "Validate Processes with tests"
+    - "Validate Systems with simulations"
+    - "Anchor Doctrine to measurable outcomes"
+  must_not:
+    - "Define a Process without a Standard"
+    - "Define a System without Processes"
+    - "Allow Doctrine to overrule Standards"
+    - "Mix layers"
+    - "Publish standards without ownership"
+    - "Create floating documents without linkages"
+
+# Health metrics targets
+health_metrics:
+  standards:
+    - metric: "% standards with named ownership"
+      target: "100%"
+    - metric: "Average age of standards"
+      target: "<18 months"
+    - metric: "Standards with overdue review"
+      target: "0"
+    - metric: "Standards referenced by processes"
+      target: ">90%"
+    - metric: "Kaizen proposals per quarter"
+      target: ">5"
+
+  processes:
+    - metric: "% processes documented"
+      target: "100%"
+    - metric: "Process compliance rate"
+      target: ">90%"
+    - metric: "Time to onboard new team member"
+      target: "<2 weeks"
+    - metric: "Process cycle time variance"
+      target: "<20%"
+
+  systems:
+    - metric: "% systems traceable to processes"
+      target: "100%"
+    - metric: "System stability (MTBF)"
+      target: ">720h"
+    - metric: "System coupling score"
+      target: "<0.3"
+    - metric: "Unplanned downtime"
+      target: "<0.1%"
+
+  doctrine:
+    - metric: "% decisions with doctrinal justification"
+      target: ">80%"
+    - metric: "Doctrine revision frequency"
+      target: "1-2x/year"
+    - metric: "Org-wide doctrine awareness (survey)"
+      target: ">85%"
+    - metric: "Doctrine-driven outcomes vs. targets"
+      target: ">90%"
+
+# Acceptance criteria
+acceptance_criteria:
+  - criterion: "Repository Infrastructure"
+    metrics:
+      - "All 4 layers (/standards/, /processes/, /systems/, /doctrine/) exist with CI/CD"
+      - "Templates for all 4 layers deployed"
+      - "index.json auto-generated with metadata"
+      - "≥95% of commits pass pre-commit hooks"
+
+  - criterion: "Ownership Compliance"
+    metrics:
+      - "100% of Standards have Owner + Backup in metadata"
+      - "100% of owners are active employees"
+      - "100% of Standards have Next Review date in future"
+
+  - criterion: "Hierarchical Linkage"
+    metrics:
+      - "≥90% of Processes cite at least one Standard"
+      - "≥90% of Systems cite at least one Process"
+      - "≥90% of Doctrine documents cite at least one System"
+      - "<10% of documents have zero references"
+
+  - criterion: "Continuous Improvement"
+    metrics:
+      - "≥5 Kaizen proposals per quarter submitted"
+      - "≥80% of proposals reviewed within 7 days"
+      - "≥60% of approved proposals implemented within 90 days"
+
+  - criterion: "Compliance Audit"
+    metrics:
+      - "≥95% of documents have complete metadata"
+      - "100% of standards have active owner + backup"
+      - "≥90% of documents traceable up/down hierarchy"
+      - "≥80% of standards reviewed within scheduled quarter"
+
+# Cross-references
+cross_references:
+  - source: "SST-001 §4.1"
+    target: "SBL-001"
+    relationship: "Layer decomposition hierarchy"
+
+  - source: "SST-001 §4.4"
+    target: "DOC-001"
+    relationship: "Standard documentation requirements"
+
+  - source: "SST-001 §6"
+    target: "CGS-1001"
+    relationship: "Governance integration"
+
+  - source: "SST-001 §7"
+    target: "DRF-001"
+    relationship: "Drift detection for standard violations"

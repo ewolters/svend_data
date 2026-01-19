@@ -1,0 +1,1039 @@
+metadata:
+  code: MAT-001
+  title: MATHEMATICAL REASONING AND NUMERICAL COMPUTATION STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-19
+  supersedes: None (Foundation Document)
+  author:
+    name: Claude
+    role: Systems Architect
+  compliance:
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering - Layer 7 Pure Functions
+    section: §6.7
+  - standard: IO-001
+    min_version: '1.0'
+    description: Input/Output Contract - Schema Validation
+    section: §4.2
+  - standard: VAL-001
+    min_version: '1.0'
+    description: Validation Patterns - Field-Level Validation
+    section: §6.1
+  - standard: SEC-001
+    min_version: '1.0'
+    description: Security Architecture - Input Sanitization
+    section: §7
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Governance - Confidence Scoring
+    section: §5.1
+  - standard: COG-001
+    min_version: '1.0'
+    description: Cognition - Evidence Reliability
+    section: §4.3
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Documentation Structure - Machine Readability
+    section: §5.3, §7.8
+  machine_readable_source: MAT-001.md
+  generated_at: 2025-11-19 16:30:00+00:00
+sections:
+- title: SCOPE AND PURPOSE
+  content: ''
+  subsections:
+  - title: Purpose
+    content: 'MAT-001 defines Mathematical Reasoning and Numerical Computation standards
+      for Synara—
+
+      comprehensive patterns for mathematical operations, statistical analysis, and
+      numerical
+
+      computation that enable composable mathematical primitives, deterministic computation,
+
+      statistical analysis, anomaly detection, numerical safety, and auditability.
+
+      '
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Mathematical primitives MUST be deterministic, composable building
+        blocks
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Every computation MUST be reproducible, auditable, and numerically
+        stable
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: section-structure
+      columns:
+      - Domain
+      - Purpose
+      - Example Use Case
+      rows:
+      - - Descriptive Statistics
+        - Summarize datasets
+        - Calculate mean, median, std dev for quality metrics
+      - - Inferential Statistics
+        - Draw conclusions from data
+        - Hypothesis testing for process improvements
+      - - Bayesian Analysis
+        - Update beliefs with evidence
+        - Reflex confidence updates via posterior probability
+      - - Time Series Analysis
+        - Identify temporal patterns
+        - Forecast resource utilization, detect trends
+      - - Anomaly Detection
+        - Identify outliers and drift
+        - Monitor KPIs for unusual deviations
+      - - Numerical Computation
+        - Perform precise calculations
+        - RPN calculations, risk scoring
+    cross_references:
+    - target: SBL-001
+      type: external
+    - target: CTG
+      type: external
+  - title: What is Mathematical Reasoning?
+    content: 'Mathematical Reasoning in Synara encompasses descriptive statistics,
+      inferential statistics,
+
+      Bayesian analysis, time series analysis, anomaly detection, and numerical computation.
+
+      Unlike general-purpose math libraries, MAT-001 primitives integrate with SBL-001
+      governance,
+
+      CTG causality tracking, and cognitive reasoning.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+    - target: CTG
+      type: external
+  - title: Scope
+    content: 'Applies to: All mathematical and statistical primitives in syn/math/,
+      all numerical
+
+      computations requiring reproducibility, all statistical analyses supporting
+      governance
+
+      decisions, all anomaly detection for monitoring and alerting, all Bayesian confidence
+
+      updates in Layer 8.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Mathematical Operations vs. Business Logic
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: comparison-matrix
+      columns:
+      - Concern
+      - Mathematical Primitives (MAT-001)
+      - Business Logic (Application Layer)
+      rows:
+      - - Purpose
+        - Perform calculations
+        - Apply domain rules
+      - - Purity
+        - Pure functions (no side effects)
+        - May have side effects
+      - - Reusability
+        - Cross-domain
+        - Domain-specific
+      - - Example
+        - calculate_mean([1,2,3])
+        - validate_quality_threshold(mean, spec)
+      - - Layer
+        - Layer 7 (Executor)
+        - Layer 4 (Orchestration) or Application
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: ''
+  subsections:
+  - title: Foundation Standards
+    content: ''
+    requirements:
+    - id: REQ-2.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 7 (Executor) primitives MUST be pure functions without side effects
+      normative: true
+    - id: REQ-2.1-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Primitives MUST NOT emit events (enforced by architecture)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001 §6.7-6.9
+      type: external
+    - target: IO-001 §4.2-5.2
+      type: external
+    - target: VAL-001 §4-6.1
+      type: external
+    - target: CGS-1001
+      type: external
+  - title: Component Standards
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: COG-001 §4.3, §6.8
+      type: external
+    - target: EVT-001 §4
+      type: external
+    - target: PRM-001 §6.2, §7
+      type: external
+  - title: Compliance Standards
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: ISO 9001:2015 §7.1.5
+      type: external
+    - target: ISO 27001:2022 A.12.4.1
+      type: external
+    - target: SOC 2 CC7.3
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: ''
+  subsections:
+  - title: Core Definitions
+    content: 'Defines key terms: Mathematical Primitive, Numerical Stability, Deterministic
+      Computation,
+
+      Reproducibility, Pure Function, Immutability, Idempotence, Composability, Error
+      Bound,
+
+      Precision, and Anomaly.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Mathematical Objects
+    content: 'Defines mathematical object types: Scalar, Vector, Matrix, Tensor, Distribution,
+      and Series.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Precision and Numerical Types
+    content: ''
+    requirements:
+    - id: REQ-3.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: float64 MUST be used as DEFAULT for all mathematical primitives
+      normative: true
+    - id: REQ-3.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Decimal MUST be used for financial calculations requiring exact precision
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: comparison-matrix
+      columns:
+      - Type
+      - Precision
+      - Use Case
+      - Example
+      rows:
+      - - float32
+        - ~7 decimal digits
+        - Low-precision ML features
+        - Embedding vectors
+      - - float64
+        - ~15 decimal digits
+        - DEFAULT for all math ops
+        - Statistical calculations
+      - - Decimal
+        - Arbitrary precision
+        - Financial calculations
+        - Currency amounts
+    cross_references: []
+  - title: Error and Stability Terminology
+    content: 'Defines error and stability terms: Absolute Error, Relative Error, Rounding
+      Error,
+
+      Truncation Error, and Condition Number.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: ''
+  subsections: []
+  requirements:
+  - id: REQ-10-1
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Floating point comparisons without tolerance are FORBIDDEN
+    normative: true
+  - id: REQ-10-2
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Non-reproducible random operations are FORBIDDEN
+    normative: true
+  - id: REQ-10-3
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Missing error bound validation is FORBIDDEN
+    normative: true
+  - id: REQ-10-4
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Unsafe numerical operations (division by zero, sqrt of negative) are
+      FORBIDDEN without checks
+    normative: true
+  - id: REQ-10-5
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Missing audit trails for calculations are FORBIDDEN
+    normative: true
+  - id: REQ-10-6
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Inappropriate statistical methods (e.g., mean for categorical data) are
+      FORBIDDEN
+    normative: true
+  - id: REQ-10-7
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Missing null and edge case handling is FORBIDDEN
+    normative: true
+  - id: REQ-10-8
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Non-deterministic calculation order is FORBIDDEN
+    normative: true
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  subsections:
+  - title: Test Coverage Requirements
+    content: ''
+    requirements:
+    - id: REQ-9.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All mathematical primitives MUST have >95% test coverage
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: TST-001
+      type: external
+  - title: Numerical Accuracy Tests
+    content: ''
+    requirements:
+    - id: REQ-9.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error bound validation tests MUST be included for all calculations
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Reproducibility Tests
+    content: ''
+    requirements:
+    - id: REQ-9.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Deterministic output verification tests MUST be included
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Safety Tests
+    content: ''
+    requirements:
+    - id: REQ-9.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Overflow and underflow protection tests MUST be included
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Audit Trail Tests
+    content: ''
+    requirements:
+    - id: REQ-9.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit record completeness tests MUST verify CTG integration
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: CTG
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  subsections:
+  - title: SBL-001 Biological Layering Integration
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - SBL-001 Layer
+      - MAT-001 Integration
+      - Requirements
+      rows:
+      - - Layer 7 (Executor)
+        - Mathematical primitives execute as pure functions
+        - §7.2, §7.3
+      - - Layer 8 (Learning)
+        - Bayesian confidence updates via kernels
+        - §7.4, §7.5, §7.6
+      - - Layer 9 (Memory)
+        - Calculation audit trails persisted to CTG
+        - §7.3.3
+    cross_references:
+    - target: SBL-001
+      type: external
+  - title: ISO 9001:2015 Compliance
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - ISO 9001 Clause
+      - MAT-001 Implementation
+      - Evidence
+      rows:
+      - - §7.1.5 Monitoring Resources
+        - Statistical analysis primitives for process monitoring
+        - §8.1 Descriptive Statistics
+      - - §8.5 Production Control
+        - Deterministic calculations ensure reproducibility
+        - §7.2.5 Reproducibility
+    cross_references:
+    - target: ISO 9001:2015
+      type: external
+  - title: ISO 27001:2022 Compliance
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - ISO 27001 Control
+      - MAT-001 Implementation
+      - Evidence
+      rows:
+      - - A.12.4.1 Event Logging
+        - Calculation audit trails in CTG
+        - §7.3.3 Auditability
+    cross_references:
+    - target: ISO 27001:2022
+      type: external
+  - title: SOC 2 CC7.3 (System Monitoring)
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - SOC 2 Criterion
+      - MAT-001 Implementation
+      - Evidence
+      rows:
+      - - CC7.3 System Monitoring
+        - Anomaly detection primitives for continuous monitoring
+        - §8.5 Anomaly Detection, §7.9.3 Drift Detection
+    cross_references:
+    - target: SOC 2 CC7.3
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: ''
+  subsections:
+  - title: Coverage Metrics
+    content: ''
+    requirements:
+    - id: REQ-11.1-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: '>95% test coverage for all mathematical primitives'
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Quality Gates
+    content: ''
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: 100% reproducibility verification passing
+      normative: true
+    - id: REQ-11.2-2
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Zero numerical stability violations
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Performance Benchmarks
+    content: ''
+    requirements:
+    - id: REQ-11.3-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Mathematical primitives complete in <10ms for 95th percentile
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Compliance Evidence
+    content: ''
+    requirements:
+    - id: REQ-11.4-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Audit trail coverage at 100% for all calculations
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: ISO 27001
+      type: external
+  - title: Integration Testing
+    content: ''
+    requirements:
+    - id: REQ-11.5-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Full integration with SBL-001 Layer 7, 8, 9 verified
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MATHEMATICAL FOUNDATIONS
+  content: 'Core mathematical operations, precision requirements, safety patterns,
+    and specialized
+
+    mathematical domains including Bayesian analysis, time series, optimization, and
+    cognitive math.
+
+    '
+  subsections:
+  - title: Mathematical Objects
+    content: 'Defines standard mathematical object representations and validation
+      patterns for scalars,
+
+      vectors, matrices, tensors, distributions, and temporal series.
+
+      '
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All scalar inputs MUST be validated for min/max bounds when specified
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Matrix operations MUST validate dimensions for compatibility
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: VAL-001 §6.1
+      type: external
+  - title: Precision Requirements
+    content: 'Defines precision policies, error bounds, numerical stability checks,
+      deterministic
+
+      rounding, and reproducibility guarantees.
+
+      '
+    requirements:
+    - id: REQ-7.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: float64 MUST be used as DEFAULT unless explicitly overridden
+      normative: true
+    - id: REQ-7.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error bounds MUST be validated against operation-specific tolerances
+      normative: true
+    - id: REQ-7.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Numerical stability MUST be checked via condition number (κ) thresholds
+      normative: true
+    - id: REQ-7.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Deterministic rounding MUST use ROUND_HALF_UP for financial calculations
+      normative: true
+    - id: REQ-7.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reproducibility MUST be guaranteed via fixed random seeds and library
+        version pinning
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: policy-matrix
+      columns:
+      - Operation Type
+      - Error Tolerance
+      - Validation Method
+      rows:
+      - - Basic arithmetic
+        - 1e-10 (absolute)
+        - assert abs(result - expected) < 1e-10
+      - - Statistical aggregation
+        - 1e-8 (relative)
+        - assert abs((result - expected) / expected) < 1e-8
+      - - Matrix operations
+        - 1e-6 (relative)
+        - Frobenius norm comparison
+      - - Iterative algorithms
+        - 1e-5 (convergence)
+        - Convergence delta threshold
+      - - Financial calculations
+        - 0.01 (currency)
+        - Decimal exact comparison
+    cross_references:
+    - target: ISO 9001
+      type: external
+    - target: 21 CFR Part 11
+      type: external
+  - title: Safety and Compliance
+    content: 'Overflow/underflow protections, deterministic pseudorandom behavior,
+      auditability of
+
+      calculations, and governance triggers based on results.
+
+      '
+    requirements:
+    - id: REQ-7.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Overflow and underflow MUST be detected and handled explicitly
+      normative: true
+    - id: REQ-7.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Random operations MUST use seeded random generators for reproducibility
+      normative: true
+    - id: REQ-7.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All mathematical operations MUST create audit trail records in CTG
+      normative: true
+    - id: REQ-7.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance triggers MUST be activated for anomalous calculation results
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: ISO 27001 A.12.4.1
+      type: external
+    - target: 21 CFR Part 11
+      type: external
+    - target: CGS-1001 §4
+      type: external
+  - title: Bayesian Kernel Functions
+    content: 'Beta-Binomial kernel, Exponential Moving Average (EMA) kernel, and Gaussian
+      kernel
+
+      for Bayesian confidence updates.
+
+      '
+    requirements:
+    - id: REQ-7.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence values MUST be bounded to [0.1, 0.95] range
+      normative: true
+    - id: REQ-7.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: EMA kernel MUST use DEFAULT_ALPHA = 0.1 per SBL-001
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001 §6.8
+      type: external
+    - target: COG-001 §4.3
+      type: external
+    - target: CGS-1001 §5.1
+      type: external
+  - title: Posterior Update Logic
+    content: 'Bayesian update flow, confidence bounds enforcement, and batch posterior
+      updates.
+
+      '
+    requirements:
+    - id: REQ-7.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Posterior updates MUST follow Bayesian update flow pattern
+      normative: true
+    - id: REQ-7.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence bounds MUST be enforced after every update
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001 §6.8
+      type: external
+    - target: SIG-001 §4
+      type: external
+  - title: Confidence Weighting
+    content: 'Multi-source evidence aggregation and conflict resolution for confidence
+      scores.
+
+      '
+    requirements:
+    - id: REQ-7.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Multi-source evidence MUST be weighted according to source reliability
+      normative: true
+    - id: REQ-7.6-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence conflicts MUST be resolved via weighted averaging
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: policy-matrix
+      columns:
+      - Source
+      - Default Weight
+      - Rationale
+      rows:
+      - - human_judgement
+        - '0.4'
+        - Highest reliability for domain expertise
+      - - statistical_test
+        - '0.3'
+        - Empirical evidence from data
+      - - llm_classification
+        - '0.2'
+        - Lower confidence due to hallucination risk
+      - - heuristic_rule
+        - '0.1'
+        - Lowest - simple pattern matching
+    cross_references:
+    - target: COG-001 §4.3
+      type: external
+  - title: Likelihood Scoring
+    content: 'Evidence likelihood calculation and Bayes Factor interpretation.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: COG-001 §4.3
+      type: external
+  - title: Evidence Accumulation (COG-001 Alignment)
+    content: 'Cognitive evidence integration and evidence weighting in hypothesis
+      evaluation.
+
+      '
+    requirements:
+    - id: REQ-7.8-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Statistical evidence MUST be accumulated according to COG-001 patterns
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: COG-001 §4.3, §6.8
+      type: external
+  - title: Time & Decay
+    content: 'EMA smoothing, time-weighted scoring functions, drift detection math
+      (DRF-001 alignment),
+
+      and seasonal/trend-aware calculations.
+
+      '
+    requirements:
+    - id: REQ-7.9-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Time-weighted scoring MUST apply exponential decay to older observations
+      normative: true
+    - id: REQ-7.9-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Drift detection MUST use CUSUM or EWMA algorithms per DRF-001
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001 §6.8
+      type: external
+    - target: DRF-001
+      type: external
+    - target: COG-001 §4.3
+      type: external
+  - title: Metrics & Analytics
+    content: 'Metric normalization, aggregation rules, and forecasting rules with
+      baseline modeling.
+
+      '
+    requirements:
+    - id: REQ-7.10-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Metrics MUST be normalized using appropriate methods (min-max, z-score,
+        MAD, quantile)
+      normative: true
+    - id: REQ-7.10-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Aggregation SHOULD use trimmed mean or median for robustness against
+        outliers
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: VAL-001
+      type: external
+    - target: CGS-1001 §5.1
+      type: external
+    - target: DRF-001
+      type: external
+  - title: Optimization
+    content: 'Cost functions, convergence rules, gradient-based optimization, and
+      decision weightings
+
+      for reflex selection.
+
+      '
+    requirements:
+    - id: REQ-7.11-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization algorithms MUST check convergence criteria before terminating
+      normative: true
+    - id: REQ-7.11-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cost functions MUST be numerically stable and differentiable
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001 §6.8
+      type: external
+    - target: CGS-1001 §5.1
+      type: external
+  - title: Cognitive Math
+    content: 'Causal trace graph weighting, motif scoring, reflex family similarities,
+      semantic
+
+      proximity calculations, multi-factor risk scoring, and multi-objective tradeoffs.
+
+      '
+    requirements:
+    - id: REQ-7.12-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG weighting algorithms MUST support causality analysis
+      normative: true
+    - id: REQ-7.12-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Risk scoring MUST aggregate multiple factors using validated mathematical
+        models
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: CTG
+      type: external
+    - target: COG-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: PRIMITIVE MODULES
+  content: 'Mathematical primitive modules organized by domain: descriptive statistics,
+    correlation
+
+    & regression, time series, Bayesian analysis, anomaly detection, and distribution
+    analysis.
+
+    '
+  subsections:
+  - title: 'Module: Descriptive Statistics (syn/math/descriptive.py)'
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Module: Correlation & Regression (syn/math/regression.py)'
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Module: Time Series (syn/math/timeseries.py)'
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Module: Bayesian Analysis (syn/math/bayesian.py)'
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Module: Anomaly Detection (syn/math/detection.py)'
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Module: Distribution Analysis (syn/math/distributions.py)'
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: IMPLEMENTATION ROADMAP
+  content: ''
+  subsections: []
+  requirements: []
+  tables:
+  - schema_type: roadmap
+    columns:
+    - Phase
+    - Timeline
+    - Deliverables
+    - Status
+    rows:
+    - - 'Phase 1: Foundation'
+      - Week 1
+      - Core primitives, precision framework, safety patterns
+      - Planned
+    - - 'Phase 2: Integration'
+      - Week 2
+      - SBL-001 integration, Bayesian kernels, CTG audit
+      - Planned
+    - - 'Phase 3: Production Hardening'
+      - Week 3
+      - Testing, compliance evidence, documentation
+      - Planned
+  cross_references: []
+schema_version: '1.0'
+xrefs: []

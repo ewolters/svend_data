@@ -1,0 +1,643 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: CTG-001
+  title: CAUSAL TRACE GRAPH STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-11-19
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Architecture Guild
+    role: Standards Authors
+  category: ctg
+  machine_readable_source: CTG-001.md
+  generated_at: "2025-11-19T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical Documentation Structure - Mandatory Sections, Cross-Reference Syntax
+      section: "§4, §8"
+    - standard: XRF-001
+      min_version: "1.0"
+      description: Cross-Reference Engine - Reference Validation and CI Integration
+      section: "§1.1, §3.2"
+    - standard: DAT-001
+      min_version: "1.0"
+      description: Data Model Design - Field Standards and Mandatory Fields
+      section: "§4, §4.2"
+    - standard: SST-001
+      min_version: "1.0"
+      description: Systems Thinking - Standards Integration
+      section: "§2"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. SCOPE AND PURPOSE
+# -------------------------------------------------------------------
+- title: SCOPE AND PURPOSE
+  content: >
+    CTG-001 formalizes the existing Causal Trace Graph (CTG) model used
+    throughout Synara. It defines how CTG nodes, edges, lineage propagation,
+    causal types, versioning, temporal ordering, and canonicalization are
+    documented and validated. CTG-001 introduces no new causal semantics or
+    runtime behavior; it codifies current practice for auditability,
+    interoperability, and enforcement.
+
+  subsections:
+    - title: Purpose
+      content: >
+        Provide a stable, enforceable specification for all CTG artifacts
+        generated or consumed by Synara services, including:
+        - CTG node and edge schemas
+        - allowed causal relationship types
+        - temporal ordering rules
+        - lineage propagation laws
+        - canonicalization and versioning rules
+        - anti-patterns and testing requirements
+      requirements: []
+
+    - title: Scope
+      content: >
+        The standard applies to all CTG nodes, edges, and lineage structures
+        produced or consumed by:
+        - SBL-001 Layer 9 (Memory/CTG)
+        - AUD-001 audit logging and evidence trails
+        - governance engines (CGS-1001)
+        - Cognition (COG-001) and primitives (PRM-001) that rely on CTG
+        It MUST NOT introduce new causal semantics or storage formats.
+      requirements:
+        - id: REQ-1.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: The standard MUST apply to all CTG artifacts produced or consumed by Synara services and observability tooling.
+          normative: true
+        - id: REQ-1.2-2
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: CTG-001 MUST NOT redefine or extend CTG behavior beyond existing implementation; it is descriptive and enforceable only.
+          normative: true
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    CTG-001 relies on the following foundational standards for structure,
+    field definitions, and integration behavior.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["DOC-001", "≥2.2", "Canonical Documentation Structure"]
+            - ["XRF-001", "≥1.0", "Cross-Reference Engine"]
+            - ["DAT-001", "≥1.0", "Data Model Design and Field Standards"]
+            - ["SST-001", "≥1.0", "Systems Thinking and Standards Integration"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    CTG-001 uses the following terms and definitions.
+
+  subsections:
+    - title: Core Graph Terms
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Causal Trace Graph (CTG)", "Directed graph representing causal relationships between events, computations, and state transitions within Synara systems."]
+            - ["CTG Node", "Vertex describing an individual event or stateful entity with metadata and versioning."]
+            - ["CTG Edge", "Directed relationship between two CTG nodes indicating causal influence."]
+            - ["Causal Type", "Enumerated category describing why one node affects another (e.g., temporal, logical, governance)."]
+            - ["Correlation Identifier", "Stable identifier used to stitch together related nodes and edges along a lineage path."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. CTG NODE SCHEMA
+# -------------------------------------------------------------------
+- title: CTG NODE SCHEMA
+  content: >
+    CTG nodes represent causal units (events, computations, state transitions)
+    and MUST follow a stable, canonical schema.
+
+  subsections: []
+  requirements:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG nodes MUST include id (UUIDv7), type, timestamp (ISO-8601 with timezone), payload (JSON object), metadata (object), and version (integer).
+      normative: true
+    - id: REQ-4.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG node id MUST be globally unique and generated as UUIDv7 to preserve temporal ordering semantics.
+      normative: true
+    - id: REQ-4.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Node type MUST align with existing Synara domain taxonomies and remain stable across minor CTG schema versions.
+      normative: true
+    - id: REQ-4.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Node metadata MUST capture provenance fields including correlation_id, parent_correlation_id (when applicable), producer identifier, and schema version.
+      normative: true
+    - id: REQ-4.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Node versions MUST increment monotonically per node identity when payload or metadata changes materially, following CTG semantic versioning rules.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 5. CTG EDGE SCHEMA
+# -------------------------------------------------------------------
+- title: CTG EDGE SCHEMA
+  content: >
+    CTG edges encode causal relationships between nodes and MUST satisfy
+    structural and temporal constraints.
+
+  subsections: []
+  requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG edges MUST include id (UUIDv7), source_node, target_node, causal_type, and timestamp (ISO-8601 with timezone).
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: source_node and target_node MUST reference existing CTG nodes in the same graph; dangling references are prohibited.
+      normative: true
+    - id: REQ-5.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: causal_type MUST be one of the allowed relationship types defined in ALLOWED RELATIONSHIP TYPES (§6).
+      normative: true
+    - id: REQ-5.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Edge timestamps MUST reflect when the causal relationship was established and satisfy the temporal ordering rules in §7.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 6. ALLOWED RELATIONSHIP TYPES
+# -------------------------------------------------------------------
+- title: ALLOWED RELATIONSHIP TYPES
+  content: >
+    CTG edges MUST use one of a fixed set of causal types; these are the only
+    permitted edge type values.
+
+  subsections: []
+  requirements:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG edges MUST use one of the enumerated causal types defined in the causal_types block (temporal, logical, reflexive, governance, material, calculation, state_transition).
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Causal type taxonomies SHOULD remain backward compatible; adding or removing types MUST trigger a MAJOR version bump.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 7. TEMPORAL ORDERING RULES
+# -------------------------------------------------------------------
+- title: TEMPORAL ORDERING RULES
+  content: >
+    CTG encodes time as part of causality. Temporal correctness is enforced at
+    ingestion to maintain consistent reasoning and lineage.
+
+  subsections: []
+  requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Temporal edges MUST satisfy Δt ≥ 0; edge timestamps MUST NOT precede the source node timestamp.
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST NOT
+      content: CTG graphs MUST NOT contain backward time edges; any edge violating chronological order MUST be rejected at ingestion.
+      normative: true
+    - id: REQ-7.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: For a given correlation_id, node and edge timestamps MUST be non-decreasing to preserve lineage ordering.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 8. ATTRIBUTE CANONICALIZATION
+# -------------------------------------------------------------------
+- title: ATTRIBUTE CANONICALIZATION
+  content: >
+    Canonical attribute naming and encoding is required so CTG artifacts can be
+    validated, compared, and hashed deterministically.
+
+  subsections: []
+  requirements:
+    - id: REQ-8.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Attribute names MUST use lower_snake_case and remain stable across minor CTG versions.
+      normative: true
+    - id: REQ-8.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Required node fields MUST include id, type, timestamp, payload, metadata, and version; required edge fields MUST include id, source_node, target_node, causal_type, and timestamp.
+      normative: true
+    - id: REQ-8.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Enumerated values for causal_type MUST use lowercase strings exactly as defined in ALLOWED RELATIONSHIP TYPES (§6).
+      normative: true
+    - id: REQ-8.1-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Canonical JSON representations SHOULD sort keys lexicographically to support deterministic hashing.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 9. LINEAGE PROPAGATION LAWS
+# -------------------------------------------------------------------
+- title: LINEAGE PROPAGATION LAWS
+  content: >
+    Lineage laws govern how correlation and parent correlation metadata must
+    propagate to preserve a complete causal picture.
+
+  subsections: []
+  requirements:
+    - id: REQ-9.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: correlation_id MUST propagate from parent to child nodes for all causal edges; missing propagation MUST be treated as a schema violation.
+      normative: true
+    - id: REQ-9.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: parent_correlation_id MUST capture the immediate upstream lineage where branching occurs and MUST be null only for root nodes.
+      normative: true
+    - id: REQ-9.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Payload merges MUST follow deterministic, producer-defined merge strategies; conflicting merges MUST emit governance events using the 'governance' causal type.
+      normative: true
+    - id: REQ-9.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event metadata (producer identifiers, environment, schema versions) MUST be forwarded unchanged unless superseded by explicit versioning rules in VERSIONING RULES (§10).
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 10. VERSIONING RULES
+# -------------------------------------------------------------------
+- title: VERSIONING RULES
+  content: >
+    CTG schemas and node/edge instances must follow explicit versioning rules
+    so consumers can evolve safely.
+
+  subsections: []
+  requirements:
+    - id: REQ-10.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: The CTG schema MUST follow semantic versioning MAJOR.MINOR; PATCH is reserved for documentation errata.
+      normative: true
+    - id: REQ-10.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Any change to allowed causal types or required attributes MUST trigger a MAJOR version increment.
+      normative: true
+    - id: REQ-10.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Additive, backward-compatible metadata fields MAY trigger a MINOR increment and MUST NOT break existing consumers.
+      normative: true
+    - id: REQ-10.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Node-level version integers MUST increment per node instance when payload or metadata changes materially.
+      normative: true
+    - id: REQ-10.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Edge-level schema changes MUST follow the same MAJOR/MINOR rules and remain synchronized with node schema versions.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 11. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    The following patterns are forbidden because they break CTG’s structural,
+    temporal, or lineage guarantees.
+
+  subsections: []
+  requirements:
+    - id: REQ-11.1-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: CTG nodes or edges MUST NOT use non-UUID identifiers.
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Edges MUST NOT use undefined or mixed-case causal_type values.
+      normative: true
+    - id: REQ-11.1-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Edges MUST NOT skip correlation propagation, resulting in orphaned lineage segments.
+      normative: true
+    - id: REQ-11.1-4
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Node payloads MUST NOT be overwritten without incrementing node version.
+      normative: true
+    - id: REQ-11.1-5
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Backward time edges or negative Δt MUST NOT be allowed in temporal relationships.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 12. TESTING REQUIREMENTS
+# -------------------------------------------------------------------
+- title: TESTING REQUIREMENTS
+  content: >
+    Services that produce or consume CTG artifacts MUST provide tests to
+    ensure schema, causal type, temporal, and lineage compliance.
+
+  subsections: []
+  requirements:
+    - id: REQ-12.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG producers MUST supply schema validation tests asserting the presence and formats of all required node and edge attributes.
+      normative: true
+    - id: REQ-12.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Automated tests MUST assert causal_type enumeration compliance and reject any value outside the allowed set.
+      normative: true
+    - id: REQ-12.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Temporal ordering tests MUST fail ingestion when edge timestamps precede source node timestamps or when correlation sequences regress.
+      normative: true
+    - id: REQ-12.1-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Lineage propagation tests SHOULD simulate branching and merging scenarios to confirm correct correlation_id and parent_correlation_id forwarding.
+      normative: true
+    - id: REQ-12.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF-001 validations MUST run in CI to ensure cross-reference integrity and schema token compliance for CTG contracts.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# 13. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    CTG-001 maps to internal and external standards to ensure structural,
+    lineage, and documentation compliance.
+
+  subsections:
+    - title: Internal Standards Mapping
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Framework, Clause, Mapping]
+          rows:
+            - ["DOC-001", "§4, §8", "CTG-001 conforms to mandatory sections and cross-reference syntax."]
+            - ["XRF-001", "§1.1, §3.2", "CTG causal types and schemas are validated via XRF-001 integration."]
+            - ["DAT-001", "§4, §4.2", "CTG node/edge fields follow data model design and field naming standards."]
+            - ["SST-001", "§2", "CTG-001 integrates with overall standards hierarchy without altering behavior."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 14. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    CTG-001 is considered implemented when all normative requirements are
+    enforced across services and CTG artifacts.
+
+  subsections: []
+  requirements:
+    - id: REQ-14.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All CTG nodes and edges in production MUST include required attributes with correct casing and data types.
+      normative: true
+    - id: REQ-14.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CI pipelines MUST enforce CTG schema validation, temporal ordering, lineage propagation, and XRF-001 checks with zero unresolved failures.
+      normative: true
+    - id: REQ-14.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Causal type usage MUST be restricted to the enumerated list in ALLOWED RELATIONSHIP TYPES (§6) across all emitting services.
+      normative: true
+    - id: REQ-14.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG versioning MUST follow MAJOR/MINOR rules with documented change logs and no unversioned schema drift.
+      normative: true
+    - id: REQ-14.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: No anti-patterns from ANTI-PATTERNS (§11) may appear in recent CTG audit samples.
+      normative: true
+  tables: []
+  cross_references: []
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE SCHEMA BLOCKS
+# -------------------------------------------------------------------
+
+node_schema:
+  version: "1.0"
+  fields:
+    - name: id
+      type: uuidv7
+      required: true
+      description: Globally unique node identifier preserving temporal ordering semantics.
+    - name: type
+      type: string
+      required: true
+      enum: []
+      description: Domain-specific node type; MUST align with Synara taxonomies.
+    - name: timestamp
+      type: datetime
+      required: true
+      format: ISO-8601
+      description: Event time with timezone; used for temporal ordering.
+    - name: payload
+      type: object
+      required: true
+      description: Opaque JSON payload associated with the node.
+    - name: metadata
+      type: object
+      required: true
+      description: Provenance fields including correlation identifiers and producer context.
+    - name: version
+      type: integer
+      required: true
+      description: Monotonic node version incremented per material change.
+
+edge_schema:
+  version: "1.0"
+  fields:
+    - name: id
+      type: uuidv7
+      required: true
+      description: Globally unique edge identifier.
+    - name: source_node
+      type: uuidv7
+      required: true
+      description: Identifier of the upstream node; MUST exist in graph.
+    - name: target_node
+      type: uuidv7
+      required: true
+      description: Identifier of the downstream node; MUST exist in graph.
+    - name: causal_type
+      type: string
+      required: true
+      enum:
+        - temporal
+        - logical
+        - reflexive
+        - governance
+        - material
+        - calculation
+        - state_transition
+      description: Enumerated causal relationship type.
+    - name: timestamp
+      type: datetime
+      required: true
+      format: ISO-8601
+      description: Time the causal relationship is established.
+
+causal_types:
+  - name: temporal
+    description: Time-ordered dependency where source precedes target.
+  - name: logical
+    description: Boolean or rule-based causality between decisions or validations.
+  - name: reflexive
+    description: Self-referential causal link for feedback or control loops.
+  - name: governance
+    description: Policy enforcement or oversight-driven causality.
+  - name: material
+    description: Physical or material flow influence (e.g., inventory, samples).
+  - name: calculation
+    description: Computational derivation or numerical transformation.
+  - name: state_transition
+    description: Transition between discrete system states.
+
+propagation_rules:
+  - id: PROP-1
+    rule_type: mandatory
+    content: correlation_id MUST propagate from parent to child nodes for all causal edges.
+  - id: PROP-2
+    rule_type: mandatory
+    content: parent_correlation_id MUST capture immediate upstream lineage and MAY only be null for root nodes.
+  - id: PROP-3
+    rule_type: mandatory
+    content: Payload merges MUST follow deterministic producer-defined strategies; conflicts MUST emit governance events.
+  - id: PROP-4
+    rule_type: mandatory
+    content: Event metadata MUST be forwarded unchanged unless superseded by versioning rules.
+
+temporal_invariants:
+  - id: TEMP-1
+    rule_type: mandatory
+    content: Temporal edges MUST satisfy delta_t >= 0 relative to source node timestamps.
+  - id: TEMP-2
+    rule_type: mandatory
+    content: Graphs MUST NOT contain backward time edges; ingestion MUST reject violations.
+  - id: TEMP-3
+    rule_type: mandatory
+    content: Timestamps MUST be non-decreasing per correlation_id across nodes and edges.
+
+canonicalization:
+  - id: CAN-1
+    rule_type: mandatory
+    content: Attribute names MUST use lower_snake_case; enumerations MUST use lowercase strings.
+  - id: CAN-2
+    rule_type: mandatory
+    content: Required node fields are id, type, timestamp, payload, metadata, version; required edge fields are id, source_node, target_node, causal_type, timestamp.
+  - id: CAN-3
+    rule_type: recommended
+    content: Canonical JSON representations SHOULD sort keys lexicographically for deterministic hashing.
+
+versioning_rules:
+  - id: VER-1
+    rule_type: mandatory
+    content: CTG schema MUST follow MAJOR.MINOR semantic versioning; PATCH reserved for documentation errata.
+  - id: VER-2
+    rule_type: mandatory
+    content: Changes to causal types or required attributes MUST trigger MAJOR version increments.
+  - id: VER-3
+    rule_type: mandatory
+    content: Additive backward-compatible metadata MAY trigger MINOR increments.
+  - id: VER-4
+    rule_type: mandatory
+    content: Node version integers MUST increment per instance when payload or metadata changes materially.
+  - id: VER-5
+    rule_type: mandatory
+    content: Edge schema changes MUST align with node schema versions for each CTG release.
+
+anti_patterns:
+  - "Using non-UUID identifiers for nodes or edges."
+  - "Emitting edges with undefined or mixed-case causal_type values."
+  - "Skipping correlation propagation leading to orphaned lineage segments."
+  - "Overwriting node payloads without incrementing node version."
+  - "Allowing backward time edges or negative delta_t values."
+
+acceptance_criteria:
+  - "All CTG nodes and edges include required attributes with correct casing and data types."
+  - "CI pipelines enforce schema validation, temporal ordering, lineage propagation, and XRF-001 checks with zero failures."
+  - "Causal types are restricted to the enumerated list across all emitting services."
+  - "Versioning follows MAJOR/MINOR rules with documented change logs and no unversioned schema drift."
+  - "No anti-patterns appear in audit samples across recent releases."
+
+xrefs:
+  - target: DOC-001
+    type: internal
+  - target: XRF-001
+    type: internal
+  - target: DAT-001
+    type: internal
+  - target: SST-001
+    type: internal

@@ -1,0 +1,65 @@
+# AUD-002: Audit Implementation Standard
+# Machine-Readable Specification
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: AUD-002
+  title: "Audit Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  author: { name: Claude, role: Systems Architect }
+  module_location: syn/audit/
+
+compliance:
+  internal:
+    - { standard: AUD-001, min_version: "1.1", description: "Audit Logging Core" }
+    - { standard: DAT-001, min_version: "2.0", description: "Data Model Core" }
+    - { standard: SBL-001, min_version: "1.0", description: "Pipeline Architecture" }
+  external:
+    - { framework: "SOC 2", clause: "CC7.2", description: "System Monitoring" }
+    - { framework: "ISO 27001:2022", clause: "A.12.4", description: "Logging" }
+
+split_architecture:
+  family: AUD
+  pattern: dyad
+  standards:
+    - { code: AUD-001, focus: "Core Concepts" }
+    - { code: AUD-002, focus: "Implementation" }
+
+models:
+  SysLogEntry:
+    module: syn.audit.models
+    immutable: true
+    fields:
+      - { name: id, type: BigAutoField, primary_key: true }
+      - { name: timestamp, type: DateTimeField, db_index: true }
+      - { name: actor, type: CharField, max_length: 255, db_index: true }
+      - { name: event_name, type: CharField, max_length: 255, db_index: true }
+      - { name: payload, type: JSONField }
+      - { name: payload_hash, type: CharField, max_length: 64 }
+      - { name: correlation_id, type: UUIDField, db_index: true, null: true }
+      - { name: tenant_id, type: CharField, max_length: 255, db_index: true }
+      - { name: previous_hash, type: CharField, max_length: 64 }
+      - { name: current_hash, type: CharField, max_length: 64, unique: true }
+      - { name: is_genesis, type: BooleanField, default: false }
+    indexes:
+      - { name: audit_tenant_time, fields: [tenant_id, timestamp] }
+      - { name: audit_tenant_id, fields: [tenant_id, id] }
+      - { name: audit_event_name, fields: [event_name] }
+      - { name: audit_correlation, fields: [correlation_id] }
+
+reflexes:
+  - name: audit_log
+    events: [audit.entry.created]
+    atomic: true
+
+events:
+  - { event: audit.entry.created, trigger: "New log entry" }
+  - { event: audit.chain.verified, trigger: "Chain verification" }
+  - { event: audit.chain.tampered, trigger: "Integrity failure" }
+
+acceptance_criteria:
+  - { criterion: "Immutability", metric: "save() blocks updates" }
+  - { criterion: "Hash chain", metric: "previous_hash links correctly" }
+  - { criterion: "Genesis detection", metric: "First entry marked is_genesis" }

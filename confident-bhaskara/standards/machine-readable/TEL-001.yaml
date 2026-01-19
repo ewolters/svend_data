@@ -1,0 +1,551 @@
+# TEL-001: Synara-Native Telemetry & Observability Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Version: 2.0.0 (Synara-Native Rewrite)
+# Generated: 2025-11-29
+
+metadata:
+  standard_id: TEL-001
+  title: "Synara-Native Telemetry & Observability Standard"
+  version: "2.0.0"
+  status: CONCEPTUAL
+  date: "2025-11-29"
+  supersedes: "TEL-001 v1.0"
+  author: "Eric Wilson (Founder & CTO) / Claude (Systems Architect)"
+  machine_readable: TEL-001.yaml
+  aliases:
+    - OBS-001  # Observability Standard aliases to this document
+
+  key_features:
+    - "Zero external dependencies (no Prometheus, Elasticsearch, Jaeger, Grafana)"
+    - "Event-based MELT framework using native Synara event bus"
+    - "Energy Budget tracking (ECU, ESU, ETU, EQU)"
+    - "Reflex-based alerting via RCONF-001"
+    - "CTG TelemetryStore for unified observability"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: ">= 2.0"
+      section: "§4, §6, §7"
+      requirement: "Canonical documentation structure"
+    - standard: SBL-001
+      version: ">= 1.0"
+      section: "§4"
+      requirement: "Biological layering - pipeline instrumentation"
+    - standard: AUD-001
+      version: ">= 1.0"
+      section: "§4"
+      requirement: "Audit logging - LogEntry hash chain"
+    - standard: EVT-001
+      version: ">= 1.0"
+      section: "§3"
+      requirement: "Event naming and taxonomy"
+    - standard: ECONF-001
+      version: ">= 1.0"
+      section: "§4"
+      requirement: "Event configuration schemas"
+    - standard: PCONF-001
+      version: ">= 1.0"
+      section: "§3"
+      requirement: "Primitive definitions for queries"
+    - standard: RCONF-001
+      version: ">= 1.0"
+      section: "§13"
+      requirement: "Reflex-based alerting"
+    - standard: MCONF-001
+      version: ">= 1.0"
+      section: "§5"
+      requirement: "TelemetryStore model definitions"
+
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.12.4, A.8.15, A.8.16"
+      requirement: "Logging and monitoring"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2, CC7.3, CC7.5, CC6.1"
+      requirement: "System monitoring and access controls"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "AU-12, CA-7, SI-4, IR-4"
+      requirement: "Audit generation and continuous monitoring"
+
+# Synara-Native MELT Framework
+melt_framework:
+  - component: Metrics
+    purpose: "Quantitative measurements over time"
+    event_namespace: "telemetry.metric.*"
+    storage:
+      model: MetricSample
+      table: telemetry_metric_sample
+    retention:
+      hot: "90 days (CTG)"
+      warm: "1 year (Archive)"
+    energy_cost: "0.1 ECU per sample"
+
+  - component: Events
+    purpose: "Significant state changes with context"
+    event_namespace: "domain.entity.action"
+    storage:
+      model: EventTrace
+      table: event_trace
+    retention:
+      hot: "90 days"
+      compliance: "7 years"
+    integration: "First-class CTG citizen"
+
+  - component: Logs
+    purpose: "Structured diagnostic messages"
+    event_namespace: "telemetry.log.*"
+    storage:
+      model: LogEntry
+      table: telemetry_log_entry
+      immutable: true
+      hash_chain: true  # AUD-001 compliance
+    retention:
+      varies_by_severity: true
+    energy_cost: "0.02-0.5 ECU by level"
+
+  - component: Traces
+    purpose: "Distributed request flows via native spans"
+    event_namespace: "telemetry.trace.*"
+    storage:
+      model: TraceSpan
+      table: telemetry_trace_span
+    retention:
+      hot: "14 days"
+      warm: "90 days"
+    energy_cost: "0.1 ECU per span"
+
+# TelemetryStore Models (MCONF-001)
+models:
+  - name: MetricSample
+    module: syn.telemetry
+    table: telemetry_metric_sample
+    inherits: [TenantScopedModel]
+    fields:
+      metric_name: {type: CharField, max_length: 255, db_index: true}
+      metric_type: {type: CharField, max_length: 20, choices: [counter, gauge, histogram, summary, energy]}
+      value: {type: FloatField}
+      delta: {type: FloatField, null: true}
+      labels: {type: JSONField, default: {}}
+      correlation_id: {type: UUIDField, null: true, db_index: true}
+      timestamp: {type: DateTimeField, db_index: true}
+      layer: {type: SmallIntegerField, null: true}
+      energy_cost: {type: FloatField, default: 0.1}
+
+  - name: LogEntry
+    module: syn.telemetry
+    table: telemetry_log_entry
+    inherits: [TenantScopedModel, ImmutableMixin]
+    fields:
+      level: {type: SmallIntegerField, choices: [0,1,2,3,4,5,6,7]}
+      level_name: {type: CharField, max_length: 20}
+      message: {type: TextField}
+      context: {type: JSONField, default: {}}
+      correlation_id: {type: UUIDField, db_index: true}
+      component: {type: CharField, max_length: 100}
+      layer: {type: SmallIntegerField, null: true}
+      timestamp: {type: DateTimeField, db_index: true}
+      hash_chain: {type: CharField, max_length: 64}  # AUD-001
+
+  - name: TraceSpan
+    module: syn.telemetry
+    table: telemetry_trace_span
+    inherits: [TenantScopedModel]
+    fields:
+      correlation_id: {type: UUIDField, db_index: true}
+      span_id: {type: CharField, max_length: 32}
+      parent_span_id: {type: CharField, max_length: 32, null: true}
+      operation_name: {type: CharField, max_length: 255}
+      layer: {type: SmallIntegerField}
+      start_time: {type: DateTimeField}
+      end_time: {type: DateTimeField, null: true}
+      duration_ms: {type: FloatField, null: true}
+      status: {type: CharField, max_length: 20, choices: [in_progress, success, error, timeout]}
+      attributes: {type: JSONField, default: {}}
+      events: {type: JSONField, default: []}
+
+  - name: EnergyConsumption
+    module: syn.telemetry
+    table: telemetry_energy_consumption
+    inherits: [TenantScopedModel]
+    fields:
+      correlation_id: {type: UUIDField, db_index: true}
+      operation: {type: CharField, max_length: 255}
+      ecu: {type: FloatField, default: 0}  # Compute units
+      esu: {type: FloatField, default: 0}  # Storage units
+      etu: {type: FloatField, default: 0}  # Transfer units
+      equ: {type: FloatField, default: 0}  # Query units
+      total_energy: {type: FloatField}
+      timestamp: {type: DateTimeField, db_index: true}
+      budget_remaining: {type: FloatField, null: true}
+
+  - name: AlertInstance
+    module: syn.telemetry
+    table: telemetry_alert_instance
+    inherits: [TenantScopedModel]
+    fields:
+      alert_id: {type: UUIDField, unique: true}
+      alert_name: {type: CharField, max_length: 255}
+      severity: {type: CharField, max_length: 20, choices: [CRITICAL, HIGH, MEDIUM, LOW, INFO]}
+      status: {type: CharField, max_length: 20, choices: [firing, resolved, acknowledged, suppressed]}
+      correlation_id: {type: UUIDField, null: true}
+      threshold: {type: JSONField}
+      current_value: {type: FloatField}
+      labels: {type: JSONField, default: {}}
+      annotations: {type: JSONField, default: {}}
+      triggered_at: {type: DateTimeField}
+      resolved_at: {type: DateTimeField, null: true}
+      acknowledged_by: {type: UUIDField, null: true}
+
+# Energy Budget Units (Synara-Native)
+energy_units:
+  - unit: ECU
+    name: "Energy Compute Unit"
+    description: "CPU/computation consumption"
+    base_operations:
+      primitive_execution: 1.0
+      reflex_evaluation: 0.5
+      layer_processing: 0.1
+
+  - unit: ESU
+    name: "Energy Storage Unit"
+    description: "Disk/database write operations"
+    base_operations:
+      model_create: 0.5
+      model_update: 0.3
+      model_delete: 0.2
+
+  - unit: ETU
+    name: "Energy Transfer Unit"
+    description: "Network/API transfer"
+    base_operations:
+      api_call: 1.0
+      webhook: 0.5
+      notification: 0.3
+
+  - unit: EQU
+    name: "Energy Query Unit"
+    description: "Database read/query operations"
+    base_operations:
+      simple_query: 0.1
+      complex_query: 0.5
+      full_scan: 2.0
+
+# Query Primitives (PCONF-001)
+primitives:
+  - name: telemetry.query_metrics
+    namespace: catalog.telemetry
+    description: "Query metric samples with time-series aggregation"
+    input:
+      metric_name: {type: str, required: true}
+      tenant_id: {type: UUID, required: true}
+      start_time: {type: datetime, required: true}
+      end_time: {type: datetime, required: true}
+      aggregation: {type: str, choices: [sum, avg, min, max, p50, p95, p99], default: avg}
+      group_by: {type: "list[str]", required: false}
+      resolution: {type: str, choices: [1m, 5m, 15m, 1h, 1d], default: 5m}
+    output:
+      series: {type: "list[object]"}
+      labels: {type: object}
+    performance:
+      slo_p95: 100ms
+      energy_cost: 0.1 EQU
+
+  - name: telemetry.query_logs
+    namespace: catalog.telemetry
+    description: "Query log entries with filtering"
+    input:
+      tenant_id: {type: UUID, required: true}
+      start_time: {type: datetime, required: true}
+      end_time: {type: datetime, required: true}
+      level_min: {type: int, min: 0, max: 7, default: 0}
+      level_max: {type: int, min: 0, max: 7, default: 7}
+      component: {type: str, required: false}
+      correlation_id: {type: UUID, required: false}
+      search_text: {type: str, required: false}
+      limit: {type: int, default: 100, max: 1000}
+    output:
+      logs: {type: "list[LogEntry]"}
+      total_count: {type: int}
+      has_more: {type: bool}
+    performance:
+      slo_p95: 150ms
+      energy_cost: 0.2 EQU
+
+  - name: telemetry.query_traces
+    namespace: catalog.telemetry
+    description: "Query trace spans"
+    input:
+      tenant_id: {type: UUID, required: true}
+      correlation_id: {type: UUID, required: false}
+      start_time: {type: datetime, required: true}
+      end_time: {type: datetime, required: true}
+      operation_name: {type: str, required: false}
+      status: {type: str, choices: [success, error, timeout], required: false}
+      min_duration_ms: {type: float, required: false}
+    output:
+      spans: {type: "list[TraceSpan]"}
+      total_count: {type: int}
+    performance:
+      slo_p95: 100ms
+
+  - name: telemetry.query_energy
+    namespace: catalog.telemetry
+    description: "Query energy consumption for tenant"
+    input:
+      tenant_id: {type: UUID, required: true}
+      start_time: {type: datetime, required: true}
+      end_time: {type: datetime, required: true}
+      group_by: {type: str, choices: [operation, hour, day], default: operation}
+    output:
+      total_ecu: {type: float}
+      total_esu: {type: float}
+      total_etu: {type: float}
+      total_equ: {type: float}
+      total_energy: {type: float}
+      breakdown: {type: "list[object]"}
+    performance:
+      slo_p95: 50ms
+
+  - name: telemetry.verify_log_chain
+    namespace: catalog.telemetry
+    description: "Verify hash chain integrity (AUD-001)"
+    input:
+      tenant_id: {type: UUID, required: true}
+      start_time: {type: datetime, required: true}
+      end_time: {type: datetime, required: true}
+    output:
+      is_valid: {type: bool}
+      entries_verified: {type: int}
+      first_invalid_id: {type: UUID, null: true}
+    performance:
+      slo_p95: 500ms
+
+# Alert Reflexes (RCONF-001)
+alert_reflexes:
+  - reflex_id: RCONF-TEL-001
+    name: telemetry.alert.high_pipeline_latency
+    trigger_event: telemetry.metric.pipeline.duration
+    severity: HIGH
+
+  - reflex_id: RCONF-TEL-002
+    name: telemetry.alert.high_primitive_failure
+    trigger_event: telemetry.metric.primitive.executed
+    severity: HIGH
+
+  - reflex_id: RCONF-TEL-ENERGY
+    name: telemetry.alert.energy_budget_low
+    trigger_event: telemetry.energy.budget.remaining
+    severity: HIGH
+
+  - reflex_id: RCONF-TEL-BRUTEFORCE
+    name: telemetry.alert.brute_force_detected
+    trigger_event: telemetry.metric.auth.failed
+    severity: CRITICAL
+
+routing_reflexes:
+  - reflex_id: RCONF-TEL-ROUTE-CRITICAL
+    trigger_event: telemetry.alert.triggered
+    condition: "severity == CRITICAL"
+    actions: [notification.send_pagerduty, incident.create_incident]
+
+  - reflex_id: RCONF-TEL-ROUTE-HIGH
+    trigger_event: telemetry.alert.triggered
+    condition: "severity == HIGH"
+    actions: [notification.send_slack, notification.send_email]
+
+  - reflex_id: RCONF-TEL-ROUTE-MEDIUM
+    trigger_event: telemetry.alert.triggered
+    condition: "severity == MEDIUM"
+    actions: [notification.send_email]
+
+  - reflex_id: RCONF-TEL-ROUTE-LOW
+    trigger_event: telemetry.alert.triggered
+    condition: "severity == LOW"
+    actions: [task.create_task]
+
+# Native Dashboards
+dashboards:
+  - id: DASHBOARD-TEL-HEALTH
+    name: "System Health Overview"
+    visibility: system
+    panels:
+      - request_rate
+      - latency_percentiles
+      - error_rate
+      - energy_consumption
+
+  - id: DASHBOARD-TEL-PIPELINE
+    name: "Pipeline Performance"
+    visibility: system
+    panels:
+      - events_by_layer
+      - pipeline_latency
+      - governance_judgments
+      - layer_breakdown
+      - active_alerts
+
+  - id: DASHBOARD-TEL-SECURITY
+    name: "Security Monitoring"
+    visibility: system
+    panels:
+      - auth_attempts
+      - failed_logins
+      - governance_confidence
+      - blocked_events
+      - anomaly_scores
+
+# SBL-001 Layer Instrumentation (Native Events)
+layer_instrumentation:
+  - layer: 1
+    name: "Hypothalamus"
+    metric_event: telemetry.metric.layer1.ingested
+    log_event: telemetry.log.layer1.recorded
+    trace_events: [telemetry.trace.layer1.start, telemetry.trace.layer1.end]
+    energy_cost: 0.1 ECU
+
+  - layer: 2
+    name: "Governance"
+    metric_event: telemetry.metric.layer2.judgment
+    log_event: telemetry.log.layer2.blocked
+    trace_events: [telemetry.trace.layer2.start, telemetry.trace.layer2.end]
+    energy_cost: 0.5 ECU
+
+  - layer: 3
+    name: "Sensory"
+    metric_event: telemetry.metric.layer3.validated
+    log_event: telemetry.log.layer3.error
+    trace_events: [telemetry.trace.layer3.start, telemetry.trace.layer3.end]
+    energy_cost: 0.2 ECU
+
+  - layer: 4
+    name: "Matcher"
+    metric_event: telemetry.metric.layer4.matched
+    log_event: telemetry.log.layer4.matched
+    trace_events: [telemetry.trace.layer4.start, telemetry.trace.layer4.end]
+    energy_cost: 0.3 ECU
+
+  - layer: 5
+    name: "Condition"
+    metric_event: telemetry.metric.layer5.evaluated
+    log_event: telemetry.log.layer5.evaluated
+    trace_events: [telemetry.trace.layer5.start, telemetry.trace.layer5.end]
+    energy_cost: 0.2 ECU
+
+  - layer: 6
+    name: "Mapper"
+    metric_event: telemetry.metric.layer6.mapped
+    log_event: telemetry.log.layer6.error
+    trace_events: [telemetry.trace.layer6.start, telemetry.trace.layer6.end]
+    energy_cost: 0.1 ECU
+
+  - layer: 7
+    name: "Executor"
+    metric_event: telemetry.metric.layer7.executed
+    log_event: telemetry.log.layer7.executed
+    trace_events: [telemetry.trace.layer7.start, telemetry.trace.layer7.end]
+    energy_cost: 1.0 ECU
+
+  - layer: 8
+    name: "Learning"
+    metric_event: telemetry.metric.layer8.updated
+    log_event: telemetry.log.layer8.updated
+    trace_events: [telemetry.trace.layer8.start, telemetry.trace.layer8.end]
+    energy_cost: 0.3 ECU
+
+  - layer: 9
+    name: "Memory"
+    metric_event: telemetry.metric.layer9.persisted
+    log_event: telemetry.log.layer9.persisted
+    trace_events: [telemetry.trace.layer9.start, telemetry.trace.layer9.end]
+    energy_cost: 0.5 ESU
+
+  - layer: 10
+    name: "Cascade"
+    metric_event: telemetry.metric.layer10.emitted
+    log_event: telemetry.log.layer10.emitted
+    trace_events: [telemetry.trace.layer10.start, telemetry.trace.layer10.end]
+    energy_cost: 0.2 ECU
+
+# Performance Targets
+performance_targets:
+  - metric: "Full pipeline (L1-L10)"
+    target: "<100ms"
+    percentile: p95
+
+  - metric: "Per-layer telemetry overhead"
+    target: "<1ms"
+    percentile: p95
+
+  - metric: "CTG TelemetryStore write"
+    target: "<5ms"
+    percentile: p95
+
+  - metric: "Event throughput"
+    target: ">1000 events/sec"
+    scope: per instance
+
+  - metric: "Energy budget overhead"
+    target: "<5%"
+    scope: per operation
+
+# Acceptance Criteria
+acceptance_criteria:
+  core_functionality:
+    - "All SBL-001 layers emit metric, log, and trace events"
+    - "TelemetryStore models persist all signals to CTG"
+    - "Correlation inheritance works across all telemetry types"
+    - "Energy consumption tracked for all operations"
+
+  performance_slos:
+    - "Telemetry emission overhead: <1ms (p95)"
+    - "telemetry.query_metrics: <100ms (p95)"
+    - "telemetry.query_logs: <150ms (p95)"
+    - "Event throughput: >1000 events/sec per instance"
+
+  alerting:
+    - "Alert reflexes fire correctly per threshold conditions"
+    - "Alert routing delivers to correct channels by severity"
+    - "CRITICAL alerts create incidents automatically"
+
+  compliance:
+    - "LogEntry hash chain passes verification (AUD-001)"
+    - "Retention policies enforced per severity tier"
+    - "All queries are tenant-scoped"
+
+  zero_external_dependencies:
+    - "No Prometheus required"
+    - "No Elasticsearch required"
+    - "No Jaeger/OpenTelemetry Collector required"
+    - "No Alertmanager required"
+    - "No Grafana required"
+
+# Cross-References (DOC/XRF)
+cross_references:
+  - source: "TEL-001 §4"
+    target: "MCONF-001"
+    relationship: "TelemetryStore model definitions"
+
+  - source: "TEL-001 §5-7"
+    target: "ECONF-001"
+    relationship: "Event schema definitions"
+
+  - source: "TEL-001 §5.5, §6.5, §7.5"
+    target: "PCONF-001"
+    relationship: "Query primitive definitions"
+
+  - source: "TEL-001 §8"
+    target: "RCONF-001"
+    relationship: "Alert reflex definitions"
+
+  - source: "TEL-001 §6"
+    target: "AUD-001"
+    relationship: "LogEntry hash chain compliance"
+
+  - source: "TEL-001 §4.3"
+    target: "SBL-001"
+    relationship: "Layer instrumentation"
+
+  - source: "TEL-001 §8.3"
+    target: "TASK-001"
+    relationship: "LOW alert task creation"

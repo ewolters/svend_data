@@ -1,0 +1,269 @@
+metadata:
+  code: SYS-102
+  title: DEPLOYMENT & OPERATIONS
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-25
+  supersedes: SYS-100 v1.0 §14-§20 (Deployment, Anti-Patterns, Testing, Compliance)
+  compliance:
+  - standard: SYS-100
+    min_version: '2.0'
+    description: Abstract System Architecture - Core standard dependency
+  - standard: SYS-101
+    min_version: '1.0'
+    description: Layer Specifications - Implementation reference
+  - standard: DOC-001
+    min_version: '3.0'
+    description: Documentation Structure - Mandatory Sections
+    section: §4
+  - standard: DOC-003
+    min_version: '1.0'
+    description: Compliance & Validation - Testing, scoring, audit
+  - standard: TST-001
+    min_version: '1.0'
+    description: Testing Standard - Coverage targets
+  - standard: LST-001
+    min_version: '1.0'
+    description: Linting Standard - Automated enforcement
+  - standard: ISO 27001:2022
+    description: Information Security
+    section: A.9.2, A.12.4.1, A.12.4.2
+  - standard: ISO 9001:2015
+    description: Quality Management
+    section: §7.5, §8.5, §9.1, §10.2
+  - standard: SOC 2 (2023 TSC)
+    description: Trust Service Criteria
+    section: CC6.1, CC7.2, CC8.1, CC9.1
+  - standard: 21 CFR Part 11
+    description: Electronic Records (FDA)
+    section: §11.10, §11.50, §11.70
+  - standard: GDPR
+    description: Data Privacy Regulation
+    section: Art. 5, 17, 25, 30, 32
+  machine_readable_source: SYS-102.md
+  generated_at: 2025-11-25 00:00:00+00:00
+
+sections:
+- title: SCOPE AND PURPOSE
+  content: Deployment architecture, anti-patterns, testing, migration, acceptance criteria, compliance mapping
+
+- title: NORMATIVE REFERENCES
+  cross_references:
+  - target: SYS-100
+    type: external
+    description: Foundation architecture
+  - target: SYS-101
+    type: external
+    description: Layer specifications
+  - target: DOC-003
+    type: external
+    description: Testing and compliance procedures
+  - target: TST-001
+    type: external
+    description: Testing requirements
+  - target: DRF-001
+    type: external
+    description: Drift detection enforcement
+
+- title: TERMINOLOGY
+  content: Anti-Pattern, Drift, Compliance Score, Acceptance Criteria definitions
+
+- title: DEPLOYMENT ARCHITECTURE
+  subsections:
+  - title: Development Environment
+    content: docker-compose with postgres, redis, synara_app
+  - title: Production Environment
+    content: Kubernetes with StatefulSets, Deployments, Services
+  - title: Scaling Strategy
+    content: Horizontal and vertical scaling configurations
+    scaling_targets:
+    - component: API Servers
+      min: 2
+      max: 20
+      metric: 70% CPU utilization
+    - component: Event Workers
+      min: 5
+      max: 100
+      metric: Queue depth <100
+    - component: Database Replicas
+      min: 2
+      max: 5
+      metric: Replication lag <500ms
+    throughput_limits:
+    - component: Event Bus
+      baseline: 10,000 events/day
+      peak: 1,000,000 events/day
+    - component: API Gateway
+      rate: 10,000 requests/minute
+
+- title: ANTI-PATTERNS
+  subsections:
+  - title: Layer Violations
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: prohibited
+      content: Applications MUST NOT hardcode kernel internals
+    - id: REQ-5.1-2
+      rule_type: prohibited
+      content: Applications MUST NOT import kernel layer modules directly
+  - title: Coupling Anti-Patterns
+    requirements:
+    - id: REQ-5.2-1
+      rule_type: prohibited
+      content: Kernel MUST NOT contain domain-specific logic
+    - id: REQ-5.2-2
+      rule_type: prohibited
+      content: Applications MUST NOT import kernel models directly
+    - id: REQ-5.2-3
+      rule_type: prohibited
+      content: Primitives MUST NOT be executed directly (bypass governance)
+  - title: State Management Anti-Patterns
+    requirements:
+    - id: REQ-5.3-1
+      rule_type: prohibited
+      content: Systems MUST NOT use global mutable state
+    - id: REQ-5.3-2
+      rule_type: prohibited
+      content: Database writes MUST NOT occur without corresponding events
+  - title: Performance Anti-Patterns
+    requirements:
+    - id: REQ-5.4-1
+      rule_type: prohibited
+      content: Primitives MUST NOT use synchronous blocking I/O
+  - title: Security Anti-Patterns
+    requirements:
+    - id: REQ-5.5-1
+      rule_type: prohibited
+      content: Queries MUST NOT omit tenant_id filter
+
+- title: TESTING
+  coverage_targets:
+  - layer: Layer 1 (Kernel)
+    unit: '>95%'
+    integration: '>90%'
+  - layer: Layer 2 (Supporting Systems)
+    unit: '>90%'
+    integration: '>85%'
+  - layer: Layer 3 (Cognition)
+    unit: '>93%'
+    integration: '>88%'
+  - layer: Layer 4 (Applications)
+    unit: '>85%'
+    integration: '>80%'
+
+- title: MIGRATION PATH
+  phases:
+  - name: Infrastructure
+    activities: [Deploy Layer 0, Run migrations, Verify health endpoints]
+  - name: Kernel Integration
+    activities: [Route events through Cortex, Define reflexes, Configure governance]
+  - name: Supporting Systems
+    activities: [Migrate forms, Establish org hierarchy, Initialize Binder]
+  - name: Cognition
+    activities: [Create session types, Define node/edge semantics, Implement primitives]
+  - name: Application Layer
+    activities: [Define domain models, Implement reflexes, Build UI]
+
+- title: ACCEPTANCE CRITERIA
+  subsections:
+  - title: Layer 0 Infrastructure
+    criteria:
+    - metric: PostgreSQL uptime
+      target: '>=99.9%'
+    - metric: Query latency (p95)
+      target: '<50ms'
+    - metric: Redis uptime
+      target: '>=99.5%'
+  - title: Layer 1 Kernel
+    criteria:
+    - metric: Events/day
+      target: '>=10,000'
+    - metric: Publish latency (p95)
+      target: '<10ms'
+    - metric: Governance success rate
+      target: '>=99%'
+  - title: Testing and Quality
+    criteria:
+    - metric: Kernel coverage
+      target: '>=95%'
+    - metric: CI pass rate
+      target: '100%'
+    - metric: Build time
+      target: '<10 min'
+  - title: Security and Compliance
+    criteria:
+    - metric: Tenant isolation
+      target: '100%'
+    - metric: Governance coverage
+      target: '>=99%'
+    - metric: Compliance score
+      target: '>=95%'
+
+- title: COMPLIANCE MAPPING
+  frameworks:
+  - name: ISO 27001:2022
+    controls:
+    - id: A.9.2
+      requirement: User access management
+      implementation: Tenant isolation enforcement
+    - id: A.12.4.1
+      requirement: Event logging
+      implementation: EventTrace + ChangeControlLog
+    - id: A.12.4.2
+      requirement: Log protection
+      implementation: CTG immutability (append-only)
+  - name: SOC 2 (2023 TSC)
+    controls:
+    - id: CC6.1
+      requirement: Access controls
+      implementation: Tenant isolation
+    - id: CC7.2
+      requirement: System monitoring
+      implementation: Real-time event logging
+    - id: CC8.1
+      requirement: Change management
+      implementation: ChangeControlLog
+  - name: ISO 9001:2015
+    controls:
+    - id: §7.5
+      requirement: Documented information control
+      implementation: BinderDocument versioning
+    - id: §8.5
+      requirement: Production process control
+      implementation: Reflex orchestration
+  - name: 21 CFR Part 11
+    controls:
+    - id: §11.10(c)
+      requirement: Audit trail
+      implementation: ChangeControlLog
+    - id: §11.10(e)
+      requirement: Electronic signatures
+      implementation: BinderSignature
+  - name: GDPR
+    controls:
+    - id: Art. 17
+      requirement: Right to erasure
+      implementation: Soft delete support
+    - id: Art. 30
+      requirement: Records of processing
+      implementation: ChangeControlLog
+
+- title: FUTURE ROADMAP
+  enhancements:
+  - layer: Layer 1
+    features: [Federation Mesh, Dream Engine, Working Memory, Event Replay]
+  - layer: Layer 2
+    features: [Advanced Workflows, Multi-format Export, Real-time Collaboration, Blockchain Anchoring]
+  - layer: Layer 3
+    features: [Probabilistic Reasoning, Analogical Transfer, Distributed Cognition, Explainability Engine]
+  - layer: Layer 4
+    features: [Low-Code Builder, Marketplace, Mobile SDKs, Voice Interface]
+
+schema_version: '1.0'
+xrefs:
+- target: SYS-100
+  sections: [§4, §5, §6, §7, §8]
+- target: SYS-101
+  sections: [All]
+- target: DOC-003
+  sections: [§4, §5, §6, §7, §8]

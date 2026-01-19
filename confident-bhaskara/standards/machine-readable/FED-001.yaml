@@ -1,0 +1,748 @@
+# FED-001: Federation Mesh Architecture Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: FED-001
+  title: Federation Mesh Architecture Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-25"
+  supersedes: null
+  author: "Synara Architecture Guild"
+  machine_readable: FED-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§4, §8"
+      requirement: "Canonical documentation structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§§1.1, 3.2"
+      requirement: "Reference validation"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§8.2"
+      requirement: "Federation architecture"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§4.1, §5.2"
+      requirement: "Zero-trust, tenant isolation"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4, §5"
+      requirement: "CTG node/edge schema"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§5, §7"
+      requirement: "Event structure, correlation"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4, §3.2"
+      requirement: "Reflex patterns, Bayesian confidence"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§9"
+      requirement: "Evidence pipeline"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.15.1"
+      requirement: "Supplier relationship security"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.8"
+      requirement: "Trust-based security model"
+
+related_standards:
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security foundation"
+  - standard: SEC-002
+    version: "≥ 1.0"
+    relationship: "security controls"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "insight extraction"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "pattern source"
+  - standard: CGS-1001
+    version: "≥ 2025-RC3"
+    relationship: "dream state validation"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is Federation?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+      - number: "1.4"
+        title: "Federation in the Synara Architecture"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Federation Topology Terms"
+        type: normative
+      - number: "3.2"
+        title: "Insight Sharing Terms"
+        type: normative
+      - number: "3.3"
+        title: "Consent Model Terms"
+        type: normative
+      - number: "3.4"
+        title: "Trust and Security Terms"
+        type: normative
+
+  - number: 4
+    title: "CONSENT MODEL"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Consent-First Architecture"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Consent Levels"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Consent Configuration Model"
+        type: normative
+        rule: mandatory
+      - number: "4.4"
+        title: "Consent Verification"
+        type: normative
+        rule: mandatory
+      - number: "4.5"
+        title: "Consent Revocation"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "ZERO-TRUST FEDERATION HANDSHAKE"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Enrollment Protocol"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Enrollment Request"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "Challenge-Response Verification"
+        type: normative
+        rule: mandatory
+      - number: "5.4"
+        title: "Initial Trust Score"
+        type: normative
+        rule: mandatory
+
+  - number: 6
+    title: "TRUST SCORING"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Trust Model Architecture"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Trust Thresholds"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "Bayesian Trust Updates"
+        type: normative
+        rule: mandatory
+      - number: "6.4"
+        title: "Trust Properties"
+        type: normative
+        rule: mandatory
+
+  - number: 7
+    title: "PATTERN EMISSION"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Emission Eligibility"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "ReflexPatternEmission Schema"
+        type: normative
+        rule: mandatory
+      - number: "7.3"
+        title: "Anonymization Requirements"
+        type: normative
+        rule: mandatory
+      - number: "7.4"
+        title: "Emission Transport"
+        type: normative
+        rule: mandatory
+
+  - number: 8
+    title: "PATTERN RECEPTION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Reception Eligibility"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Reflex Similarity Calculation"
+        type: normative
+        rule: mandatory
+      - number: "8.3"
+        title: "Dream State Validation"
+        type: normative
+        rule: mandatory
+      - number: "8.4"
+        title: "Pattern Deployment Decision"
+        type: normative
+        rule: mandatory
+
+  - number: 9
+    title: "AFE (AUTOMATED FRAMEWORK FOR EVIDENCE) SHARING"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "What is AFE?"
+        type: informative
+      - number: "9.2"
+        title: "AFE Pattern Extraction"
+        type: normative
+        rule: mandatory
+      - number: "9.3"
+        title: "AFE Pattern Schema"
+        type: normative
+        rule: mandatory
+      - number: "9.4"
+        title: "AFE Sharing Benefits"
+        type: informative
+
+  - number: 10
+    title: "LEDGER SYNCHRONIZATION"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Federation Ledger"
+        type: normative
+        rule: mandatory
+      - number: "10.2"
+        title: "Synchronization Protocol"
+        type: normative
+        rule: mandatory
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Implicit Consent"
+        type: normative
+        rule: prohibited
+      - number: "11.2"
+        title: "Un-anonymized Pattern Emission"
+        type: normative
+        rule: prohibited
+      - number: "11.3"
+        title: "Trust Score Bypass"
+        type: normative
+        rule: prohibited
+      - number: "11.4"
+        title: "Missing HMAC Signatures"
+        type: normative
+        rule: prohibited
+      - number: "11.5"
+        title: "Cross-Tenant Pattern Leakage"
+        type: normative
+        rule: prohibited
+
+  - number: 12
+    title: "TESTING"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Consent Model Tests"
+        type: normative
+        rule: mandatory
+      - number: "12.2"
+        title: "Trust Scoring Tests"
+        type: normative
+        rule: mandatory
+      - number: "12.3"
+        title: "Pattern Anonymization Tests"
+        type: normative
+        rule: mandatory
+      - number: "12.4"
+        title: "Dream State Validation Tests"
+        type: normative
+        rule: mandatory
+
+  - number: 13
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Consent Model Compliance"
+        type: normative
+      - number: "13.2"
+        title: "Trust Scoring Compliance"
+        type: normative
+      - number: "13.3"
+        title: "Anonymization Compliance"
+        type: normative
+      - number: "13.4"
+        title: "Security Compliance"
+        type: normative
+      - number: "13.5"
+        title: "Integration Compliance"
+        type: normative
+
+  - number: 14
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 15
+    title: "GLOSSARY"
+    type: informative
+
+# Federation topology
+federation_topology:
+  queen:
+    description: "Central coordination node"
+    count: 1
+    responsibilities:
+      - "Receive emissions from Drones"
+      - "Aggregate patterns"
+      - "Manage trust scores"
+      - "Distribute validated patterns"
+
+  drone:
+    description: "Participating Synara instance"
+    count: "N (unbounded)"
+    responsibilities:
+      - "Emit high-confidence patterns"
+      - "Receive distributed patterns"
+      - "Maintain local autonomy"
+      - "Validate in Dream State"
+
+# Consent model
+consent_model:
+  default_state: "none"
+  principle: "Silence is not consent"
+
+  scopes:
+    - scope: "none"
+      description: "No federation participation"
+      emit: false
+      receive: false
+
+    - scope: "receive_only"
+      description: "Consume patterns only"
+      emit: false
+      receive: true
+
+    - scope: "emit_only"
+      description: "Share patterns only"
+      emit: true
+      receive: false
+
+    - scope: "bidirectional"
+      description: "Full participation"
+      emit: true
+      receive: true
+
+  revocation:
+    emission_effect: "Immediate stop"
+    reception_effect: "No new patterns"
+    existing_patterns: "Remain until removed"
+
+# Trust scoring
+trust_scoring:
+  initial_score: 0.50
+  floor: 0.10
+  ceiling: 0.95
+  trust_threshold: 0.70
+  untrust_threshold: 0.20
+
+  update_formula:
+    success: "trust = min(0.95, trust * 1.05)"
+    failure: "trust = max(0.10, trust * 0.90)"
+
+  thresholds:
+    - range: "≥ 0.70"
+      status: "Trusted"
+      action: "Auto Dream State → Production"
+
+    - range: "0.50-0.69"
+      status: "Neutral"
+      action: "Dream State, manual promotion"
+
+    - range: "0.20-0.49"
+      status: "Cautious"
+      action: "Extended Dream State, review"
+
+    - range: "< 0.20"
+      status: "Untrusted"
+      action: "Auto-reject"
+
+# Pattern emission eligibility
+emission_eligibility:
+  - requirement: "Tenant consent"
+    condition: "consent_scope in ('emit_only', 'bidirectional')"
+
+  - requirement: "High confidence"
+    condition: "confidence >= 0.85"
+
+  - requirement: "Proven performance"
+    condition: "execution_count >= 50"
+
+  - requirement: "High success rate"
+    condition: "success_rate >= 0.90"
+
+  - requirement: "Domain not blocked"
+    condition: "domain not in blocked_domains"
+
+# Anonymization requirements
+anonymization_requirements:
+  removed_fields:
+    - "tenant_id"
+    - "entity_ids"
+    - "user_references"
+    - "correlation_ids"
+    - "payload_values"
+
+  preserved_fields:
+    - "trigger_event_pattern"
+    - "condition_structure"
+    - "action_name"
+    - "payload_mapping_structure"
+    - "domain_tags"
+    - "performance_metrics"
+
+  regenerated_fields:
+    - "reflex_id"
+
+# Dream State validation
+dream_state_validation:
+  simulations: 100
+  success_threshold: 0.90
+  recommendation_logic: "success_rate >= 0.90 → recommend deployment"
+
+# AFE (Automated Framework for Evidence)
+afe_patterns:
+  description: "Evidence generation workflows"
+  extraction_source: "CTG evidence chains"
+
+  requirements:
+    - "Chain terminates in evidence node"
+    - "All edges are success transitions"
+    - "Chain executed >= 10 times"
+    - "Chain success rate >= 95%"
+
+  supported_frameworks:
+    - "ISO_27001"
+    - "SOC_2"
+    - "NIST_AI_RMF"
+    - "ISO_9001"
+
+# Ledger synchronization
+ledger_sync:
+  frequency: "60 seconds"
+  batch_size: 100
+  retry_strategy: "Exponential backoff"
+
+  entry_types:
+    - "enrollment"
+    - "consent_change"
+    - "trust_update"
+    - "pattern_emission"
+    - "pattern_deployment"
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "FED-001-AP-001"
+    name: "Implicit Consent"
+    description: "Assuming consent without explicit configuration"
+    rule: prohibited
+
+  - id: "FED-001-AP-002"
+    name: "Un-anonymized Pattern Emission"
+    description: "Emitting patterns with tenant-specific data"
+    rule: prohibited
+
+  - id: "FED-001-AP-003"
+    name: "Trust Score Bypass"
+    description: "Deploying patterns without trust verification"
+    rule: prohibited
+
+  - id: "FED-001-AP-004"
+    name: "Missing HMAC Signatures"
+    description: "Unsigned federation emissions"
+    rule: prohibited
+
+  - id: "FED-001-AP-005"
+    name: "Cross-Tenant Pattern Leakage"
+    description: "Sharing patterns across tenant boundaries without consent"
+    rule: prohibited
+
+  - id: "FED-001-AP-006"
+    name: "Implicit Federation Involvement"
+    description: "Enrolling or involving tenants in federation activities without explicit consent grant"
+    section: "§11.6"
+    rule: prohibited
+    severity: critical
+    legal_implications:
+      - "GDPR violation"
+      - "CCPA violation"
+      - "Data sovereignty breach"
+    enforcement:
+      - "FederationConsent requires granted_by and acknowledgment_signature"
+      - "All federation operations must call verify_federation_consent() first"
+      - "Quarterly compliance audit of consent grants"
+
+  - id: "FED-001-AP-007"
+    name: "Artificially Inflating Trust Scores"
+    description: "Manipulating trust scores outside normal Bayesian updates through direct overrides, fake successes, or gaming"
+    section: "§11.7"
+    rule: prohibited
+    severity: critical
+    security_implications:
+      - "Undermines trust-based security model"
+      - "Enables supply chain attacks via federation"
+      - "SOC 2 CC6.8 violation"
+    enforcement:
+      - "Database constraints prevent duplicate pattern outcomes"
+      - "Four-eyes principle for administrative adjustments"
+      - "Anomaly detection for suspicious trust changes"
+      - "Quarterly audit of all trust adjustments"
+
+# Trust integrity controls
+trust_integrity:
+  controls:
+    - name: "Deduplication"
+      implementation: "PatternOutcome unique constraint on (pattern_id, source_instance)"
+      enforcement: "Database constraint"
+    - name: "Verification"
+      implementation: "Execution context validated before trust update"
+      enforcement: "Service layer"
+    - name: "Four-eyes"
+      implementation: "Trust adjustments require different approver"
+      enforcement: "Governance workflow"
+    - name: "Rate limiting"
+      implementation: "Max 100 trust updates per instance per day"
+      enforcement: "Application limit"
+    - name: "Anomaly detection"
+      implementation: "Flag suspicious patterns (>99% success, rapid changes)"
+      enforcement: "Monitoring"
+    - name: "Audit trail"
+      implementation: "All trust changes emit events with correlation_id"
+      enforcement: "Event bus"
+
+  adjustment_reasons:
+    - "SECURITY_INCIDENT"
+    - "CALIBRATION_ERROR"
+    - "PARTNERSHIP_ONBOARDING"
+    - "COMPLIANCE_REQUIREMENT"
+
+# Zero-trust handshake protocol
+handshake_protocol:
+  steps:
+    - step: 1
+      name: "ENROLLMENT_REQUEST"
+      direction: "Drone → Queen"
+      payload: ["instance_id", "certificate", "capabilities"]
+
+    - step: 2
+      name: "CHALLENGE"
+      direction: "Queen → Drone"
+      payload: ["nonce", "queen_certificate"]
+
+    - step: 3
+      name: "CHALLENGE_RESPONSE"
+      direction: "Drone → Queen"
+      payload: ["signed_nonce", "attestation"]
+
+    - step: 4
+      name: "ENROLLMENT_ACCEPTED"
+      direction: "Queen → Drone"
+      payload: ["federation_id", "initial_trust_score"]
+
+  result: "mTLS channel established"
+
+# Federation events (EVT-001 taxonomy)
+federation_events:
+  - event: "federation.enrollment.requested"
+    domain: "federation"
+    entity: "enrollment"
+    action: "requested"
+
+  - event: "federation.enrollment.accepted"
+    domain: "federation"
+    entity: "enrollment"
+    action: "accepted"
+
+  - event: "federation.consent.granted"
+    domain: "federation"
+    entity: "consent"
+    action: "granted"
+
+  - event: "federation.consent.revoked"
+    domain: "federation"
+    entity: "consent"
+    action: "revoked"
+
+  - event: "federation.pattern.emitted"
+    domain: "federation"
+    entity: "pattern"
+    action: "emitted"
+
+  - event: "federation.pattern.received"
+    domain: "federation"
+    entity: "pattern"
+    action: "received"
+
+  - event: "federation.pattern.deployed"
+    domain: "federation"
+    entity: "pattern"
+    action: "deployed"
+
+  - event: "federation.trust.updated"
+    domain: "federation"
+    entity: "trust"
+    action: "updated"
+
+# Acceptance criteria
+acceptance_criteria:
+  consent_model:
+    - criterion: "Default state is none"
+      validation: "New tenant has no consent record or consent_scope='none'"
+
+    - criterion: "Emission verifies consent"
+      validation: "ConsentNotGrantedError on unauthorized emission"
+
+    - criterion: "Revocation is immediate"
+      validation: "consent_scope='none' after revocation"
+
+  trust_scoring:
+    - criterion: "Initial trust is 0.50"
+      validation: "New enrollment trust_score=0.50"
+
+    - criterion: "Bayesian updates work"
+      validation: "Success: *1.05, Failure: *0.90"
+
+    - criterion: "Bounds enforced"
+      validation: "Floor=0.10, Ceiling=0.95"
+
+  anonymization:
+    - criterion: "No tenant_id"
+      validation: "tenant_id not in emission"
+
+    - criterion: "No real entity IDs"
+      validation: "Entity IDs not in conditions/payloads"
+
+    - criterion: "New pattern ID"
+      validation: "reflex_id != original reflex.id"
+
+  security:
+    - criterion: "Zero-trust handshake"
+      validation: "Enrollment follows 4-step protocol"
+
+    - criterion: "HMAC signatures"
+      validation: "All emissions have valid signature"
+
+    - criterion: "mTLS transport"
+      validation: "Certificate validation enforced"
+
+# ORG-001 Integration
+org_integration:
+  description: "Domain-aware federation consent per ORG-001 §4.1-4.2"
+
+  domain_scoped_consent:
+    description: "Federation consent can be scoped to organizational domains"
+    fields:
+      - field: org_domain_id
+        type: UUID
+        description: "Domain-specific federation consent (ORG-001 §4.1)"
+        optional: true
+
+      - field: org_domain_path
+        type: string
+        description: "Hierarchy scope for consent inheritance (ORG-001 §4.2)"
+        optional: true
+
+  domain_consent_inheritance:
+    description: "Consent propagates through domain hierarchy"
+    rules:
+      - "Child domains inherit parent consent by default"
+      - "Child domains can restrict but not expand parent consent"
+      - "Domain boundary respected in pattern sharing"
+
+  cross_domain_federation:
+    description: "Cross-domain federation requires explicit consent at both domain levels"
+    reference: "ORG-001 §12"
+    requirement: "mandatory"
+
+# Cross-references
+cross_references:
+  - source: "FED-001 §4.1"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation in consent model"
+
+  - source: "FED-001 §5"
+    target: "SEC-001 §4.1"
+    relationship: "Zero-trust handshake protocol"
+
+  - source: "FED-001 §6.3"
+    target: "REF-001 §3.2"
+    relationship: "Bayesian trust updates"
+
+  - source: "FED-001 §7.2"
+    target: "REF-001 §4"
+    relationship: "Reflex pattern schema"
+
+  - source: "FED-001 §8.3"
+    target: "CGS-1001 Tier 8"
+    relationship: "Dream State validation"
+
+  - source: "FED-001 §9.2"
+    target: "CTG-001 §4"
+    relationship: "AFE pattern extraction from CTG"
+
+  - source: "FED-001 §10"
+    target: "EVT-001 §7"
+    relationship: "Correlation ID in ledger events"
+
+  - source: "FED-001 §4.3"
+    target: "ORG-001 §4.1"
+    relationship: "Domain-scoped federation consent"
+
+  - source: "FED-001 §7.1"
+    target: "ORG-001 §12"
+    relationship: "Cross-domain federation requirements"

@@ -1,0 +1,2382 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: POL-001
+  title: SYNARA COGNITIVE POLICY FRAMEWORK
+  version: '1.0'
+  status: APPROVED
+  date: '2025-11-20'
+  supersedes: null
+  author:
+    name: Synara Governance Council
+    role: Policy Maintainer
+  category: governance
+  machine_readable_source: standards/POL-001.md
+  generated_at: '2025-11-22T23:46:41Z'
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Canonical documentation structure
+    section: §1-§16
+  - standard: SEC-001
+    min_version: '1.0'
+    description: Tenant isolation and security
+    section: §5.2
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Correlation propagation and cascade
+    section: §6
+  - standard: API-001
+    min_version: '1.0'
+    description: Authentication and request security
+    section: §5
+  - standard: DAT-001
+    min_version: '1.0'
+    description: Data constraints and retention
+    section: §4
+  - standard: ISO 27001:2022
+    min_version: A.5-A.12
+    description: Information security controls
+    section: §A.5-§A.12
+  - standard: SOC 2
+    min_version: CC6-CC8
+    description: Security, availability, confidentiality
+    section: CC6-CC8
+sections:
+- title: SCOPE AND PURPOSE
+  content: Defines the scope, purpose, and objectives for the cognitive policy framework
+    aligned to Synara standards.
+  subsections:
+  - title: Purpose
+    content: Policies orchestrate authorization, compliance, and cognitive guardrails
+      with confidence scoring and auditability.
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policies MUST emit decision confidence with provenance per COG-001
+        §5.
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policy services MUST maintain tenant isolation per SEC-001 §5.2.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: COG-001 §5
+      type: internal
+    - target: SEC-001 §5.2
+      type: internal
+  - title: Scope
+    content: Applies to API authorization, data access, compliance, governance, risk,
+      and reflex execution policies.
+    requirements:
+    - id: REQ-1.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Scope statements MUST clarify inclusions and exclusions for each policy
+        package.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Out of Scope
+    content: Excludes network firewalls, database row security, and lower-layer event
+      filtering governed by other standards.
+    requirements:
+    - id: REQ-1.3-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: POL-001 artifacts MUST NOT replace SEC-001 firewall controls or DAT-001
+        row-level security rules.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §8
+      type: internal
+    - target: DAT-001 §7
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: Lists Synara and external standards that govern policy design and implementation.
+  subsections:
+  - title: Synara Standards
+    content: POL-001 inherits terminology, security, and data protections from peer
+      standards.
+    requirements:
+    - id: REQ-2.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policy authors MUST align correlation handling with SBL-001 Layer 10
+        cascade.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.10
+      type: internal
+  - title: External Standards
+    content: POL-001 maps to ISO 27001, SOC 2, and RFC 2119 terminology.
+    requirements:
+    - id: REQ-2.2-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Policy evidence SHOULD trace to ISO 27001 A.5-A.12 and SOC 2 CC6-CC8
+        controls.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: ISO 27001:2022 A.5
+      type: external
+    - target: SOC 2 CC6
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: Defines policy primitives, evidence records, decision payloads, and namespaces.
+  subsections:
+  - title: Core Definitions
+    content: Defines policy package, policy unit, decision, obligation, advice, and
+      confidence score.
+    requirements:
+    - id: REQ-3.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policy decisions MUST include effect, confidence, obligations, and
+        correlation_id.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: COG-001 §5
+      type: internal
+  - title: Namespaces
+    content: Namespaces isolate tenants, environments, and domains for policy artifacts.
+    requirements:
+    - id: REQ-3.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Namespace identifiers MUST include tenant_id and environment qualifiers.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §5.2
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: Identifies practices to avoid in policy design and operation with enforcement mechanisms.
+  subsections:
+  - title: AP-POL-001 - Opaque Policy Logic
+    content: Policies with hidden side effects or undocumented branches reduce trust and violate transparency requirements.
+    requirements:
+    - id: REQ-15.1-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policies MUST NOT contain side effects or hidden network calls beyond declared interfaces.
+      normative: true
+    - id: REQ-15.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All policy logic branches MUST be documented with reasoning traces.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: PRM-001 §4
+      type: internal
+    - target: COG-001 §5
+      type: internal
+  - title: AP-POL-002 - Unbounded Wildcard Access
+    content: Over-broad permissions undermine segregation of duties and violate least-privilege principle.
+    requirements:
+    - id: REQ-15.2-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policies MUST NOT grant wildcard (*) access without explicit risk acceptance and time-bound approval.
+      normative: true
+    - id: REQ-15.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Wildcard grants MUST include expiration timestamps and audit logging.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §6
+      type: internal
+  - title: AP-POL-003 - Missing Test Evidence
+    content: Lack of tests and audit logs impede assurance and prevent safe deployments.
+    requirements:
+    - id: REQ-15.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policy deployments MUST include unit tests, integration tests, and compliance evidence.
+      normative: true
+    - id: REQ-15.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Test coverage MUST meet minimum thresholds (80% line coverage, 70% mutation score).
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: TST-001 §2
+      type: internal
+  - title: AP-POL-004 - Tenant Isolation Bypass
+    content: Policies that access data across tenant boundaries without proper authorization.
+    requirements:
+    - id: REQ-15.4-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policies MUST NOT query or access data outside their assigned tenant_id scope.
+      normative: true
+    - id: REQ-15.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All policy queries MUST include tenant_id filters enforced at database level.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §5.2
+      type: internal
+    - target: DAT-001 §8
+      type: internal
+  - title: AP-POL-005 - Hard-Coded Credentials
+    content: Embedding secrets or credentials directly in policy code.
+    requirements:
+    - id: REQ-15.5-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policies MUST NOT contain hard-coded passwords, API keys, or secrets.
+      normative: true
+    - id: REQ-15.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Secrets MUST be retrieved from approved secret management systems (SEC-001 §7).
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §7
+      type: internal
+  - title: AP-POL-006 - Missing Confidence Scores
+    content: Policy decisions without confidence scores violate cognitive architecture requirements.
+    requirements:
+    - id: REQ-15.6-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policies MUST NOT return decisions without confidence scores (0.0-1.0 range).
+      normative: true
+    - id: REQ-15.6-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence scores MUST be calculated based on rule strength and data quality.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: COG-001 §5
+      type: internal
+  - title: AP-POL-007 - Synchronous External API Calls
+    content: Policies that make blocking external API calls introduce latency and failure points.
+    requirements:
+    - id: REQ-15.7-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policies MUST NOT make synchronous external API calls during evaluation.
+      normative: true
+    - id: REQ-15.7-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: External data SHOULD be pre-fetched and cached before policy evaluation.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: CACHE-001 §3
+      type: internal
+    - target: REF-001 §4
+      type: internal
+  - title: AP-POL-008 - Non-Deterministic Policy Logic
+    content: Policies with random number generation or time-dependent logic violate determinism requirements.
+    requirements:
+    - id: REQ-15.8-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policies MUST NOT use non-deterministic functions (random, current time, etc.) in decision logic.
+      normative: true
+    - id: REQ-15.8-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Time-based policies MUST receive timestamps as input parameters, not query system time.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: PRM-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references:
+  - target: PRM-001 §4
+    type: internal
+  - target: COG-001 §5
+    type: internal
+  - target: SEC-001 §5.2
+    type: internal
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: Organizes legacy governance, execution, and security controls into a migration
+    track with phased adoption, backward compatibility, and rollout controls.
+  requirements:
+  - id: REQ-6-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Migration plans MUST map each legacy POL-001 control to the target DOC-001
+      v2.2 section with owners and timelines.
+    normative: true
+  - id: REQ-6-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Policy rollouts MUST include parallel run validation and rollback criteria
+      for each tenant namespace.
+    normative: true
+  - id: REQ-6-3
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Teams SHOULD stage migrations through sandbox, staging, and production
+      with automated promotion gates.
+    normative: true
+  tables: []
+  subsections:
+  - title: POLICY GOVERNANCE
+    content: Defines governance, roles, and lifecycle for policy artifacts.
+    subsections:
+    - title: 'Governance: Policy Lifecycle'
+      content: Policy creation, review, approval, and retirement follow governance
+        checkpoints.
+      requirements:
+      - id: REQ-4.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Policy packages MUST be peer reviewed and approved before promotion
+          to production.
+        normative: true
+      - id: REQ-4.1-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Policy retirement MUST include migration guidance and deprecation
+          period.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: CGS-1001 §6
+        type: internal
+    - title: 'Governance: Ownership'
+      content: Roles define owner, steward, reviewer, and approver for each policy
+        namespace.
+      requirements:
+      - id: REQ-4.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Every policy namespace MUST assign accountable owners with escalation
+          paths.
+        normative: true
+      - id: REQ-4.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Ownership changes SHOULD be logged with timestamps and approver identity.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references: []
+    - title: 'Governance: Change Management'
+      content: Policy changes are gated by change requests, impact analysis, and rollback
+        steps.
+      requirements:
+      - id: REQ-4.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Change records MUST include risk rating, test evidence, and rollback
+          plan.
+        normative: true
+      - id: REQ-4.3-2
+        rule_type: mandatory
+        rfc2119_keyword: MAY
+        content: Emergency changes MAY bypass standard windows but MUST be post-reviewed.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: CGS-1001 §7
+        type: internal
+    - title: 'Governance: Lifecycle Metrics'
+      content: Metrics track review time, defects, and rollback frequency to improve
+        governance.
+      requirements:
+      - id: REQ-4.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Governance metrics MUST be reviewed monthly and corrective actions
+          tracked.
+        normative: true
+      - id: REQ-4.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Dashboards SHOULD visualize approval latency and rollback causes.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references: []
+  - title: TENANT ISOLATION
+    content: Ensures policy artifacts and evaluators remain tenant-safe.
+    subsections:
+    - title: 'Tenant Control: Namespace Isolation'
+      content: Policy storage separated per tenant and environment with strict ACLs.
+      requirements:
+      - id: REQ-5.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover namespace isolation.
+        normative: true
+      - id: REQ-5.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for namespace isolation each
+          release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+    - title: 'Tenant Control: Data Residency'
+      content: Policies respect regional storage requirements and residency tags.
+      requirements:
+      - id: REQ-5.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover data residency.
+        normative: true
+      - id: REQ-5.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for data residency each release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+    - title: 'Tenant Control: Evaluator Isolation'
+      content: Policy evaluators separated by tenant to prevent data bleed.
+      requirements:
+      - id: REQ-5.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover evaluator isolation.
+        normative: true
+      - id: REQ-5.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for evaluator isolation each
+          release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+    - title: 'Tenant Control: Cache Segmentation'
+      content: Policy caches keyed by tenant and environment with eviction guarantees.
+      requirements:
+      - id: REQ-5.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover cache segmentation.
+        normative: true
+      - id: REQ-5.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for cache segmentation each
+          release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+    - title: 'Tenant Control: Drift Detection'
+      content: Monitor tenant isolation drift across deployments.
+      requirements:
+      - id: REQ-5.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover drift detection.
+        normative: true
+      - id: REQ-5.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for drift detection each release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+    - title: 'Tenant Control: Incident Response'
+      content: Documented playbooks for tenant isolation incidents.
+      requirements:
+      - id: REQ-5.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover incident response.
+        normative: true
+      - id: REQ-5.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for incident response each
+          release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+    - title: 'Tenant Control: Audit Trails'
+      content: Per-tenant audit and access logs retained per DAT-001.
+      requirements:
+      - id: REQ-5.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover audit trails.
+        normative: true
+      - id: REQ-5.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for audit trails each release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+    - title: 'Tenant Control: Backup and Restore'
+      content: Tenant-scoped backups with restore validation.
+      requirements:
+      - id: REQ-5.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation controls MUST cover backup and restore.
+        normative: true
+      - id: REQ-5.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Validation evidence SHOULD be produced for backup and restore each
+          release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §5.2
+        type: internal
+      - target: DAT-001 §8
+        type: internal
+  - title: ACCESS CONTROL MODEL
+    content: Models user→role→permission with contextual attributes.
+    subsections:
+    - title: 'Access Control: User to Role Mapping'
+      content: Defines user to role mapping for policy enforcement.
+      requirements:
+      - id: REQ-6.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: User to Role Mapping MUST be defined in policy metadata and enforced
+          at evaluation time.
+        normative: true
+      - id: REQ-6.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: User to Role Mapping SHOULD be tested with positive and negative
+          cases for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+    - title: 'Access Control: Role to Permission Mapping'
+      content: Defines role to permission mapping for policy enforcement.
+      requirements:
+      - id: REQ-6.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Role to Permission Mapping MUST be defined in policy metadata and
+          enforced at evaluation time.
+        normative: true
+      - id: REQ-6.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Role to Permission Mapping SHOULD be tested with positive and negative
+          cases for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+    - title: 'Access Control: Attribute-Based Constraints'
+      content: Defines attribute-based constraints for policy enforcement.
+      requirements:
+      - id: REQ-6.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Attribute-Based Constraints MUST be defined in policy metadata and
+          enforced at evaluation time.
+        normative: true
+      - id: REQ-6.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Attribute-Based Constraints SHOULD be tested with positive and negative
+          cases for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+    - title: 'Access Control: Contextual MFA'
+      content: Defines contextual mfa for policy enforcement.
+      requirements:
+      - id: REQ-6.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Contextual MFA MUST be defined in policy metadata and enforced at
+          evaluation time.
+        normative: true
+      - id: REQ-6.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Contextual MFA SHOULD be tested with positive and negative cases
+          for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+    - title: 'Access Control: Session Binding'
+      content: Defines session binding for policy enforcement.
+      requirements:
+      - id: REQ-6.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Session Binding MUST be defined in policy metadata and enforced at
+          evaluation time.
+        normative: true
+      - id: REQ-6.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Session Binding SHOULD be tested with positive and negative cases
+          for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+    - title: 'Access Control: Delegated Administration'
+      content: Defines delegated administration for policy enforcement.
+      requirements:
+      - id: REQ-6.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Delegated Administration MUST be defined in policy metadata and enforced
+          at evaluation time.
+        normative: true
+      - id: REQ-6.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Delegated Administration SHOULD be tested with positive and negative
+          cases for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+    - title: 'Access Control: Break-Glass Access'
+      content: Defines break-glass access for policy enforcement.
+      requirements:
+      - id: REQ-6.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Break-Glass Access MUST be defined in policy metadata and enforced
+          at evaluation time.
+        normative: true
+      - id: REQ-6.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Break-Glass Access SHOULD be tested with positive and negative cases
+          for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+    - title: 'Access Control: Separation of Duties'
+      content: Defines separation of duties for policy enforcement.
+      requirements:
+      - id: REQ-6.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Separation of Duties MUST be defined in policy metadata and enforced
+          at evaluation time.
+        normative: true
+      - id: REQ-6.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Separation of Duties SHOULD be tested with positive and negative
+          cases for every release.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+  - title: POLICY AUTHORING
+    content: Defines authoring patterns, documentation, and validation expectations.
+    subsections:
+    - title: 'Authoring: Policy Language'
+      content: Guidance for policy language when authoring policies.
+      requirements:
+      - id: REQ-7.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Policy Language rules MUST be documented in the policy package README
+          and metadata.
+        normative: true
+      - id: REQ-7.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Policy Language implementations SHOULD follow secure defaults and
+          linting guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+    - title: 'Authoring: Coding Standards'
+      content: Guidance for coding standards when authoring policies.
+      requirements:
+      - id: REQ-7.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Coding Standards rules MUST be documented in the policy package README
+          and metadata.
+        normative: true
+      - id: REQ-7.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Coding Standards implementations SHOULD follow secure defaults and
+          linting guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+    - title: 'Authoring: Reusable Modules'
+      content: Guidance for reusable modules when authoring policies.
+      requirements:
+      - id: REQ-7.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Reusable Modules rules MUST be documented in the policy package README
+          and metadata.
+        normative: true
+      - id: REQ-7.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Reusable Modules implementations SHOULD follow secure defaults and
+          linting guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+    - title: 'Authoring: Idempotent Functions'
+      content: Guidance for idempotent functions when authoring policies.
+      requirements:
+      - id: REQ-7.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Idempotent Functions rules MUST be documented in the policy package
+          README and metadata.
+        normative: true
+      - id: REQ-7.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Idempotent Functions implementations SHOULD follow secure defaults
+          and linting guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+    - title: 'Authoring: Testing Strategy'
+      content: Guidance for testing strategy when authoring policies.
+      requirements:
+      - id: REQ-7.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Testing Strategy rules MUST be documented in the policy package README
+          and metadata.
+        normative: true
+      - id: REQ-7.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Testing Strategy implementations SHOULD follow secure defaults and
+          linting guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+    - title: 'Authoring: Static Analysis'
+      content: Guidance for static analysis when authoring policies.
+      requirements:
+      - id: REQ-7.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Static Analysis rules MUST be documented in the policy package README
+          and metadata.
+        normative: true
+      - id: REQ-7.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Static Analysis implementations SHOULD follow secure defaults and
+          linting guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+    - title: 'Authoring: Documentation'
+      content: Guidance for documentation when authoring policies.
+      requirements:
+      - id: REQ-7.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Documentation rules MUST be documented in the policy package README
+          and metadata.
+        normative: true
+      - id: REQ-7.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Documentation implementations SHOULD follow secure defaults and linting
+          guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+    - title: 'Authoring: Example Library'
+      content: Guidance for example library when authoring policies.
+      requirements:
+      - id: REQ-7.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Example Library rules MUST be documented in the policy package README
+          and metadata.
+        normative: true
+      - id: REQ-7.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Example Library implementations SHOULD follow secure defaults and
+          linting guidance.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: PRM-001 §4
+        type: internal
+  - title: POLICY EXECUTION
+    content: Describes execution environment, stability controls, and release gates.
+    subsections:
+    - title: 'Execution: Evaluator Runtime'
+      content: Execution guidance for evaluator runtime within policy runtimes.
+      requirements:
+      - id: REQ-8.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Evaluator Runtime controls MUST be configured with documented thresholds
+          and ownership.
+        normative: true
+      - id: REQ-8.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Evaluator Runtime telemetry SHOULD be exported with correlation_id
+          for debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+    - title: 'Execution: Execution DAGs'
+      content: Execution guidance for execution dags within policy runtimes.
+      requirements:
+      - id: REQ-8.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Execution DAGs controls MUST be configured with documented thresholds
+          and ownership.
+        normative: true
+      - id: REQ-8.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Execution DAGs telemetry SHOULD be exported with correlation_id for
+          debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+    - title: 'Execution: Circuit Breakers'
+      content: Execution guidance for circuit breakers within policy runtimes.
+      requirements:
+      - id: REQ-8.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Circuit Breakers controls MUST be configured with documented thresholds
+          and ownership.
+        normative: true
+      - id: REQ-8.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Circuit Breakers telemetry SHOULD be exported with correlation_id
+          for debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+    - title: 'Execution: Timeouts'
+      content: Execution guidance for timeouts within policy runtimes.
+      requirements:
+      - id: REQ-8.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Timeouts controls MUST be configured with documented thresholds and
+          ownership.
+        normative: true
+      - id: REQ-8.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Timeouts telemetry SHOULD be exported with correlation_id for debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+    - title: 'Execution: Retry Strategy'
+      content: Execution guidance for retry strategy within policy runtimes.
+      requirements:
+      - id: REQ-8.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Retry Strategy controls MUST be configured with documented thresholds
+          and ownership.
+        normative: true
+      - id: REQ-8.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Retry Strategy telemetry SHOULD be exported with correlation_id for
+          debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+    - title: 'Execution: Determinism'
+      content: Execution guidance for determinism within policy runtimes.
+      requirements:
+      - id: REQ-8.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Determinism controls MUST be configured with documented thresholds
+          and ownership.
+        normative: true
+      - id: REQ-8.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Determinism telemetry SHOULD be exported with correlation_id for
+          debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+    - title: 'Execution: Idempotency'
+      content: Execution guidance for idempotency within policy runtimes.
+      requirements:
+      - id: REQ-8.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Idempotency controls MUST be configured with documented thresholds
+          and ownership.
+        normative: true
+      - id: REQ-8.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Idempotency telemetry SHOULD be exported with correlation_id for
+          debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+    - title: 'Execution: Observability'
+      content: Execution guidance for observability within policy runtimes.
+      requirements:
+      - id: REQ-8.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Observability controls MUST be configured with documented thresholds
+          and ownership.
+        normative: true
+      - id: REQ-8.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Observability telemetry SHOULD be exported with correlation_id for
+          debugging.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SCH-001 §18
+        type: internal
+      - target: REF-001 §4
+        type: internal
+  - title: DATA PROTECTION
+    content: Defines handling of sensitive data, secrets, and configuration.
+    subsections:
+    - title: 'Data Protection: PII Handling'
+      content: Data protection expectations for pii handling in policies.
+      requirements:
+      - id: REQ-9.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: PII Handling MUST follow DAT-001 constraints and SEC-001 encryption
+          controls.
+        normative: true
+      - id: REQ-9.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: PII Handling evidence SHOULD be attached to compliance packages and
+          reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Data Protection: Secrets Handling'
+      content: Data protection expectations for secrets handling in policies.
+      requirements:
+      - id: REQ-9.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Secrets Handling MUST follow DAT-001 constraints and SEC-001 encryption
+          controls.
+        normative: true
+      - id: REQ-9.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Secrets Handling evidence SHOULD be attached to compliance packages
+          and reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Data Protection: Configuration Hygiene'
+      content: Data protection expectations for configuration hygiene in policies.
+      requirements:
+      - id: REQ-9.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Configuration Hygiene MUST follow DAT-001 constraints and SEC-001
+          encryption controls.
+        normative: true
+      - id: REQ-9.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Configuration Hygiene evidence SHOULD be attached to compliance packages
+          and reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Data Protection: Data Minimization'
+      content: Data protection expectations for data minimization in policies.
+      requirements:
+      - id: REQ-9.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Data Minimization MUST follow DAT-001 constraints and SEC-001 encryption
+          controls.
+        normative: true
+      - id: REQ-9.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Data Minimization evidence SHOULD be attached to compliance packages
+          and reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Data Protection: Retention'
+      content: Data protection expectations for retention in policies.
+      requirements:
+      - id: REQ-9.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Retention MUST follow DAT-001 constraints and SEC-001 encryption
+          controls.
+        normative: true
+      - id: REQ-9.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Retention evidence SHOULD be attached to compliance packages and
+          reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Data Protection: Classification'
+      content: Data protection expectations for classification in policies.
+      requirements:
+      - id: REQ-9.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Classification MUST follow DAT-001 constraints and SEC-001 encryption
+          controls.
+        normative: true
+      - id: REQ-9.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Classification evidence SHOULD be attached to compliance packages
+          and reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Data Protection: Redaction'
+      content: Data protection expectations for redaction in policies.
+      requirements:
+      - id: REQ-9.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Redaction MUST follow DAT-001 constraints and SEC-001 encryption
+          controls.
+        normative: true
+      - id: REQ-9.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Redaction evidence SHOULD be attached to compliance packages and
+          reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Data Protection: Data Lineage'
+      content: Data protection expectations for data lineage in policies.
+      requirements:
+      - id: REQ-9.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Data Lineage MUST follow DAT-001 constraints and SEC-001 encryption
+          controls.
+        normative: true
+      - id: REQ-9.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Data Lineage evidence SHOULD be attached to compliance packages and
+          reviews.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: DAT-001 §4
+        type: internal
+      - target: SEC-001 §7
+        type: internal
+  - title: EVENT-LEVEL SECURITY
+    content: Protects correlation integrity, spoofing resistance, and tamper detection.
+    subsections:
+    - title: 'Event Security: Correlation Integrity'
+      content: Controls to protect event integrity for correlation integrity.
+      requirements:
+      - id: REQ-10.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Correlation Integrity MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Correlation Integrity SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+    - title: 'Event Security: Spoofing Resistance'
+      content: Controls to protect event integrity for spoofing resistance.
+      requirements:
+      - id: REQ-10.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Spoofing Resistance MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Spoofing Resistance SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+    - title: 'Event Security: Tamper Detection'
+      content: Controls to protect event integrity for tamper detection.
+      requirements:
+      - id: REQ-10.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tamper Detection MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Tamper Detection SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+    - title: 'Event Security: Replay Protection'
+      content: Controls to protect event integrity for replay protection.
+      requirements:
+      - id: REQ-10.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Replay Protection MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Replay Protection SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+    - title: 'Event Security: Ordering Guarantees'
+      content: Controls to protect event integrity for ordering guarantees.
+      requirements:
+      - id: REQ-10.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Ordering Guarantees MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Ordering Guarantees SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+    - title: 'Event Security: Schema Validation'
+      content: Controls to protect event integrity for schema validation.
+      requirements:
+      - id: REQ-10.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Schema Validation MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Schema Validation SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+    - title: 'Event Security: Signature Verification'
+      content: Controls to protect event integrity for signature verification.
+      requirements:
+      - id: REQ-10.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Signature Verification MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Signature Verification SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+    - title: 'Event Security: Clock Synchronization'
+      content: Controls to protect event integrity for clock synchronization.
+      requirements:
+      - id: REQ-10.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Clock Synchronization MUST align with EVT-001 and SBL-001 propagation
+          patterns.
+        normative: true
+      - id: REQ-10.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Clock Synchronization SHOULD include automated detection and alerting
+          rules.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: EVT-001 §4
+        type: internal
+      - target: SBL-001 §6
+        type: internal
+  - title: SECRETS GOVERNANCE
+    content: Defines how secrets are managed, rotated, and audited within policy systems.
+    subsections:
+    - title: 'Secrets: Secrets Inventory'
+      content: Governance for secrets inventory across policy systems.
+      requirements:
+      - id: REQ-11.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Secrets Inventory MUST follow SEC-001 secrets governance controls
+          and KMS policies.
+        normative: true
+      - id: REQ-11.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Secrets Inventory SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Secrets: Rotation Cadence'
+      content: Governance for rotation cadence across policy systems.
+      requirements:
+      - id: REQ-11.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Rotation Cadence MUST follow SEC-001 secrets governance controls
+          and KMS policies.
+        normative: true
+      - id: REQ-11.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Rotation Cadence SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Secrets: Scope Minimization'
+      content: Governance for scope minimization across policy systems.
+      requirements:
+      - id: REQ-11.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Scope Minimization MUST follow SEC-001 secrets governance controls
+          and KMS policies.
+        normative: true
+      - id: REQ-11.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Scope Minimization SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Secrets: Access Segregation'
+      content: Governance for access segregation across policy systems.
+      requirements:
+      - id: REQ-11.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Access Segregation MUST follow SEC-001 secrets governance controls
+          and KMS policies.
+        normative: true
+      - id: REQ-11.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Access Segregation SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Secrets: Audit Logging'
+      content: Governance for audit logging across policy systems.
+      requirements:
+      - id: REQ-11.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Audit Logging MUST follow SEC-001 secrets governance controls and
+          KMS policies.
+        normative: true
+      - id: REQ-11.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Audit Logging SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Secrets: Transit Encryption'
+      content: Governance for transit encryption across policy systems.
+      requirements:
+      - id: REQ-11.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Transit Encryption MUST follow SEC-001 secrets governance controls
+          and KMS policies.
+        normative: true
+      - id: REQ-11.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Transit Encryption SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Secrets: At-Rest Encryption'
+      content: Governance for at-rest encryption across policy systems.
+      requirements:
+      - id: REQ-11.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: At-Rest Encryption MUST follow SEC-001 secrets governance controls
+          and KMS policies.
+        normative: true
+      - id: REQ-11.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: At-Rest Encryption SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+    - title: 'Secrets: Secret Injection'
+      content: Governance for secret injection across policy systems.
+      requirements:
+      - id: REQ-11.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Secret Injection MUST follow SEC-001 secrets governance controls
+          and KMS policies.
+        normative: true
+      - id: REQ-11.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Secret Injection SHOULD include monitoring and alerting with measurable
+          SLAs.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §7
+        type: internal
+  - title: NETWORK AND DEPLOYMENT SECURITY
+    content: Describes network controls and hardened deployment requirements for policy
+      services.
+    subsections:
+    - title: 'Network: Ingress Policy'
+      content: Deployment guardrails for ingress policy impacting policy services.
+      requirements:
+      - id: REQ-12.1-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Ingress Policy MUST be defined for policy services and validated
+          pre-deployment.
+        normative: true
+      - id: REQ-12.1-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Ingress Policy SHOULD be monitored continuously with alerts tied
+          to owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+    - title: 'Network: Egress Policy'
+      content: Deployment guardrails for egress policy impacting policy services.
+      requirements:
+      - id: REQ-12.2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Egress Policy MUST be defined for policy services and validated pre-deployment.
+        normative: true
+      - id: REQ-12.2-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Egress Policy SHOULD be monitored continuously with alerts tied to
+          owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+    - title: 'Network: Firewall Rules'
+      content: Deployment guardrails for firewall rules impacting policy services.
+      requirements:
+      - id: REQ-12.3-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Firewall Rules MUST be defined for policy services and validated
+          pre-deployment.
+        normative: true
+      - id: REQ-12.3-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Firewall Rules SHOULD be monitored continuously with alerts tied
+          to owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+    - title: 'Network: Service Mesh'
+      content: Deployment guardrails for service mesh impacting policy services.
+      requirements:
+      - id: REQ-12.4-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Service Mesh MUST be defined for policy services and validated pre-deployment.
+        normative: true
+      - id: REQ-12.4-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Service Mesh SHOULD be monitored continuously with alerts tied to
+          owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+    - title: 'Network: TLS Enforcement'
+      content: Deployment guardrails for tls enforcement impacting policy services.
+      requirements:
+      - id: REQ-12.5-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: TLS Enforcement MUST be defined for policy services and validated
+          pre-deployment.
+        normative: true
+      - id: REQ-12.5-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: TLS Enforcement SHOULD be monitored continuously with alerts tied
+          to owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+    - title: 'Network: Mutual TLS'
+      content: Deployment guardrails for mutual tls impacting policy services.
+      requirements:
+      - id: REQ-12.6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Mutual TLS MUST be defined for policy services and validated pre-deployment.
+        normative: true
+      - id: REQ-12.6-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Mutual TLS SHOULD be monitored continuously with alerts tied to owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+    - title: 'Network: Certificate Management'
+      content: Deployment guardrails for certificate management impacting policy services.
+      requirements:
+      - id: REQ-12.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Certificate Management MUST be defined for policy services and validated
+          pre-deployment.
+        normative: true
+      - id: REQ-12.7-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Certificate Management SHOULD be monitored continuously with alerts
+          tied to owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+    - title: 'Network: Vulnerability Patching'
+      content: Deployment guardrails for vulnerability patching impacting policy services.
+      requirements:
+      - id: REQ-12.8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Vulnerability Patching MUST be defined for policy services and validated
+          pre-deployment.
+        normative: true
+      - id: REQ-12.8-2
+        rule_type: mandatory
+        rfc2119_keyword: SHOULD
+        content: Vulnerability Patching SHOULD be monitored continuously with alerts
+          tied to owners.
+        normative: true
+      tables: []
+      subsections: []
+      cross_references:
+      - target: SEC-001 §8
+        type: internal
+  cross_references:
+  - target: REF-001 §4
+    type: internal
+  - target: SEC-001 §5.2
+    type: internal
+- title: ACCEPTANCE CRITERIA
+  content: Defines objective exit criteria for migrations, readiness to operate, and
+    service acceptance across governance, isolation, protection, and execution tracks.
+  requirements:
+  - id: REQ-7-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: A release MUST be blocked unless security, data protection, and execution
+      controls pass automated tests defined in §5.
+    normative: true
+  - id: REQ-7-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Acceptance MUST include evidence of tenant isolation, secret hygiene,
+      and network segmentation mapped in §8 tables.
+    normative: true
+  - id: REQ-7-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Each policy package MUST provide audit artifacts (logs, decision traces,
+      code reviews) demonstrating conformity to POL-001 scope.
+    normative: true
+  - id: REQ-7-4
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Performance acceptance SHOULD demonstrate p99 policy evaluation latency
+      under 10ms with decision confidence included in responses.
+    normative: true
+  - id: REQ-7-5
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Acceptance checklists MUST enumerate anti-pattern tests ensuring forbidden
+      conditions in §4 are not present.
+    normative: true
+  tables:
+  - title: Acceptance Evidence Matrix
+    headers:
+    - Track
+    - Control Set
+    - Required Evidence
+    - Exit Criterion
+    rows:
+    - - Governance
+      - Policy Lifecycle
+      - Approved review records, ownership matrix
+      - All critical changes approved and owners documented
+    - - Isolation
+      - Tenant and Namespace
+      - Integration tests showing namespace enforcement
+      - All cross-tenant requests rejected in tests
+    - - Data Protection
+      - PII Handling
+      - Redaction logs, retention configs
+      - No unredacted PII in logs; retention timers enabled
+    - - Execution
+      - Policy Engine
+      - Latency benchmarks, reliability SLOs
+      - p99 < 10ms; availability ≥ 99.9%
+    - - Network
+      - Segmentation
+      - Firewall rules, service mesh policies
+      - Zero unencrypted paths; mTLS enforced
+  subsections: []
+  cross_references:
+  - target: CACHE-001 §3
+    type: internal
+  - target: TST-001 §2
+    type: internal
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: TESTING
+  content: Aggregates validation, verification, and operational testing obligations
+    for policy services.
+  subsections:
+  - title: 'Testing: Unit Tests'
+    content: Verification expectations for unit tests applied to policies.
+    requirements:
+    - id: REQ-14.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Unit Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.1-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Unit Tests results SHOULD be stored with traceable artifacts and owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'Testing: Integration Tests'
+    content: Verification expectations for integration tests applied to policies.
+    requirements:
+    - id: REQ-14.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Integration Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.2-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Integration Tests results SHOULD be stored with traceable artifacts
+        and owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'Testing: Compliance Tests'
+    content: Verification expectations for compliance tests applied to policies.
+    requirements:
+    - id: REQ-14.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Compliance Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.3-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Compliance Tests results SHOULD be stored with traceable artifacts
+        and owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'Testing: Chaos Tests'
+    content: Verification expectations for chaos tests applied to policies.
+    requirements:
+    - id: REQ-14.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Chaos Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.4-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Chaos Tests results SHOULD be stored with traceable artifacts and owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'Testing: Performance Tests'
+    content: Verification expectations for performance tests applied to policies.
+    requirements:
+    - id: REQ-14.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Performance Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.5-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Performance Tests results SHOULD be stored with traceable artifacts
+        and owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'Testing: Security Tests'
+    content: Verification expectations for security tests applied to policies.
+    requirements:
+    - id: REQ-14.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Security Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.6-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Security Tests results SHOULD be stored with traceable artifacts and
+        owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'Testing: Mutation Tests'
+    content: Verification expectations for mutation tests applied to policies.
+    requirements:
+    - id: REQ-14.7-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Mutation Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.7-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Mutation Tests results SHOULD be stored with traceable artifacts and
+        owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'Testing: Golden File Tests'
+    content: Verification expectations for golden file tests applied to policies.
+    requirements:
+    - id: REQ-14.8-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Golden File Tests MUST be automated in CI with reproducible results.
+      normative: true
+    - id: REQ-14.8-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Golden File Tests results SHOULD be stored with traceable artifacts
+        and owners.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPINGS
+  content: Maps policy controls to ISO 27001 and SOC 2 evidence.
+  subsections:
+  - title: ISO 27001
+    content: Mappings for A.5-A.12 covering governance, access, crypto, operations.
+    requirements:
+    - id: REQ-13.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST maintain ISO 27001 evidence for each control mapped
+        to policies.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: ISO 27001:2022 A.5
+      type: external
+  - title: SOC 2
+    content: Mappings for CC6-CC8 with evidence expectations.
+    requirements:
+    - id: REQ-13.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policy services MUST generate audit reports aligned to SOC 2 CC6-CC8
+        objectives.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SOC 2 CC6
+      type: external
+  - title: ATTACHMENTS AND XREFS
+    content: Provides attachments, examples, and cross references.
+    subsections:
+    - title: Attachments
+      content: Includes reference policy skeleton and sample test harness.
+      requirements: []
+      tables: []
+      subsections: []
+      cross_references: []
+    - title: Cross-References
+      content: Aggregates internal and external references for quick lookup.
+      requirements: []
+      tables: []
+      subsections: []
+      cross_references:
+      - target: API-001 §5
+        type: internal
+      - target: SEC-001 §5.2
+        type: internal
+      - target: REF-001 §4
+        type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: GITOPS-NATIVE POLICY MANAGEMENT
+  content: Establishes policy-as-code practices with Git repository structure, pull
+    request gating, and automated synchronization to evaluators.
+  requirements:
+  - id: REQ-9-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Policy packages MUST be stored in version-controlled Git repositories
+      with branch protections and peer review gates.
+    normative: true
+  - id: REQ-9-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Continuous delivery pipelines MUST sync approved policy changes to evaluators
+      with signed manifests and rollback hooks.
+    normative: true
+  - id: REQ-9-3
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Repository structure SHOULD separate policy packages, tests, fixtures,
+      and compliance evidence for traceability.
+    normative: true
+  tables: []
+  subsections: []
+  cross_references:
+  - target: SEC-001 §5.2
+    type: internal
+  - target: API-001 §5
+    type: internal
+- title: REAL-TIME POLICY DYNAMICS
+  content: Describes cache-aware policy evaluation with hot-reload, gradual rollout,
+    and automated rollback to keep decisions current without downtime.
+  requirements:
+  - id: REQ-10-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Policy evaluators MUST support hot-reload with validation hooks to prevent
+      serving invalid or partially loaded policies.
+    normative: true
+  - id: REQ-10-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Gradual rollout MUST include automatic rollback triggers tied to decision
+      error rates, latency thresholds, and tenant impact.
+    normative: true
+  - id: REQ-10-3
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: A/B testing harnesses SHOULD compare policy variants using shared inputs
+      and confidence scoring outputs.
+    normative: true
+  tables: []
+  subsections: []
+  cross_references:
+  - target: COG-001 §5
+    type: internal
+  - target: SBL-001 §6
+    type: internal
+- title: ADVANCED TESTING AND QUALITY ASSURANCE
+  content: Adds mutation, property-based, and formal verification methods to baseline
+    testing to harden policy behavior.
+  requirements:
+  - id: REQ-11-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Mutation testing suites MUST run for critical policy packages with coverage
+      thresholds defined per tenant namespace.
+    normative: true
+  - id: REQ-11-2
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Property-based tests SHOULD generate adversarial inputs to validate invariants
+      like deny-by-default and namespace isolation.
+    normative: true
+  - id: REQ-11-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Integration and performance tests MUST report decision latency, cache
+      hit ratios, and drift detection signals as part of release criteria.
+    normative: true
+  tables: []
+  subsections: []
+  cross_references:
+  - target: TST-001 §2
+    type: internal
+  - target: SEC-001 §11
+    type: internal
+- title: DEEP OBSERVABILITY AND DEBUGGING
+  content: Instruments policy evaluation with trace capture, replay, and what-if analysis
+    to accelerate incident response and tuning.
+  requirements:
+  - id: REQ-12-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Decision traces MUST capture correlation_id, inputs, effect, obligations,
+      and confidence with export to audit storage.
+    normative: true
+  - id: REQ-12-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Evaluators MUST support replay and what-if analysis using recorded inputs
+      without mutating production data.
+    normative: true
+  - id: REQ-12-3
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Profiling SHOULD highlight rule hotspots and cache misses to guide optimization
+      backlogs.
+    normative: true
+  tables: []
+  subsections: []
+  cross_references:
+  - target: REF-001 §9
+    type: internal
+  - target: SEC-001 §11
+    type: internal
+- title: REGULATORY COMPLIANCE AUTOMATION
+  content: Provides automated policy templates, evidence generation, and reporting
+    aligned to GDPR, HIPAA, SOC 2, and ISO controls.
+  requirements:
+  - id: REQ-13-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Policy libraries MUST include pre-built templates for GDPR, HIPAA, SOC
+      2, ISO 27001, and PCI DSS with parameterization for tenant needs.
+    normative: true
+  - id: REQ-13-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Compliance automation MUST generate auditor-ready reports with evidence
+      links for each mapped control.
+    normative: true
+  - id: REQ-13-3
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Template installation SHOULD record provenance, approvals, and validation
+      results per deployment.
+    normative: true
+  tables: []
+  subsections: []
+  cross_references:
+  - target: REF-001 §10
+    type: internal
+  - target: SEC-001 §12
+    type: internal
+- title: POLICY LIFECYCLE MANAGEMENT
+  content: Governs policy states, approvals, scheduled deployments, and deprecation
+    workflows.
+  requirements:
+  - id: REQ-14-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Lifecycle states MUST include draft, review, approved, active, and deprecated
+      with auditable transitions and approver identities.
+    normative: true
+  - id: REQ-14-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Scheduled deployments MUST support blackout windows, calendar coordination,
+      and automatic rollback on failure signals.
+    normative: true
+  - id: REQ-14-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Deprecation workflows MUST provide grace periods, notification plans,
+      and migration guidance before disabling policies.
+    normative: true
+  tables: []
+  subsections: []
+  cross_references:
+  - target: SEC-001 §13
+    type: internal
+  - target: CGS-1001 §7
+    type: internal
+- title: HIGH-PERFORMANCE POLICY ENGINE
+  content: Optimizes evaluation through compilation, caching, and distributed execution
+    to meet latency targets.
+  requirements:
+  - id: REQ-15-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Policy evaluators MUST support compilation to bytecode or native representations
+      for hot paths.
+    normative: true
+  - id: REQ-15-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Decision caching MUST enforce TTLs, tenant isolation, and invalidation
+      on policy updates.
+    normative: true
+  - id: REQ-15-3
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Distributed evaluation SHOULD shard workloads with correlation propagation
+      and consistent results.
+    normative: true
+  tables: []
+  subsections: []
+  cross_references:
+  - target: SBL-001 §6
+    type: internal
+  - target: API-001 §10
+    type: internal
+- title: VALIDATION CHECKLIST
+  content: Summarizes the critical checks needed before releasing policy packages.
+  requirements: []
+  tables:
+  - title: Release Validation Checklist
+    headers:
+    - Area
+    - Control
+    - Evidence
+    rows:
+    - - Governance
+      - Approvals and ownership recorded
+      - Review artifacts attached to release
+    - - Security
+      - Namespace isolation and auth contexts validated
+      - CI reports showing passing isolation tests
+    - - Reliability
+      - Rollout and rollback paths rehearsed
+      - Monitoring and alert thresholds defined
+    - - Compliance
+      - ISO/SOC mappings populated with links
+      - Auditor-ready report generated
+  subsections: []
+  cross_references:
+  - target: TST-001 §2
+    type: internal
+  - target: REF-001 §16
+    type: internal
+attachments:
+- id: ATT-1
+  title: POLICY SKELETON
+  description: Sample policy package demonstrating metadata, rules, and tests.
+  type: code
+  content: "package synara.policies.example\ndefault allow = false\nallow {\n  input.tenant\
+    \ == \"TENANT\"\n  input.role == \"admin\"\n}"
+  format: rego
+- id: ATT-2
+  title: TEST HARNESS
+  description: Pytest harness invoking policy evaluator with fixtures.
+  type: code
+  content: "def test_policy_allows_admin():\n    decision = evaluate_policy(tenant=\"\
+    TENANT\", role=\"admin\", resource=\"secret\")\n    assert decision.allow is True\n\
+    \    assert decision.confidence >= 0.95"
+  format: python
+xrefs:
+- target: SEC-001 §5.2
+  description: Tenant isolation alignment
+  type: internal
+- target: API-001 §5
+  description: Authentication context
+  type: internal
+- target: SBL-001 §6
+  description: Correlation propagation
+  type: internal
+- target: REF-001 §4
+  description: Reflex security hooks
+  type: internal
+- target: ISO 27001:2022 A.5-A.12
+  description: Security controls
+  type: external
+- target: SOC 2 CC6-CC8
+  description: Trust service criteria
+  type: external

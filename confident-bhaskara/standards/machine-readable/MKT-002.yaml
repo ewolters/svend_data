@@ -1,0 +1,911 @@
+# MKT-002: Marketplace Ecosystem Completeness Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: MKT-002
+  title: "Marketplace Ecosystem Completeness Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: "Eric Wolters, Claude (Systems Architect)"
+  category: marketplace
+  module_path: syn/marketplace/
+  related_to: MKT-001
+
+# =============================================================================
+# SECTION 1: PURPOSE AND SCOPE
+# =============================================================================
+
+purpose: |
+  Define complete ecosystem capabilities for a production-grade marketplace:
+  - Review and rating system with verified purchases
+  - App certification pipeline for security and quality vetting
+  - Dependency management with semantic versioning
+  - SDK code generation for third-party developers
+
+scope:
+  in_scope:
+    - "Review submission, moderation, and aggregation"
+    - "Multi-stage app certification workflow"
+    - "Dependency resolution and conflict detection"
+    - "SDK generation for TypeScript, Python, and Go clients"
+    - "Certification badge display and verification"
+  out_of_scope:
+    - "Payment processing (see MKT-001 §4)"
+    - "Listing creation workflow (see MKT-001 §2-3)"
+    - "Distribution CDN (see MKT-001 §6)"
+
+# =============================================================================
+# SECTION 2: COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: MKT-001
+      min_version: "1.0"
+      section: "§2-8"
+      description: "Base marketplace models and workflows"
+    - standard: SDK-001
+      min_version: "1.0"
+      section: "§7-8"
+      description: "Package signing, dependency specs"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5-6"
+      description: "Security review requirements"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Audit trail for certifications"
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4"
+      description: "Documentation structure"
+    - standard: XRF-001
+      min_version: "1.0"
+      section: "§3"
+      description: "Cross-reference validation"
+  external:
+    - standard: "Semver 2.0"
+      version: "2.0.0"
+      description: "Semantic versioning for dependencies"
+    - standard: "SPDX"
+      version: "2.3"
+      description: "License identification"
+    - standard: "OpenAPI"
+      version: "3.1"
+      description: "Generated SDK API specs"
+    - standard: "CWE"
+      version: "4.13"
+      description: "Security weakness enumeration"
+
+# =============================================================================
+# SECTION 3: REVIEW AND RATING SYSTEM
+# =============================================================================
+
+review_system:
+  description: |
+    Enhanced review and rating system with verified purchases,
+    helpfulness star ratings (0-5), Wilson Lower Bound scoring,
+    and seller responses.
+
+  models:
+    ListingReview:
+      extends: existing_model
+      description: "User review for marketplace listing (extends MKT-001)"
+      enhanced_fields:
+        - name: verified_review_score
+          type: DecimalField
+          max_digits: 3
+          decimal_places: 2
+          nullable: true
+          help: "Average score from verified purchases only"
+        - name: verified_review_count
+          type: IntegerField
+          default: 0
+          help: "Count of verified purchase reviews"
+
+    ReviewHelpfulness:
+      table: mkt_review_helpfulness
+      base_class: SynaraEntity
+      description: "Helpfulness star rating (0-5) on a review with Wilson Lower Bound scoring"
+      fields:
+        - name: review
+          type: ForeignKey
+          to: ListingReview
+          on_delete: CASCADE
+          related_name: helpfulness_ratings
+        - name: rater_tenant_id
+          type: CharField
+          max_length: 100
+          indexed: true
+        - name: rater_user_id
+          type: IntegerField
+        - name: rating
+          type: IntegerField
+          help: "Helpfulness star rating 0-5"
+          validation:
+            min: 0
+            max: 5
+      indexes:
+        - fields: [review, rater_tenant_id, rater_user_id]
+          unique: true
+        - fields: [review]
+        - fields: [rating]
+      constraints:
+        - type: CheckConstraint
+          name: mkt_review_helpfulness_rating_range
+          check: "rating >= 0 AND rating <= 5"
+      scoring_algorithm:
+        name: "Wilson Lower Bound"
+        description: |
+          Uses Wilson Score Interval to rank reviews by helpfulness.
+          This algorithm handles sample size bias - reviews with few ratings
+          won't outrank reviews with many ratings just because they happen
+          to have 100% positive ratings.
+        parameters:
+          z_score: 1.96  # 95% confidence interval
+          positive_threshold: 4  # Ratings 4-5 count as positive
+        formula: |
+          p = positive_count / total_count
+          n = total_count
+          z = 1.96
+          denominator = 1 + z² / n
+          centre = p + z² / (2n)
+          spread = z * sqrt((p * (1-p) + z² / (4n)) / n)
+          wilson_score = (centre - spread) / denominator
+        implementation: "ReviewHelpfulness.get_wilson_score(review)"
+      events:
+        domain: "syn.marketplace.review_helpfulness"
+        emit: [created, updated, deleted]
+
+  verified_purchase_validation:
+    description: |
+      A review is marked is_verified_purchase=true when:
+      1. MarketplaceTransaction exists for reviewer's tenant
+      2. Transaction status is 'completed'
+      3. Transaction is for the same MarketplaceListing
+      4. Transaction date is before review date
+
+  aggregation:
+    overall_score:
+      filter: "is_approved = true"
+      aggregation: "AVG(rating)"
+    verified_score:
+      filter: "is_approved = true AND is_verified_purchase = true"
+      aggregation: "AVG(rating)"
+
+# =============================================================================
+# SECTION 4: APP CERTIFICATION PIPELINE
+# =============================================================================
+
+certification_pipeline:
+  description: |
+    Multi-stage vetting for marketplace listings ensuring
+    security, quality, and compliance.
+
+  models:
+    ListingCertification:
+      table: mkt_listing_certification
+      base_class: SynaraEntity
+      description: "Certification record for a marketplace listing"
+      fields:
+        - name: listing
+          type: ForeignKey
+          to: MarketplaceListing
+          on_delete: CASCADE
+          related_name: certifications
+        - name: certification_type
+          type: CharField
+          max_length: 30
+          choices:
+            - security_basic
+            - security_advanced
+            - quality_basic
+            - quality_advanced
+            - compliance_soc2
+            - compliance_hipaa
+            - performance
+          indexed: true
+        - name: version_certified
+          type: CharField
+          max_length: 20
+          help: "Semantic version that was certified"
+        - name: status
+          type: CharField
+          max_length: 20
+          choices: [pending, in_progress, passed, failed, expired]
+          default: pending
+          indexed: true
+        - name: initiated_at
+          type: DateTimeField
+          auto_now_add: true
+        - name: completed_at
+          type: DateTimeField
+          nullable: true
+        - name: expires_at
+          type: DateTimeField
+          nullable: true
+          indexed: true
+        - name: certified_by
+          type: CharField
+          max_length: 100
+          nullable: true
+          help: "User who approved certification"
+        - name: evidence
+          type: JSONField
+          default: {}
+          help: "Supporting evidence for certification"
+        - name: findings
+          type: JSONField
+          default: []
+          help: "List of findings summary"
+        - name: score
+          type: IntegerField
+          nullable: true
+          help: "Certification score 0-100"
+        - name: badge_url
+          type: URLField
+          nullable: true
+          help: "URL to certification badge image"
+      indexes:
+        - fields: [listing, certification_type, status]
+        - fields: [status, expires_at]
+      events:
+        domain: "syn.marketplace.certification"
+        emit: [created, updated]
+
+    CertificationStage:
+      table: mkt_certification_stage
+      base_class: SynaraEntity
+      description: "Individual stage in certification workflow"
+      fields:
+        - name: certification
+          type: ForeignKey
+          to: ListingCertification
+          on_delete: CASCADE
+          related_name: stages
+        - name: stage_number
+          type: IntegerField
+        - name: stage_name
+          type: CharField
+          max_length: 100
+        - name: stage_type
+          type: CharField
+          max_length: 20
+          choices: [automated, manual]
+        - name: status
+          type: CharField
+          max_length: 20
+          choices: [pending, running, passed, failed, skipped]
+          default: pending
+          indexed: true
+        - name: started_at
+          type: DateTimeField
+          nullable: true
+        - name: completed_at
+          type: DateTimeField
+          nullable: true
+        - name: duration_seconds
+          type: IntegerField
+          nullable: true
+        - name: results
+          type: JSONField
+          default: {}
+          help: "Stage-specific results data"
+        - name: logs
+          type: TextField
+          default: ""
+          help: "Execution logs"
+        - name: reviewer
+          type: ForeignKey
+          to: "settings.AUTH_USER_MODEL"
+          on_delete: SET_NULL
+          nullable: true
+          help: "Manual reviewer (for manual stages)"
+      indexes:
+        - fields: [certification, stage_number]
+          unique: true
+        - fields: [status]
+      events:
+        domain: "syn.marketplace.certification_stage"
+        emit: [created, updated]
+
+    CertificationFinding:
+      table: mkt_certification_finding
+      base_class: SynaraEntity
+      description: "Security or quality finding from certification"
+      fields:
+        - name: certification
+          type: ForeignKey
+          to: ListingCertification
+          on_delete: CASCADE
+          related_name: finding_records
+        - name: stage
+          type: ForeignKey
+          to: CertificationStage
+          on_delete: CASCADE
+          nullable: true
+          related_name: findings
+        - name: finding_type
+          type: CharField
+          max_length: 20
+          choices: [vulnerability, quality, compliance, performance]
+          indexed: true
+        - name: severity
+          type: CharField
+          max_length: 20
+          choices: [critical, high, medium, low, info]
+          indexed: true
+        - name: cwe_id
+          type: CharField
+          max_length: 20
+          nullable: true
+          help: "CWE identifier (e.g., CWE-79)"
+        - name: title
+          type: CharField
+          max_length: 200
+        - name: description
+          type: TextField
+        - name: location
+          type: CharField
+          max_length: 500
+          nullable: true
+          help: "File and line reference"
+        - name: remediation
+          type: TextField
+          nullable: true
+          help: "Suggested fix"
+        - name: is_resolved
+          type: BooleanField
+          default: false
+        - name: resolved_at
+          type: DateTimeField
+          nullable: true
+        - name: resolved_by
+          type: CharField
+          max_length: 100
+          nullable: true
+      indexes:
+        - fields: [certification, severity, is_resolved]
+        - fields: [finding_type, severity]
+      events:
+        domain: "syn.marketplace.certification_finding"
+        emit: [created, updated]
+
+  certification_types:
+    - type: security_basic
+      description: "Automated security scans"
+      validity_days: 90
+      required_for: "All paid listings"
+      stages:
+        - name: "Package Validation"
+          type: automated
+          checks: [signature_valid, manifest_schema_valid, required_files_present]
+        - name: "Dependency Vulnerability Scan"
+          type: automated
+          tool: grype
+          fail_on: [critical, high]
+        - name: "Static Analysis"
+          type: automated
+          tools: [bandit, semgrep]
+          fail_on: [critical, high]
+        - name: "License Compliance"
+          type: automated
+          allowed_licenses: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC]
+        - name: "Secret Detection"
+          type: automated
+          tool: gitleaks
+          fail_on_any_secret: true
+
+    - type: security_advanced
+      description: "Manual security review"
+      validity_days: 180
+      required_for: "Enterprise features"
+      extends: security_basic
+      additional_stages:
+        - name: "Manual Code Review"
+          type: manual
+          required_reviewers: 1
+          reviewer_role: security_reviewer
+        - name: "Penetration Testing"
+          type: manual
+          required_reviewers: 1
+          reviewer_role: security_tester
+        - name: "Data Flow Analysis"
+          type: manual
+          required_reviewers: 1
+          reviewer_role: privacy_reviewer
+        - name: "Capability Justification"
+          type: manual
+          required_reviewers: 1
+          reviewer_role: security_reviewer
+
+    - type: quality_basic
+      description: "Automated quality checks"
+      validity_days: 90
+      required_for: "All listings"
+
+    - type: quality_advanced
+      description: "Manual code review"
+      validity_days: 180
+      required_for: "Featured listings"
+
+    - type: compliance_soc2
+      description: "SOC 2 compliance evidence"
+      validity_days: 365
+      required_for: "Enterprise tier"
+
+    - type: compliance_hipaa
+      description: "HIPAA compliance evidence"
+      validity_days: 365
+      required_for: "Healthcare apps"
+
+    - type: performance
+      description: "Performance benchmarks"
+      validity_days: 90
+      required_for: "High-volume apps"
+
+  badges:
+    - name: "Verified"
+      requirements: [security_basic, quality_basic]
+      icon: "check-circle"
+      color: "#22c55e"
+    - name: "Secure"
+      requirements: [security_advanced]
+      icon: "shield"
+      color: "#3b82f6"
+    - name: "Enterprise Ready"
+      requirements: [compliance_soc2]
+      icon: "building"
+      color: "#8b5cf6"
+    - name: "HIPAA Compliant"
+      requirements: [compliance_hipaa]
+      icon: "heart-pulse"
+      color: "#ef4444"
+    - name: "Performance Certified"
+      requirements: [performance]
+      icon: "zap"
+      color: "#f59e0b"
+
+# =============================================================================
+# SECTION 5: DEPENDENCY MANAGEMENT
+# =============================================================================
+
+dependency_management:
+  description: |
+    Semantic versioning, conflict detection, and installation ordering
+    for marketplace listing dependencies.
+
+  dependency_types:
+    - type: requires
+      description: "Hard dependency - must be installed first"
+      is_required: true
+    - type: recommends
+      description: "Soft dependency - suggested for full functionality"
+      is_required: false
+    - type: conflicts
+      description: "Incompatible - cannot be installed together"
+    - type: enhances
+      description: "This listing extends the target"
+
+  version_constraints:
+    formats:
+      - format: "exact"
+        example: "1.2.3"
+        description: "Must match exactly"
+      - format: "greater"
+        example: ">1.0.0"
+        description: "Any version above"
+      - format: "greater_equal"
+        example: ">=1.0.0"
+        description: "Version or higher"
+      - format: "less"
+        example: "<2.0.0"
+        description: "Below version"
+      - format: "less_equal"
+        example: "<=2.0.0"
+        description: "Version or below"
+      - format: "caret"
+        example: "^1.2.3"
+        description: "Compatible with major (>=1.2.3 <2.0.0)"
+      - format: "tilde"
+        example: "~1.2.3"
+        description: "Compatible with minor (>=1.2.3 <1.3.0)"
+      - format: "range"
+        example: ">=1.0.0 <2.0.0"
+        description: "Between versions"
+
+  resolver:
+    class: DependencyResolver
+    methods:
+      - name: resolve
+        args: [listing_id, include_optional]
+        returns: DependencyResolutionResult
+        description: "Resolve all dependencies for a listing"
+      - name: get_dependents
+        args: [listing_id]
+        returns: "List[Dict]"
+        description: "Get listings that depend on this listing"
+      - name: can_uninstall
+        args: [listing_id]
+        returns: "Tuple[bool, List[str]]"
+        description: "Check if listing can be safely uninstalled"
+
+  resolution_result:
+    fields:
+      - name: is_satisfied
+        type: bool
+        description: "Whether all dependencies are satisfied"
+      - name: missing_dependencies
+        type: "List[Dict]"
+        description: "Dependencies that need to be installed"
+      - name: conflicts
+        type: "List[Dict]"
+        description: "Conflicting dependencies"
+      - name: version_mismatches
+        type: "List[Dict]"
+        description: "Dependencies with wrong version"
+      - name: install_order
+        type: "List[str]"
+        description: "Order for installation (deps first)"
+      - name: warnings
+        type: "List[str]"
+        description: "Non-fatal warnings"
+
+# =============================================================================
+# SECTION 6: SDK CODE GENERATION
+# =============================================================================
+
+sdk_generation:
+  description: |
+    Automatic client SDK generation for marketplace items enabling
+    third-party developers to integrate programmatically.
+
+  models:
+    SDKGeneration:
+      table: mkt_sdk_generation
+      base_class: SynaraEntity
+      description: "SDK generation request and artifact"
+      fields:
+        - name: listing
+          type: ForeignKey
+          to: MarketplaceListing
+          on_delete: CASCADE
+          related_name: sdk_generations
+        - name: version
+          type: CharField
+          max_length: 20
+          help: "SDK version (matches listing version)"
+        - name: language
+          type: CharField
+          max_length: 20
+          choices: [typescript, python, go]
+          indexed: true
+        - name: status
+          type: CharField
+          max_length: 20
+          choices: [pending, generating, completed, failed]
+          default: pending
+          indexed: true
+        - name: initiated_at
+          type: DateTimeField
+          auto_now_add: true
+        - name: completed_at
+          type: DateTimeField
+          nullable: true
+        - name: artifact_url
+          type: URLField
+          nullable: true
+          help: "CDN URL to download SDK package"
+        - name: artifact_hash
+          type: CharField
+          max_length: 64
+          nullable: true
+          help: "SHA-256 hash of artifact"
+        - name: artifact_size_bytes
+          type: BigIntegerField
+          nullable: true
+        - name: generation_logs
+          type: TextField
+          default: ""
+        - name: openapi_spec
+          type: JSONField
+          default: {}
+          help: "OpenAPI 3.1 spec used for generation"
+        - name: error_message
+          type: TextField
+          nullable: true
+      indexes:
+        - fields: [listing, language, version]
+          unique: true
+        - fields: [status]
+      events:
+        domain: "syn.marketplace.sdk_generation"
+        emit: [created, updated]
+
+  supported_languages:
+    - language: typescript
+      package_format: "npm package (.tgz)"
+      registry: "npm / yarn"
+      generator: "openapi-typescript-codegen"
+    - language: python
+      package_format: "wheel (.whl)"
+      registry: "PyPI"
+      generator: "openapi-python-client"
+    - language: go
+      package_format: "Go module"
+      registry: "pkg.go.dev"
+      generator: "oapi-codegen"
+
+  generation_pipeline:
+    stages:
+      - name: "Extract Schemas"
+        description: "Extract type schemas from listing"
+      - name: "Parse OpenAPI"
+        description: "Generate OpenAPI 3.1 specification"
+      - name: "Generate Code"
+        description: "Generate typed client code"
+      - name: "Package Artifact"
+        description: "Create distributable package"
+
+  schema_sources:
+    - item_type: primitive
+      source: "Input/output Pydantic models (PRM-001)"
+    - item_type: reflex
+      source: "Trigger event schema, action payload (REF-001)"
+    - item_type: event
+      source: "Event payload JSON Schema (EVT-002)"
+    - item_type: app
+      source: "API endpoints, models, events"
+
+  artifact_structure:
+    directories:
+      - path: "README.md"
+        description: "Usage documentation"
+      - path: "LICENSE"
+        description: "License file"
+      - path: "package.json | setup.py | go.mod"
+        description: "Package manifest"
+      - path: "src/client.{ext}"
+        description: "Main client class"
+      - path: "src/types.{ext}"
+        description: "Generated types"
+      - path: "src/errors.{ext}"
+        description: "Custom exceptions"
+      - path: "src/api/{resource}.{ext}"
+        description: "Per-endpoint clients"
+      - path: "tests/client_test.{ext}"
+        description: "Generated tests"
+      - path: "docs/API.md"
+        description: "API documentation"
+
+# =============================================================================
+# SECTION 7: EVENTS
+# =============================================================================
+
+events:
+  domain: "syn.marketplace"
+
+  review_events:
+    - event: "marketplace.review.created"
+      payload: [listing_id, reviewer_id, rating, is_verified]
+      description: "New review submitted"
+    - event: "marketplace.review.updated"
+      payload: [review_id, changes]
+      description: "Review modified"
+    - event: "marketplace.review.deleted"
+      payload: [review_id, listing_id]
+      description: "Review removed"
+    - event: "marketplace.review.moderated"
+      payload: [review_id, action, reason]
+      description: "Review moderation action"
+    - event: "marketplace.review.responded"
+      payload: [review_id, seller_id]
+      description: "Seller responded to review"
+    - event: "marketplace.review.voted"
+      payload: [review_id, voter_id, vote_type]
+      description: "Helpfulness vote"
+
+  certification_events:
+    - event: "marketplace.certification.requested"
+      payload: [listing_id, cert_type]
+      description: "Certification initiated"
+    - event: "marketplace.certification.stage_started"
+      payload: [cert_id, stage_number]
+      description: "Stage processing began"
+    - event: "marketplace.certification.stage_completed"
+      payload: [cert_id, stage_number, status]
+      description: "Stage finished"
+    - event: "marketplace.certification.passed"
+      payload: [cert_id, listing_id, score]
+      description: "Certification achieved"
+    - event: "marketplace.certification.failed"
+      payload: [cert_id, listing_id, findings]
+      description: "Certification failed"
+    - event: "marketplace.certification.expired"
+      payload: [cert_id, listing_id]
+      description: "Certification validity ended"
+
+  sdk_events:
+    - event: "marketplace.sdk.generation_requested"
+      payload: [listing_id, language]
+      description: "SDK generation initiated"
+    - event: "marketplace.sdk.generation_completed"
+      payload: [listing_id, language, artifact_url]
+      description: "SDK ready for download"
+    - event: "marketplace.sdk.generation_failed"
+      payload: [listing_id, language, error]
+      description: "SDK generation failed"
+
+# =============================================================================
+# SECTION 8: INVARIANTS
+# =============================================================================
+
+invariants:
+  - id: MKT-INV-010
+    name: "Verified Review Score"
+    description: "Only verified purchases included in featured score calculation"
+    enforcement: "SQL filter in aggregation"
+    audit: "Review score calculation logged"
+
+  - id: MKT-INV-011
+    name: "Self-Vote Prevention"
+    description: "Users cannot vote on their own reviews"
+    enforcement: "Model validation in ReviewVote.clean()"
+    audit: "Vote attempts logged"
+
+  - id: MKT-INV-012
+    name: "Response Timing"
+    description: "Seller response timestamp must be after review creation"
+    enforcement: "Model validation"
+    audit: "Response timing checked on save"
+
+  - id: MKT-INV-013
+    name: "Critical Findings Block"
+    description: "Critical/High findings block certification PASSED status"
+    enforcement: "Stage transition check in certification workflow"
+    audit: "Certification status changes logged"
+
+  - id: MKT-INV-014
+    name: "No Circular Dependencies"
+    description: "Dependency cycles are prohibited"
+    enforcement: "Graph traversal validation in ListingDependency.clean()"
+    audit: "Dependency changes logged"
+
+  - id: MKT-INV-015
+    name: "SDK Version Match"
+    description: "SDK version MUST equal listing version"
+    enforcement: "SDKGenerator validates version on generation"
+    audit: "SDK generation logged with versions"
+
+  - id: MKT-INV-016
+    name: "Certification Required for Paid"
+    description: "Paid listings require security_basic certification"
+    enforcement: "Publish workflow validation"
+    audit: "Publish attempts logged"
+
+# =============================================================================
+# SECTION 9: API ENDPOINTS
+# =============================================================================
+
+api:
+  review_endpoints:
+    - path: "/api/v1/marketplace/listings/{id}/reviews"
+      methods: [GET]
+      auth: "none"
+      description: "List reviews for listing"
+    - path: "/api/v1/marketplace/listings/{id}/reviews"
+      methods: [POST]
+      auth: "user"
+      description: "Submit review"
+    - path: "/api/v1/marketplace/reviews/{id}"
+      methods: [PATCH]
+      auth: "owner"
+      description: "Update own review"
+    - path: "/api/v1/marketplace/reviews/{id}"
+      methods: [DELETE]
+      auth: "owner"
+      description: "Delete own review"
+    - path: "/api/v1/marketplace/reviews/{id}/vote"
+      methods: [POST]
+      auth: "user"
+      description: "Vote on review helpfulness"
+    - path: "/api/v1/marketplace/reviews/{id}/respond"
+      methods: [POST]
+      auth: "seller"
+      description: "Seller response"
+    - path: "/api/v1/marketplace/reviews/{id}/moderate"
+      methods: [POST]
+      auth: "admin"
+      description: "Moderation action"
+
+  certification_endpoints:
+    - path: "/api/v1/marketplace/listings/{id}/certifications"
+      methods: [GET]
+      auth: "user"
+      description: "List certifications"
+    - path: "/api/v1/marketplace/listings/{id}/certifications"
+      methods: [POST]
+      auth: "seller"
+      description: "Request certification"
+    - path: "/api/v1/marketplace/certifications/{id}"
+      methods: [GET]
+      auth: "user"
+      description: "Get certification details"
+    - path: "/api/v1/marketplace/certifications/{id}/stages"
+      methods: [GET]
+      auth: "user"
+      description: "List certification stages"
+    - path: "/api/v1/marketplace/certifications/{id}/findings"
+      methods: [GET]
+      auth: "seller"
+      description: "List findings"
+    - path: "/api/v1/marketplace/certifications/{id}/findings/{fid}/resolve"
+      methods: [POST]
+      auth: "seller"
+      description: "Mark finding resolved"
+
+  dependency_endpoints:
+    - path: "/api/v1/marketplace/listings/{id}/dependencies"
+      methods: [GET]
+      auth: "none"
+      description: "List dependencies"
+    - path: "/api/v1/marketplace/listings/{id}/dependencies"
+      methods: [POST]
+      auth: "seller"
+      description: "Add dependency"
+    - path: "/api/v1/marketplace/listings/{id}/dependencies/{dep_id}"
+      methods: [DELETE]
+      auth: "seller"
+      description: "Remove dependency"
+    - path: "/api/v1/marketplace/listings/{id}/resolve-dependencies"
+      methods: [POST]
+      auth: "user"
+      description: "Resolve and validate"
+    - path: "/api/v1/marketplace/listings/{id}/dependents"
+      methods: [GET]
+      auth: "none"
+      description: "List dependents"
+
+  sdk_endpoints:
+    - path: "/api/v1/marketplace/listings/{id}/sdks"
+      methods: [GET]
+      auth: "none"
+      description: "List generated SDKs"
+    - path: "/api/v1/marketplace/listings/{id}/sdks/generate"
+      methods: [POST]
+      auth: "seller"
+      description: "Trigger SDK generation"
+    - path: "/api/v1/marketplace/sdks/{id}"
+      methods: [GET]
+      auth: "none"
+      description: "Get SDK generation status"
+    - path: "/api/v1/marketplace/sdks/{id}/download"
+      methods: [GET]
+      auth: "user"
+      description: "Download SDK artifact"
+    - path: "/api/v1/marketplace/listings/{id}/openapi"
+      methods: [GET]
+      auth: "none"
+      description: "Get OpenAPI spec"
+
+# =============================================================================
+# SECTION 10: REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-12"
+    status: APPROVED
+    changes:
+      - "Initial release"
+      - "Review and rating system with verified purchases"
+      - "Multi-stage app certification pipeline"
+      - "Dependency management with semver support"
+      - "SDK code generation for TypeScript, Python, Go"
+      - "Certification badges and verification"

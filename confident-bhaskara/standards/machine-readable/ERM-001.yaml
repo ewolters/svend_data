@@ -1,0 +1,411 @@
+# ERM-001: External Relationship Management Standard
+# Machine-Readable Specification
+# Version: 1.0.0
+# Status: Draft
+
+metadata:
+  id: ERM-001
+  title: "External Relationship Management Standard"
+  version: "1.0.0"
+  status: draft
+  classification: internal
+  type: conceptual  # No models, events, primitives, reflexes defined here
+  created_date: "2025-11-29"
+  authors:
+    - Synara Engineering
+  reviewers:
+    - Architecture Board
+
+# =============================================================================
+# NORMATIVE REFERENCES
+# =============================================================================
+
+normative_references:
+  synara_standards:
+    - id: SYS-100
+      title: "System Architecture"
+      relationship: process_composition
+      sections: ["§8.6"]
+    - id: ORG-001
+      title: "Organizational Hierarchy"
+      relationship: internal_complement
+      sections: ["§4"]
+    - id: FORM-001
+      title: "User-Defined Forms"
+      relationship: data_capture
+      erm_sections: ["§8.1"]
+    - id: TASK-001
+      title: "Cognitive Task Management"
+      relationship: activity_tracking
+      erm_sections: ["§8.1"]
+    - id: BIND-001
+      title: "Document Binder Control"
+      relationship: document_management
+      erm_sections: ["§8.4"]
+    - id: GOV-001
+      title: "Governance Patterns"
+      relationship: approval_workflows
+      erm_sections: ["§8.1"]
+    - id: EVT-001
+      title: "Event Taxonomy"
+      relationship: event_automation
+      erm_sections: ["§8.2"]
+    - id: CTG-001
+      title: "Causal Trace Graph"
+      relationship: lineage_tracking
+      erm_sections: ["§10.1"]
+    - id: DAT-001
+      title: "Data Model Design"
+      relationship: entity_patterns
+      sections: ["§6", "§9"]
+    - id: SEC-001
+      title: "Security Architecture"
+      relationship: tenant_isolation
+      sections: ["§5.2"]
+
+  external_standards:
+    - id: ISO-9001-2015
+      title: "Quality Management"
+      clauses: ["8.4"]
+      relevance: external_providers
+    - id: ISO-27001-2022
+      title: "Information Security"
+      clauses: ["A.15"]
+      relevance: supplier_relationships
+    - id: SOC-2-2023
+      title: "Trust Service Criteria"
+      clauses: ["CC9.2"]
+      relevance: vendor_management
+
+# =============================================================================
+# CORE PRINCIPLE
+# =============================================================================
+
+core_principle:
+  _section: "ERM-001 §1.4"
+  fundamental_invariant: "SYS-100 §8.6"
+  statement: "ERM workflows are user-defined. This standard provides the conceptual model; organizations compose their own CRM, SRM, or partner management processes via reflexes."
+
+  properties:
+    user_configurable: "Organizations define their own engagement workflows"
+    template_based: "Synara provides starting templates, not mandates"
+    composable: "Built from elementary events, primitives, and reflexes"
+    ctg_linked: "All interactions share correlation_id for traceability"
+
+# =============================================================================
+# POLYMORPHIC TAXONOMY PRINCIPLE
+# =============================================================================
+
+polymorphic_taxonomy:
+  _section: "ERM-001 §5.0"
+  pattern_reference: "MOD-001 §4"
+  core_principle: "All ERM taxonomies are user-defined via registries, not hardcoded enums"
+
+  capabilities:
+    custom_labels: "Customer can be 'Happy Funtime Playmate' if desired"
+    runtime_addition: "Add new types without code deployment"
+    tenant_specific: "Each tenant can have unique taxonomies"
+    display_ordering: "Business users reorder dropdowns"
+    soft_delete: "Deactivate values while preserving history"
+    audit_trail: "Track when values added/modified"
+
+  registry_models:
+    - name: PartyTypeRegistry
+      purpose: "User-defined party classifications"
+      fields: [code, label, display_order, is_active, tenant_id]
+    - name: TierRegistry
+      purpose: "User-defined service/governance tiers"
+      fields: [code, label, display_order, is_active, tenant_id]
+    - name: StatusRegistry
+      purpose: "User-defined relationship lifecycle states"
+      fields: [code, label, display_order, is_active, tenant_id]
+    - name: ContactRoleRegistry
+      purpose: "User-defined contact role classifications"
+      fields: [code, label, display_order, is_active, tenant_id]
+    - name: InteractionTypeRegistry
+      purpose: "User-defined interaction classifications"
+      fields: [code, label, display_order, is_active, tenant_id]
+    - name: OutcomeRegistry
+      purpose: "User-defined interaction outcome classifications"
+      fields: [code, label, display_order, is_active, tenant_id]
+    - name: SentimentRegistry
+      purpose: "User-defined sentiment classifications with health impacts"
+      fields: [code, label, health_impact, display_order, is_active, tenant_id]
+
+# =============================================================================
+# EXTERNAL PARTY MODEL
+# =============================================================================
+
+external_party_model:
+  _section: "ERM-001 §4"
+
+  entity:
+    name: ExternalParty
+    description: "Entity outside organizational boundary"
+    fields:
+      - { name: party_id, type: UUID, required: true }
+      - { name: tenant_id, type: UUID, required: true }
+      - { name: name, type: String, required: true }
+      - { name: party_type, type: FK, reference: PartyTypeRegistry, required: true }
+      - { name: classification, type: String, required: false }
+      - { name: tier, type: FK, reference: TierRegistry, required: true }
+      - { name: status, type: FK, reference: StatusRegistry, required: true }
+      - { name: health_score, type: Decimal, required: false }
+      - { name: primary_contact_id, type: FK, reference: Contact }
+      - { name: owner_domain_id, type: FK, reference: "ORG-001.OrgDomain" }
+
+  contact:
+    name: Contact
+    description: "Individual at external party"
+    fields:
+      - { name: contact_id, type: UUID, required: true }
+      - { name: party_id, type: FK, reference: ExternalParty }
+      - { name: first_name, type: String, required: true }
+      - { name: last_name, type: String, required: true }
+      - { name: email, type: Email, required: true }
+      - { name: phone, type: String, required: false }
+      - { name: title, type: String, required: false }
+      - { name: role, type: FK, reference: ContactRoleRegistry, required: true }
+      - { name: is_primary, type: Boolean, default: false }
+
+  contact_roles_seed_data:
+    _note: "Suggested seed data - labels are user-customizable"
+    - { code: decision_maker, label: "Decision Maker", description: "Final approval authority" }
+    - { code: influencer, label: "Influencer", description: "Recommends decisions" }
+    - { code: champion, label: "Champion", description: "Internal advocate" }
+    - { code: user, label: "User", description: "Product/service user" }
+    - { code: billing, label: "Billing", description: "Financial contact" }
+    - { code: technical, label: "Technical", description: "Technical contact" }
+    - { code: legal, label: "Legal", description: "Legal/compliance contact" }
+
+# =============================================================================
+# CLASSIFICATION TAXONOMY
+# =============================================================================
+
+classification:
+  _section: "ERM-001 §5"
+  _note: "All values below are SUGGESTED SEED DATA - labels are fully user-customizable"
+
+  party_types_seed_data:
+    registry: PartyTypeRegistry
+    entries:
+      - { code: customer, label: "Customer", definition: "Purchaser of products/services" }
+      - { code: supplier, label: "Supplier", definition: "Provider of goods/services" }
+      - { code: partner, label: "Partner", definition: "Collaborative relationship" }
+      - { code: regulator, label: "Regulator", definition: "Regulatory/compliance body" }
+      - { code: investor, label: "Investor", definition: "Financial stakeholder" }
+      - { code: prospect, label: "Prospect", definition: "Potential future customer" }
+      - { code: competitor, label: "Competitor", definition: "Market competitor" }
+      - { code: other, label: "Other", definition: "Unclassified external party" }
+
+  relationship_tiers_seed_data:
+    registry: TierRegistry
+    entries:
+      - { code: strategic, label: "Strategic", criteria: "High value, long-term" }
+      - { code: key, label: "Key", criteria: "Significant value" }
+      - { code: standard, label: "Standard", criteria: "Regular relationship" }
+      - { code: transactional, label: "Transactional", criteria: "One-time or infrequent" }
+
+  lifecycle_states_seed_data:
+    registry: StatusRegistry
+    entries:
+      - { code: prospect, label: "Prospect", entry: "Initial registration" }
+      - { code: active, label: "Active", entry: "Contract signed OR first transaction" }
+      - { code: at_risk, label: "At-Risk", entry: "Health score below threshold" }
+      - { code: churned, label: "Churned", entry: "Relationship ended by party" }
+      - { code: terminated, label: "Terminated", entry: "Relationship ended by org" }
+
+# =============================================================================
+# INTERACTION MODEL
+# =============================================================================
+
+interaction_model:
+  _section: "ERM-001 §6"
+
+  entity:
+    name: Interaction
+    description: "Touchpoint with external party"
+    fields:
+      - { name: interaction_id, type: UUID, required: true }
+      - { name: party_id, type: FK, reference: ExternalParty }
+      - { name: contact_id, type: FK, reference: Contact }
+      - { name: interaction_type, type: FK, reference: InteractionTypeRegistry, required: true }
+      - { name: channel, type: String, required: true }
+      - { name: direction, type: Enum, values: [inbound, outbound] }
+      - { name: occurred_at, type: DateTime, required: true }
+      - { name: summary, type: Text, required: true }
+      - { name: outcome, type: FK, reference: OutcomeRegistry, required: true }
+      - { name: sentiment, type: FK, reference: SentimentRegistry, required: false }
+      - { name: correlation_id, type: UUID, required: true }
+      - { name: linked_task_id, type: FK, reference: "TASK-001.Task" }
+
+  interaction_types_seed_data:
+    registry: InteractionTypeRegistry
+    entries:
+      - { code: meeting, label: "Meeting", description: "Scheduled discussion" }
+      - { code: call, label: "Call", description: "Phone/video conversation" }
+      - { code: email, label: "Email", description: "Email correspondence" }
+      - { code: support_ticket, label: "Support Ticket", description: "Support request" }
+      - { code: site_visit, label: "Site Visit", description: "On-site meeting" }
+      - { code: demo, label: "Demo", description: "Product demonstration" }
+      - { code: negotiation, label: "Negotiation", description: "Contract discussion" }
+      - { code: review, label: "Review", description: "Periodic review meeting" }
+      - { code: incident, label: "Incident", description: "Issue or complaint" }
+      - { code: transaction, label: "Transaction", description: "Commercial transaction" }
+
+  outcomes_seed_data:
+    registry: OutcomeRegistry
+    entries:
+      - { code: positive, label: "Positive", next_action: "Continue engagement" }
+      - { code: neutral, label: "Neutral", next_action: "Follow standard cadence" }
+      - { code: negative, label: "Negative", next_action: "Escalation or intervention" }
+      - { code: follow_up_required, label: "Follow-up Required", next_action: "Create TASK-001 tasks" }
+      - { code: escalated, label: "Escalated", next_action: "Route to manager/executive" }
+
+  sentiments_seed_data:
+    registry: SentimentRegistry
+    entries:
+      - { code: very_positive, label: "Very Positive", health_impact: 2 }
+      - { code: positive, label: "Positive", health_impact: 1 }
+      - { code: neutral, label: "Neutral", health_impact: 0 }
+      - { code: negative, label: "Negative", health_impact: -1 }
+      - { code: very_negative, label: "Very Negative", health_impact: -2 }
+
+# =============================================================================
+# HEALTH SCORING
+# =============================================================================
+
+health_scoring:
+  _section: "ERM-001 §7"
+
+  factors:
+    - { factor: interaction_frequency, weight: 0.20 }
+    - { factor: recent_sentiment, weight: 0.25 }
+    - { factor: contract_compliance, weight: 0.20 }
+    - { factor: payment_history, weight: 0.15 }
+    - { factor: engagement_score, weight: 0.20 }
+
+  thresholds:
+    - { range: "80-100", status: healthy, color: green }
+    - { range: "60-79", status: moderate, color: yellow }
+    - { range: "40-59", status: at_risk, color: orange }
+    - { range: "0-39", status: critical, color: red }
+
+  risk_indicators:
+    - { indicator: payment_overdue, detection: "Invoice past due > 30 days", impact: -10 }
+    - { indicator: no_contact, detection: "No interaction > 90 days", impact: -5 }
+    - { indicator: negative_feedback, detection: "NPS < 6 OR complaint", impact: -15 }
+    - { indicator: contract_expiring, detection: "Renewal < 60 days", impact: 0 }
+    - { indicator: declining_usage, detection: "Usage down > 25% MoM", impact: -5 }
+    - { indicator: support_escalation, detection: "Critical ticket open", impact: -10 }
+
+# =============================================================================
+# EVENT TAXONOMY
+# =============================================================================
+
+events:
+  _section: "ERM-001 §8.2"
+  namespace: erm
+
+  definitions:
+    - event: erm.party.created
+      trigger: "New party registered"
+      payload: [party_id, party_type, tier]
+    - event: erm.party.updated
+      trigger: "Party details changed"
+      payload: [party_id, changed_fields]
+    - event: erm.party.status_changed
+      trigger: "Lifecycle transition"
+      payload: [party_id, old_status, new_status]
+    - event: erm.party.tier_changed
+      trigger: "Tier reassignment"
+      payload: [party_id, old_tier, new_tier]
+    - event: erm.contact.created
+      trigger: "New contact added"
+      payload: [contact_id, party_id, role]
+    - event: erm.interaction.logged
+      trigger: "Interaction recorded"
+      payload: [interaction_id, party_id, type]
+    - event: erm.health.threshold_crossed
+      trigger: "Health score alert"
+      payload: [party_id, old_score, new_score, threshold]
+    - event: erm.risk.indicator_triggered
+      trigger: "Risk condition detected"
+      payload: [party_id, indicator, severity]
+
+# =============================================================================
+# SPECIALIZATIONS
+# =============================================================================
+
+specializations:
+  _section: "ERM-001 §9"
+
+  crm:
+    name: "Customer Relationship Management"
+    mappings:
+      lead: { erm: ExternalParty, filter: "type=prospect" }
+      account: { erm: ExternalParty, filter: "type=customer" }
+      opportunity: { erm: Interaction, filter: "type=negotiation" }
+      activity: { erm: Interaction }
+      pipeline: { erm: lifecycle_states }
+
+  srm:
+    name: "Supplier Relationship Management"
+    mappings:
+      vendor: { erm: ExternalParty, filter: "type=supplier" }
+      qualification: { erm: "GOV-001 rule + FORM-001 assessment" }
+      performance: { erm: health_score }
+      audit: { erm: Interaction, filter: "type=review" }
+      approved_list: { erm: "Query: type=supplier, status=active" }
+
+  prm:
+    name: "Partner Relationship Management"
+    mappings:
+      partner: { erm: ExternalParty, filter: "type=partner" }
+      channel: { erm: classification_tag }
+      deal_registration: { erm: "Custom form + governance" }
+      certification: { erm: "Contact attribute + BIND-001" }
+
+# =============================================================================
+# FEATURE INTEGRATION
+# =============================================================================
+
+feature_integration:
+  _section: "ERM-001 §8.1"
+
+  integrations:
+    - feature: Forms
+      standard: FORM-001
+      usage: "Party registration, contact capture, interaction logging"
+    - feature: Tasks
+      standard: TASK-001
+      usage: "Follow-up actions, review reminders, escalation tasks"
+    - feature: Documents
+      standard: BIND-001
+      usage: "Contracts, NDAs, certificates, correspondence"
+    - feature: Governance
+      standard: GOV-001
+      usage: "Approval workflows, tier assignment, risk rules"
+    - feature: Events
+      standard: EVT-001
+      usage: "erm.party.* events for automation"
+    - feature: CTG
+      standard: CTG-001
+      usage: "Full interaction lineage via correlation_id"
+    - feature: Organization
+      standard: ORG-001
+      usage: "Owner domain assignment, access scoping"
+
+schema_version: '1.0'
+xrefs:
+  - target: ORG-001
+    relationship: "Internal complement"
+    sections: ["§4"]
+  - target: FORM-001
+    relationship: "Data capture"
+  - target: TASK-001
+    relationship: "Activity tracking"
+  - target: BIND-001
+    relationship: "Document management"
+  - target: GOV-001
+    relationship: "Governance patterns"

@@ -1,0 +1,4816 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: SEC-001
+  title: SECURITY BASELINE STANDARD
+  version: '1.0'
+  status: DRAFT
+  date: '2025-11-22'
+  supersedes: null
+  author:
+    name: Claude
+    role: Security Architect
+  category: security
+  machine_readable_source: standards/SEC-001.md
+  generated_at: '2025-11-22T23:27:29.055170Z'
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Canonical documentation structure
+    section: §1-§17
+  - standard: ISO 27001:2022
+    min_version: A.5-A.12
+    description: Information security controls
+    section: Annex A
+  - standard: SOC 2
+    min_version: CC6-CC8
+    description: Logical access
+    change management: null
+    system operations: null
+    section: Trust Services Criteria
+  normative_references:
+  - NIST SP 800-53 Rev5
+  - NIST SP 800-207
+  - RFC 2119
+  - OWASP ASVS v4.0
+  - CIS Benchmarks
+sections:
+- title: SCOPE AND PURPOSE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: SEC-001 guidance for anti-patterns across all Synara services.
+  subsections:
+  - title: Shared Credentials
+    content: SEC-001 guidance for anti-patterns across all Synara services.
+    requirements:
+    - id: REQ-14.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Shared Credentials control 1 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Shared Credentials control 2 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Shared Credentials control 3 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Shared Credentials control 4 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Shared Credentials control 5 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-14.1-1
+      title: Shared Credentials Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Shared Credentials
+        - Policy
+        - Manual Review
+        - SEC-001 14.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Bypassing Authorization
+    content: SEC-001 guidance for anti-patterns across all Synara services.
+    requirements:
+    - id: REQ-14.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Bypassing Authorization control 1 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Bypassing Authorization control 2 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Bypassing Authorization control 3 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Bypassing Authorization control 4 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Bypassing Authorization control 5 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-14.2-1
+      title: Bypassing Authorization Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Bypassing Authorization
+        - Policy
+        - Manual Review
+        - SEC-001 14.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Direct Database Access
+    content: SEC-001 guidance for anti-patterns across all Synara services.
+    requirements:
+    - id: REQ-14.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Direct Database Access control 1 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Direct Database Access control 2 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Direct Database Access control 3 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Direct Database Access control 4 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Direct Database Access control 5 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-14.3-1
+      title: Direct Database Access Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Direct Database Access
+        - Policy
+        - Manual Review
+        - SEC-001 14.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Unencrypted Channels
+    content: SEC-001 guidance for anti-patterns across all Synara services.
+    requirements:
+    - id: REQ-14.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Unencrypted Channels control 1 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Unencrypted Channels control 2 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Unencrypted Channels control 3 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Unencrypted Channels control 4 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Unencrypted Channels control 5 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-14.4-1
+      title: Unencrypted Channels Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Unencrypted Channels
+        - Policy
+        - Manual Review
+        - SEC-001 14.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Hardcoded Secrets
+    content: SEC-001 guidance for anti-patterns across all Synara services.
+    requirements:
+    - id: REQ-14.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Hardcoded Secrets control 1 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Hardcoded Secrets control 2 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Hardcoded Secrets control 3 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Hardcoded Secrets control 4 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Hardcoded Secrets control 5 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-14.5-1
+      title: Hardcoded Secrets Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Hardcoded Secrets
+        - Policy
+        - Manual Review
+        - SEC-001 14.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Global Admin Roles
+    content: SEC-001 guidance for anti-patterns across all Synara services.
+    requirements:
+    - id: REQ-14.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Global Admin Roles control 1 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Global Admin Roles control 2 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Global Admin Roles control 3 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Global Admin Roles control 4 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-14.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Global Admin Roles control 5 enforcing sec-001 guidance for anti-patterns
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-14.6-1
+      title: Global Admin Roles Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Global Admin Roles
+        - Policy
+        - Manual Review
+        - SEC-001 14.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: PURPOSE AND SCOPE
+  content: SEC-001 defines the security control baseline for Synara multi-tenant services,
+    ensuring isolation, authentication, authorization, cryptography, network defense,
+    and auditability.
+  subsections:
+  - title: Scope
+    content: Defines security controls for tenant isolation, authentication, authorization,
+      network boundaries, cryptography, and auditability across Synara multi-tenant
+      services.
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SEC-001 implementations MUST apply to all production, staging, and
+        QA environments that process Synara or customer data.
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST align with DOC-001 v2.2 structural expectations
+        for security standards.
+      normative: true
+    - id: REQ-1.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Implementations SHOULD reuse shared controls defined in API-001, MOD-001,
+        and IO-001 to avoid divergence.
+      normative: true
+    - id: REQ-1.1-4
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Projects MUST NOT bypass change management gates when adopting SEC-001
+        controls.
+      normative: true
+    - id: REQ-1.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Teams MAY extend SEC-001 with tenant-specific hardening, provided baseline
+        controls remain intact.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Objectives
+    content: Express mandatory guidance for isolation, least privilege, key management,
+      and integrity of events and secrets.
+    requirements:
+    - id: REQ-1.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Controls MUST ensure tenant data paths remain isolated at compute,
+        storage, and messaging layers.
+      normative: true
+    - id: REQ-1.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authentication and authorization layers MUST map user→role→permission
+        consistently across services.
+      normative: true
+    - id: REQ-1.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cryptographic materials MUST be generated, rotated, and revoked using
+        approved KMS providers.
+      normative: true
+    - id: REQ-1.2-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Event correlation identifiers SHOULD be validated per SBL-001 and EVT-001
+        to prevent spoofing.
+      normative: true
+    - id: REQ-1.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit telemetry MUST evidence control operation for SOC 2 CC6–CC8 and
+        ISO 27001 A.5–A.12.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: TENANT ISOLATION
+  content: SEC-001 guidance for tenant isolation across all Synara services.
+  subsections:
+  - title: Isolation Plan
+    content: SEC-001 guidance for tenant isolation across all Synara services.
+    requirements:
+    - id: REQ-2.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Isolation Plan control 1 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Isolation Plan control 2 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Isolation Plan control 3 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Isolation Plan control 4 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Isolation Plan control 5 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-2.1-1
+      title: Isolation Plan Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Isolation Plan
+        - Policy
+        - Manual Review
+        - SEC-001 2.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Network Boundaries
+    content: SEC-001 guidance for tenant isolation across all Synara services.
+    requirements:
+    - id: REQ-2.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Network Boundaries control 1 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Network Boundaries control 2 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Network Boundaries control 3 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Network Boundaries control 4 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Network Boundaries control 5 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-2.2-1
+      title: Network Boundaries Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Network Boundaries
+        - Policy
+        - Manual Review
+        - SEC-001 2.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Compute Isolation
+    content: SEC-001 guidance for tenant isolation across all Synara services.
+    requirements:
+    - id: REQ-2.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Compute Isolation control 1 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Compute Isolation control 2 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Compute Isolation control 3 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Compute Isolation control 4 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Compute Isolation control 5 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-2.3-1
+      title: Compute Isolation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Compute Isolation
+        - Policy
+        - Manual Review
+        - SEC-001 2.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Storage Isolation
+    content: SEC-001 guidance for tenant isolation across all Synara services.
+    requirements:
+    - id: REQ-2.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Storage Isolation control 1 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Storage Isolation control 2 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Storage Isolation control 3 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Storage Isolation control 4 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Storage Isolation control 5 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-2.4-1
+      title: Storage Isolation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Storage Isolation
+        - Policy
+        - Manual Review
+        - SEC-001 2.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Queue Isolation
+    content: SEC-001 guidance for tenant isolation across all Synara services.
+    requirements:
+    - id: REQ-2.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Queue Isolation control 1 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Queue Isolation control 2 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Queue Isolation control 3 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Queue Isolation control 4 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Queue Isolation control 5 enforcing sec-001 guidance for tenant isolation
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-2.5-1
+      title: Queue Isolation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Queue Isolation
+        - Policy
+        - Manual Review
+        - SEC-001 2.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Observability Isolation
+    content: SEC-001 guidance for tenant isolation across all Synara services.
+    requirements:
+    - id: REQ-2.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Observability Isolation control 1 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Observability Isolation control 2 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Observability Isolation control 3 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Observability Isolation control 4 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-2.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Observability Isolation control 5 enforcing sec-001 guidance for tenant
+        isolation across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-2.6-1
+      title: Observability Isolation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Observability Isolation
+        - Policy
+        - Manual Review
+        - SEC-001 2.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: ACCESS CONTROL MODEL
+  content: SEC-001 guidance for access control model across all Synara services.
+  subsections:
+  - title: Model Definition
+    content: SEC-001 guidance for access control model across all Synara services.
+    requirements:
+    - id: REQ-3.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Model Definition control 1 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Model Definition control 2 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Model Definition control 3 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Model Definition control 4 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Model Definition control 5 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-3.1-1
+      title: Model Definition Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Model Definition
+        - Policy
+        - Manual Review
+        - SEC-001 3.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Role Engineering
+    content: SEC-001 guidance for access control model across all Synara services.
+    requirements:
+    - id: REQ-3.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Role Engineering control 1 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Role Engineering control 2 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Role Engineering control 3 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Role Engineering control 4 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Role Engineering control 5 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-3.2-1
+      title: Role Engineering Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Role Engineering
+        - Policy
+        - Manual Review
+        - SEC-001 3.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Permission Catalog
+    content: SEC-001 guidance for access control model across all Synara services.
+    requirements:
+    - id: REQ-3.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Permission Catalog control 1 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Permission Catalog control 2 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Permission Catalog control 3 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Permission Catalog control 4 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Permission Catalog control 5 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-3.3-1
+      title: Permission Catalog Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Permission Catalog
+        - Policy
+        - Manual Review
+        - SEC-001 3.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Contextual Access
+    content: SEC-001 guidance for access control model across all Synara services.
+    requirements:
+    - id: REQ-3.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Contextual Access control 1 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Contextual Access control 2 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Contextual Access control 3 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Contextual Access control 4 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Contextual Access control 5 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-3.4-1
+      title: Contextual Access Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Contextual Access
+        - Policy
+        - Manual Review
+        - SEC-001 3.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Session Enforcement
+    content: SEC-001 guidance for access control model across all Synara services.
+    requirements:
+    - id: REQ-3.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Session Enforcement control 1 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Session Enforcement control 2 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Session Enforcement control 3 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Session Enforcement control 4 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-3.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Session Enforcement control 5 enforcing sec-001 guidance for access
+        control model across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-3.5-1
+      title: Session Enforcement Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Session Enforcement
+        - Policy
+        - Manual Review
+        - SEC-001 3.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Delegation
+    content: SEC-001 guidance for access control model across all Synara services.
+    requirements:
+    - id: REQ-3.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Delegation control 1 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Delegation control 2 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Delegation control 3 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Delegation control 4 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-3.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Delegation control 5 enforcing sec-001 guidance for access control
+        model across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-3.6-1
+      title: Delegation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Delegation
+        - Policy
+        - Manual Review
+        - SEC-001 3.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: AUTHENTICATION PATTERNS
+  content: SEC-001 guidance for authentication patterns across all Synara services.
+  subsections:
+  - title: API Tokens
+    content: SEC-001 guidance for authentication patterns across all Synara services.
+    requirements:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: API Tokens control 1 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: API Tokens control 2 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: API Tokens control 3 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: API Tokens control 4 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: API Tokens control 5 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-4.1-1
+      title: API Tokens Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - API Tokens
+        - Policy
+        - Manual Review
+        - SEC-001 4.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Session Management
+    content: SEC-001 guidance for authentication patterns across all Synara services.
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Session Management control 1 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Session Management control 2 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Session Management control 3 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Session Management control 4 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Session Management control 5 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-4.2-1
+      title: Session Management Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Session Management
+        - Policy
+        - Manual Review
+        - SEC-001 4.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: OAuth and OIDC
+    content: SEC-001 guidance for authentication patterns across all Synara services.
+    requirements:
+    - id: REQ-4.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: OAuth and OIDC control 1 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: OAuth and OIDC control 2 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: OAuth and OIDC control 3 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: OAuth and OIDC control 4 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: OAuth and OIDC control 5 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-4.3-1
+      title: OAuth and OIDC Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - OAuth and OIDC
+        - Policy
+        - Manual Review
+        - SEC-001 4.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: SSO Federation
+    content: SEC-001 guidance for authentication patterns across all Synara services.
+    requirements:
+    - id: REQ-4.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SSO Federation control 1 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: SSO Federation control 2 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: SSO Federation control 3 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: SSO Federation control 4 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: SSO Federation control 5 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-4.4-1
+      title: SSO Federation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - SSO Federation
+        - Policy
+        - Manual Review
+        - SEC-001 4.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: MFA and Step-up
+    content: SEC-001 guidance for authentication patterns across all Synara services.
+    requirements:
+    - id: REQ-4.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: MFA and Step-up control 1 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: MFA and Step-up control 2 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: MFA and Step-up control 3 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: MFA and Step-up control 4 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: MFA and Step-up control 5 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-4.5-1
+      title: MFA and Step-up Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - MFA and Step-up
+        - Policy
+        - Manual Review
+        - SEC-001 4.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Credential Hygiene
+    content: SEC-001 guidance for authentication patterns across all Synara services.
+    requirements:
+    - id: REQ-4.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Credential Hygiene control 1 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Credential Hygiene control 2 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Credential Hygiene control 3 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Credential Hygiene control 4 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-4.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Credential Hygiene control 5 enforcing sec-001 guidance for authentication
+        patterns across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-4.6-1
+      title: Credential Hygiene Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Credential Hygiene
+        - Policy
+        - Manual Review
+        - SEC-001 4.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: SERVICE BOUNDARIES AND AUTHORIZATION
+  content: SEC-001 guidance for service boundaries and authorization across all Synara
+    services.
+  subsections:
+  - title: Boundary Definition
+    content: SEC-001 guidance for service boundaries and authorization across all
+      Synara services.
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Boundary Definition control 1 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Boundary Definition control 2 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Boundary Definition control 3 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Boundary Definition control 4 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Boundary Definition control 5 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-5.1-1
+      title: Boundary Definition Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Boundary Definition
+        - Policy
+        - Manual Review
+        - SEC-001 5.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Request Authorization
+    content: SEC-001 guidance for service boundaries and authorization across all
+      Synara services.
+    requirements:
+    - id: REQ-5.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Request Authorization control 1 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Request Authorization control 2 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Request Authorization control 3 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Request Authorization control 4 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Request Authorization control 5 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-5.2-1
+      title: Request Authorization Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Request Authorization
+        - Policy
+        - Manual Review
+        - SEC-001 5.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Inter-service Authorization
+    content: SEC-001 guidance for service boundaries and authorization across all
+      Synara services.
+    requirements:
+    - id: REQ-5.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Inter-service Authorization control 1 enforcing sec-001 guidance for
+        service boundaries and authorization across all synara services. with tenant
+        isolation, correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Inter-service Authorization control 2 enforcing sec-001 guidance for
+        service boundaries and authorization across all synara services. with tenant
+        isolation, correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Inter-service Authorization control 3 enforcing sec-001 guidance for
+        service boundaries and authorization across all synara services. with tenant
+        isolation, correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Inter-service Authorization control 4 enforcing sec-001 guidance for
+        service boundaries and authorization across all synara services. with tenant
+        isolation, correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Inter-service Authorization control 5 enforcing sec-001 guidance for
+        service boundaries and authorization across all synara services. with tenant
+        isolation, correlation integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-5.3-1
+      title: Inter-service Authorization Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Inter-service Authorization
+        - Policy
+        - Manual Review
+        - SEC-001 5.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Policy Languages
+    content: SEC-001 guidance for service boundaries and authorization across all
+      Synara services.
+    requirements:
+    - id: REQ-5.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policy Languages control 1 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policy Languages control 2 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Policy Languages control 3 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Policy Languages control 4 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Policy Languages control 5 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-5.4-1
+      title: Policy Languages Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Policy Languages
+        - Policy
+        - Manual Review
+        - SEC-001 5.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Caching Decisions
+    content: SEC-001 guidance for service boundaries and authorization across all
+      Synara services.
+    requirements:
+    - id: REQ-5.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Caching Decisions control 1 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Caching Decisions control 2 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Caching Decisions control 3 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Caching Decisions control 4 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Caching Decisions control 5 enforcing sec-001 guidance for service
+        boundaries and authorization across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-5.5-1
+      title: Caching Decisions Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Caching Decisions
+        - Policy
+        - Manual Review
+        - SEC-001 5.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Error Handling
+    content: SEC-001 guidance for service boundaries and authorization across all
+      Synara services.
+    requirements:
+    - id: REQ-5.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error Handling control 1 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Error Handling control 2 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Error Handling control 3 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Error Handling control 4 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-5.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Error Handling control 5 enforcing sec-001 guidance for service boundaries
+        and authorization across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-5.6-1
+      title: Error Handling Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Error Handling
+        - Policy
+        - Manual Review
+        - SEC-001 5.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: CRYPTOGRAPHIC REQUIREMENTS
+  content: SEC-001 guidance for cryptographic requirements across all Synara services.
+  subsections:
+  - title: Key Management
+    content: SEC-001 guidance for cryptographic requirements across all Synara services.
+    requirements:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Key Management control 1 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Key Management control 2 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Key Management control 3 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Key Management control 4 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Key Management control 5 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-6.1-1
+      title: Key Management Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Key Management
+        - Policy
+        - Manual Review
+        - SEC-001 6.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Encryption Standards
+    content: SEC-001 guidance for cryptographic requirements across all Synara services.
+    requirements:
+    - id: REQ-6.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Encryption Standards control 1 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Encryption Standards control 2 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Encryption Standards control 3 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Encryption Standards control 4 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Encryption Standards control 5 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-6.2-1
+      title: Encryption Standards Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Encryption Standards
+        - Policy
+        - Manual Review
+        - SEC-001 6.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Key Usage
+    content: SEC-001 guidance for cryptographic requirements across all Synara services.
+    requirements:
+    - id: REQ-6.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Key Usage control 1 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Key Usage control 2 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Key Usage control 3 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Key Usage control 4 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Key Usage control 5 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-6.3-1
+      title: Key Usage Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Key Usage
+        - Policy
+        - Manual Review
+        - SEC-001 6.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Rotation
+    content: SEC-001 guidance for cryptographic requirements across all Synara services.
+    requirements:
+    - id: REQ-6.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Rotation control 1 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Rotation control 2 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Rotation control 3 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Rotation control 4 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-6.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Rotation control 5 enforcing sec-001 guidance for cryptographic requirements
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-6.4-1
+      title: Rotation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Rotation
+        - Policy
+        - Manual Review
+        - SEC-001 6.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Storage Encryption
+    content: SEC-001 guidance for cryptographic requirements across all Synara services.
+    requirements:
+    - id: REQ-6.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Storage Encryption control 1 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Storage Encryption control 2 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Storage Encryption control 3 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Storage Encryption control 4 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Storage Encryption control 5 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-6.5-1
+      title: Storage Encryption Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Storage Encryption
+        - Policy
+        - Manual Review
+        - SEC-001 6.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Transit Encryption
+    content: SEC-001 guidance for cryptographic requirements across all Synara services.
+    requirements:
+    - id: REQ-6.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Transit Encryption control 1 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Transit Encryption control 2 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Transit Encryption control 3 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Transit Encryption control 4 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-6.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Transit Encryption control 5 enforcing sec-001 guidance for cryptographic
+        requirements across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-6.6-1
+      title: Transit Encryption Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Transit Encryption
+        - Policy
+        - Manual Review
+        - SEC-001 6.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: DATA PROTECTION
+  content: SEC-001 guidance for data protection across all Synara services.
+  subsections:
+  - title: PII Handling
+    content: SEC-001 guidance for data protection across all Synara services.
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: PII Handling control 1 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: PII Handling control 2 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: PII Handling control 3 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: PII Handling control 4 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: PII Handling control 5 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-7.1-1
+      title: PII Handling Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - PII Handling
+        - Policy
+        - Manual Review
+        - SEC-001 7.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Secrets Storage
+    content: SEC-001 guidance for data protection across all Synara services.
+    requirements:
+    - id: REQ-7.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Secrets Storage control 1 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Secrets Storage control 2 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Secrets Storage control 3 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Secrets Storage control 4 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Secrets Storage control 5 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-7.2-1
+      title: Secrets Storage Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Secrets Storage
+        - Policy
+        - Manual Review
+        - SEC-001 7.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Configuration Security
+    content: SEC-001 guidance for data protection across all Synara services.
+    requirements:
+    - id: REQ-7.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration Security control 1 enforcing sec-001 guidance for data
+        protection across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-7.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Configuration Security control 2 enforcing sec-001 guidance for data
+        protection across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-7.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Configuration Security control 3 enforcing sec-001 guidance for data
+        protection across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-7.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Configuration Security control 4 enforcing sec-001 guidance for data
+        protection across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-7.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Configuration Security control 5 enforcing sec-001 guidance for data
+        protection across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-7.3-1
+      title: Configuration Security Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Configuration Security
+        - Policy
+        - Manual Review
+        - SEC-001 7.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Data Retention
+    content: SEC-001 guidance for data protection across all Synara services.
+    requirements:
+    - id: REQ-7.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Data Retention control 1 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Data Retention control 2 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Data Retention control 3 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Data Retention control 4 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Data Retention control 5 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-7.4-1
+      title: Data Retention Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Data Retention
+        - Policy
+        - Manual Review
+        - SEC-001 7.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Backups
+    content: SEC-001 guidance for data protection across all Synara services.
+    requirements:
+    - id: REQ-7.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Backups control 1 enforcing sec-001 guidance for data protection across
+        all synara services. with tenant isolation, correlation integrity, and compliance
+        evidence.
+      normative: true
+    - id: REQ-7.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Backups control 2 enforcing sec-001 guidance for data protection across
+        all synara services. with tenant isolation, correlation integrity, and compliance
+        evidence.
+      normative: true
+    - id: REQ-7.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Backups control 3 enforcing sec-001 guidance for data protection across
+        all synara services. with tenant isolation, correlation integrity, and compliance
+        evidence.
+      normative: true
+    - id: REQ-7.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Backups control 4 enforcing sec-001 guidance for data protection across
+        all synara services. with tenant isolation, correlation integrity, and compliance
+        evidence.
+      normative: true
+    - id: REQ-7.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Backups control 5 enforcing sec-001 guidance for data protection across
+        all synara services. with tenant isolation, correlation integrity, and compliance
+        evidence.
+      normative: true
+    tables:
+    - id: TAB-7.5-1
+      title: Backups Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Backups
+        - Policy
+        - Manual Review
+        - SEC-001 7.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Data Residency
+    content: SEC-001 guidance for data protection across all Synara services.
+    requirements:
+    - id: REQ-7.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Data Residency control 1 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Data Residency control 2 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Data Residency control 3 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Data Residency control 4 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-7.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Data Residency control 5 enforcing sec-001 guidance for data protection
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-7.6-1
+      title: Data Residency Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Data Residency
+        - Policy
+        - Manual Review
+        - SEC-001 7.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: EVENT-LEVEL SECURITY
+  content: SEC-001 guidance for event-level security across all Synara services.
+  subsections:
+  - title: Correlation Integrity
+    content: SEC-001 guidance for event-level security across all Synara services.
+    requirements:
+    - id: REQ-8.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation Integrity control 1 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Correlation Integrity control 2 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Correlation Integrity control 3 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Correlation Integrity control 4 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Correlation Integrity control 5 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-8.1-1
+      title: Correlation Integrity Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Correlation Integrity
+        - Policy
+        - Manual Review
+        - SEC-001 8.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Spoofing Protection
+    content: SEC-001 guidance for event-level security across all Synara services.
+    requirements:
+    - id: REQ-8.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Spoofing Protection control 1 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Spoofing Protection control 2 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Spoofing Protection control 3 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Spoofing Protection control 4 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Spoofing Protection control 5 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-8.2-1
+      title: Spoofing Protection Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Spoofing Protection
+        - Policy
+        - Manual Review
+        - SEC-001 8.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Tamper Detection
+    content: SEC-001 guidance for event-level security across all Synara services.
+    requirements:
+    - id: REQ-8.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tamper Detection control 1 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Tamper Detection control 2 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Tamper Detection control 3 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Tamper Detection control 4 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Tamper Detection control 5 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-8.3-1
+      title: Tamper Detection Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Tamper Detection
+        - Policy
+        - Manual Review
+        - SEC-001 8.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Ordering and Idempotency
+    content: SEC-001 guidance for event-level security across all Synara services.
+    requirements:
+    - id: REQ-8.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Ordering and Idempotency control 1 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Ordering and Idempotency control 2 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Ordering and Idempotency control 3 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Ordering and Idempotency control 4 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Ordering and Idempotency control 5 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-8.4-1
+      title: Ordering and Idempotency Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Ordering and Idempotency
+        - Policy
+        - Manual Review
+        - SEC-001 8.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Payload Validation
+    content: SEC-001 guidance for event-level security across all Synara services.
+    requirements:
+    - id: REQ-8.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Payload Validation control 1 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Payload Validation control 2 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Payload Validation control 3 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Payload Validation control 4 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Payload Validation control 5 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-8.5-1
+      title: Payload Validation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Payload Validation
+        - Policy
+        - Manual Review
+        - SEC-001 8.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Event Privacy
+    content: SEC-001 guidance for event-level security across all Synara services.
+    requirements:
+    - id: REQ-8.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event Privacy control 1 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Event Privacy control 2 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Event Privacy control 3 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Event Privacy control 4 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-8.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Event Privacy control 5 enforcing sec-001 guidance for event-level
+        security across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-8.6-1
+      title: Event Privacy Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Event Privacy
+        - Policy
+        - Manual Review
+        - SEC-001 8.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: SECRETS GOVERNANCE
+  content: SEC-001 guidance for secrets governance across all Synara services.
+  subsections:
+  - title: Secret Inventory
+    content: SEC-001 guidance for secrets governance across all Synara services.
+    requirements:
+    - id: REQ-9.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Secret Inventory control 1 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Secret Inventory control 2 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Secret Inventory control 3 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Secret Inventory control 4 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Secret Inventory control 5 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-9.1-1
+      title: Secret Inventory Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Secret Inventory
+        - Policy
+        - Manual Review
+        - SEC-001 9.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Secret Creation
+    content: SEC-001 guidance for secrets governance across all Synara services.
+    requirements:
+    - id: REQ-9.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Secret Creation control 1 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Secret Creation control 2 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Secret Creation control 3 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Secret Creation control 4 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Secret Creation control 5 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-9.2-1
+      title: Secret Creation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Secret Creation
+        - Policy
+        - Manual Review
+        - SEC-001 9.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Rotation
+    content: SEC-001 guidance for secrets governance across all Synara services.
+    requirements:
+    - id: REQ-9.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Rotation control 1 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Rotation control 2 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Rotation control 3 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Rotation control 4 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Rotation control 5 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-9.3-1
+      title: Rotation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Rotation
+        - Policy
+        - Manual Review
+        - SEC-001 9.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Distribution
+    content: SEC-001 guidance for secrets governance across all Synara services.
+    requirements:
+    - id: REQ-9.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Distribution control 1 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Distribution control 2 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Distribution control 3 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Distribution control 4 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Distribution control 5 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-9.4-1
+      title: Distribution Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Distribution
+        - Policy
+        - Manual Review
+        - SEC-001 9.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Usage Boundaries
+    content: SEC-001 guidance for secrets governance across all Synara services.
+    requirements:
+    - id: REQ-9.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Usage Boundaries control 1 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Usage Boundaries control 2 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Usage Boundaries control 3 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Usage Boundaries control 4 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Usage Boundaries control 5 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-9.5-1
+      title: Usage Boundaries Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Usage Boundaries
+        - Policy
+        - Manual Review
+        - SEC-001 9.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Revocation
+    content: SEC-001 guidance for secrets governance across all Synara services.
+    requirements:
+    - id: REQ-9.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Revocation control 1 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Revocation control 2 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Revocation control 3 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Revocation control 4 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-9.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Revocation control 5 enforcing sec-001 guidance for secrets governance
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-9.6-1
+      title: Revocation Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Revocation
+        - Policy
+        - Manual Review
+        - SEC-001 9.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: NETWORK POLICY
+  content: SEC-001 guidance for network policy across all Synara services.
+  subsections:
+  - title: Ingress Controls
+    content: SEC-001 guidance for network policy across all Synara services.
+    requirements:
+    - id: REQ-10.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Ingress Controls control 1 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Ingress Controls control 2 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Ingress Controls control 3 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Ingress Controls control 4 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Ingress Controls control 5 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-10.1-1
+      title: Ingress Controls Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Ingress Controls
+        - Policy
+        - Manual Review
+        - SEC-001 10.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Egress Controls
+    content: SEC-001 guidance for network policy across all Synara services.
+    requirements:
+    - id: REQ-10.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Egress Controls control 1 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Egress Controls control 2 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Egress Controls control 3 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Egress Controls control 4 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Egress Controls control 5 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-10.2-1
+      title: Egress Controls Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Egress Controls
+        - Policy
+        - Manual Review
+        - SEC-001 10.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Service Mesh
+    content: SEC-001 guidance for network policy across all Synara services.
+    requirements:
+    - id: REQ-10.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Service Mesh control 1 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Service Mesh control 2 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Service Mesh control 3 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Service Mesh control 4 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Service Mesh control 5 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-10.3-1
+      title: Service Mesh Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Service Mesh
+        - Policy
+        - Manual Review
+        - SEC-001 10.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Firewall Rules
+    content: SEC-001 guidance for network policy across all Synara services.
+    requirements:
+    - id: REQ-10.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Firewall Rules control 1 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Firewall Rules control 2 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Firewall Rules control 3 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Firewall Rules control 4 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Firewall Rules control 5 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-10.4-1
+      title: Firewall Rules Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Firewall Rules
+        - Policy
+        - Manual Review
+        - SEC-001 10.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: DNS Security
+    content: SEC-001 guidance for network policy across all Synara services.
+    requirements:
+    - id: REQ-10.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DNS Security control 1 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: DNS Security control 2 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: DNS Security control 3 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: DNS Security control 4 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: DNS Security control 5 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-10.5-1
+      title: DNS Security Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - DNS Security
+        - Policy
+        - Manual Review
+        - SEC-001 10.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Bastion and Jump
+    content: SEC-001 guidance for network policy across all Synara services.
+    requirements:
+    - id: REQ-10.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Bastion and Jump control 1 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Bastion and Jump control 2 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Bastion and Jump control 3 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Bastion and Jump control 4 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-10.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Bastion and Jump control 5 enforcing sec-001 guidance for network policy
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-10.6-1
+      title: Bastion and Jump Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Bastion and Jump
+        - Policy
+        - Manual Review
+        - SEC-001 10.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: AUDIT LOGGING AND MONITORING
+  content: SEC-001 guidance for audit logging and monitoring across all Synara services.
+  subsections:
+  - title: Audit Scope
+    content: SEC-001 guidance for audit logging and monitoring across all Synara services.
+    requirements:
+    - id: REQ-11.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit Scope control 1 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Audit Scope control 2 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Audit Scope control 3 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Audit Scope control 4 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Audit Scope control 5 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-11.1-1
+      title: Audit Scope Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Audit Scope
+        - Policy
+        - Manual Review
+        - SEC-001 11.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Log Integrity
+    content: SEC-001 guidance for audit logging and monitoring across all Synara services.
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Log Integrity control 1 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Log Integrity control 2 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Log Integrity control 3 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Log Integrity control 4 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Log Integrity control 5 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-11.2-1
+      title: Log Integrity Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Log Integrity
+        - Policy
+        - Manual Review
+        - SEC-001 11.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: PII Management
+    content: SEC-001 guidance for audit logging and monitoring across all Synara services.
+    requirements:
+    - id: REQ-11.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: PII Management control 1 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: PII Management control 2 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: PII Management control 3 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: PII Management control 4 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: PII Management control 5 enforcing sec-001 guidance for audit logging
+        and monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-11.3-1
+      title: PII Management Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - PII Management
+        - Policy
+        - Manual Review
+        - SEC-001 11.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Retention and Storage
+    content: SEC-001 guidance for audit logging and monitoring across all Synara services.
+    requirements:
+    - id: REQ-11.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retention and Storage control 1 enforcing sec-001 guidance for audit
+        logging and monitoring across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Retention and Storage control 2 enforcing sec-001 guidance for audit
+        logging and monitoring across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Retention and Storage control 3 enforcing sec-001 guidance for audit
+        logging and monitoring across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Retention and Storage control 4 enforcing sec-001 guidance for audit
+        logging and monitoring across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Retention and Storage control 5 enforcing sec-001 guidance for audit
+        logging and monitoring across all synara services. with tenant isolation,
+        correlation integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-11.4-1
+      title: Retention and Storage Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Retention and Storage
+        - Policy
+        - Manual Review
+        - SEC-001 11.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Alerting
+    content: SEC-001 guidance for audit logging and monitoring across all Synara services.
+    requirements:
+    - id: REQ-11.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Alerting control 1 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Alerting control 2 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Alerting control 3 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Alerting control 4 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Alerting control 5 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-11.5-1
+      title: Alerting Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Alerting
+        - Policy
+        - Manual Review
+        - SEC-001 11.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Dashboards
+    content: SEC-001 guidance for audit logging and monitoring across all Synara services.
+    requirements:
+    - id: REQ-11.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dashboards control 1 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Dashboards control 2 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Dashboards control 3 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Dashboards control 4 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-11.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Dashboards control 5 enforcing sec-001 guidance for audit logging and
+        monitoring across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-11.6-1
+      title: Dashboards Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Dashboards
+        - Policy
+        - Manual Review
+        - SEC-001 11.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: COMPLIANCE AND ASSURANCE
+  content: SEC-001 guidance for compliance and assurance across all Synara services.
+  subsections:
+  - title: ISO 27001 Mapping
+    content: SEC-001 guidance for compliance and assurance across all Synara services.
+    requirements:
+    - id: REQ-12.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ISO 27001 Mapping control 1 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: ISO 27001 Mapping control 2 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: ISO 27001 Mapping control 3 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: ISO 27001 Mapping control 4 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: ISO 27001 Mapping control 5 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-12.1-1
+      title: ISO 27001 Mapping Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - ISO 27001 Mapping
+        - Policy
+        - Manual Review
+        - SEC-001 12.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: SOC 2 Mapping
+    content: SEC-001 guidance for compliance and assurance across all Synara services.
+    requirements:
+    - id: REQ-12.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SOC 2 Mapping control 1 enforcing sec-001 guidance for compliance and
+        assurance across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-12.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: SOC 2 Mapping control 2 enforcing sec-001 guidance for compliance and
+        assurance across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-12.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: SOC 2 Mapping control 3 enforcing sec-001 guidance for compliance and
+        assurance across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-12.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: SOC 2 Mapping control 4 enforcing sec-001 guidance for compliance and
+        assurance across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-12.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: SOC 2 Mapping control 5 enforcing sec-001 guidance for compliance and
+        assurance across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-12.2-1
+      title: SOC 2 Mapping Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - SOC 2 Mapping
+        - Policy
+        - Manual Review
+        - SEC-001 12.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Policy Alignment
+    content: SEC-001 guidance for compliance and assurance across all Synara services.
+    requirements:
+    - id: REQ-12.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Policy Alignment control 1 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Policy Alignment control 2 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Policy Alignment control 3 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Policy Alignment control 4 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Policy Alignment control 5 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-12.3-1
+      title: Policy Alignment Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Policy Alignment
+        - Policy
+        - Manual Review
+        - SEC-001 12.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Evidence Collection
+    content: SEC-001 guidance for compliance and assurance across all Synara services.
+    requirements:
+    - id: REQ-12.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Evidence Collection control 1 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Evidence Collection control 2 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Evidence Collection control 3 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Evidence Collection control 4 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Evidence Collection control 5 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-12.4-1
+      title: Evidence Collection Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Evidence Collection
+        - Policy
+        - Manual Review
+        - SEC-001 12.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Control Testing
+    content: SEC-001 guidance for compliance and assurance across all Synara services.
+    requirements:
+    - id: REQ-12.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Control Testing control 1 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Control Testing control 2 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Control Testing control 3 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Control Testing control 4 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Control Testing control 5 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-12.5-1
+      title: Control Testing Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Control Testing
+        - Policy
+        - Manual Review
+        - SEC-001 12.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Risk Management
+    content: SEC-001 guidance for compliance and assurance across all Synara services.
+    requirements:
+    - id: REQ-12.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Risk Management control 1 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Risk Management control 2 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Risk Management control 3 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Risk Management control 4 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-12.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Risk Management control 5 enforcing sec-001 guidance for compliance
+        and assurance across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-12.6-1
+      title: Risk Management Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Risk Management
+        - Policy
+        - Manual Review
+        - SEC-001 12.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: MIGRATION AND ROLLOUT
+  content: SEC-001 guidance for migration and rollout across all Synara services.
+  subsections:
+  - title: Assessment
+    content: SEC-001 guidance for migration and rollout across all Synara services.
+    requirements:
+    - id: REQ-13.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Assessment control 1 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Assessment control 2 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Assessment control 3 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.1-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Assessment control 4 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.1-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Assessment control 5 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-13.1-1
+      title: Assessment Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Assessment
+        - Policy
+        - Manual Review
+        - SEC-001 13.1
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Phased Rollout
+    content: SEC-001 guidance for migration and rollout across all Synara services.
+    requirements:
+    - id: REQ-13.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Phased Rollout control 1 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Phased Rollout control 2 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Phased Rollout control 3 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.2-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Phased Rollout control 4 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Phased Rollout control 5 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-13.2-1
+      title: Phased Rollout Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Phased Rollout
+        - Policy
+        - Manual Review
+        - SEC-001 13.2
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Backwards Compatibility
+    content: SEC-001 guidance for migration and rollout across all Synara services.
+    requirements:
+    - id: REQ-13.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Backwards Compatibility control 1 enforcing sec-001 guidance for migration
+        and rollout across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-13.3-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Backwards Compatibility control 2 enforcing sec-001 guidance for migration
+        and rollout across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-13.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Backwards Compatibility control 3 enforcing sec-001 guidance for migration
+        and rollout across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-13.3-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Backwards Compatibility control 4 enforcing sec-001 guidance for migration
+        and rollout across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    - id: REQ-13.3-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Backwards Compatibility control 5 enforcing sec-001 guidance for migration
+        and rollout across all synara services. with tenant isolation, correlation
+        integrity, and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-13.3-1
+      title: Backwards Compatibility Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Backwards Compatibility
+        - Policy
+        - Manual Review
+        - SEC-001 13.3
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Data Migration
+    content: SEC-001 guidance for migration and rollout across all Synara services.
+    requirements:
+    - id: REQ-13.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Data Migration control 1 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.4-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Data Migration control 2 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Data Migration control 3 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.4-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Data Migration control 4 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.4-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Data Migration control 5 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-13.4-1
+      title: Data Migration Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Data Migration
+        - Policy
+        - Manual Review
+        - SEC-001 13.4
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Parallel Run
+    content: SEC-001 guidance for migration and rollout across all Synara services.
+    requirements:
+    - id: REQ-13.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Parallel Run control 1 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.5-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Parallel Run control 2 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Parallel Run control 3 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.5-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Parallel Run control 4 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.5-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Parallel Run control 5 enforcing sec-001 guidance for migration and
+        rollout across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-13.5-1
+      title: Parallel Run Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Parallel Run
+        - Policy
+        - Manual Review
+        - SEC-001 13.5
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  - title: Cutover
+    content: SEC-001 guidance for migration and rollout across all Synara services.
+    requirements:
+    - id: REQ-13.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cutover control 1 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.6-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Cutover control 2 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.6-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Cutover control 3 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.6-4
+      rule_type: discouraged
+      rfc2119_keyword: SHOULD NOT
+      content: Cutover control 4 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    - id: REQ-13.6-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Cutover control 5 enforcing sec-001 guidance for migration and rollout
+        across all synara services. with tenant isolation, correlation integrity,
+        and compliance evidence.
+      normative: true
+    tables:
+    - id: TAB-13.6-1
+      title: Cutover Control Verification
+      headers:
+      - Control
+      - Mechanism
+      - Verification
+      - References
+      rows:
+      - - Cutover
+        - Policy
+        - Manual Review
+        - SEC-001 13.6
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    attachments: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+- title: ATTACHMENTS
+  content: Supplemental code, schemas, and policy artifacts for SEC-001.
+  subsections: []
+  requirements: []
+  tables: []
+  attachments:
+  - id: ATT-15-1
+    description: Sample KMS key policy enforcing tenant scope
+    type: code
+    format: json
+    content: '{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal":
+      {"AWS": "arn:aws:iam::ACCOUNT:root"}, "Action": "kms:*", "Resource": "*"}, {"Effect":
+      "Allow", "Principal": {"AWS": "arn:aws:iam::ACCOUNT:role/tenant-*"}, "Action":
+      ["kms:Encrypt", "kms:Decrypt"], "Condition": {"StringEquals": {"aws:RequestTag/tenant":
+      "${tenant}"}}}]}'
+  - id: ATT-15-2
+    description: Service boundary policy example using Rego
+    type: code
+    format: rego
+    content: "package synara.sec001.boundary\ndefault allow = false\nallow {\n  input.request.tenant\
+      \ == input.resource.tenant\n  input.request.correlation_id == input.resource.correlation_id\n\
+      \  input.request.mtls.valid\n}"
+  - id: ATT-15-3
+    description: Audit log schema excerpt
+    type: schema
+    format: json
+    content: '{"$schema": "http://json-schema.org/draft-07/schema#", "title": "AuditEvent",
+      "type": "object", "properties": {"correlation_id": {"type": "string"}, "tenant":
+      {"type": "string"}, "actor": {"type": "string"}, "action": {"type": "string"},
+      "timestamp": {"type": "string", "format": "date-time"}, "status": {"type": "string"},
+      "evidence": {"type": "object"}}, "required": ["correlation_id", "tenant", "actor",
+      "action", "timestamp", "status"]}'
+  - id: ATT-15-4
+    description: Network policy sample
+    type: code
+    format: yaml
+    content: "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n \
+      \ name: tenant-egress-guardrail\nspec:\n  podSelector:\n    matchLabels:\n \
+      \     tenant: ${tenant}\n  policyTypes:\n    - Egress\n  egress:\n    - to:\n\
+      \        - namespaceSelector:\n            matchLabels:\n              tenant:\
+      \ ${tenant}\n      ports:\n        - protocol: TCP\n          port: 443"
+  cross_references: []
+- title: CROSS REFERENCES
+  content: Cross-standard references used throughout SEC-001.
+  subsections: []
+  requirements: []
+  tables: []
+  attachments: []
+  xrefs:
+  - id: XREF-16-1
+    target: SBL-001
+    description: Correlation integrity and propagation
+  - id: XREF-16-2
+    target: REF-001
+    description: Reflex hooks for authorization
+  - id: XREF-16-3
+    target: IO-001
+    description: Input/output validation
+  - id: XREF-16-4
+    target: EVT-001
+    description: Event integrity and taxonomy
+  - id: XREF-16-5
+    target: MOD-001
+    description: Model-layer constraints
+  - id: XREF-16-6
+    target: API-001
+    description: Authentication and request security
+  cross_references: []
+- title: VALIDATION CHECKLIST
+  content: Self-audit to ensure DOC-001 v2.2 compliance and YAML integrity.
+  subsections:
+  - title: Structure Validation
+    content: Ensure all mandatory DOC-001 structures are present.
+    requirements:
+    - id: REQ-17.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: YAML MUST parse successfully and conform to DOC-001 v2.2 structure.
+      normative: true
+    - id: REQ-17.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All sections MUST carry numbering with consistent hierarchy.
+      normative: true
+    - id: REQ-17.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cross references MUST point to known Synara standards.
+      normative: true
+    - id: REQ-17.1-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Tables SHOULD follow MOD-001 style with headers and rows.
+      normative: true
+    - id: REQ-17.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Attachments MUST specify type and format for reproducibility.
+      normative: true
+    tables: []
+    subsections: []
+    attachments: []
+    cross_references: []
+  - title: Content Validation
+    content: Verify RFC 2119 phrasing and completeness of controls.
+    requirements:
+    - id: REQ-17.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Requirements MUST employ RFC 2119 keywords and normative language.
+      normative: true
+    - id: REQ-17.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Compliance mappings MUST cover ISO 27001 A.5–A.12 and SOC 2 CC6–CC8.
+      normative: true
+    - id: REQ-17.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Security narratives SHOULD align with tenant isolation scenarios.
+      normative: true
+    - id: REQ-17.2-4
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Broken references MUST NOT remain after publication.
+      normative: true
+    - id: REQ-17.2-5
+      rule_type: optional
+      rfc2119_keyword: MAY
+      content: Extended annexes MAY be added for new services if consistent.
+      normative: true
+    tables: []
+    subsections: []
+    attachments: []
+    cross_references: []
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+xrefs: []

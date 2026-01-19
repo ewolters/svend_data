@@ -1,0 +1,1193 @@
+metadata:
+  code: XRF-001
+  title: CROSS-REFERENCE ENGINE STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-19
+  supersedes: None (Foundation Document)
+  author:
+    name: Claude
+    role: Systems Architect
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Documentation Structure - Cross-Reference Syntax, Machine Readability
+    section: §8, §5.3, §7.8
+  - standard: SST-001
+    min_version: '1.0'
+    description: Systems Thinking - Standards Integration
+    section: §2
+  - standard: LST-001
+    min_version: '1.0'
+    description: Linting Standard - Code Quality Enforcement
+    section: §9
+  - standard: SCG-001
+    min_version: '1.0'
+    description: Standards-Compliant Code Generation - Compliance Comments
+    section: All
+  machine_readable_source: XRF-001.md
+  generated_at: 2025-11-19 18:30:00+00:00
+
+related_standards:
+  - standard: DOC-001
+    version: "≥ 3.0"
+    relationship: "reference format definition"
+  - standard: DOC-002
+    version: "≥ 1.0"
+    relationship: "cross-reference syntax"
+  - standard: DOC-003
+    version: "≥ 1.0"
+    relationship: "compliance validation"
+  - standard: SST-001
+    version: "≥ 1.0"
+    relationship: "standards hierarchy"
+  - standard: LST-001
+    version: "≥ 1.0"
+    relationship: "validation integration"
+  - standard: SCG-001
+    version: "≥ 1.0"
+    relationship: "compliance comments"
+
+sections:
+- title: SCOPE AND PURPOSE
+  content: ''
+  subsections:
+  - title: Purpose
+    content: 'XRF-001 defines the Cross-Reference Engine—a compiler-like subsystem
+      that scans,
+
+      validates, and maintains cross-reference integrity across all Synara standards,
+
+      treating documentation as executable code with the same rigor as a programming
+
+      language compiler.
+
+      '
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Documentation MUST be treated as code with cross-references as function
+        calls
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Broken references MUST be treated as compile errors
+      normative: true
+    - id: REQ-1.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST provide reference scanning with regex pattern matching
+      normative: true
+    - id: REQ-1.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST construct dependency graphs using directed acyclic graph (DAG)
+        theory
+      normative: true
+    - id: REQ-1.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST validate existence, versioning, and detect circular dependencies
+      normative: true
+    - id: REQ-1.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST detect drift by comparing current state to git history
+      normative: true
+    - id: REQ-1.1-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST provide auto-update mechanisms for section renumbering and
+        version propagation
+      normative: true
+    - id: REQ-1.1-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST detect duplication using content similarity algorithms
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DOC-001 §8
+      type: external
+  - title: What is the Cross-Reference Engine?
+    content: 'The XRF Engine is a multi-phase compiler for documentation with phases:
+      Lexical Analysis,
+
+      Syntax Analysis, Semantic Analysis, Dependency Analysis, Optimization, and Code
+      Generation.
+
+      '
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: comparison-matrix
+      columns:
+      - Compiler Phase
+      - XRF Equivalent
+      - Example
+      rows:
+      - - Lexer
+        - Reference scanner
+        - API-001 §5 → Token{std:API-001, sect:§5}
+      - - Parser
+        - Syntax validator
+        - Check format matches DOC-001 §8
+      - - Type Checker
+        - Version validator
+        - Verify ≥ 1.0 satisfied by v1.2
+      - - Symbol Resolution
+        - Existence checker
+        - Does API-001 §5 exist?
+      - - Linker
+        - Dependency graph
+        - Resolve all cross-references
+      - - Optimizer
+        - Drift detector
+        - Find moved sections, suggest fixes
+      - - Error Reporter
+        - Validation output
+        - 'API-001 §99: section not found'
+    cross_references: []
+  - title: Scope
+    content: 'Applies to: All standards in standards/ directory (*.md files), Python
+      code with
+
+      compliance comments, test files with standard citations, documentation referencing
+
+      standards, generated code (SCG-001 outputs).
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCG-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: ''
+  subsections:
+  - title: Synara Standards
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DOC-001 §8
+      type: external
+    - target: SST-001 §2
+      type: external
+    - target: LST-001 §9
+      type: external
+  - title: External Standards
+    content: ''
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: ISO 9001:2015 §7.5.3
+      type: external
+    - target: ISO 27001:2022 A.5.1
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: ''
+  subsections:
+  - title: Core XRF Terms
+    content: 'Definitions: Cross-Reference, Reference Token, Dependency Graph, Broken
+      Reference,
+
+      Circular Dependency, Drift, Reference Corpus, Topological Sort.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Implementation Architecture
+    content: 'Module Location: syn/xrf/ (Cross-Reference Engine home directory)
+
+
+      The XRF engine is implemented as a standalone module within the Synara codebase,
+
+      designed for both embedded use (within Django) and CLI standalone execution.
+
+      '
+    requirements:
+    - id: REQ-3.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST be implemented in syn/xrf/ module directory
+      normative: true
+    - id: REQ-3.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST provide both Django management command (python manage.py xrf)
+        and standalone CLI (synara xrf)
+      normative: true
+    - id: REQ-3.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST integrate with pre-commit hooks at .pre-commit-config.yaml
+      normative: true
+    - id: REQ-3.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST integrate with GitHub Actions at .github/workflows/xrf-validation.yml
+      normative: true
+    - id: REQ-3.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST integrate with SCG-001 for Phase 1 pre-generation validation
+        in syn/codex/generator.py
+      normative: true
+    - id: REQ-3.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST integrate with LST-001 for Phase 2 post-generation validation
+        in syn/linting/hooks/xrf_validator.py
+      normative: true
+    - id: REQ-3.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Core data models (Reference, ValidationResult, StandardNode) MUST be
+        defined in syn/xrf/models.py
+      normative: true
+    - id: REQ-3.2-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CLI entry point MUST be defined in syn/xrf/cli.py using Click framework
+      normative: true
+    - id: REQ-3.2-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF configuration MUST be managed via XRFConfig class in syn/xrf/config.py
+      normative: true
+    - id: REQ-3.2-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'Performance targets MUST be: scan 100+ standards <10s, full validation
+        <30s, graph construction <5s'
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: module-structure
+      columns:
+      - File
+      - Purpose
+      - Implements Section
+      rows:
+      - - syn/xrf/scanner.py
+        - Reference scanning and extraction
+        - §4
+      - - syn/xrf/parser.py
+        - Reference token parsing
+        - §4
+      - - syn/xrf/graph.py
+        - Dependency graph construction
+        - §5
+      - - syn/xrf/validator.py
+        - Validation rules engine
+        - §6
+      - - syn/xrf/updater.py
+        - Auto-update mechanisms
+        - §7
+      - - syn/xrf/detector.py
+        - Duplication and drift detection
+        - §8
+      - - syn/xrf/cache.py
+        - Performance caching
+        - §9
+      - - syn/xrf/models.py
+        - Data models (Reference, ValidationResult, StandardNode)
+        - All
+      - - syn/xrf/config.py
+        - Configuration management
+        - All
+      - - syn/xrf/cli.py
+        - CLI interface
+        - §10
+      - - syn/management/commands/xrf.py
+        - Django management command integration
+        - §10
+    cross_references:
+    - target: LST-001 §9.4.3
+      type: external
+    - target: SCG-001
+      type: external
+    - target: §4
+      type: internal
+    - target: §5
+      type: internal
+    - target: §6
+      type: internal
+    - target: §7
+      type: internal
+    - target: §8
+      type: internal
+    - target: §9
+      type: internal
+    - target: §10
+      type: internal
+    - target: §11
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: ''
+  subsections: []
+  requirements:
+  - id: REQ-12-1
+    rule_type: prohibited
+    rfc2119_keyword: FORBIDDEN
+    content: Manual reference tracking without XRF automation is FORBIDDEN
+    normative: true
+  - id: REQ-12-2
+    rule_type: prohibited
+    rfc2119_keyword: FORBIDDEN
+    content: Ignoring broken references reported by XRF is FORBIDDEN
+    normative: true
+  - id: REQ-12-3
+    rule_type: prohibited
+    rfc2119_keyword: FORBIDDEN
+    content: Circular dependencies in standards are FORBIDDEN
+    normative: true
+  - id: REQ-12-4
+    rule_type: prohibited
+    rfc2119_keyword: FORBIDDEN
+    content: Using unversioned references for critical integrations is FORBIDDEN
+    normative: true
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  subsections:
+  - title: ISO 9001:2015 Integration
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - ISO 9001 Clause
+      - XRF Implementation
+      - Evidence
+      rows:
+      - - §7.5.3 Control of Documented Information
+        - XRF validates all cross-references for accuracy
+        - Validation reports showing 100% reference integrity
+      - - §7.5.3 Version Control
+        - XRF tracks standard versions and validates version requirements
+        - Dependency graph with version annotations
+      - - §7.5.3 Document Changes
+        - XRF auto-update propagates section moves across corpus
+        - Git history showing automated updates
+    cross_references:
+    - target: ISO 9001:2015 §7.5.3
+      type: external
+  - title: ISO 27001:2022 Integration
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - ISO 27001 Control
+      - XRF Implementation
+      - Evidence
+      rows:
+      - - A.5.1 Policies for Information Security
+        - XRF ensures security policy references are valid and up-to-date
+        - Validation of SEC-001 references across corpus
+    cross_references:
+    - target: ISO 27001:2022 A.5.1
+      type: external
+  - title: Synara Standards Mapping
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - Standard
+      - Integration Point
+      - Evidence
+      rows:
+      - - DOC-001 §8
+        - Reference format validation
+        - Enforces cross-ref syntax
+      - - SST-001 §2
+        - Dependency graph construction
+        - Visualizes standards hierarchy
+      - - LST-001 §9
+        - CLI integration pattern
+        - Consistent tool interface
+      - - SCG-001
+        - Validate generated code refs
+        - Ensures SCG outputs have valid compliance comments
+    cross_references:
+    - target: DOC-001 §8
+      type: external
+    - target: SST-001 §2
+      type: external
+    - target: LST-001 §9
+      type: external
+    - target: SCG-001
+      type: external
+  - title: Pipeline Integration (XRF-SCG-LST)
+    content: ''
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: pipeline-integration
+      columns:
+      - Pipeline Phase
+      - XRF Role
+      - Integration Point
+      - Validation
+      rows:
+      - - Pre-Generation (Phase 1)
+        - Validate SPEC-001/SPEC-002 refs BEFORE code gen
+        - SCG-001 §6.2
+        - Block generation if specs have broken refs
+      - - Post-Generation (Phase 2)
+        - Validate compliance comments in generated code
+        - LST-001 §9.4.3
+        - Block commit if code refs invalid standards
+      - - Pre-Commit
+        - Validate all changed standards
+        - LST-001 hooks
+        - Block commit on validation failure
+      - - CI/CD
+        - Full corpus validation
+        - GitHub Actions
+        - Block PR merge on any errors
+    cross_references:
+    - target: SCG-001 §6.2
+      type: external
+    - target: LST-001 §9.4.3
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: ''
+  subsections:
+  - title: Adoption Strategy
+    content: 'Phased 4-week adoption plan for XRF integration.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Rollout Phases
+    content: 'Week-by-week rollout plan with specific deliverables.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Success Criteria
+    content: 'Checklist of success criteria for XRF adoption.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: ''
+  subsections:
+  - title: Implementation Completeness
+    content: ''
+    requirements:
+    - id: REQ-15.1-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: All reference patterns implemented and tested
+      normative: true
+    - id: REQ-15.1-2
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Dependency graph construction working
+      normative: true
+    - id: REQ-15.1-3
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Validation rules enforced in CI/CD
+      normative: true
+    - id: REQ-15.1-4
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Auto-update mechanisms functional with dry-run
+      normative: true
+    - id: REQ-15.1-5
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: CLI provides all documented commands
+      normative: true
+    - id: REQ-15.1-6
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Pre-commit hooks active and blocking invalid commits
+      normative: true
+    - id: REQ-15.1-7
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: GitHub Actions workflow passing on main branch
+      normative: true
+    - id: REQ-15.1-8
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Performance <30s for 100+ standard corpus
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Quality Gates
+    content: ''
+    requirements:
+    - id: REQ-15.2-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Zero broken references in main branch
+      normative: true
+    - id: REQ-15.2-2
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Zero circular dependencies detected
+      normative: true
+    - id: REQ-15.2-3
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Test coverage ≥90%
+      normative: true
+    - id: REQ-15.2-4
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: All CI/CD checks passing
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Validation Evidence
+    content: ''
+    requirements:
+    - id: REQ-15.3-1
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: XRF validation report showing 100% pass rate
+      normative: true
+    - id: REQ-15.3-2
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Dependency graph visualization generated
+      normative: true
+    - id: REQ-15.3-3
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Test coverage report ≥90%
+      normative: true
+    - id: REQ-15.3-4
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Performance benchmark results documented
+      normative: true
+    - id: REQ-15.3-5
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: CI/CD integration logs showing successful enforcement
+      normative: true
+    - id: REQ-15.3-6
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: Migration completion report
+      normative: true
+    - id: REQ-15.3-7
+      rule_type: mandatory
+      rfc2119_keyword: null
+      content: User documentation and training materials
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: REFERENCE SCANNING
+  content: ''
+  subsections:
+  - title: Pattern Recognition
+    content: 'XRF uses regex patterns to detect cross-references in markdown and code.
+
+      '
+    requirements:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST scan all *.md files in standards/ directory
+      normative: true
+    - id: REQ-4.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST extract references matching DOC-001 §8 syntax patterns
+      normative: true
+    - id: REQ-4.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST detect internal references (§N.N), external basic (STD-NNN
+        §N), and external versioned (STD-NNN ≥ X.Y §N)
+      normative: true
+    - id: REQ-4.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST support ISO reference patterns (ISO NNNNN:YYYY X.N)
+      normative: true
+    - id: REQ-4.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST support NIST reference patterns (NIST SP NNN-NN XX-N)
+      normative: true
+    - id: REQ-4.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'XRF MUST detect compliance comments in Python code (# Compliance:
+        STD-NNN §N)'
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DOC-001 §8
+      type: external
+  - title: Reference Extraction
+    content: 'XRF parses references into structured Reference objects with source
+      and target metadata.
+
+      '
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reference objects MUST capture source file, line number, and context
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reference objects MUST capture target standard, section, and version
+        requirement
+      normative: true
+    - id: REQ-4.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: References MUST provide canonical form for comparison and deduplication
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Reference Indexing
+    content: 'XRF builds an index of all references for fast lookup and validation.
+
+      '
+    requirements:
+    - id: REQ-4.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST index all extracted references by source and target
+      normative: true
+    - id: REQ-4.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Index MUST support fast lookup by target standard and section
+      normative: true
+    - id: REQ-4.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Index MUST track reference counts for popularity analysis
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DEPENDENCY GRAPH
+  content: ''
+  subsections:
+  - title: Graph Construction
+    content: 'XRF builds a directed graph where nodes are standards and edges are
+      references.
+
+      '
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST construct directed acyclic graph (DAG) of standard dependencies
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Graph nodes MUST represent individual standards
+      normative: true
+    - id: REQ-5.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Graph edges MUST represent cross-references with weight = reference
+        count
+      normative: true
+    - id: REQ-5.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST detect circular dependencies and report as errors
+      normative: true
+    - id: REQ-5.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Graph MUST support topological sorting for build order determination
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SST-001 §2
+      type: external
+  - title: Graph Visualization
+    content: 'XRF can render dependency graphs in DOT, SVG, and text formats.
+
+      '
+    requirements:
+    - id: REQ-5.2-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD provide DOT format output for graph visualization
+      normative: true
+    - id: REQ-5.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD provide SVG rendering of dependency graphs
+      normative: true
+    - id: REQ-5.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD provide ASCII text representation for terminal output
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: VALIDATION RULES
+  content: ''
+  subsections:
+  - title: Existence Validation
+    content: 'XRF validates that all referenced standards and sections exist.
+
+      '
+    requirements:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST validate that all referenced standards exist in the corpus
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST validate that all referenced sections exist within target
+        standards
+      normative: true
+    - id: REQ-6.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST validate version requirements (e.g., ≥ 2.0) are satisfied
+      normative: true
+    - id: REQ-6.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Broken references MUST cause validation to fail with ERROR severity
+      normative: true
+    - id: REQ-6.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST report source file, line number, and context for all errors
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DOC-001 §8
+      type: external
+  - title: Circular Dependency Detection
+    content: 'XRF detects and reports circular dependencies in the standards graph.
+
+      '
+    requirements:
+    - id: REQ-6.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST detect circular dependencies using graph cycle detection algorithms
+      normative: true
+    - id: REQ-6.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circular dependencies MUST be reported as ERROR severity
+      normative: true
+    - id: REQ-6.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD suggest how to break circular dependencies
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Drift Detection
+    content: 'XRF detects when sections have moved by comparing to git history.
+
+      '
+    requirements:
+    - id: REQ-6.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST compare current references against git history to detect drift
+      normative: true
+    - id: REQ-6.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Moved sections MUST be reported as WARNING severity
+      normative: true
+    - id: REQ-6.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD suggest updated reference locations for drifted sections
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: AUTO-UPDATE MECHANISMS
+  content: ''
+  subsections:
+  - title: Section Renumbering
+    content: 'XRF can automatically update references when sections are renumbered.
+
+      '
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST provide dry-run mode before modifying any files
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Section renumbering updates MUST preserve git history and annotations
+      normative: true
+    - id: REQ-7.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Auto-update MUST update ALL occurrences of moved sections across corpus
+      normative: true
+    - id: REQ-7.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST provide rollback capability for auto-update operations
+      normative: true
+    - id: REQ-7.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST report all changes made during auto-update
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DUPLICATION DETECTION
+  content: ''
+  subsections:
+  - title: Content Similarity Analysis
+    content: 'XRF detects duplicate or highly similar content across standards.
+
+      '
+    requirements:
+    - id: REQ-8.1-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD detect duplicate content using similarity algorithms
+      normative: true
+    - id: REQ-8.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Similarity threshold SHOULD be configurable (default 80%)
+      normative: true
+    - id: REQ-8.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD suggest refactoring opportunities for duplicated content
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: PERFORMANCE OPTIMIZATION
+  content: ''
+  subsections:
+  - title: Caching
+    content: 'XRF caches parsed results to improve validation performance.
+
+      '
+    requirements:
+    - id: REQ-9.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF validation MUST complete in <30 seconds for 100+ standard corpus
+      normative: true
+    - id: REQ-9.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF caching MUST invalidate on file content hash changes
+      normative: true
+    - id: REQ-9.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Cache SHOULD be stored in .xrf-cache/ directory
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Incremental Validation
+    content: 'XRF can validate only changed files using git diff.
+
+      '
+    requirements:
+    - id: REQ-9.2-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD support incremental validation of changed files only
+      normative: true
+    - id: REQ-9.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Incremental validation SHOULD use git diff to identify changed files
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: CLI INTEGRATION
+  content: ''
+  subsections:
+  - title: Command Structure
+    content: 'XRF provides CLI commands for validation, graph generation, and auto-update.
+
+      '
+    requirements:
+    - id: REQ-10.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF CLI MUST provide --help for all commands
+      normative: true
+    - id: REQ-10.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST exit with code 0 on success, non-zero on error
+      normative: true
+    - id: REQ-10.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF MUST support JSON output format for CI/CD integration
+      normative: true
+    - id: REQ-10.1-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD support --verbose flag for detailed output
+      normative: true
+    - id: REQ-10.1-5
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: XRF SHOULD support --quiet flag for minimal output
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: LST-001 §9
+      type: external
+  - title: CLI Implementation
+    content: 'XRF CLI is implemented using Click framework.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: CI/CD INTEGRATION
+  content: ''
+  subsections:
+  - title: Pre-commit Hook
+    content: 'XRF runs as pre-commit hook to block commits with broken references.
+
+      '
+    requirements:
+    - id: REQ-11.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF pre-commit hook MUST run validation before allowing commit
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Pre-commit hook MUST block commit if validation fails
+      normative: true
+    - id: REQ-11.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Pre-commit hook SHOULD validate only changed files for performance
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: LST-001 §9
+      type: external
+  - title: GitHub Actions Workflow
+    content: 'XRF runs in GitHub Actions to validate pull requests.
+
+      '
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: GitHub Actions MUST block PR merge if XRF validation fails
+      normative: true
+    - id: REQ-11.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CI workflow MUST run full corpus validation on main branch
+      normative: true
+    - id: REQ-11.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: CI workflow SHOULD cache XRF results between runs
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Quality Gate
+    content: 'XRF enforces quality gates for reference integrity.
+
+      '
+    requirements:
+    - id: REQ-11.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Quality gate MUST require 100% reference validity
+      normative: true
+    - id: REQ-11.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Quality gate MUST require zero circular dependencies
+      normative: true
+    - id: REQ-11.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Quality gate SHOULD warn on drift but not block merge
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING
+  content: ''
+  subsections:
+  - title: Unit Tests
+    content: 'XRF components require comprehensive unit test coverage.
+
+      '
+    requirements:
+    - id: REQ-13.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF unit tests MUST achieve ≥90% code coverage
+      normative: true
+    - id: REQ-13.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All reference patterns MUST have corresponding test cases
+      normative: true
+    - id: REQ-13.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation rules MUST be tested with positive and negative cases
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: TST-001
+      type: external
+  - title: Integration Tests
+    content: 'XRF integration tests validate end-to-end workflows.
+
+      '
+    requirements:
+    - id: REQ-13.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Integration tests MUST validate full scan-validate-report pipeline
+      normative: true
+    - id: REQ-13.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Integration tests MUST validate CI/CD hook integration
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: FUTURE ENHANCEMENTS
+  content: 'Optional section documenting planned future capabilities: Semantic Analysis,
+
+    Machine Learning Integration, and Real-time Validation.
+
+    '
+  subsections: []
+  requirements: []
+  tables: []
+  cross_references: []
+schema_version: '1.0'
+xrefs: []

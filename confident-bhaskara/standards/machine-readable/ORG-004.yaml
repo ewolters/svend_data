@@ -1,0 +1,1145 @@
+# ORG-004: Synara Collaboration Plane Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-11
+
+metadata:
+  standard_id: ORG-004
+  title: "Synara Collaboration Plane Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-12-31"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: ORG-004.yaml
+
+compliance:
+  internal:
+    - standard: ORG-001
+      version: "≥ 1.1"
+      section: "§4, §7"
+      requirement: "OrgDomain model, domain binding"
+    - standard: ORG-002
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Runtime operations"
+    - standard: ORG-003
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Implementation patterns"
+    - standard: MSG-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Domain-scoped messaging"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Biological layering"
+    - standard: CTG-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Causal trace graph"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Event taxonomy"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5"
+      requirement: "Security architecture"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Primitive patterns"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "§4"
+      requirement: "Governance gating"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4"
+      requirement: "Documentation structure"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.8.2"
+      requirement: "Classification of information"
+    - standard: "ISO 27001:2022"
+      section: "A.8.3"
+      requirement: "Handling of assets"
+    - standard: "SOC 2"
+      section: "CC6.1"
+      requirement: "Logical access security"
+    - standard: "SOC 2"
+      section: "CC7.2"
+      requirement: "System monitoring"
+
+related_standards:
+  - standard: MSG-001
+    version: "≥ 1.0"
+    relationship: "Org Chat mode"
+  - standard: SFS-001
+    version: "≥ 1.0"
+    relationship: "Synara File System mode"
+  - standard: APR-001
+    version: "≥ 1.0"
+    relationship: "Approval workflows"
+  - standard: IDE-001
+    version: "≥ 1.0"
+    relationship: "Developer IDE mode"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is the Collaboration Plane?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+      - number: "1.4"
+        title: "Architectural Vision"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Collaboration Plane Terms"
+        type: normative
+      - number: "3.2"
+        title: "Mode Terms"
+        type: normative
+      - number: "3.3"
+        title: "File System Terms"
+        type: normative
+
+  - number: 4
+    title: "NEXUS RIGHT PANE ARCHITECTURE"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Three-Mode Interface"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Mode Switching Protocol"
+        type: normative
+      - number: "4.3"
+        title: "Context Preservation"
+        type: normative
+        rule: mandatory
+      - number: "4.4"
+        title: "Domain-Scoped Views"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "SYNARA FILE SYSTEM (SFS)"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "File Model"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Folder Hierarchy"
+        type: normative
+      - number: "5.3"
+        title: "Version Control"
+        type: normative
+        rule: mandatory
+      - number: "5.4"
+        title: "CTG Integration"
+        type: normative
+        rule: mandatory
+      - number: "5.5"
+        title: "Reflex Triggers"
+        type: normative
+      - number: "5.6"
+        title: "Access Control"
+        type: normative
+        rule: mandatory
+      - number: "5.7"
+        title: "Folder Configuration"
+        type: normative
+      - number: "5.8"
+        title: "Document Type Registry"
+        type: normative
+
+  - number: 6
+    title: "APPROVAL WORKFLOW SYSTEM"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Approval Request Model"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Approval Types"
+        type: normative
+      - number: "6.3"
+        title: "Multi-Stage Approvals"
+        type: normative
+      - number: "6.4"
+        title: "Governance Integration"
+        type: normative
+        rule: mandatory
+      - number: "6.5"
+        title: "Digital Signatures"
+        type: normative
+
+  - number: 7
+    title: "IDE INTEGRATION"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Code Editor Capabilities"
+        type: normative
+      - number: "7.2"
+        title: "Primitive Development"
+        type: normative
+      - number: "7.3"
+        title: "Reflex Builder"
+        type: normative
+      - number: "7.4"
+        title: "Marketplace Publishing"
+        type: normative
+
+  - number: 8
+    title: "PRIMITIVE PATTERNS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "upload_file Primitive"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "create_folder Primitive"
+        type: normative
+      - number: "8.3"
+        title: "request_approval Primitive"
+        type: normative
+        rule: mandatory
+      - number: "8.4"
+        title: "submit_approval Primitive"
+        type: normative
+        rule: mandatory
+
+  - number: 9
+    title: "EVENT TAXONOMY"
+    type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+
+  - number: 11
+    title: "STARTER REFLEXES"
+    type: normative
+
+  - number: 12
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# Collaboration Plane modes
+nexus_modes:
+  - id: "collaborate"
+    name: "Org Chat"
+    standard: MSG-001
+    description: "Domain-scoped communication layer"
+    features:
+      - "Channels bound to OrgDomains"
+      - "Threads with entity binding"
+      - "CTG event references"
+      - "LLM summarization"
+      - "Real-time presence"
+
+  - id: "organize"
+    name: "Synara Files"
+    standard: SFS-001
+    description: "Governance-aware file system"
+    features:
+      - "Domain-scoped folders"
+      - "Version control"
+      - "Approval workflows"
+      - "CTG participation"
+      - "Reflex triggers"
+      - "Binder integration"
+
+  - id: "build"
+    name: "Developer IDE"
+    standard: IDE-001
+    description: "Organizational development tools"
+    features:
+      - "Primitive editor"
+      - "Reflex builder"
+      - "Process map designer"
+      - "App manifest editor"
+      - "Marketplace publishing"
+      - "Version control"
+
+# Mode context preservation
+mode_context:
+  preserved_fields:
+    - current_domain_id
+    - selected_entity_type
+    - selected_entity_id
+    - correlation_id
+    - search_query
+  transition_behavior:
+    collaborate_to_organize: "Show files related to current channel's domain"
+    organize_to_collaborate: "Show channel for current folder's domain"
+    collaborate_to_build: "Show reflexes triggered by channel messages"
+    build_to_organize: "Show source files for current primitive"
+
+# Synara File System (SFS) models
+file_model:
+  name: SynaraFile
+  table: sfs_file
+  description: "Governance-aware file with CTG integration"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+      constraints: ["primary_key"]
+    - name: tenant_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+      compliance: "SEC-001 §5.2"
+    - name: domain
+      type: ForeignKey
+      required: true
+      reference: OrgDomain
+      constraints: ["on_delete:CASCADE", "db_index"]
+      compliance: "ORG-001 §4"
+    - name: folder
+      type: ForeignKey
+      required: false
+      reference: SynaraFolder
+      constraints: ["on_delete:CASCADE", "db_index"]
+    - name: name
+      type: CharField
+      max_length: 255
+      required: true
+    - name: extension
+      type: CharField
+      max_length: 20
+      required: false
+    - name: mime_type
+      type: CharField
+      max_length: 100
+      required: true
+    - name: size_bytes
+      type: BigIntegerField
+      required: true
+    - name: storage_path
+      type: CharField
+      max_length: 1024
+      required: true
+      description: "S3/cloud storage path"
+    - name: checksum_sha256
+      type: CharField
+      max_length: 64
+      required: true
+    - name: correlation_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+      compliance: "EVT-001 §5, CTG-001 §3"
+    - name: current_version
+      type: PositiveIntegerField
+      required: true
+      default: 1
+    - name: is_locked
+      type: BooleanField
+      required: true
+      default: false
+      description: "File locked for editing"
+    - name: locked_by
+      type: ForeignKey
+      required: false
+      reference: User
+    - name: locked_at
+      type: DateTimeField
+      required: false
+    - name: requires_approval
+      type: BooleanField
+      required: true
+      default: false
+    - name: approval_workflow
+      type: ForeignKey
+      required: false
+      reference: ApprovalWorkflow
+    - name: classification
+      type: CharField
+      max_length: 50
+      required: false
+      choices: ["public", "internal", "confidential", "restricted"]
+      compliance: "ISO 27001 A.8.2"
+    - name: metadata
+      type: JSONField
+      required: false
+      default: {}
+    - name: tags
+      type: JSONField
+      required: false
+      default: []
+    - name: is_deleted
+      type: BooleanField
+      required: true
+      default: false
+      constraints: ["db_index"]
+    - name: deleted_at
+      type: DateTimeField
+      required: false
+    - name: created_by
+      type: ForeignKey
+      required: true
+      reference: User
+      constraints: ["on_delete:PROTECT"]
+    - name: created_at
+      type: DateTimeField
+      required: true
+      auto: true
+    - name: updated_at
+      type: DateTimeField
+      required: true
+      auto: true
+
+# File version model
+file_version_model:
+  name: SynaraFileVersion
+  table: sfs_file_version
+  description: "Version history for files"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+    - name: file
+      type: ForeignKey
+      required: true
+      reference: SynaraFile
+      constraints: ["on_delete:CASCADE", "db_index"]
+    - name: version_number
+      type: PositiveIntegerField
+      required: true
+    - name: storage_path
+      type: CharField
+      max_length: 1024
+      required: true
+    - name: size_bytes
+      type: BigIntegerField
+      required: true
+    - name: checksum_sha256
+      type: CharField
+      max_length: 64
+      required: true
+    - name: change_summary
+      type: TextField
+      required: false
+    - name: correlation_id
+      type: UUIDField
+      required: true
+    - name: created_by
+      type: ForeignKey
+      required: true
+      reference: User
+    - name: created_at
+      type: DateTimeField
+      auto: true
+  constraints:
+    - "unique_together: [file, version_number]"
+
+# Folder model
+folder_model:
+  name: SynaraFolder
+  table: sfs_folder
+  description: "Domain-scoped folder hierarchy"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+    - name: tenant_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+    - name: domain
+      type: ForeignKey
+      required: true
+      reference: OrgDomain
+      constraints: ["on_delete:CASCADE", "db_index"]
+    - name: parent
+      type: ForeignKey
+      required: false
+      reference: self
+      constraints: ["on_delete:CASCADE"]
+    - name: name
+      type: CharField
+      max_length: 255
+      required: true
+    - name: path
+      type: CharField
+      max_length: 2048
+      required: true
+      constraints: ["db_index"]
+      description: "Materialized path: /folder1/folder2/"
+    - name: depth
+      type: PositiveSmallIntegerField
+      required: true
+      default: 0
+    - name: default_classification
+      type: CharField
+      max_length: 50
+      required: false
+    - name: requires_approval
+      type: BooleanField
+      required: true
+      default: false
+    - name: metadata
+      type: JSONField
+      required: false
+      default: {}
+    - name: created_by
+      type: ForeignKey
+      required: true
+      reference: User
+    - name: created_at
+      type: DateTimeField
+      auto: true
+    - name: updated_at
+      type: DateTimeField
+      auto: true
+
+# Document Type Registry model (ORG-004 §5.8)
+document_type_registry_model:
+  name: DocumentTypeRegistry
+  table: sfs_document_type
+  description: "Polymorphic document type classification"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+      constraints: ["primary_key"]
+    - name: tenant_id
+      type: ForeignKey
+      required: false
+      reference: Tenant
+      constraints: ["on_delete:CASCADE", "db_index"]
+      description: "Tenant scope (null = global type)"
+    - name: code
+      type: CharField
+      max_length: 100
+      required: true
+      constraints: ["db_index"]
+      description: "Unique identifier (e.g., 'standard', 'evidence_log')"
+    - name: label
+      type: CharField
+      max_length: 255
+      required: true
+      description: "Display label"
+    - name: description
+      type: TextField
+      required: false
+      default: ""
+    - name: display_order
+      type: PositiveIntegerField
+      required: true
+      default: 0
+      constraints: ["db_index"]
+    - name: icon
+      type: CharField
+      max_length: 50
+      required: false
+      default: "document"
+    - name: color
+      type: CharField
+      max_length: 7
+      required: false
+      default: "#6B7280"
+    - name: requires_approval
+      type: BooleanField
+      required: true
+      default: false
+    - name: requires_version_control
+      type: BooleanField
+      required: true
+      default: true
+    - name: default_classification
+      type: CharField
+      max_length: 50
+      required: true
+      default: "internal"
+      choices: ["public", "internal", "confidential", "restricted"]
+    - name: retention_days
+      type: PositiveIntegerField
+      required: false
+      description: "Retention period in days (null = indefinite)"
+    - name: is_active
+      type: BooleanField
+      required: true
+      default: true
+      constraints: ["db_index"]
+    - name: is_system
+      type: BooleanField
+      required: true
+      default: false
+      description: "System types cannot be deleted"
+    - name: metadata
+      type: JSONField
+      required: false
+      default: {}
+    - name: created_at
+      type: DateTimeField
+      auto: true
+    - name: updated_at
+      type: DateTimeField
+      auto: true
+    - name: created_by
+      type: ForeignKey
+      required: false
+      reference: User
+      constraints: ["on_delete:PROTECT"]
+  constraints:
+    - "unique_together: [tenant_id, code]"
+  indexes:
+    - fields: ["tenant_id", "is_active"]
+    - fields: ["code"]
+    - fields: ["display_order"]
+  compliance:
+    - "ISO 9001:2015 §7.5"
+    - "SOC 2 CC6.1"
+
+# Approval workflow model
+approval_workflow_model:
+  name: ApprovalWorkflow
+  table: sfs_approval_workflow
+  description: "Defines approval stages and requirements"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+    - name: tenant_id
+      type: UUIDField
+      required: true
+    - name: name
+      type: CharField
+      max_length: 255
+      required: true
+    - name: description
+      type: TextField
+      required: false
+    - name: stages
+      type: JSONField
+      required: true
+      description: "Array of {stage_name, required_approvers, min_approvals}"
+    - name: applies_to
+      type: JSONField
+      required: false
+      default: []
+      description: "Content types this workflow applies to"
+    - name: is_active
+      type: BooleanField
+      default: true
+    - name: created_at
+      type: DateTimeField
+      auto: true
+
+# Approval request model
+approval_request_model:
+  name: ApprovalRequest
+  table: sfs_approval_request
+  description: "Individual approval request for a resource"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+    - name: tenant_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+    - name: workflow
+      type: ForeignKey
+      required: true
+      reference: ApprovalWorkflow
+    - name: target_type
+      type: ForeignKey
+      required: true
+      reference: ContentType
+    - name: target_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+    - name: current_stage
+      type: PositiveIntegerField
+      required: true
+      default: 0
+    - name: status
+      type: CharField
+      max_length: 20
+      choices: ["pending", "approved", "rejected", "cancelled"]
+      default: "pending"
+      constraints: ["db_index"]
+    - name: requested_by
+      type: ForeignKey
+      required: true
+      reference: User
+    - name: correlation_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+    - name: request_note
+      type: TextField
+      required: false
+    - name: final_decision_at
+      type: DateTimeField
+      required: false
+    - name: final_decision_by
+      type: ForeignKey
+      required: false
+      reference: User
+    - name: created_at
+      type: DateTimeField
+      auto: true
+
+# Approval decision model
+approval_decision_model:
+  name: ApprovalDecision
+  table: sfs_approval_decision
+  description: "Individual approver decisions"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+    - name: request
+      type: ForeignKey
+      required: true
+      reference: ApprovalRequest
+      constraints: ["on_delete:CASCADE", "db_index"]
+    - name: stage
+      type: PositiveIntegerField
+      required: true
+    - name: approver
+      type: ForeignKey
+      required: true
+      reference: User
+    - name: decision
+      type: CharField
+      max_length: 20
+      choices: ["approved", "rejected", "abstained"]
+    - name: comment
+      type: TextField
+      required: false
+    - name: signature_hash
+      type: CharField
+      max_length: 64
+      required: false
+      description: "Digital signature for compliance"
+    - name: decided_at
+      type: DateTimeField
+      auto: true
+
+# Primitives
+primitives:
+  - name: upload_file
+    description: "Upload a file to the Synara File System"
+    compliance: "ORG-004 §8.1, SEC-001 §5"
+    params:
+      - { name: domain_id, type: uuid, required: true }
+      - { name: folder_id, type: uuid, required: false }
+      - { name: name, type: string, required: true }
+      - { name: content, type: bytes, required: true }
+      - { name: classification, type: string, required: false }
+      - { name: tags, type: array, required: false }
+    validations:
+      - "User has domain file.upload permission"
+      - "File size within limits"
+      - "File type allowed"
+      - "Classification valid"
+    returns: "Intent (create SynaraFile)"
+
+  - name: create_folder
+    description: "Create a folder in the domain"
+    compliance: "ORG-004 §8.2"
+    params:
+      - { name: domain_id, type: uuid, required: true }
+      - { name: parent_id, type: uuid, required: false }
+      - { name: name, type: string, required: true }
+      - { name: default_classification, type: string, required: false }
+    validations:
+      - "User has domain folder.create permission"
+      - "Folder path depth within limits"
+      - "Name unique in parent"
+    returns: "Intent (create SynaraFolder)"
+
+  - name: request_approval
+    description: "Request approval for a resource"
+    compliance: "ORG-004 §8.3, CGS-1001 §4"
+    params:
+      - { name: target_type, type: string, required: true }
+      - { name: target_id, type: uuid, required: true }
+      - { name: workflow_id, type: uuid, required: true }
+      - { name: request_note, type: string, required: false }
+    validations:
+      - "Target exists"
+      - "Workflow applies to target type"
+      - "No pending request exists"
+    returns: "Intent (create ApprovalRequest)"
+
+  - name: submit_approval
+    description: "Submit approval decision"
+    compliance: "ORG-004 §8.4"
+    params:
+      - { name: request_id, type: uuid, required: true }
+      - { name: decision, type: string, required: true }
+      - { name: comment, type: string, required: false }
+    validations:
+      - "Request exists and is pending"
+      - "User is valid approver for current stage"
+      - "User has not already decided"
+    returns: "Intent (create ApprovalDecision)"
+
+  - name: lock_file
+    description: "Lock a file for editing"
+    compliance: "ORG-004 §5.6"
+    params:
+      - { name: file_id, type: uuid, required: true }
+    validations:
+      - "File exists"
+      - "File is not already locked"
+      - "User has edit permission"
+    returns: "Intent (update SynaraFile)"
+
+  - name: create_file_version
+    description: "Create a new version of a file"
+    compliance: "ORG-004 §5.3"
+    params:
+      - { name: file_id, type: uuid, required: true }
+      - { name: content, type: bytes, required: true }
+      - { name: change_summary, type: string, required: false }
+    validations:
+      - "File exists"
+      - "File is locked by user OR approval not required"
+      - "User has edit permission"
+    returns: "Intent (create SynaraFileVersion)"
+
+# Events
+events:
+  - name: sfs.file.uploaded
+    category: filesystem
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: domain_id, type: uuid, required: true }
+      - { field: folder_id, type: uuid, required: false }
+      - { field: name, type: string, required: true }
+      - { field: size_bytes, type: integer, required: true }
+      - { field: uploaded_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: true }
+
+  - name: sfs.file.version_created
+    category: filesystem
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: version_id, type: uuid, required: true }
+      - { field: version_number, type: integer, required: true }
+      - { field: created_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: sfs.file.locked
+    category: filesystem
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: locked_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: sfs.file.unlocked
+    category: filesystem
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: unlocked_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: sfs.file.deleted
+    category: filesystem
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: deleted_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: sfs.folder.created
+    category: filesystem
+    payload:
+      - { field: folder_id, type: uuid, required: true }
+      - { field: domain_id, type: uuid, required: true }
+      - { field: parent_id, type: uuid, required: false }
+      - { field: name, type: string, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: sfs.approval.requested
+    category: approval
+    payload:
+      - { field: request_id, type: uuid, required: true }
+      - { field: target_type, type: string, required: true }
+      - { field: target_id, type: uuid, required: true }
+      - { field: workflow_id, type: uuid, required: true }
+      - { field: requested_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: sfs.approval.decided
+    category: approval
+    payload:
+      - { field: request_id, type: uuid, required: true }
+      - { field: decision_id, type: uuid, required: true }
+      - { field: approver_id, type: uuid, required: true }
+      - { field: decision, type: string, required: true }
+      - { field: stage, type: integer, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: sfs.approval.completed
+    category: approval
+    payload:
+      - { field: request_id, type: uuid, required: true }
+      - { field: final_status, type: string, required: true }
+      - { field: target_type, type: string, required: true }
+      - { field: target_id, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  # Document Type Registry events (ORG-004 §5.8)
+  - name: sfs.document_type.created
+    category: sfs
+    payload:
+      - { field: document_type_id, type: uuid, required: true }
+      - { field: code, type: string, required: true }
+      - { field: label, type: string, required: true }
+      - { field: is_system, type: boolean, required: true }
+      - { field: created_by, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: false }
+
+  - name: sfs.document_type.updated
+    category: sfs
+    payload:
+      - { field: document_type_id, type: uuid, required: true }
+      - { field: code, type: string, required: true }
+      - { field: changes, type: object, required: true }
+      - { field: updated_by, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: false }
+
+  - name: sfs.document_type.deactivated
+    category: sfs
+    payload:
+      - { field: document_type_id, type: uuid, required: true }
+      - { field: code, type: string, required: true }
+      - { field: deactivated_by, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: false }
+
+  - name: sfs.file.classified
+    category: sfs
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: file_name, type: string, required: true }
+      - { field: document_type_id, type: uuid, required: true }
+      - { field: document_type_code, type: string, required: true }
+      - { field: previous_type_id, type: uuid, required: false }
+      - { field: classified_by, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: true }
+
+  # SFS Primitive events (V2)
+  - name: sfs.file.read
+    category: sfs
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: file_name, type: string, required: true }
+      - { field: success, type: boolean, required: true }
+      - { field: status, type: string, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: true }
+
+  - name: sfs.tags.extracted
+    category: sfs
+    payload:
+      - { field: file_id, type: uuid, required: true }
+      - { field: extracted_count, type: integer, required: true }
+      - { field: tags, type: object, required: true }
+      - { field: detected_format, type: string, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: true }
+
+# Anti-patterns
+anti_patterns:
+  - id: "ORG-004-AP-001"
+    name: "Cross-Domain File Access"
+    description: "Accessing files outside user's domain membership"
+    section: "§10.1"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "Domain FK enforced on all queries"
+      - "DomainMembership check"
+
+  - id: "ORG-004-AP-002"
+    name: "Bypassing Approval Workflows"
+    description: "Modifying resources that require approval without going through workflow"
+    section: "§10.2"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "requires_approval flag check"
+      - "CGS-1001 governance gate"
+
+  - id: "ORG-004-AP-003"
+    name: "Missing Version History"
+    description: "Updating files without creating version records"
+    section: "§10.3"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "create_file_version primitive mandatory"
+
+  - id: "ORG-004-AP-004"
+    name: "Unscoped File Storage"
+    description: "Storing files without domain association"
+    section: "§10.4"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "Domain FK NOT NULL"
+
+  - id: "ORG-004-AP-005"
+    name: "Missing CTG Correlation"
+    description: "File operations without correlation_id"
+    section: "§10.5"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "correlation_id NOT NULL"
+
+# Starter reflexes
+starter_reflexes:
+  - id: "ORG-004-RF-001"
+    name: "File Upload Virus Scanner"
+    section: "§11.1"
+    trigger: "sfs.file.uploaded"
+    purpose: "Scan uploaded files for malware"
+    action: "scan_file_for_malware"
+    confidence: 0.99
+    governance_category: security
+    requires_approval: false
+
+  - id: "ORG-004-RF-002"
+    name: "Approval Notification"
+    section: "§11.2"
+    trigger: "sfs.approval.requested"
+    purpose: "Notify approvers of pending request"
+    action: "notify_approvers"
+    confidence: 0.95
+    governance_category: operational
+    requires_approval: false
+
+  - id: "ORG-004-RF-003"
+    name: "Approval Escalation"
+    section: "§11.3"
+    trigger: "system.scheduler.hourly"
+    purpose: "Escalate stale approval requests"
+    action: "escalate_stale_approvals"
+    confidence: 0.90
+    governance_category: operational
+    requires_approval: false
+
+  - id: "ORG-004-RF-004"
+    name: "File Audit Logger"
+    section: "§11.4"
+    trigger:
+      - "sfs.file.uploaded"
+      - "sfs.file.version_created"
+      - "sfs.file.deleted"
+    purpose: "Log all file operations to audit trail"
+    action: "log_audit_event"
+    confidence: 0.99
+    governance_category: compliance
+    compliance:
+      - "ISO 27001 A.8.3"
+      - "SOC 2 CC7.2"
+
+  - id: "ORG-004-RF-005"
+    name: "Domain Folder Auto-Creator"
+    section: "§11.5"
+    trigger: "org.domain.created"
+    purpose: "Create default folder structure for new domains"
+    action: "create_default_folders"
+    confidence: 0.95
+    governance_category: operational
+    requires_approval: false
+
+  - id: "ORG-004-RF-006"
+    name: "File Expiration Handler"
+    section: "§11.6"
+    trigger: "system.scheduler.daily"
+    purpose: "Archive or delete expired files"
+    action: "handle_expired_files"
+    confidence: 0.85
+    governance_category: maintenance
+    requires_approval: true
+
+# API endpoints
+api_endpoints:
+  - { path: "/sfs/files/", method: GET, purpose: "List files", auth: required }
+  - { path: "/sfs/files/", method: POST, purpose: "Upload file", auth: required }
+  - { path: "/sfs/files/{id}/", method: GET, purpose: "Get file metadata", auth: required }
+  - { path: "/sfs/files/{id}/download/", method: GET, purpose: "Download file", auth: required }
+  - { path: "/sfs/files/{id}/versions/", method: GET, purpose: "List versions", auth: required }
+  - { path: "/sfs/files/{id}/versions/", method: POST, purpose: "Create version", auth: required }
+  - { path: "/sfs/files/{id}/lock/", method: POST, purpose: "Lock file", auth: required }
+  - { path: "/sfs/files/{id}/unlock/", method: POST, purpose: "Unlock file", auth: required }
+  - { path: "/sfs/folders/", method: GET, purpose: "List folders", auth: required }
+  - { path: "/sfs/folders/", method: POST, purpose: "Create folder", auth: required }
+  - { path: "/sfs/folders/{id}/", method: GET, purpose: "Get folder", auth: required }
+  - { path: "/sfs/approvals/", method: GET, purpose: "List approval requests", auth: required }
+  - { path: "/sfs/approvals/", method: POST, purpose: "Request approval", auth: required }
+  - { path: "/sfs/approvals/{id}/decide/", method: POST, purpose: "Submit decision", auth: required }
+
+# Performance benchmarks
+performance_benchmarks:
+  - operation: "Upload file (10MB)"
+    target_latency_ms: 2000
+  - operation: "List files (100)"
+    target_latency_ms: 100
+  - operation: "Download file metadata"
+    target_latency_ms: 50
+  - operation: "Create approval request"
+    target_latency_ms: 100
+  - operation: "Submit approval decision"
+    target_latency_ms: 50
+
+# Revision history
+revision_history:
+  - version: "1.1"
+    date: "2025-12-31"
+    author: "Claude (Systems Architect)"
+    changes: "Added §5.7 FolderConfig, §5.8 DocumentTypeRegistry, V2 SFS primitives and events"
+    status: APPROVED
+  - version: "1.0"
+    date: "2025-12-11"
+    author: "Claude (Systems Architect)"
+    changes: "Initial release: Collaboration Plane with 3-mode interface, SFS, and approval workflows"
+    status: APPROVED

@@ -1,0 +1,943 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: SER-001
+  title: SERIALIZER PATTERNS STANDARD
+  version: '1.0.0'
+  status: Active
+  date: '2025-11-16'
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Standards Working Group
+    role: Serialization Architecture
+  category: serialization
+  machine_readable_source: standards/SER-001.md
+  generated_at: '2025-11-19T00:00:00Z'
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Canonical documentation structure
+    section: §1-§16
+  - standard: PRM-001
+    min_version: '1.0'
+    description: Primitive Architecture
+    section: All
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering
+    section: All
+  - standard: FLD-001
+    min_version: '1.0'
+    description: Field Naming Conventions
+    section: All
+  - standard: REF-001
+    min_version: '1.0'
+    description: Reflex Orchestration
+    section: All
+  - standard: CGS-1001
+    min_version: '2025-RC3'
+    description: Cognitive Governance Systems
+    section: CR-06.3.5
+  - standard: SRX-001
+    min_version: '1.0.0'
+    description: Serializer Reflex Boundary - IO-001 integration and event/audit behavior
+    section: All
+  normative_references: []
+sections:
+- title: SCOPE AND PURPOSE
+  content: >
+    Serializer patterns for Django REST Framework establish consistent validation,
+    separation of concerns, and maintainable API contracts while preventing business
+    logic leakage and maintaining testability across boundary layers.
+  requirements: []
+  subsections:
+  - title: Purpose
+    content: >
+      This standard establishes patterns for Django REST Framework (DRF) serializers to
+      ensure consistent validation, proper separation of concerns, and maintainable API
+      contracts. Serializers serve as the boundary between HTTP requests and domain
+      logic, requiring careful design to prevent business logic leakage and maintain
+      testability.
+
+      Behavior at the API system boundary—IO-001 contract enforcement, event emission,
+      governance, and audit logging—is handled by Serializer Reflex Boundaries defined
+      in SRX-001. SER-001 focuses strictly on serializer structure and validation
+      patterns, not on boundary orchestration.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Scope
+    content: |
+      Applies to:
+      - All DRF ModelSerializer and Serializer classes
+      - API endpoint request/response validation
+      - Nested serializer relationships
+      - Custom field definitions
+      - Validation methods in serializers
+
+      Does NOT apply to:
+      - Pydantic schemas (see PRM-001 for primitive schemas)
+      - Django forms (different validation paradigm)
+      - Internal data transformation utilities
+      - Serializer Reflex Boundary behavior (see SRX-001 for boundary-layer contracts)
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Key Principles
+    content: |
+      1. Serializers validate structure, primitives validate business rules
+      2. No database queries in serializer validation methods
+      3. Single-field validation uses validate_<field>, cross-field uses validate()
+      4. Read-only fields for computed values
+    requirements:
+    - id: REQ-KEY-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Serializers MUST validate structure while primitives validate business rules to prevent logic leakage.
+      normative: true
+    - id: REQ-KEY-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Serializer validation methods MUST NOT perform database queries.
+      normative: true
+    - id: REQ-KEY-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Single-field validation MUST use validate_<field> while cross-field validation MUST use validate().
+      normative: true
+    - id: REQ-KEY-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Fields computed from other fields MUST be exposed as read_only to prevent user overrides.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: >
+    Compliance anchors are provided to link serializer patterns to foundational standards and governance
+    frameworks.
+  requirements: []
+  subsections:
+  - title: Compliance Dependencies
+    content: |
+      - PRM-001 ≥ 1.0 (Primitive Architecture)
+      - SBL-001 ≥ 1.0 (Biological Layering)
+      - FLD-001 ≥ 1.0 (Field Naming Conventions)
+      - REF-001 ≥ 1.0 (Reflex Orchestration)
+      - CGS-1001 ≥ 2025-RC3 (Cognitive Governance Systems)
+      - SRX-001 ≥ 1.0.0 (Serializer Reflex Boundary - IO-001 integration and event/audit behavior)
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: >
+    Core serializer validation concepts and boundary roles establish a shared vocabulary for the layered
+    validation architecture.
+  requirements: []
+  subsections:
+  - title: Validation Layers Overview
+    content: |
+      Layer 1 handles field-level type validation automatically through DRF field types.
+      Layer 2 applies single-field business rules through validate_<field> methods.
+      Layer 3 applies cross-field business logic through the validate() method.
+      Layer 4 delegates complex business rules to primitives through REF-001 reflexes.
+
+      SRX-001 introduces a separate Serializer Reflex Boundary layer that wraps
+      serializers and connects them to IO-001 contracts, governance evaluation, event
+      emission, and audit logging. SER-001 defines how serializers behave within that
+      boundary, not the boundary itself.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Serializer Boundary Role
+    content: >
+      Serializers serve as the boundary between HTTP requests and domain logic, focusing on structural
+      validation while delegating complex or stateful business logic to primitives and reflex orchestration.
+
+      The "hard" system boundary—where IO-001 contracts, events, and audits are enforced—is implemented by
+      SerializerBoundaryObjects under SRX-001. Serializers are composed into those boundaries; they do
+      not assume boundary responsibilities themselves.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: >
+    Validation hierarchy for serializers aligns with boundary contracts by progressively applying rules from
+    type validation to primitive-driven business logic.
+  requirements: []
+  subsections:
+  - title: Three-Layer Validation Architecture (with Primitive Layer)
+    content: |
+      ┌─────────────────────────────────────────────┐
+      │  Layer 1: Field-Level Type Validation      │
+      │  (Automatic via field types)                │
+      └─────────────────────────────────────────────┘
+                    ↓
+      ┌─────────────────────────────────────────────┐
+      │  Layer 2: Single-Field Business Rules       │
+      │  (validate_<field> methods)                 │
+      └─────────────────────────────────────────────┘
+                    ↓
+      ┌─────────────────────────────────────────────┐
+      │  Layer 3: Cross-Field Business Logic        │
+      │  (validate() method)                        │
+      └─────────────────────────────────────────────┘
+                    ↓
+      ┌─────────────────────────────────────────────┐
+      │  Layer 4: Complex Business Rules            │
+      │  (Primitives via REF-001 reflexes)          │
+      └─────────────────────────────────────────────┘
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: >
+    Serializer validation must preserve separation of concerns while enforcing structural integrity at
+    boundary entry points.
+  requirements: []
+  subsections:
+  - title: Layer 1 Field-Level Type Validation
+    content: >
+      Use DRF field types for automatic type and format validation, ensuring structural correctness before
+      applying business rules.
+    requirements:
+    - id: REQ-L1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DRF field types MUST be used to enforce automatic type and format validation for serializer inputs.
+      normative: true
+    subsections:
+    - title: Example Implementation
+      content: |
+        # ✅ GOOD - Automatic validation via field types
+        from rest_framework import serializers
+
+        class RiskSerializer(serializers.ModelSerializer):
+            frequency = serializers.IntegerField(min_value=1, max_value=10)
+            severity = serializers.IntegerField(min_value=1, max_value=10)
+            detection = serializers.IntegerField(min_value=1, max_value=10)
+            due_date = serializers.DateField()
+
+            class Meta:
+                model = Risk
+                fields = ['frequency', 'severity', 'detection', 'due_date']
+
+        # Automatically validates:
+        # - frequency/severity/detection are integers
+        # - Values are within 1-10 range
+        # - due_date is valid ISO date format
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  - title: Layer 2 Single-Field Business Rules
+    content: >
+      Single-field validation logic belongs in validate_<field> methods to keep concerns localized and
+      testable without database access.
+    requirements:
+    - id: REQ-L2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Single-field business logic MUST use validate_<field> methods rather than validate().
+      normative: true
+    subsections:
+    - title: Example Implementation
+      content: |
+        # ✅ GOOD - Single-field validation method
+        class RiskSerializer(serializers.ModelSerializer):
+            frequency = serializers.IntegerField(min_value=1, max_value=10)
+
+            def validate_frequency(self, value):
+                """Validate frequency meets organizational threshold."""
+                if value > 7 and not self.context.get('is_critical_risk'):
+                    raise serializers.ValidationError(
+                        "Frequency > 7 requires critical risk designation"
+                    )
+                return value
+
+        # ❌ BAD - Business logic in validate() for single field
+            def validate(self, data):
+                if data['frequency'] > 7 and not self.context.get('is_critical_risk'):
+                    raise serializers.ValidationError({"frequency": "..."})
+                return data
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  - title: Layer 3 Cross-Field Business Logic
+    content: >
+      Cross-field validations belong in validate() where related fields can be evaluated together without
+      resorting to fragile access patterns.
+    requirements:
+    - id: REQ-L3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cross-field validation MUST be implemented in the validate() method to coordinate related fields.
+      normative: true
+    subsections:
+    - title: Example Implementation
+      content: |
+        # ✅ GOOD - Cross-field validation
+        class RiskAssessmentSerializer(serializers.ModelSerializer):
+            start_date = serializers.DateField()
+            end_date = serializers.DateField()
+
+            def validate(self, data):
+                """Validate date range consistency."""
+                if data['start_date'] > data['end_date']:
+                    raise serializers.ValidationError(
+                        "Start date must precede end date"
+                    )
+
+                if (data['end_date'] - data['start_date']).days > 365:
+                    raise serializers.ValidationError(
+                        "Assessment period cannot exceed 365 days"
+                    )
+
+                return data
+
+        # ❌ BAD - Cross-field logic in single-field validator
+            def validate_end_date(self, value):
+                # Can't access start_date here reliably
+                if hasattr(self, 'initial_data'):
+                    start = self.initial_data.get('start_date')
+                    # Fragile and error-prone
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  - title: Layer 4 Complex Business Rules via Primitives
+    content: >
+      Complex validation requiring database access or business logic must delegate to primitives through
+      REF-001 reflexes, keeping serializers focused on structural checks.
+    requirements:
+    - id: REQ-L4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Complex validation requiring database access MUST be delegated to primitives instead of serializer logic.
+      normative: true
+    subsections:
+    - title: Example Implementation
+      content: |
+        # ✅ GOOD - Complex validation delegated to primitive
+        class RiskSerializer(serializers.ModelSerializer):
+            def validate(self, data):
+                """Basic structural validation only."""
+                if data['start_date'] > data['end_date']:
+                    raise serializers.ValidationError("Invalid date range")
+                return data
+
+        # Then in view/reflex:
+        class RiskCreateView(APIView):
+            def post(self, request):
+                serializer = RiskSerializer(data=request.data)
+                serializer.is_valid(raise_exception=True)
+
+                # Complex validation via primitive
+                result = execute_primitive(
+                    'risk.validate_fmea_scores',
+                    params=serializer.validated_data,
+                    context={'user': request.user}
+                )
+
+                if not result['is_valid']:
+                    return Response(result['errors'], status=400)
+
+                # Proceed with creation...
+
+        # ❌ BAD - Database query in serializer
+        class RiskSerializer(serializers.ModelSerializer):
+            def validate(self, data):
+                # FORBIDDEN: Database query in serializer
+                if Risk.objects.filter(
+                    category=data['category'],
+                    severity__gte=data['severity']
+                ).count() > 10:
+                    raise serializers.ValidationError("Too many high-severity risks")
+                return data
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: SRX BOUNDARY INTEGRATION
+  content: >
+    SER-001 defines serializer behavior, not boundary behavior. This section clarifies
+    how serializers participate in the Serializer Reflex Boundary layer defined by
+    SRX-001.
+  requirements: []
+  subsections:
+  - title: Serializer Roles vs Boundary Roles
+    content: >
+      Serializers:
+
+        - Define fields, validation rules, and read/write behaviors.
+        - Perform structural validation and simple, non-stateful business rules.
+        - MUST adhere to anti-pattern prohibitions in this standard.
+
+      SerializerBoundaryObjects (SRX-001):
+
+        - Wrap serializers and apply IO-001 contracts.
+        - Execute CGS-1001 governance preflight decisions.
+        - Emit EVT-001 io.* events.
+        - Write AUD-001 audit logs.
+        - Enforce consistent persistence semantics.
+
+      SER-001 serializers MUST remain ignorant of boundary responsibilities; they are
+      composed into boundaries rather than inheriting from them.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Usage Guidance
+    content: |
+      Implementations SHOULD:
+
+        - Use SerializerBoundaryObjects as the canonical entry point for any
+          serializer used at a state-changing HTTP boundary.
+
+        - Keep serializers small, structural, and focused on SER-001 validation
+          rules so that they can be freely reused inside SRX-001 boundaries and
+          other contexts.
+
+        - Treat any serializer that performs IO-001, governance, event emission,
+          or auditing as an anti-pattern; such logic MUST be refactored into
+          SRX-001 boundary implementations.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: >
+    Serializer patterns enforce how inbound requests are validated, with emphasis on read-only computed values
+    and consistent field naming.
+  requirements: []
+  subsections:
+  - title: Computed Values Read-Only
+    content: >
+      Fields computed from other inputs must be declared read_only to prevent tampering and to align with
+      primitive-calculated outputs.
+    requirements:
+    - id: REQ-RO-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Computed serializer fields MUST be marked read_only and listed in read_only_fields to avoid override.
+      normative: true
+    subsections:
+    - title: Implementation Patterns
+      content: |
+        # ✅ GOOD - Computed field is read-only
+        class RiskSerializer(serializers.ModelSerializer):
+            rpn_score = serializers.IntegerField(read_only=True)
+
+            class Meta:
+                model = Risk
+                fields = ['frequency', 'severity', 'detection', 'rpn_score']
+                read_only_fields = ['rpn_score']
+
+        # ❌ BAD - Computed field accepts input (can be overwritten)
+        class RiskSerializer(serializers.ModelSerializer):
+            rpn_score = serializers.IntegerField()  # User could provide wrong value
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  - title: Common Read-Only Field Sets
+    content: |
+      class AuditedModelSerializer(serializers.ModelSerializer):
+          class Meta:
+              model = MyModel
+              fields = [
+                  'id',           # Primary key
+                  'created_at',   # Auto-generated timestamp
+                  'updated_at',   # Auto-generated timestamp
+                  'created_by',   # Set by system, not user input
+                  'version',      # Auto-incremented
+              ]
+              read_only_fields = [
+                  'id',
+                  'created_at',
+                  'updated_at',
+                  'created_by',
+                  'version',
+              ]
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: >
+    Nested serializer patterns control how data is exposed on read operations versus accepted on write
+    operations to balance performance and clarity.
+  requirements: []
+  subsections:
+  - title: Shallow Reads and Deep Writes
+    content: >
+      Use nested serializers for read operations while using primary keys for writes to prevent over-fetching
+      and to maintain clear contract boundaries.
+    requirements:
+    - id: REQ-NEST-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Read operations SHOULD use nested serializers while write operations SHOULD accept primary keys for related objects.
+      normative: true
+    subsections:
+    - title: Read and Write Serializer Split
+      content: |
+        # ✅ GOOD - Different serializers for read/write
+        class TaskReadSerializer(serializers.ModelSerializer):
+            """Full nested data for reads."""
+            assignee = UserSerializer(read_only=True)
+            project = ProjectSerializer(read_only=True)
+
+            class Meta:
+                model = Task
+                fields = ['id', 'title', 'assignee', 'project']
+
+        class TaskWriteSerializer(serializers.ModelSerializer):
+            """Primary keys for writes."""
+            assignee = serializers.PrimaryKeyRelatedField(
+                queryset=User.objects.all()
+            )
+            project = serializers.PrimaryKeyRelatedField(
+                queryset=Project.objects.all()
+            )
+
+            class Meta:
+                model = Task
+                fields = ['title', 'assignee', 'project']
+
+        # In ViewSet:
+        class TaskViewSet(viewsets.ModelViewSet):
+            queryset = Task.objects.all()
+
+            def get_serializer_class(self):
+                if self.action in ['list', 'retrieve']:
+                    return TaskReadSerializer
+                return TaskWriteSerializer
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  - title: Nesting Depth Controls
+    content: >
+      Limit serializer nesting to two levels to avoid performance degradation and to encourage hyperlinked or
+      dedicated detail endpoints for deeper relationships.
+    requirements:
+    - id: REQ-NEST-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Serializer nesting SHOULD be limited to two levels, with deeper relationships handled via hyperlinks or dedicated endpoints.
+      normative: true
+    subsections:
+    - title: Examples and Alternatives
+      content: |
+        # ✅ GOOD - 2 levels of nesting
+        class TaskSerializer(serializers.ModelSerializer):
+            assignee = UserSerializer(read_only=True)  # Level 2
+
+        class ProjectSerializer(serializers.ModelSerializer):
+            tasks = TaskSerializer(many=True, read_only=True)  # Level 1
+
+        # ❌ BAD - 3+ levels creates performance issues
+        class OrganizationSerializer(serializers.ModelSerializer):
+            projects = ProjectSerializer(many=True)  # Level 1
+                # tasks = TaskSerializer(many=True)  # Level 2
+                    # assignee = UserSerializer()  # Level 3 - TOO DEEP
+
+        # Alternative: Use hyperlinked relationships or dedicated detail endpoints
+        class TaskSerializer(serializers.ModelSerializer):
+            assignee_detail = serializers.HyperlinkedIdentityField(
+                view_name='user-detail',
+                lookup_field='assignee_id'
+            )
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: >
+    Serializer patterns interface with primitives and reflex orchestration; registry alignment ensures complex
+    business rules are enforced outside serializer scopes.
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: >
+    Forbidden patterns prevent serializers from accumulating business logic, database access, or framework
+    mixing that violate separation of concerns.
+  subsections:
+  - title: No Database Queries in Serializers
+    content: >
+      Serializers must not perform database queries in validation methods; imperative queries break testability
+      and scalability.
+    requirements:
+    - id: REQ-ANT-DB-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Serializer validation methods MUST NOT execute database queries.
+      normative: true
+    subsections:
+    - title: Rationale and Examples
+      content: |
+        Rationale:
+        - Breaks separation of concerns (serializers are for structure, not business logic)
+        - Creates hidden dependencies that complicate testing
+        - Violates SBL-001 pure function principles
+        - Prevents horizontal scaling (serializers should be stateless)
+
+        # ❌ FORBIDDEN - Database query in validation
+        class TaskSerializer(serializers.ModelSerializer):
+            def validate_assignee(self, value):
+                # FORBIDDEN: Database query
+                if not User.objects.filter(id=value, is_active=True).exists():
+                    raise serializers.ValidationError("Assignee must be active")
+                return value
+
+        # ✅ CORRECT - Validation via primitive
+        class TaskSerializer(serializers.ModelSerializer):
+            assignee = serializers.PrimaryKeyRelatedField(
+                queryset=User.objects.filter(is_active=True)  # Declarative filtering OK
+            )
+
+            # Additional validation via primitive in view
+            def validate(self, data):
+                # Only structural validation here
+                return data
+
+        # Exception: Declarative queryset parameter in field definitions is allowed
+        class TaskSerializer(serializers.ModelSerializer):
+            assignee = serializers.PrimaryKeyRelatedField(
+                queryset=User.objects.filter(is_active=True, role='engineer')
+            )
+            # This is acceptable because it's declarative, not imperative
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  - title: No Pydantic Validators in Serializers
+    content: >
+      Mixing Pydantic validation patterns with DRF serializers is forbidden to avoid lifecycle conflicts and
+      framework confusion.
+    requirements:
+    - id: REQ-ANT-PYD-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Pydantic validators MUST NOT be used inside DRF serializers; DRF validation patterns MUST be used instead.
+      normative: true
+    subsections:
+    - title: Examples and Rationale
+      content: |
+        # ❌ FORBIDDEN - Pydantic patterns in DRF serializer
+        from pydantic import field_validator
+
+        class RiskSerializer(serializers.ModelSerializer):
+            @field_validator('frequency')  # WRONG framework
+            @classmethod
+            def validate_frequency(cls, v):
+                return v
+
+        # ✅ CORRECT - DRF validation pattern
+        class RiskSerializer(serializers.ModelSerializer):
+            def validate_frequency(self, value):  # DRF pattern
+                if value < 1 or value > 10:
+                    raise serializers.ValidationError("Frequency must be 1-10")
+                return value
+
+        Rationale:
+        - Pydantic validators belong in primitive InputSchema/OutputSchema (PRM-001)
+        - DRF serializers use different validation lifecycle
+        - Mixing frameworks creates confusion and potential bugs
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  - title: No Business Logic in Serializers
+    content: >
+      Business logic must remain in primitives; serializers should only enforce structural validation and defer
+      calculations to downstream components.
+    requirements:
+    - id: REQ-ANT-BIZ-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Serializer methods MUST NOT implement business logic such as risk calculations or derived prioritization.
+      normative: true
+    subsections:
+    - title: Examples
+      content: |
+        # ❌ FORBIDDEN - Business logic in serializer
+        class RiskSerializer(serializers.ModelSerializer):
+            def validate(self, data):
+                # FORBIDDEN: RPN calculation is business logic
+                rpn = data['frequency'] * data['severity'] * data['detection']
+                if rpn > 200:
+                    data['priority'] = 'HIGH'
+                else:
+                    data['priority'] = 'LOW'
+                return data
+
+        # ✅ CORRECT - Business logic in primitive
+        class RiskSerializer(serializers.ModelSerializer):
+            # Serializer only validates structure
+            def validate(self, data):
+                if data['frequency'] < 1 or data['frequency'] > 10:
+                    raise serializers.ValidationError("Invalid frequency range")
+                return data
+
+        # In view or reflex:
+        result = execute_primitive(
+            'risk.calculate_rpn',
+            params={'frequency': ..., 'severity': ..., 'detection': ...}
+        )
+        # result['rpn_score'] used to set priority
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: >
+    Serializer validation should be testable without views or database dependencies, enabling fast and reliable
+    feedback loops.
+  requirements: []
+  subsections:
+  - title: Test Serializer Validation Independently
+    content: >
+      Serializer validation logic must be executable in isolation to confirm rule enforcement without requiring
+      view integration or database state. Boundary behavior (IO-001, events, audit, governance) is tested under
+      SRX-001 using SerializerBoundaryObjects; SER-001 tests focus on pure serializer behavior.
+    requirements: []
+    subsections:
+    - title: Example Pattern
+      content: |
+        # ✅ GOOD - Serializer tested in isolation
+        class TestRiskSerializer(TestCase):
+            ...
+
+            # Example pre-commit hook snippet (DRF-001)
+            hooks:
+              - id: serializer-pattern-check
+                name: Enforce Serializer Patterns
+                entry: python scripts/check_serializer_patterns.py
+                language: system
+                files: 'serializers\.py$'
+                pass_filenames: false
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: >
+    Serializer patterns align with foundational and component standards to ensure coordinated validation,
+    security, and governance coverage.
+  requirements: []
+  subsections:
+  - title: Foundation Standards
+    content: |
+      SBL-001: Biological Layering
+      - §6.4 - Layer 4 (ReflexMatcher/API Gateway) uses serializers for API integration
+      - §6.7 - Layer 7 (Executor) validates primitive I/O separate from serializers
+      - §7.3 - Pure function layer (serializers delegate complex logic to primitives)
+
+      SYS-100: System of Systems
+      - §6 - Supporting Systems layer uses serializers for API contracts
+      - §8 - Application layer defines domain-specific serializer patterns
+
+      PRM-001: Primitive Architecture
+      - §4.1 - Primitive validation patterns (use primitives for complex logic)
+      - §6.2 - Pure functions (no DB operations in validators or primitives)
+      - §5.2 - Pydantic schemas in primitives complement DRF serializers
+
+      IO-001: Input/Output Contract
+      - §3.1 - I/O boundary validation complements serializer validation
+      - §4.1 - Pydantic InputSchema/OutputSchema at primitive boundary (separate from DRF)
+      - §7.1 - Error message alignment between I/O validation and serializers
+
+      SRX-001: Serializer Reflex Boundary
+      - All sections - SRX-001 governs IO-001 enforcement, event emission, governance, and audit behavior at the serializer boundary. SER-001 serializers are composed into this layer.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Component Standards
+    content: |
+      FLD-001: Field Naming Conventions
+      - §3.1 - Serializer field naming follows FLD-001 conventions
+      - §4.1 - Timestamp fields (created_at/updated_at) in serializers
+      - §5.1 - Boolean field naming (is_*, has_*, can_*)
+      - §6.1 - Foreign key and many-to-many field naming
+      - §10.1 - tenant_id field type specification (UUIDField)
+
+      REF-001: Reflex Orchestration
+      - §4.6 - Reflex payload_schema maps to serializer InputSchema
+      - §5.1 - Serializer validation occurs before reflex condition evaluation
+
+      EVT-001: Event Taxonomy
+      - §5 - Event payloads serialized using SER-001 patterns
+      - §7.1 - Event validation errors follow SER-001 error structure
+
+      API-001: REST API Design
+      - §9 - API response formats use SER-001 serializer patterns
+      - §9.1 - Standard error response structure via serializers
+      - §15 - Conditional requests (ETag) integrate with serializer versioning
+      - §16 - Batch operations use ListSerializer patterns
+
+      SEC-001: Security Architecture
+      - §4 - Serializer validation enforces security boundaries
+      - §5.2 - tenant_id isolation in serializer queryset filtering
+      - §6 - Serializer audit trail integration (via SRX-001 for boundary behavior)
+
+      DRF-001: Drift Detection and Remediation
+      - §4.2 - HIGH drift: Database queries in serializer validators
+      - §4.2 - HIGH drift: Pydantic patterns in DRF serializers
+      - §4.3 - MEDIUM drift: Business logic in serializer validate() methods
+      - §10 - Automated enforcement via pre-commit hooks
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Governance Standards
+    content: |
+      CGS-1001: Cognitive Governance Systems
+      - CR-06.3.5 - Code compliance evidence includes serializer pattern checks
+      - Clause 06 - Serializer pattern violations tracked in evidence pipeline
+      - SRX-001 integration ensures boundary-level governance events and audit trails for serializer-backed operations.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: >
+    Serializer implementations must be organized alongside application serializers, with primitives housed in
+    dedicated primitive modules referenced by reflex orchestration.
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: >
+    Migration activities audit current serializers for anti-patterns, refactor logic to primitives, and enforce
+    read-only contracts for computed values.
+  requirements: []
+  subsections:
+  - title: Audit Current Serializers
+    content: |
+      | Anti-Pattern | Files Affected | Example Location |
+      |--------------|----------------|------------------|
+      | Database queries in validators | TBD | syn/risk/serializers.py (if exists) |
+      | Pydantic patterns | TBD | syn/ctg/serializers.py:39 |
+      | Business logic in serializers | TBD | Various |
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Refactoring Steps
+    content: |
+      Step 1: Extract database queries to primitives
+
+      # Before: Query in serializer
+      def validate_assignee(self, value):
+          if not User.objects.filter(id=value, is_active=True).exists():
+              raise ValidationError("...")
+
+      # After: Declarative queryset
+      assignee = serializers.PrimaryKeyRelatedField(
+          queryset=User.objects.filter(is_active=True)
+      )
+
+      Step 2: Move business logic to primitives
+
+      # Before: RPN calculation in serializer
+      def validate(self, data):
+          rpn = data['frequency'] * data['severity'] * data['detection']
+          data['rpn_score'] = rpn
+          return data
+
+      # After: Calculation in primitive, called from view or boundary
+      result = execute_primitive('risk.calculate_rpn', params=data)
+
+      Step 3: Add read-only fields for computed values
+
+      class RiskSerializer(serializers.ModelSerializer):
+          rpn_score = serializers.IntegerField(read_only=True)
+
+          class Meta:
+              read_only_fields = ['rpn_score', 'created_at', 'updated_at']
+
+      Step 4: Introduce SRX-001 Boundaries
+
+      - Wrap high-value serializers in SerializerBoundaryObjects.
+      - Update views to call boundary.execute() for state-changing operations.
+      - Use DRF-001 checks to prevent regressions to direct serializer.save() usage.
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: >
+    Compliance requires adherence to validation layers, absence of anti-patterns, and confirmation that tests
+    validate serializer behavior without database coupling.
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: >
+    Additional serializer patterns may address streaming payloads, async validation, and expanded governance
+    hooks as new primitives and boundary capabilities (SRX-001) are introduced.
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []

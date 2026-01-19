@@ -1,0 +1,293 @@
+%PDF-1.4
+%
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R 7 0 R 9 0 R ] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 1837 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(Document: CGS-1001:2025 Release Candidate 3 | Status: Public Review | Author: Synara) Tj
+T*
+(Standards Lab) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(ANNEX E  SECTOR-SPECIFIC MAPPING TEMPLATE) Tj
+T*
+(------------------------------------------) Tj
+T*
+() Tj
+T*
+(UNIFIED TRUST FABRIC CONTRIBUTION FRAMEWORK) Tj
+T*
+(-------------------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(**Purpose:** Provide a repeatable structure for documenting equivalence between) Tj
+T*
+(CGS-1001:2025 control requirements and sector-specific regulatory frameworks such as PCI-DSS) Tj
+T*
+(v4.0, HIPAA Security Rule, and FedRAMP Moderate baselines.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(E.1 SUBMISSION METADATA) Tj
+T*
+(-----------------------) Tj
+T*
+() Tj
+T*
+( **Contributor Organization:** _Name of submitting entity_) Tj
+T*
+( **Sector / Regulation:** _e.g., PCI-DSS v4.0, HIPAA Security Rule, FedRAMP Moderate_) Tj
+T*
+( **Submission Date:** _YYYY-MM-DD_) Tj
+T*
+( **Contact Lead:** _Name, title, email_) Tj
+T*
+( **Review Status:** _Draft / In Peer Review / Approved_) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(E.2 APPLICABILITY STATEMENT) Tj
+T*
+(---------------------------) Tj
+T*
+() Tj
+T*
+( **Operational Scope:** Map to [Clause 01 ) Tj
+T*
+(  Scope]\(CGS-1001_2025_RC3_Unified_Trust_Fabric.md#clause-01--scope\)) Tj
+T*
+( **System Boundaries:** Identify relevant tiers, subsystems, and integrations \(refer to) Tj
+T*
+(  [Clause 08]\(CGS-1001_2025_RC3_Unified_Trust_Fabric.md#clause-08--system-of-systems-) Tj
+T*
+(  integration--assurance\)\)) Tj
+T*
+( **Data Classification:** Align with Annex C C.3 event taxonomy levels) Tj
+T*
+( **Assurance Tier Target:** Specify intended maturity level from Annex B B.4) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(E.3 CONTROL MAPPING MATRIX) Tj
+T*
+(--------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 2369 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(| Sector Control ID | Sector Requirement Summary | CGS Clause / Control ID | Equivalence) Tj
+T*
+(Tier \(14\) | Evidence Artifacts | Notes |) Tj
+T*
+(|-------------------|----------------------------|-------------------------|----------------) Tj
+T*
+(--------|-------------------|-------|) Tj
+T*
+(| e.g., PCI-DSS 10.2.1 | Implement automated audit trails | Clause 06 / CR-06.2.1 | Tier 1 |) Tj
+T*
+(EVD-01, EVD-02 | Continuous monitoring required |) Tj
+T*
+(| e.g., HIPAA 164.312\(b\) | Audit controls for systems | Clause 06 / CR-06.2.3 | Tier 2 |) Tj
+T*
+(EVD-05, ARC-04 | Supplement with access review |) Tj
+T*
+(| e.g., FedRAMP AC-2 | Account management | Clause 05 / CR-05.2.2 | Tier 3 | RLC-04, ARC-02) Tj
+T*
+(| Requires agency-specific approvals |) Tj
+T*
+() Tj
+T*
+(**Guidance:**) Tj
+T*
+( Reference equivalence methodology in [Annex D  Cross-Standard Mappings & Equivalence) Tj
+T*
+(  Matrix]\(CGS-1001_2025_RC3_Unified_Trust_Fabric.md#annex-d--cross-standard-mappings--) Tj
+T*
+(  equivalence-matrix\)) Tj
+T*
+( Document rationale for Tier assignments and cite relevant evidence packages.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(E.4 EVIDENCE ALIGNMENT PLAN) Tj
+T*
+(---------------------------) Tj
+T*
+() Tj
+T*
+( **Primary Evidence Sources:** Identify Codex exports, Binder records, Autodoc reports \(link) Tj
+T*
+(  to [Clause 06]\(CGS-1001_2025_RC3_Unified_Trust_Fabric.md#clause-06--evidence-and-audit-) Tj
+T*
+(  automation\)\)) Tj
+T*
+( **Retention Profile:** Specify retention tiers per Annex C C.4) Tj
+T*
+( **Validation Workflow:** Outline review cadence aligned with Annex B B.3 certification) Tj
+T*
+(  stages) Tj
+T*
+( **Exception Handling:** Describe escalation path referencing [Clause) Tj
+T*
+(  07]\(CGS-1001_2025_RC3_Unified_Trust_Fabric.md#clause-07--cognitive-assurance-and-ai-ethics\)) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(E.5 PEER REVIEW CHECKLIST) Tj
+T*
+(-------------------------) Tj
+T*
+() Tj
+T*
+( [ ] Equivalence tiers justified with Annex D methodology) Tj
+T*
+( [ ] Evidence artifacts enumerated with identifiers \(SCP, ARC, RLC, EVD, ETH, INT\)) Tj
+T*
+( [ ] Retention tiers documented) Tj
+T*
+( [ ] Ethics considerations addressed \(Clause 07 references\)) Tj
+T*
+( [ ] Surveillance cadence mapped to Annex B maturity stages) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(E.6 PUBLICATION RECORD) Tj
+T*
+(----------------------) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 1239 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+() Tj
+T*
+(| Version | Date | Reviewer\(s\) | Decision | Notes |) Tj
+T*
+(|---------|------|-------------|----------|-------|) Tj
+T*
+(| v0.1 | YYYY-MM-DD | _Reviewer_ | Draft Accepted | Initial submission |) Tj
+T*
+(| v0.9 | YYYY-MM-DD | _Reviewer_ | Peer Review Complete | Awaiting Steering Council approval) Tj
+T*
+(|) Tj
+T*
+(| v1.0 | YYYY-MM-DD | Synara Standards Lab | Published | Included in Annex E registry |) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(E.7 SUBMISSION INSTRUCTIONS) Tj
+T*
+(---------------------------) Tj
+T*
+() Tj
+T*
+(1. Complete sections E.1E.6 with accurate metadata and mapping detail.) Tj
+T*
+(2. Submit Markdown file via standards portal pull request referencing this template.) Tj
+T*
+(3. Attach supporting evidence packages \(Codex export IDs\) and sector regulation excerpts.) Tj
+T*
+(4. Participate in peer review workshops convened under Annex B B.2.7.) Tj
+T*
+(5. Upon approval, update Annex E registry with final version and hyperlink references.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Note:** Sector mappings remain informative; only Clauses 0108 carry normative weight. Use) Tj
+T*
+(this template to demonstrate equivalence without altering core control requirements.) Tj
+T*
+() Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000135 00000 n 
+0000000205 00000 n 
+0000002093 00000 n 
+0000002219 00000 n 
+0000004639 00000 n 
+0000004765 00000 n 
+0000006055 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+6181
+%%EOF

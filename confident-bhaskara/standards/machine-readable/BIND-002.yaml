@@ -1,0 +1,297 @@
+# BIND-002: Document Binder Implementation Standard
+# Machine-readable specification per SCG-001/SCG-002
+
+standard_id: BIND-002
+title: Document Binder Implementation Standard
+version: 1.0.0
+status: draft
+category: document_control
+
+metadata:
+  author: Synara Standards Committee
+  created: "2025-11-28"
+  last_updated: "2025-11-28"
+
+dependencies:
+  - BIND-001  # Core specification
+  - MCONF-001 # Model configuration (model definitions)
+  - ECONF-001 # Event configuration (event definitions)
+  - PCONF-001 # Primitives configuration (primitive definitions)
+  - RCONF-001 # Reflexes configuration (reflex definitions)
+  - MOD-001   # Model patterns
+  - DAT-001   # Data types
+  - DAT-002   # Data relationships
+  - EVT-002   # Event implementation
+  - REF-002   # Reflex implementation
+  - PRM-001   # Primitives
+  - SER-001   # Serializers
+  - API-002   # API implementation
+  - VAL-001   # Validation
+  - MIG-001   # Migrations
+
+# File Structure
+file_structure:
+  base_path: syn/synara/binder
+  files:
+    - path: __init__.py
+      description: Package initialization
+    - path: models.py
+      description: Django models (S3)
+    - path: events.py
+      description: Event handlers (S4)
+    - path: primitives.py
+      description: Primitive types (S5)
+    - path: reflexes.py
+      description: Temporal reflexes (S6)
+    - path: serializers.py
+      description: Pydantic schemas (S7)
+    - path: views.py
+      description: API views (S8)
+    - path: urls.py
+      description: URL routing
+    - path: migrations/0001_initial.py
+      description: Database migration
+
+# Models - Reference to MCONF-001
+models:
+  _reference: MCONF-001
+  _section: "Section 7: Binder Module Models"
+  _models:
+    - name: BinderDocument
+      mconf_ref: "MCONF-001 §7.1"
+      table: binder_binderdocument
+      description: Versioned document entity with hash chains
+    - name: BinderSignature
+      mconf_ref: "MCONF-001 §7.2"
+      table: binder_bindersignature
+      description: Electronic signatures per 21 CFR Part 11
+    - name: TrainingRecord
+      mconf_ref: "MCONF-001 §7.3"
+      table: binder_trainingrecord
+      description: Training and competency records
+    - name: ChangeControlLog
+      mconf_ref: "MCONF-001 §7.4"
+      table: binder_changecontrollog
+      description: Immutable change audit trail
+
+# Events - Reference to ECONF-001
+events:
+  _reference: ECONF-001
+  _section: "Section 7: Binder Events"
+  section: S4
+  event_count: 17
+  event_groups:
+    - name: document
+      econf_ref: "ECONF-001 §7.1"
+      events: [binder.document.created, binder.document.updated, binder.document.submitted, binder.document.approved, binder.document.rejected, binder.document.superseded, binder.document.archived]
+    - name: signature
+      econf_ref: "ECONF-001 §7.2"
+      events: [binder.signature.created, binder.signature.verified]
+    - name: training
+      econf_ref: "ECONF-001 §7.3"
+      events: [binder.training.assigned, binder.training.completed, binder.training.expired, binder.training.expiring_soon]
+    - name: integrity
+      econf_ref: "ECONF-001 §7.4"
+      events: [binder.integrity.verified, binder.integrity.violation]
+    - name: review
+      econf_ref: "ECONF-001 §7.5"
+      events: [binder.review.due, binder.review.overdue]
+  # Payloads defined in ECONF-001 §7.6
+  payloads_ref: "ECONF-001 §7.6"
+
+# Primitives
+primitives:
+  section: S5
+  enums:
+    - name: DocumentLifecycle
+      values: [draft, review, approved, superseded, obsolete, archived, rejected]
+    - name: DocumentType
+      values: [policy, sop, wi, form, spec, protocol, report, training, competency, submission, certificate, diagram, schema]
+    - name: SignatureMeaning
+      values: [authorship, review, approval, acknowledgment, witness, verification]
+    - name: SignerRole
+      values: [author, reviewer, approver, owner, witness, trainee, trainer]
+    - name: TrainingMethod
+      values: [classroom, self_study, hands_on, online, ojt, assessment]
+    - name: TrainingStatus
+      values: [assigned, in_progress, completed, failed, expired, waived]
+    - name: ChangeType
+      values: [document_created, document_updated, document_approved, document_rejected, document_superseded, document_obsoleted, document_archived, signature_added, training_assigned, training_completed, workflow_transition]
+
+  classes:
+    - name: DocumentVersion
+      description: Semantic version primitive
+      pattern: "^(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:-(.+))?$"
+
+# Reflexes
+reflexes:
+  section: S6
+  definitions:
+    - name: DocumentReviewReflex
+      event: binder.document.review_due
+      default_period_days: 365
+      description: Periodic document review reminder
+    - name: TrainingExpirationReflex
+      event: binder.training.expiring
+      warning_days: [30, 14, 7, 1]
+      description: Training expiration warnings
+    - name: DocumentSupersessionReflex
+      event: binder.document.auto_archive
+      retention_days: 90
+      description: Auto-archive superseded documents
+
+# Serializers
+serializers:
+  section: S7
+  schemas:
+    - name: DocumentCreateSchema
+      type: input
+      fields: [document_id, title, document_type, content, author, owner, version, tags, metadata]
+    - name: DocumentUpdateSchema
+      type: input
+      fields: [content, version, change_reason, change_summary]
+    - name: DocumentResponseSchema
+      type: output
+      fields: [id, document_id, title, document_type, version, status, author, owner, content_hash, integrity_hash, effective_date, created_at, updated_at]
+    - name: SignatureCreateSchema
+      type: input
+      fields: [signer_name, signer_role, meaning, reason]
+    - name: SignatureResponseSchema
+      type: output
+      fields: [signature_id, signer_name, signer_role, meaning, signed_at, signature_hash]
+    - name: TrainingRecordCreateSchema
+      type: input
+      fields: [trainee_id, trainee_name, trainee_role, training_method, trainer_name, expiration_months]
+    - name: TrainingRecordResponseSchema
+      type: output
+      fields: [record_id, document_id, trainee_id, trainee_name, status, training_method, training_date, completion_date, assessment_score, expiration_date]
+    - name: IntegrityVerificationSchema
+      type: output
+      fields: [document_id, is_valid, versions_checked, failures]
+
+# API Endpoints
+api:
+  section: S8
+  router_prefix: /binder
+  endpoints:
+    - method: POST
+      path: /documents
+      handler: create_document
+      request: DocumentCreateSchema
+      response: DocumentResponseSchema
+    - method: GET
+      path: /documents/{document_id}
+      handler: get_document
+      response: DocumentResponseSchema
+    - method: GET
+      path: /documents/{document_id}/versions
+      handler: list_document_versions
+      response: List[DocumentResponseSchema]
+    - method: POST
+      path: /documents/{document_id}/versions
+      handler: create_document_version
+      request: DocumentUpdateSchema
+      response: DocumentResponseSchema
+    - method: POST
+      path: /documents/{document_id}/approve
+      handler: approve_document
+      response: DocumentResponseSchema
+    - method: POST
+      path: /documents/{document_id}/signatures
+      handler: add_signature
+      request: SignatureCreateSchema
+      response: SignatureResponseSchema
+    - method: GET
+      path: /documents/{document_id}/verify
+      handler: verify_document_integrity
+      response: IntegrityVerificationSchema
+    - method: GET
+      path: /documents/{document_id}/certificate
+      handler: export_certificate
+      response: PDF
+
+# Acceptance Criteria
+acceptance_criteria:
+  model_tests:
+    - id: BIND2-T01
+      test: Create BinderDocument
+      expected: Document created with integrity_hash
+    - id: BIND2-T02
+      test: Update document version
+      expected: New version with previous_hash chain
+    - id: BIND2-T03
+      test: Create signature
+      expected: signature_hash computed correctly
+    - id: BIND2-T04
+      test: Training record expiration
+      expected: Status changes to expired
+    - id: BIND2-T05
+      test: Change control log
+      expected: Immutable log entry created
+
+  event_tests:
+    - id: BIND2-T06
+      test: Document created event
+      expected: EventTrace with correct payload
+    - id: BIND2-T07
+      test: Training expiration check
+      expected: Expired records updated, events published
+    - id: BIND2-T08
+      test: Integrity violation
+      expected: Critical alert event published
+
+  reflex_tests:
+    - id: BIND2-T09
+      test: Schedule review reflex
+      expected: DelayedExecution created
+    - id: BIND2-T10
+      test: Training warning reflex
+      expected: Multiple warnings scheduled
+    - id: BIND2-T11
+      test: Auto-archive reflex
+      expected: Superseded doc archived after retention
+
+  api_tests:
+    - id: BIND2-T12
+      test: POST /documents
+      expected: 201 with DocumentResponseSchema
+    - id: BIND2-T13
+      test: GET /documents/{id}/verify
+      expected: IntegrityVerificationSchema
+    - id: BIND2-T14
+      test: POST /documents/{id}/signatures
+      expected: 201 with SignatureResponseSchema
+    - id: BIND2-T15
+      test: GET /documents/{id}/certificate
+      expected: PDF response
+
+# Cross-References
+cross_references:
+  - section: S3
+    references: [MCONF-001, MOD-001, DAT-001]
+    integration: Model definitions per MCONF-001 §7
+  - section: S4
+    references: [ECONF-001, EVT-002]
+    integration: Event definitions per ECONF-001 §7
+  - section: S5
+    references: [PRM-001]
+    integration: Primitive type definitions
+  - section: S6
+    references: [REF-002]
+    integration: Temporal reflex patterns
+  - section: S7
+    references: [SER-001]
+    integration: Pydantic serializers
+  - section: S8
+    references: [API-002]
+    integration: REST endpoint patterns
+  - section: S9
+    references: [MIG-001]
+    integration: Database migrations
+
+# Revision History
+revision_history:
+  - version: 1.0.0
+    date: "2025-11-28"
+    author: Synara Standards Committee
+    changes: Initial release

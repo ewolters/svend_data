@@ -1,0 +1,1286 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: MOD-001
+  title: DJANGO MODEL PATTERNS STANDARD
+  version: '1.1'
+  status: APPROVED
+  date: 2025-11-27
+  supersedes: MOD-001 v1.0 (2025-11-17)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: model-architecture
+  machine_readable_source: standards/MOD-001.md
+  generated_at: 2025-11-27 00:00:00+00:00
+  compliance:
+  # Documentation Standards
+  - standard: DOC-001
+    min_version: '1.0'
+    description: Documentation Structure Standard
+    section: §3.1-§3.8
+  - standard: XRF-001
+    min_version: '1.0'
+    description: Cross-Reference Engine Standard
+    section: §3.1-§3.5
+  # Security Standards
+  - standard: SEC-001
+    min_version: '2.0'
+    description: Security Architecture - Governance-Before-Autonomy, Tenant Isolation
+    section: §5.2.1, §5.2.2, §6.1, §12.3
+  - standard: SEC-002
+    min_version: '2.0'
+    description: Security Operations - SIEM Integration, Anomaly Detection
+    section: §3, §4, §5, §6
+  # Error Handling Standards
+  - standard: ERR-001
+    min_version: '1.0'
+    description: Error Classification Standard - Error taxonomy and severity
+    section: §3, §4, §5, §6
+  - standard: ERR-002
+    min_version: '1.0'
+    description: Error Envelope Standard - Structured error responses
+    section: §3, §4, §5, §6
+  # Logging and Audit Standards
+  - standard: LOG-001
+    min_version: '1.0'
+    description: Structured Logging Standard - JSON logging format
+    section: §3, §4, §5, §6
+  - standard: AUD-001
+    min_version: '1.0'
+    description: Audit Trail Standard - Immutable audit entries
+    section: §3, §4, §5, §6
+  - standard: CTG-001
+    min_version: '2.0'
+    description: Causality Tracking Graph - Node types, edge creation, queries
+    section: §3, §4, §5, §6
+  # Validation and Schema Standards
+  - standard: VAL-001
+    min_version: '1.1'
+    description: Validation Patterns - Input validation, boundary enforcement
+    section: §3, §4, §5, §6
+  - standard: SCHEMA-001
+    min_version: '1.0'
+    description: Schema Framework - JSONB metadata validation
+    section: §3, §4, §5, §6
+  # Foundation Standards
+  - standard: DAT-001
+    min_version: '1.0'
+    description: Field conventions and audit fields
+    section: §4, §8, §9, §11
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological layering and correlation propagation
+    section: §6
+  - standard: FLD-001
+    min_version: '1.0'
+    description: Field Naming Conventions
+    section: §3, §4, §5
+  # Industry Standards
+  - standard: ISO 9001:2015
+    min_version: '7.5'
+    description: Documented information
+    section: §7.5
+  - standard: ISO 27001:2022
+    min_version: A.8, A.9, A.12
+    description: Asset management, access control, operations security
+    section: §A.8, §A.9, §A.12
+  - standard: SOC 2
+    min_version: CC6, CC7
+    description: Logical access and change management
+    section: CC6.x, CC7.x
+sections:
+- title: SCOPE AND PURPOSE
+  content: MOD-001 extends DAT-001 with Django patterns for registries, correlation
+    chains, versioned configuration, polymorphic workflows, event sourcing integration,
+    and deterministic behaviors; excludes immutable constants and read-only views.
+  subsections:
+  - title: Purpose
+    content: Provide reusable patterns that ensure auditability, tenant isolation,
+      causal tracing, and UI-friendly enumerations; models are cognitive structures
+      preserving decision lineage.
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: MOD-001 implementations MUST include DAT-001 §4.2 audit fields.
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST propagate correlation_id per SBL-001 §6.1.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DAT-001 §4.2
+      type: internal
+    - target: SBL-001 §6.1
+      type: internal
+  - title: Scope
+    content: Applies to registry models, correlation tracking, versioned configuration,
+      extensible metadata, and tenant-aware workflows; not to immutable enums or external
+      stubs.
+    requirements:
+    - id: REQ-1.2-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Immutable value sets MUST NOT adopt registry scaffolding.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: SBL-001 governs correlation propagation, SEC-001 defines tenant isolation,
+    DAT-001 covers audit fields, constraints, and indexing; external mappings in Section
+    13.
+  subsections:
+  - title: Foundation Standards
+    content: Implementations align tenant handling, audit trails, and constraint usage
+      with Synara standards.
+    requirements:
+    - id: REQ-2.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tenant-aware models MUST use UUID tenant_id indexed per SEC-001 §5.2.1.
+      normative: true
+    - id: REQ-2.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit fields created_at, updated_at, is_deleted, deleted_at MUST exist
+        on MOD-001 models.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §5.2.1
+      type: internal
+    - target: DAT-001 §4.2
+      type: internal
+  - title: Compliance Standards
+    content: MOD-001 contributes to ISO 27001 A.8/A.9/A.12 and SOC 2 CC6.x/CC7.x;
+      evidence mapping in Section 13.
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references:
+    - target: ISO 27001:2022 A.8
+      type: external
+    - target: SOC 2 CC7.2
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: Terms include registry pattern, correlation ID, correlation chain, event
+    sourcing, soft delete, display order, correlation depth, registry migration, controlled
+    vocabulary, correlation context, and causality pointer.
+  subsections:
+  - title: Core Definitions
+    content: Correlation IDs are UUIDv4 identifiers propagated across events; chains
+      are DAGs with correlation_id and parent_event_id; soft delete preserves records
+      with is_deleted flags.
+    requirements:
+    - id: REQ-3.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation IDs MUST be UUIDv4 and persisted on every correlated event.
+      normative: true
+    - id: REQ-3.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Display order SHOULD use non-negative integers; -1 reserved for archived
+        entries.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.1
+      type: internal
+  - title: Registry Terminology
+    content: Active entries are is_active=True and not deleted; registry migration
+      replaces entries while preserving references; controlled vocabularies restrict
+      user choices to curated lists.
+    requirements:
+    - id: REQ-3.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Registry replacements MUST preserve references by deactivating prior
+        rows.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Correlation Terminology
+    content: Correlation context includes tenant_id, session_id, user_id, and causality
+      pointer; max depth 50; orphan events trigger drift alerts.
+    requirements:
+    - id: REQ-3.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation depth MUST be capped at 50 and audited for loops.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.9
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: Forbidden practices and corrective patterns prevent audit gaps and integrity
+    failures.
+  subsections:
+  - title: Forbidden Practices
+    content: Avoid static enums for evolving data, storing foreign keys in JSON metadata,
+      physical deletes, and business logic in clean().
+    requirements:
+    - id: REQ-15.1-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Static Python enums MUST NOT replace registry models when values are
+        tenant-specific or audited.
+      normative: true
+    - id: REQ-15.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Foreign keys MUST NOT be stored inside JSON metadata fields.
+      normative: true
+    tables:
+    - schema_type: anti-patterns
+      name: Model Anti-Patterns
+      columns:
+      - Anti-Pattern
+      - Risk
+      - Correct Pattern
+      rows:
+      - - Static Enum for evolving data
+        - No audit trail; redeploy required
+        - Registry pattern with audit fields
+      - - FKs inside JSON metadata
+        - Hidden dependencies; integrity loss
+        - Relational FK + validated metadata
+      - - Physical deletes
+        - Evidence loss; dangling references
+        - Soft delete with cascade deactivation
+      - - Business logic in clean()
+        - Non-deterministic validation
+        - Primitives/service layer validation
+    subsections: []
+    cross_references: []
+  - title: Django Meta and Constraints Tables
+    content: Summaries of Meta options and constraint primitives that enforce determinism,
+      ordering, and integrity across MOD-001 models.
+    requirements:
+    - id: REQ-15.2-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Meta options and constraints SHOULD be reviewed during design to ensure
+        ordering, uniqueness, and depth rules are enforced in the database layer.
+      normative: true
+    tables:
+    - schema_type: meta-options
+      name: Django Meta Options
+      columns:
+      - Option
+      - Purpose
+      - Example
+      rows:
+      - - db_table
+        - Explicit table naming
+        - db_table='event_type_registry'
+      - - ordering
+        - Stable sort for dropdowns
+        - ordering=['display_order', 'label']
+      - - constraints
+        - Enforce business rules
+        - UniqueConstraint on tenant_id+code
+      - - indexes
+        - Performance tuning
+        - Index on ['code', 'tenant_id']
+    - schema_type: constraints
+      name: Common Constraints
+      columns:
+      - Constraint
+      - Use Case
+      - Example
+      rows:
+      - - UniqueConstraint
+        - Ensure code uniqueness per tenant
+        - UniqueConstraint(['tenant_id','code'], name='uq_registry_code_tenant')
+      - - CheckConstraint
+        - Hierarchy depth and self-parent prevention
+        - CheckConstraint(check=Q(depth__lte=5), name='max_depth_5')
+      - - ExclusionConstraint
+        - Prevent overlapping active periods
+        - ExclusionConstraint(name='exclude_active_overlap', expressions=[('valid_from',
+          '&&'), ('valid_to', '&&')])
+      - - ForeignKey PROTECT
+        - Preserve taxonomy integrity
+        - parent = ForeignKey('self', on_delete=PROTECT)
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: Testing covers tenant isolation, correlation chains, soft delete cascades,
+    registry migrations, metadata validation, and deterministic behaviors.
+  subsections:
+  - title: Unit and Integration Tests
+    content: Tests assert manager filters, correlation propagation, clean() deferral,
+      registry hierarchies, and metadata validation.
+    requirements:
+    - id: REQ-12.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Unit tests MUST cover tenant manager filters for context-present and
+        absent scenarios.
+      normative: true
+    - id: REQ-12.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Integration tests MUST validate correlation depth limits and orphan
+        detection.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Acceptance Criteria
+    content: Acceptance requires passing automated suites, migration dry-runs, performance
+      checks, and evidence generation.
+    requirements:
+    - id: REQ-12.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Soft delete cascades MUST be verified via database assertions and audit
+        logs.
+      normative: true
+    - id: REQ-12.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Registry query performance SHOULD maintain p95 under 50ms.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: SECURITY OPERATIONS INTEGRATION (SEC-002)
+  content: SEC-002 v2.0 integration for model security monitoring, anomaly detection, and incident response.
+  subsections:
+  - title: Model Security Event Taxonomy
+    content: |
+      ModelSecurityEventType enumeration defines security-relevant model events for SIEM integration.
+      Events include MODEL_CREATE_SUCCESS, MODEL_UPDATE_SUCCESS, MODEL_DELETE_SUCCESS, TENANT_VIOLATION, SOFT_DELETE_CASCADE, REGISTRY_MIGRATION, CORRELATION_CHAIN_BREAK, and METADATA_VALIDATION_FAILURE.
+      ModelSecurityEvent dataclass captures event details with correlation_id, tenant_id, model_name, model_id, actor_id, severity, and metadata.
+    requirements:
+    - id: REQ-10A.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All model security events MUST be emitted to SIEM with correlation_id and tenant_id.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-002 §3
+      relationship: implements
+  - title: Tenant Isolation Security Monitor
+    content: |
+      ModelSecurityMonitor class implements anomaly detection for tenant isolation violations per SEC-002 §4.
+      Detects and reports cross-tenant access attempts, missing tenant context, and unauthorized tenant scope changes.
+      TenantIsolationViolation exception raised on violations with MOD-TEN-001/002 error codes.
+    requirements:
+    - id: REQ-10A.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ModelSecurityMonitor MUST detect and emit events for tenant isolation violations.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-002 §4
+      relationship: implements
+  - title: Audit Trail Security Events
+    content: |
+      emit_model_audit_event function emits security events for model operations per SEC-002 §3.
+      Captures operation type, changes, and audit fields for compliance logging.
+      Called after model save/delete operations.
+    requirements:
+    - id: REQ-10A.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Security-relevant model operations MUST emit audit trail events.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-002 §3
+      relationship: implements
+  requirements: []
+  tables: []
+  cross_references:
+  - target: SEC-002
+    relationship: implements
+
+- title: ERROR HANDLING (ERR-001/ERR-002 Integration)
+  content: Error classification and envelope patterns for model operations per ERR-001 and ERR-002 standards.
+  subsections:
+  - title: Model Error Classification
+    content: |
+      MODEL_ERROR_CODES dictionary maps error codes to (severity, recoverability, description) tuples.
+      ModelErrorSeverity enum: CRITICAL, HIGH, MEDIUM, LOW.
+      ModelErrorRecoverability enum: TRANSIENT, PERMANENT, UNKNOWN.
+      Error codes follow MOD-XXX-NNN pattern for namespace isolation.
+    requirements:
+    - id: REQ-10B.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All model errors MUST use MODEL_ERROR_CODES with proper severity classification.
+      normative: true
+    subsections: []
+    tables:
+    - id: TBL-10B.1-1
+      title: Model Error Codes
+      headers: [Code, Severity, Recoverability, Description]
+      rows:
+      - [MOD-TEN-001, CRITICAL, PERMANENT, Missing tenant context]
+      - [MOD-TEN-002, CRITICAL, PERMANENT, Cross-tenant access attempt]
+      - [MOD-REG-001, HIGH, PERMANENT, Registry code not unique]
+      - [MOD-REG-002, MEDIUM, TRANSIENT, Registry migration failed]
+      - [MOD-COR-001, HIGH, PERMANENT, Orphan event detected]
+      - [MOD-COR-002, MEDIUM, PERMANENT, Correlation depth exceeded]
+      - [MOD-DEL-001, HIGH, PERMANENT, Cannot restore parent deleted]
+      - [MOD-META-001, MEDIUM, PERMANENT, Metadata schema validation failed]
+      - [MOD-MGR-001, HIGH, TRANSIENT, Query timeout]
+      - [MOD-PATH-001, HIGH, TRANSIENT, Path recomputation failed]
+    cross_references:
+    - target: ERR-001 §3
+      relationship: implements
+  - title: Model Error Envelope
+    content: |
+      ModelErrorEnvelope dataclass implements ERR-002 envelope pattern with error_code, message, correlation_id, tenant_id, model_name, model_id, severity, recoverability, retriable flag, timestamp, stack_trace, and metadata.
+      create_model_error factory function builds envelopes from error codes.
+      All error envelopes include timestamp and stack trace for debugging.
+    requirements:
+    - id: REQ-10B.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All model errors MUST be wrapped in ModelErrorEnvelope with complete context.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: ERR-002 §3
+      relationship: implements
+  - title: Error-Aware Model Operations
+    content: |
+      error_aware_model_operation decorator wraps model operations with ERR-001/ERR-002 compliant error handling.
+      Parameters: error_code (default error), critical (marks critical errors).
+      Creates ModelErrorEnvelope on exception, logs with ERROR level, re-raises critical errors.
+    requirements:
+    - id: REQ-10B.3-1
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Model operations SHOULD use error_aware_model_operation decorator for consistent error handling.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: ERR-002 §6
+      relationship: implements
+  requirements: []
+  tables: []
+  cross_references:
+  - target: ERR-001
+    relationship: implements
+  - target: ERR-002
+    relationship: implements
+
+- title: LOGGING AND AUDIT (LOG-001/AUD-001 Integration)
+  content: Structured logging and audit trail patterns for model operations.
+  subsections:
+  - title: Model Logger
+    content: |
+      ModelLogger class implements LOG-001 structured logging for model operations.
+      Methods: log_operation_start, log_operation_complete, log_operation_error.
+      Output format: JSON with correlation_id, model_name, tenant_id, model_id, duration_ms.
+      Log levels: DEBUG for start, INFO for complete, ERROR for failures.
+    requirements:
+    - id: REQ-10C.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All model operations MUST emit structured logs via ModelLogger.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: LOG-001 §3
+      relationship: implements
+  - title: Model Audit Entry
+    content: |
+      ModelAuditEntry dataclass captures audit-relevant model data per AUD-001.
+      Fields: audit_id, correlation_id, model_name, model_id, tenant_id, actor_id, operation, field_changes, timestamp, metadata.
+      Entries are immutable after creation for compliance.
+    requirements:
+    - id: REQ-10C.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Model operations affecting data MUST create ModelAuditEntry records.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001 §3
+      relationship: implements
+  - title: Model CTG Integration
+    content: |
+      ModelCTGIntegration class provides helper methods for CTG node creation from model operations.
+      Methods: create_model_node.
+      Node types: model.create, model.update, model.delete, model.soft_delete.
+      Ensures consistent CTG edge creation with proper metadata.
+    requirements:
+    - id: REQ-10C.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG nodes created from model operations MUST use ModelCTGIntegration helpers.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: CTG-001 §3
+      relationship: implements
+  requirements: []
+  tables: []
+  cross_references:
+  - target: LOG-001
+    relationship: implements
+  - target: AUD-001
+    relationship: implements
+
+- title: SCHEMA VALIDATION (SCHEMA-001 Integration)
+  content: Metadata schema validation and enforcement for model JSONB fields.
+  subsections:
+  - title: Metadata Schema Registry
+    content: |
+      METADATA_SCHEMAS dictionary defines JSON schemas for JSONB metadata fields.
+      Schemas: registry_metadata_v1, extensible_attributes_v1, correlation_context_v1.
+      All schemas require schema_version field for evolution tracking.
+    requirements:
+    - id: REQ-10D.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All JSONB metadata fields MUST have registered schemas in METADATA_SCHEMAS.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCHEMA-001 §3
+      relationship: implements
+  - title: Metadata Validator
+    content: |
+      MetadataValidator class validates metadata against registered schemas.
+      Method: validate(schema_name, metadata) returns list of validation errors.
+      Method: validate_model_metadata(model_instance) validates model's metadata field.
+    requirements:
+    - id: REQ-10D.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Model metadata MUST be validated before persistence via MetadataValidator.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCHEMA-001 §4
+      relationship: implements
+  - title: Validated Model Mixin
+    content: |
+      ValidatedMetadataMixin class provides automatic metadata validation before save.
+      Validates metadata during clean() and save() methods.
+      Raises ValidationError on schema validation failures.
+    requirements:
+    - id: REQ-10D.3-1
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Models with JSONB metadata SHOULD use ValidatedMetadataMixin for automatic validation.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCHEMA-001 §6
+      relationship: implements
+  - title: Forbidden Metadata Paths
+    content: |
+      FORBIDDEN_METADATA_PATHS list defines sensitive fields that MUST NOT appear in JSONB metadata.
+      Paths include: password, password_hash, api_key, token, secret, credential, ssn, credit_card.
+      validate_metadata_security function checks for forbidden paths.
+    requirements:
+    - id: REQ-10D.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST NOT
+      content: Model metadata MUST NOT contain sensitive data per FORBIDDEN_METADATA_PATHS.
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001 §5.4
+      relationship: implements
+  requirements: []
+  tables: []
+  cross_references:
+  - target: SCHEMA-001
+    relationship: implements
+  - target: VAL-001
+    relationship: implements
+
+- title: COMPLIANCE MAPPING
+  content: Mapping links MOD-001 controls to internal standards and ISO 27001/SOC 2 requirements with
+    evidence such as test reports, migration logs, and audit trails.
+  subsections:
+  - title: ISO 27001 Mapping
+    content: Maps MOD-001 controls to ISO 27001 Annex A controls with explicit linkage
+      to registry, correlation, and validation safeguards plus evidence expectations.
+    requirements:
+    - id: REQ-13.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ISO 27001 evidence MUST cite specific MOD-001 sections, associated
+        controls, and artifacts produced by CI or migration runs.
+      normative: true
+    tables:
+    - schema_type: compliance-mapping
+      name: ISO27001 Controls
+      columns:
+      - Control
+      - Section
+      - Implementation
+      - Evidence
+      rows:
+      - - A.8 Asset Management
+        - §4, §10
+        - Registry taxonomies classify assets; metadata schemas capture attributes.
+        - Registry export reports; validation logs.
+      - - A.9 Access Control
+        - §7, §5
+        - Tenant-scoped managers and correlation logging enforce scoped access.
+        - Manager filter tests; log samples.
+      - - A.12 Operations Security
+        - §6, §9
+        - Deterministic validation and soft delete workflows preserve integrity.
+        - Validation suites; soft delete audit logs.
+    subsections: []
+    cross_references: []
+  - title: SOC 2 Mapping
+    content: Aligns MOD-001 tenant isolation, change control, and operational monitoring
+      to SOC 2 CC6.x and CC7.x with traceable artifacts.
+    requirements:
+    - id: REQ-13.2-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: SOC 2 mappings SHOULD link to log exports, approvals, and CI results
+        stored in evidence repositories.
+      normative: true
+    tables:
+    - schema_type: compliance-mapping
+      name: SOC2 Controls
+      columns:
+      - Control
+      - Section
+      - Implementation
+      - Evidence
+      rows:
+      - - CC6.1 Logical Access
+        - §7
+        - Tenant managers restrict data to authorized scopes.
+        - Access filter tests; context logs.
+      - - CC6.6 Change Management
+        - §4.5, §15
+        - Registry migrations tracked with correlation_id and approvals.
+        - Migration runbooks; approval records.
+      - - CC7.2 System Operations
+        - §5, §6
+        - Deterministic logging and deferred clean() support repeatable ops.
+        - Log samples; clean deferral tests.
+      - - CC7.3 Change Detection
+        - §12
+        - Automated tests detect drift, orphan events, and depth violations.
+        - CI reports; drift alerts.
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: 'Eight-week roadmap: inventory models, pilot registries, add correlation
+    fields, migrate metadata, deploy soft delete, run tests, finalize evidence.'
+  subsections:
+  - title: Timeline
+    content: Weeks 1-2 inventory and selection; Weeks 3-4 implement registries and
+      tenant managers; Weeks 5-6 migrate metadata with schema versions; Week 7 run
+      acceptance tests and benchmarks; Week 8 generate compliance evidence.
+    requirements:
+    - id: REQ-14.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Production rollout MUST follow staged deployment with feature flags
+        for registry activation.
+      normative: true
+    - id: REQ-14.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Dry-run migrations SHOULD execute in staging with correlation_id tagging.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: REGISTRY PATTERN
+  content: Registries are database-backed enumerations with tenant scoping, audit
+    fields, activation flags, display ordering, and optional hierarchies for dynamic
+    governed lists.
+  subsections:
+  - title: Pattern Overview
+    content: Replace static enums when values change at runtime, need UI ordering,
+      or require audit trails; avoid for immutable constants or ultra-high-QPS lookups.
+    requirements:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Registry models MUST implement is_active and display_order with indexes.
+      normative: true
+    - id: REQ-4.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Registry models MUST NOT omit audit fields even for UI-only usage.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Model Structure
+    content: Use UUID primary key, optional tenant_id, unique code/label, activation
+      flags, ordering, and audit fields; Meta enforces unique code per tenant and
+      indexes active queries.
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Registry code fields MUST be unique per tenant via UniqueConstraint
+        on [tenant_id, code].
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Registry tables SHOULD order by display_order then label for stable
+        dropdowns.
+      normative: true
+    tables:
+    - schema_type: field-types
+      name: Registry Field Types
+      columns:
+      - Field
+      - Type
+      - Purpose
+      - Indexing
+      rows:
+      - - id
+        - UUIDField
+        - Primary key
+        - Primary key
+      - - tenant_id
+        - UUIDField
+        - Tenant scoping (nullable)
+        - db_index
+      - - code
+        - CharField(100)
+        - Machine identifier
+        - db_index + unique with tenant_id
+      - - label
+        - CharField(255)
+        - Display label
+        - none
+      - - display_order
+        - IntegerField
+        - UI ordering
+        - db_index
+      - - is_active
+        - BooleanField
+        - Activation flag
+        - db_index
+      - - is_deleted
+        - BooleanField
+        - Soft delete state
+        - db_index
+      - - created_at
+        - DateTimeField
+        - Audit trail
+        - db_index
+      - - updated_at
+        - DateTimeField
+        - Audit trail
+        - none
+      - - deleted_at
+        - DateTimeField
+        - Deletion timestamp
+        - none
+    subsections: []
+    cross_references:
+    - target: DAT-001 §8
+      type: internal
+  - title: Hierarchical Registries
+    content: Self-referential ForeignKey models taxonomies; depth denormalized and
+      capped at five; CheckConstraints prevent loops; PROTECT deletion preserves hierarchies.
+    requirements:
+    - id: REQ-4.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Parent relationships MUST use on_delete=PROTECT to avoid orphan cascades.
+      normative: true
+    - id: REQ-4.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CheckConstraints MUST block self-parenting and enforce max depth <=
+        5.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Soft Delete and Cascade Deactivation
+    content: Soft delete sets is_deleted=True, is_active=False, and deleted_at; optional
+      cascade deactivates descendants while preserving references.
+    requirements:
+    - id: REQ-4.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Soft delete operations MUST set is_deleted, is_active=False, and deleted_at
+        timestamp.
+      normative: true
+    - id: REQ-4.4-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Cascade deactivation SHOULD be configurable to include all descendants.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DAT-001 §9
+      type: internal
+  - title: Registry Migration Strategy
+    content: Replacements create new rows referencing retired entries; old rows become
+      inactive; migration scripts log correlation_id for traceability.
+    requirements:
+    - id: REQ-4.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Registry replacements MUST mark prior entries inactive instead of deleting
+        rows.
+      normative: true
+    - id: REQ-4.5-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Migration scripts SHOULD log correlation_id linking replacement operations.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: CORRELATION ID ARCHITECTURE
+  content: Correlation IDs enable causal tracing across modules; events store correlation_id
+    and parent_event_id; CTG persists chains for replay.
+  subsections:
+  - title: Field Conventions
+    content: Correlation-aware models include correlation_id, parent_event_id, tenant_id,
+      session_id, and user_id; correlation_id and parent_event_id are indexed.
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation-aware models MUST index correlation_id and parent_event_id.
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 1 MUST assign correlation_id when absent per API-001 §5.1.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: API-001 §5.1
+      type: internal
+  - title: Relationship Modeling
+    content: Correlation chains are DAGs; orphan events are errors; depth limit prevents
+      infinite cascades.
+    requirements:
+    - id: REQ-5.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Orphan events MUST be flagged and quarantined by validation jobs within
+        24 hours.
+      normative: true
+    - id: REQ-5.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Correlation chains MUST NOT exceed depth 50.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DRF-001 §4.1
+      type: internal
+  - title: Deterministic Logging
+    content: Logging templates include correlation_id, parent_event_id, tenant_id,
+      user_id, session_id, and depth to support CTG replay.
+    requirements:
+    - id: REQ-5.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Logs for correlation-aware operations MUST include correlation_id and
+        parent_event_id.
+      normative: true
+    - id: REQ-5.3-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Depth SHOULD be computed at log time for anomaly detection.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: CLEAN METHOD DEFERRAL
+  content: Business logic moves out of clean() into primitives or services to keep
+    model state deterministic; clean() enforces structural invariants only.
+  subsections:
+  - title: Pattern Guidance
+    content: Avoid tenant-specific or request-context logic in clean(); use SBL-001
+      Layer 7 primitives for policy checks.
+    requirements:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: clean() implementations MUST avoid tenant-specific or request-context
+        logic.
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Business rules SHOULD be implemented as reusable primitives invoked
+        after clean().
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §7
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TENANT-SCOPED MANAGERS
+  content: Custom managers filter querysets based on tenant context populated by middleware;
+    administrative bypasses require explicit methods and audit logging.
+  subsections:
+  - title: Manager Implementation
+    content: Managers read tenant_id from context and apply filters; with_all_tenants()
+      bypasses filters with audit logs.
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Default manager queries MUST filter by tenant_id when context provides
+        one.
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Administrative bypass methods SHOULD emit audit logs with correlation_id
+        and user_id.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §5.2.2
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: MATERIALIZED PATH PATTERN
+  content: Materialized paths store ancestor chains in a '/' delimited string for
+    O(1) ancestor queries; updates recompute descendant paths using bulk operations.
+  subsections:
+  - title: Path Structure
+    content: Paths store UUIDs root-to-node; prefix indexes support ancestor queries;
+      recomputation runs in transactions.
+    requirements:
+    - id: REQ-8.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Materialized path fields MUST be indexed with prefix-compatible indexes.
+      normative: true
+    - id: REQ-8.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Path recomputation SHOULD occur in transactions with correlation_id
+        logging.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: SOFT DELETE PATTERN
+  content: Soft delete flags hide records while retaining data; managers default to
+    is_deleted=False and expose with_deleted() for administrative views.
+  subsections:
+  - title: Implementation Rules
+    content: Soft delete sets is_deleted and deleted_at; cascades depend on business
+      rules.
+    requirements:
+    - id: REQ-9.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Default QuerySets MUST exclude is_deleted=True records.
+      normative: true
+    - id: REQ-9.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Physical deletion MUST NOT occur outside approved data-retention workflows.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DAT-001 §9
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: EXTENSIBLE DATA PATTERN
+  content: Separate stable relational fields from extensible metadata stored in JSONB;
+    metadata keys are versioned and validated to avoid schema drift while enabling
+    tenant extensions.
+  subsections:
+  - title: Field Separation
+    content: Core fields capture identifiers and statuses; metadata holds optional
+      attributes validated per tenant schema; avoid storing relational IDs in metadata.
+    requirements:
+    - id: REQ-10.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Metadata JSON fields MUST store schema_version for validation.
+      normative: true
+    - id: REQ-10.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: GIN indexes SHOULD be applied to frequently queried metadata keys.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DAT-001 §11
+      type: internal
+  - title: Validation Rules
+    content: Validation uses JSON Schema or pydantic keyed by schema_version and runs
+      before save; failures log correlation_id.
+    requirements:
+    - id: REQ-10.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Metadata validation MUST run before save and raise ValidationError
+        on schema mismatch.
+      normative: true
+    - id: REQ-10.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Validation errors SHOULD record offending path and schema version.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DETERMINISTIC MODEL BEHAVIOR
+  content: Signals, defaults, and ordering are controlled to avoid non-repeatable
+    outcomes across environments.
+  subsections:
+  - title: Signals and Defaults
+    content: Post-save signals limited to audit or cache invalidation; defaults avoid
+      nondeterministic lambdas or timezone-naive timestamps.
+    requirements:
+    - id: REQ-11.1-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Business logic MUST NOT run in model signals that can be bypassed in
+        bulk operations.
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Default values MUST be deterministic and timezone-aware for timestamps.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Query Determinism
+    content: Meta ordering ensures stable pagination; deterministic indexes support
+      consistent query plans; random ordering prohibited for business logic.
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Production queries MUST NOT rely on random ordering for business logic.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ATTACHMENTS AND EXAMPLES
+  content: Supporting artifacts include example registry base class, migration runbook,
+    and metadata JSON schema.
+  subsections: []
+  requirements: []
+  tables: []
+  attachments:
+  - name: Registry Model Example
+    type: code
+    format: python
+    content: "class RegistryBase(models.Model):\n    id = models.UUIDField(primary_key=True,\
+      \ default=uuid.uuid4, editable=False)\n    tenant_id = models.UUIDField(null=True,\
+      \ blank=True, db_index=True)\n    code = models.CharField(max_length=100, db_index=True)\n\
+      \    label = models.CharField(max_length=255)\n    display_order = models.IntegerField(default=0,\
+      \ db_index=True)\n    is_active = models.BooleanField(default=True, db_index=True)\n\
+      \    created_at = models.DateTimeField(auto_now_add=True, db_index=True)\n \
+      \   updated_at = models.DateTimeField(auto_now=True)\n    is_deleted = models.BooleanField(default=False,\
+      \ db_index=True)\n    deleted_at = models.DateTimeField(null=True, blank=True)\n\
+      \n    class Meta:\n        abstract = True\n        ordering = ['display_order',\
+      \ 'label']\n        constraints = [\n            models.UniqueConstraint(fields=['tenant_id',\
+      \ 'code'], name='uq_registry_code_tenant'),\n        ]\n"
+  - name: Migration Runbook
+    type: text
+    format: markdown
+    content: '1. Add correlation_id and parent_event_id columns with indexes.
+
+      2. Populate correlation_id for existing rows using generated UUIDs.
+
+      3. Introduce registry tables with soft delete fields.
+
+      4. Run dry-run migrations in staging; capture correlation_id of scripts.
+
+      5. Enable feature flag for registry-backed dropdowns.
+
+      6. Monitor logs for orphan events and depth violations.
+
+      '
+  - name: Metadata JSON Schema
+    type: code
+    format: json
+    content: "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n\
+      \  \"title\": \"RegistryMetadata\",\n  \"type\": \"object\",\n  \"properties\"\
+      : {\n    \"schema_version\": {\"type\": \"string\"},\n    \"attributes\": {\n\
+      \      \"type\": \"object\",\n      \"additionalProperties\": {\"type\": [\"\
+      string\", \"number\", \"boolean\"]}\n    }\n  },\n  \"required\": [\"schema_version\"\
+      , \"attributes\"]\n}\n"
+  cross_references: []
+xrefs:
+- source: §4
+  target: DAT-001 §4.2
+  description: Audit fields alignment
+- source: §5
+  target: SBL-001 §6.1
+  description: Correlation propagation
+- source: §7
+  target: SEC-001 §5.2.2
+  description: Tenant isolation enforcement
+- source: §10
+  target: DAT-001 §11
+  description: Metadata indexing guidance
+- source: §10A
+  target: SEC-002 §3-§6
+  description: Security operations integration
+- source: §10B
+  target: ERR-001 §3, ERR-002 §3
+  description: Error handling integration
+- source: §10C
+  target: LOG-001 §3, AUD-001 §3
+  description: Logging and audit integration
+- source: §10D
+  target: SCHEMA-001 §3-§6
+  description: Schema validation integration
+- source: §12.5-12.14
+  target: Multiple standards
+  description: Expanded compliance mapping
+
+revision_history:
+- version: '1.0'
+  date: 2025-11-17
+  author: Synara QMS Team
+  changes: Initial release with registry patterns, correlation ID architecture, clean method deferral, tenant-scoped managers, materialized path, soft delete, and extensible data patterns
+- version: '1.1'
+  date: 2025-11-27
+  author: Synara QMS Team
+  changes: "Standards Canon Integration: Added SEC-002 v2.0 security operations (§10A), ERR-001/ERR-002 error handling (§10B), LOG-001/AUD-001 logging and audit (§10C), SCHEMA-001 metadata validation (§10D). Expanded normative references (§2.1-2.8). Added model error codes (MOD-XXX-NNN). Added DOC-001/XRF-001 compliance (§12.13-12.14). Expanded compliance mapping (§12.5-12.14) with cross-reference index."
+
+footer:
+  status: APPROVED v1.1
+  effective_date: 2025-11-27
+  next_review: 2026-05-27
+  total_lines: ~3400

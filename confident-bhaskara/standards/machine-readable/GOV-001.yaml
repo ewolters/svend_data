@@ -1,0 +1,967 @@
+# GOV-001: Governance Patterns Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-26
+
+metadata:
+  standard_id: GOV-001
+  title: Governance Patterns Standard
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: GOV-001.yaml
+
+compliance:
+  internal:
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "§4"
+      requirement: "Governance architecture"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5"
+      requirement: "Layer 2 governance evaluation"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.2"
+      requirement: "Governance layer pipeline"
+    - standard: POL-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Policy evaluation bridge"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Governance event taxonomy"
+    - standard: ORG-001
+      version: "≥ 1.0"
+      section: "§10"
+      requirement: "Domain-scoped governance"
+    - standard: AUD-001
+      version: "≥ 1.0"
+      section: "§5.3"
+      requirement: "Governance decision audit trail"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Governance reflexes"
+    - standard: MIG-001
+      version: "≥ 1.0"
+      section: "§7"
+      requirement: "Domain migration governance"
+    - standard: SYS-200
+      version: "≥ 1.0"
+      section: "§4-11"
+      requirement: "Infrastructure change governance"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§17"
+      requirement: "Schema alteration governance"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§8.5.1"
+      requirement: "Control of production processes"
+    - standard: "ISO 27001:2022"
+      section: "A.5.1"
+      requirement: "Policies for information security"
+    - standard: "21 CFR Part 11"
+      section: "§11.50, §11.70"
+      requirement: "Electronic signatures"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC8.1"
+      requirement: "Change management"
+
+split_architecture:
+  pattern: "dyad"
+  family_id: "GOV"
+  members:
+    - id: "GOV-001"
+      role: "Conceptual Standard"
+      scope: "Patterns, judgment semantics, approval workflows, escalation"
+    - id: "GOV-002"
+      role: "Implementation Standard"
+      scope: "Django models, reflexes, events, primitives"
+  delineation:
+    GOV-001: "WHAT governance patterns accomplish, WHY they matter"
+    GOV-002: "HOW to implement governance in Django/Synara"
+
+related_standards:
+  - standard: GOV-002
+    version: "≥ 1.0"
+    relationship: "implementation standard (models, reflexes, events)"
+  - standard: CGS-1001
+    version: "≥ 2025-RC3"
+    relationship: "foundation framework"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security governance rules"
+  - standard: POL-001
+    version: "≥ 1.0"
+    relationship: "policy evaluation"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "domain scoping"
+  - standard: SCH-001
+    version: "≥ 1.0"
+    relationship: "DLQ integration"
+  - standard: MIG-001
+    version: "≥ 1.0"
+    relationship: "migration governance"
+  - standard: SYS-200
+    version: "≥ 1.0"
+    relationship: "infrastructure invariants"
+  - standard: DAT-001
+    version: "≥ 1.0"
+    relationship: "schema alterations"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Governance Terms"
+        type: normative
+      - number: "3.2"
+        title: "Pattern Terms"
+        type: normative
+
+  - number: 4
+    title: "GOVERNANCE RULE PATTERNS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Pattern Structure"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Classification Hierarchy"
+        type: normative
+      - number: "4.3"
+        title: "Standard Rule Patterns"
+        type: normative
+
+  - number: 5
+    title: "JUDGMENT SEMANTICS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Judgment Types"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Fail-Safe Behavior"
+        type: normative
+        rule: mandatory
+
+  - number: 6
+    title: "APPROVAL WORKFLOW PATTERNS"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Approval Request Model"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Approval Chain Patterns"
+        type: normative
+      - number: "6.3"
+        title: "Approval Workflow Events"
+        type: normative
+
+  - number: 7
+    title: "ESCALATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Escalation Triggers"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Escalation Configuration"
+        type: normative
+      - number: "7.3"
+        title: "Escalation Reflexes"
+        type: normative
+
+  - number: 8
+    title: "PREFLIGHT VALIDATION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Preflight Pipeline"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Preflight Integration Points"
+        type: normative
+
+  - number: 9
+    title: "BINDER SIGNATURES"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Digital Signature Requirements"
+        type: normative
+        rule: mandatory
+      - number: "9.2"
+        title: "Signature Verification"
+        type: normative
+
+  - number: 10
+    title: "DOMAIN-SCOPED GOVERNANCE"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "ORG-001 Integration"
+        type: normative
+        rule: mandatory
+      - number: "10.2"
+        title: "Domain Inheritance"
+        type: normative
+
+  - number: 11
+    title: "DOMAIN-SPECIFIC GOVERNANCE"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Domain Change Governance Hierarchy"
+        type: normative
+        rule: mandatory
+      - number: "11.2"
+        title: "Migration Governance (MIG-001 Integration)"
+        type: normative
+      - number: "11.3"
+        title: "Infrastructure Change Governance (SYS-200 Integration)"
+        type: normative
+      - number: "11.4"
+        title: "Schema Alteration Governance (DAT-001 Integration)"
+        type: normative
+
+  - number: 12
+    title: "TIMEOUT CLASSES"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Timeout Class Definitions"
+        type: normative
+        rule: mandatory
+      - number: "12.2"
+        title: "Per-Rule Timeout Overrides"
+        type: normative
+      - number: "12.3"
+        title: "Timeout Escalation Paths"
+        type: normative
+
+  - number: 13
+    title: "DOMAIN INHERITANCE PATTERNS"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Inheritance Mode Specification"
+        type: normative
+        rule: mandatory
+      - number: "13.2"
+        title: "Extend Pattern"
+        type: normative
+      - number: "13.3"
+        title: "Override Pattern"
+        type: normative
+      - number: "13.4"
+        title: "Inheritance Resolution Algorithm"
+        type: normative
+        rule: mandatory
+
+  - number: 14
+    title: "STARTER REFLEXES"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Governance Reflexes"
+        type: normative
+
+  - number: 15
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "15.1"
+        title: "Bypass Governance"
+        type: normative
+        rule: prohibited
+      - number: "15.2"
+        title: "Hardcoded Approval Chains"
+        type: normative
+        rule: prohibited
+      - number: "15.3"
+        title: "Missing Signature Verification"
+        type: normative
+        rule: prohibited
+
+  - number: 16
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "16.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "16.2"
+        title: "Quality Gates"
+        type: normative
+
+  - number: 17
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "17.1"
+        title: "ISO 9001:2015"
+        type: normative
+      - number: "17.2"
+        title: "ISO 27001:2022"
+        type: normative
+      - number: "17.3"
+        title: "21 CFR Part 11"
+        type: normative
+
+# Governance rule classifications
+rule_classifications:
+  - classification: "governance.change"
+    purpose: "Change management"
+    rules:
+      - gov-change-001
+      - gov-change-002
+      - gov-change-003
+      - gov-change-004
+      - gov-change-005
+
+  - classification: "governance.approval"
+    purpose: "Approval workflows"
+    rules:
+      - gov-approval-001
+      - gov-approval-002
+      - gov-approval-003
+      - gov-approval-004
+      - gov-approval-005
+
+  - classification: "governance.compliance"
+    purpose: "Regulatory compliance"
+    rules:
+      - gov-compliance-001
+      - gov-compliance-002
+      - gov-compliance-003
+      - gov-compliance-004
+      - gov-compliance-005
+
+  - classification: "governance.quality"
+    purpose: "Quality assurance"
+    rules:
+      - gov-quality-001
+      - gov-quality-002
+      - gov-quality-003
+      - gov-quality-004
+      - gov-quality-005
+
+  - classification: "governance.risk"
+    purpose: "Risk management"
+    rules:
+      - gov-risk-001
+      - gov-risk-002
+      - gov-risk-003
+      - gov-risk-004
+      - gov-risk-005
+
+  - classification: "governance.operational"
+    purpose: "Operational controls"
+    rules:
+      - gov-ops-001
+      - gov-ops-002
+      - gov-ops-003
+      - gov-ops-004
+      - gov-ops-005
+
+  - classification: "governance.migration"
+    purpose: "Database migration governance"
+    section: "§11.2"
+    references:
+      - MIG-001
+    rules:
+      - mig-gov-001
+      - mig-gov-002
+      - mig-gov-003
+
+  - classification: "governance.infrastructure"
+    purpose: "Infrastructure change governance"
+    section: "§11.3"
+    references:
+      - SYS-200
+    rules:
+      - infra-gov-001
+      - infra-gov-002
+      - infra-gov-003
+
+  - classification: "governance.schema"
+    purpose: "Schema alteration governance"
+    section: "§11.4"
+    references:
+      - DAT-001
+    rules:
+      - schema-gov-001
+      - schema-gov-002
+      - schema-gov-003
+
+# Timeout classes (§12)
+timeout_classes:
+  - class: "low"
+    default_hours: 4
+    min_hours: 1
+    max_hours: 8
+    use_case: "Routine approvals, minor changes"
+    on_timeout: "ESCALATE"
+    escalation_path: "Next available approver"
+    notification: ["email"]
+
+  - class: "medium"
+    default_hours: 8
+    min_hours: 4
+    max_hours: 24
+    use_case: "Standard reviews, moderate risk"
+    on_timeout: "ESCALATE"
+    escalation_path: "Manager + original approvers"
+    notification: ["email", "slack"]
+
+  - class: "high"
+    default_hours: 24
+    min_hours: 8
+    max_hours: 72
+    use_case: "High-impact changes, compliance items"
+    on_timeout: "ESCALATE"
+    escalation_path: "Director + manager chain"
+    notification: ["email", "slack", "sms"]
+
+  - class: "critical"
+    default_hours: 72
+    min_hours: 24
+    max_hours: 168
+    use_case: "Infrastructure invariants, security changes"
+    on_timeout: "BLOCK"
+    escalation_path: "CAB + security team"
+    notification: ["all_channels", "incident"]
+
+# Inheritance modes (§13)
+inheritance_modes:
+  - mode: "inherit"
+    description: "Parent rules apply as-is (default)"
+    behavior: "Child domain inherits parent rules without modification"
+    use_case: "Standard inheritance"
+
+  - mode: "extend"
+    description: "Child adds to parent rules"
+    behavior: "Both parent and child rules evaluate; most restrictive wins"
+    use_case: "Adding domain-specific requirements"
+
+  - mode: "override"
+    description: "Child replaces parent rules"
+    behavior: "Only child rules apply for matching classifications"
+    use_case: "Replacing parent policy with domain-specific"
+
+# Judgment types
+judgment_types:
+  - judgment: "ALLOW"
+    behavior: "Event proceeds to execution"
+    use_case: "Conditions met, confidence high"
+    post_action: "Log to GovernanceEventLog"
+
+  - judgment: "BLOCK"
+    behavior: "Event halted immediately"
+    use_case: "Policy violation, security threat"
+    post_action: "Log + optional incident"
+
+  - judgment: "ESCALATE"
+    behavior: "Event queued for human review"
+    use_case: "Low confidence, approval required"
+    post_action: "Create ApprovalRequest"
+
+# Fail-safe configuration
+fail_safe_config:
+  evaluation_timeout_ms: 500
+  timeout_judgment: "BLOCK"
+  error_judgment: "BLOCK"
+  no_rules_judgment: "ALLOW"
+  rationale:
+    timeout: "Prevent unvalidated execution"
+    error: "Fail-closed security"
+    database_unavailable: "Cannot verify rules"
+
+# Approval chain patterns
+approval_chain_patterns:
+  - pattern: "Single Approver"
+    chain: '["manager"]'
+    use_case: "Low-risk changes"
+
+  - pattern: "Sequential"
+    chain: '["tech_lead", "manager", "director"]'
+    use_case: "High-risk changes"
+
+  - pattern: "Parallel"
+    chain: '[["security", "compliance"]]'
+    use_case: "Multi-discipline review"
+
+  - pattern: "Hybrid"
+    chain: '["tech_lead", ["security", "compliance"], "director"]'
+    use_case: "Complex changes"
+
+# Governance events (EVT-001 compliant)
+governance_events:
+  - event: "governance.approval.required"
+    description: "Approval request created"
+    trigger: "ESCALATE judgment"
+
+  - event: "governance.approval.pending"
+    description: "Awaiting approver action"
+    trigger: "Request created"
+
+  - event: "governance.approval.signed"
+    description: "Approver signed"
+    trigger: "Binder signature added"
+
+  - event: "governance.approval.approved"
+    description: "All approvals complete"
+    trigger: "Chain complete"
+
+  - event: "governance.approval.rejected"
+    description: "Approver rejected"
+    trigger: "Rejection signature"
+
+  - event: "governance.approval.expired"
+    description: "Request timed out"
+    trigger: "Expiry reached"
+
+  - event: "governance.approval.cancelled"
+    description: "Requester cancelled"
+    trigger: "Manual cancellation"
+
+  - event: "governance.escalation.created"
+    description: "Escalation initiated"
+    trigger: "Low confidence or policy flag"
+
+  - event: "governance.rule.evaluated"
+    description: "Rule evaluation completed"
+    trigger: "Preflight processing"
+
+  - event: "governance.preflight.completed"
+    description: "Preflight validation done"
+    trigger: "All rules evaluated"
+
+# Escalation triggers
+escalation_triggers:
+  - trigger: "Low Confidence"
+    condition: "rule.confidence < confidence_floor"
+    escalation_path: "Domain manager"
+
+  - trigger: "Policy Violation"
+    condition: "Rule returns ESCALATE judgment"
+    escalation_path: "Approval chain"
+
+  - trigger: "Anomaly Detection"
+    condition: "Statistical deviation detected"
+    escalation_path: "Security team"
+
+  - trigger: "Manual Request"
+    condition: "User explicitly requests review"
+    escalation_path: "Designated reviewer"
+
+  - trigger: "Threshold Breach"
+    condition: "Business limit exceeded"
+    escalation_path: "Finance/Operations"
+
+# Standard governance rules
+governance_rules:
+  - id: "gov-change-001"
+    name: "Require approval for production changes"
+    trigger_event: "deployment.production.requested"
+    condition: "environment == 'production' AND NOT emergency_override"
+    judgment: "ESCALATE"
+    classification: "governance.change"
+    confidence: 0.95
+
+  - id: "gov-approval-002"
+    name: "Review high-value transactions"
+    trigger_event: "transaction.created"
+    condition: "amount >= 10000"
+    judgment: "ESCALATE"
+    classification: "governance.approval"
+    confidence: 0.90
+
+  - id: "gov-compliance-001"
+    name: "Require review for compliance documents"
+    trigger_event: "document.published"
+    condition: "document_type IN ('SOP', 'policy', 'procedure')"
+    judgment: "ESCALATE"
+    classification: "governance.compliance"
+    confidence: 0.95
+
+  - id: "gov-quality-001"
+    name: "Quality gate for releases"
+    trigger_event: "release.requested"
+    condition: "test_coverage < 80 OR security_scan_failed"
+    judgment: "BLOCK"
+    classification: "governance.quality"
+    confidence: 0.95
+
+  - id: "gov-risk-001"
+    name: "High-risk operation review"
+    trigger_event: "operation.high_risk"
+    condition: "risk_score >= 0.8"
+    judgment: "ESCALATE"
+    classification: "governance.risk"
+    confidence: 0.85
+
+  # Migration governance rules (§11.2)
+  - id: "mig-gov-001"
+    name: "Require approval for production migrations"
+    trigger_event: "database.migration.requested"
+    condition: "environment == 'production' AND NOT is_reversible"
+    judgment: "ESCALATE"
+    classification: "governance.migration"
+    confidence: 0.95
+    references: ["MIG-001 §6", "MIG-001 §9"]
+    timeout_class: "high"
+
+  - id: "mig-gov-002"
+    name: "Block non-backward-compatible migrations"
+    trigger_event: "database.migration.validated"
+    condition: "backward_compatible == false AND NOT emergency_override"
+    judgment: "BLOCK"
+    classification: "governance.migration"
+    confidence: 0.99
+    references: ["MIG-001 §6.1", "DAT-001 §17.2"]
+
+  - id: "mig-gov-003"
+    name: "Require domain owner approval for domain migrations"
+    trigger_event: "database.migration.domain_scoped"
+    condition: "org_domain_id IS NOT NULL"
+    judgment: "ESCALATE"
+    classification: "governance.migration"
+    confidence: 0.90
+    references: ["MIG-001 §7", "ORG-001 §10"]
+    escalation_path: "domain_owner"
+    timeout_class: "medium"
+
+  # Infrastructure governance rules (§11.3)
+  - id: "infra-gov-001"
+    name: "Block changes violating tenant isolation"
+    trigger_event: "infrastructure.change.proposed"
+    condition: "affects_tenant_boundary == true"
+    judgment: "BLOCK"
+    classification: "governance.infrastructure"
+    confidence: 0.99
+    references: ["SYS-200 §4", "SEC-001 §5.2"]
+    invariant_protected: "INV-001"
+
+  - id: "infra-gov-002"
+    name: "Require CAB approval for core invariant changes"
+    trigger_event: "infrastructure.invariant.modification"
+    condition: "invariant_id IN ['INV-001', 'INV-002', 'INV-003', 'INV-004', 'INV-005', 'INV-006', 'INV-007', 'INV-008']"
+    judgment: "ESCALATE"
+    classification: "governance.infrastructure"
+    confidence: 0.95
+    references: ["SYS-200 §12"]
+    approval_chain: ["tech_lead", "architect", "cab"]
+    timeout_class: "critical"
+
+  - id: "infra-gov-003"
+    name: "Validate correlation chain preservation"
+    trigger_event: "infrastructure.event_bus.modified"
+    condition: "affects_correlation == true"
+    judgment: "ESCALATE"
+    classification: "governance.infrastructure"
+    confidence: 0.90
+    references: ["SYS-200 §6", "CTG-001 §5"]
+    timeout_class: "high"
+
+  # Schema governance rules (§11.4)
+  - id: "schema-gov-001"
+    name: "Require review for field removal"
+    trigger_event: "schema.field.removal_requested"
+    condition: "deprecation_period_elapsed == false"
+    judgment: "ESCALATE"
+    classification: "governance.schema"
+    confidence: 0.95
+    references: ["DAT-001 §17.1", "MIG-001 §4.1.2"]
+    timeout_class: "high"
+
+  - id: "schema-gov-002"
+    name: "Block non-nullable field without default"
+    trigger_event: "schema.field.added"
+    condition: "nullable == false AND has_default == false AND table_is_empty == false"
+    judgment: "BLOCK"
+    classification: "governance.schema"
+    confidence: 0.99
+    references: ["DAT-001 §17.2", "MIG-001 §6"]
+
+  - id: "schema-gov-003"
+    name: "Require domain approval for domain-scoped model changes"
+    trigger_event: "schema.model.altered"
+    condition: "org_domain_id IS NOT NULL"
+    judgment: "ESCALATE"
+    classification: "governance.schema"
+    confidence: 0.90
+    references: ["DAT-001 §5.3", "ORG-001 §10"]
+    escalation_path: "domain_owner"
+    timeout_class: "medium"
+
+# Starter reflexes
+starter_reflexes:
+  - id: "GOV-001-RF-001"
+    name: "Approval Notification"
+    section: "§14.1"
+    trigger: "governance.approval.required"
+    purpose: "Notify approvers when approval is needed"
+    action: "notification.send"
+    confidence: 0.95
+    governance_category: governance
+
+  - id: "GOV-001-RF-002"
+    name: "Approval Timeout Handler"
+    section: "§14.1"
+    trigger: "temporal.tick"
+    purpose: "Expire pending approvals after timeout"
+    action: "governance.expire_approvals"
+    confidence: 0.99
+    governance_category: governance
+
+  - id: "GOV-001-RF-003"
+    name: "Escalation Up Handler"
+    section: "§14.1"
+    trigger: "governance.approval.expired"
+    purpose: "Escalate to higher level when approval times out"
+    action: "governance.escalate_up"
+    confidence: 0.90
+    governance_category: governance
+
+  - id: "GOV-001-RF-004"
+    name: "Timeout Escalation"
+    section: "§12.3"
+    trigger: "governance.approval.timeout_imminent"
+    purpose: "Escalate approvals nearing timeout based on timeout class"
+    action: "governance.escalate_timeout"
+    confidence: 0.99
+    governance_category: governance
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "GOV-001-AP-001"
+    name: "Bypass Governance"
+    section: "§15.1"
+    description: "Executing without preflight validation"
+    rule: prohibited
+    severity: critical
+
+  - id: "GOV-001-AP-002"
+    name: "Hardcoded Approval Chains"
+    section: "§15.2"
+    description: "Approval chains embedded in code instead of database"
+    rule: prohibited
+    severity: high
+
+  - id: "GOV-001-AP-003"
+    name: "Missing Signature Verification"
+    section: "§15.3"
+    description: "Acting on unverified binder signatures"
+    rule: prohibited
+    severity: critical
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Preflight Pipeline"
+      metric: "100% events transit Layer 2"
+      validation: "Architectural test"
+
+    - criterion: "Governance Rules"
+      metric: "All gov-* rules active"
+      validation: "GovernanceRule query"
+
+    - criterion: "Approval Workflows"
+      metric: "ApprovalRequest model operational"
+      validation: "Feature test"
+
+    - criterion: "Binder Signatures"
+      metric: "21 CFR Part 11 compliant"
+      validation: "Compliance audit"
+
+    - criterion: "Domain Scoping"
+      metric: "ORG-001 integration complete"
+      validation: "Domain filter test"
+
+    - criterion: "Escalation Handling"
+      metric: "Escalation reflexes deployed"
+      validation: "Reflex inventory"
+
+    - criterion: "Fail-Safe Behavior"
+      metric: "Timeout defaults to BLOCK"
+      validation: "Timeout test"
+
+    - criterion: "Timeout Classes"
+      metric: "All timeout classes configured with defaults"
+      validation: "TimeoutConfiguration query"
+
+    - criterion: "Inheritance Modes"
+      metric: "Extend/Override patterns operational"
+      validation: "Domain inheritance test"
+
+    - criterion: "Migration Governance"
+      metric: "MIG-001 integration complete"
+      validation: "Migration rule evaluation"
+
+    - criterion: "Infrastructure Governance"
+      metric: "SYS-200 invariant protection"
+      validation: "Invariant protection test"
+
+    - criterion: "Schema Governance"
+      metric: "DAT-001 integration complete"
+      validation: "Schema alteration test"
+
+  quality_gates:
+    - gate: "Preflight Coverage"
+      requirement: "100% event coverage"
+      evidence: "Architectural test"
+
+    - gate: "Signature Verification"
+      requirement: "100% signatures verified"
+      evidence: "Security test"
+
+    - gate: "Approval Chain Tests"
+      requirement: "All patterns tested"
+      evidence: "Test suite"
+
+    - gate: "Domain Inheritance"
+      requirement: "Correct priority ordering"
+      evidence: "Integration test"
+
+# Cross-references
+cross_references:
+  - source: "GOV-001 §4.1"
+    target: "CGS-1001 §4.3"
+    relationship: "Rule lifecycle"
+
+  - source: "GOV-001 §5.1"
+    target: "CGS-1001 §4.3.2"
+    relationship: "Preflight pipeline"
+
+  - source: "GOV-001 §6.1"
+    target: "CGS-1001 §5"
+    relationship: "Governance rule lifecycle"
+
+  - source: "GOV-001 §8.2"
+    target: "SCH-001 §13"
+    relationship: "DLQ integration"
+
+  - source: "GOV-001 §9.1"
+    target: "21 CFR Part 11"
+    relationship: "Electronic signatures"
+
+  - source: "GOV-001 §10.1"
+    target: "ORG-001 §5.2"
+    relationship: "Path-based query patterns"
+
+  - source: "GOV-001 §10.1"
+    target: "ORG-001 §10"
+    relationship: "IAM integration"
+
+  - source: "GOV-001 §11.2"
+    target: "MIG-001 §7"
+    relationship: "Migration governance"
+
+  - source: "GOV-001 §11.3"
+    target: "SYS-200 §4-11"
+    relationship: "Infrastructure invariants"
+
+  - source: "GOV-001 §11.4"
+    target: "DAT-001 §17"
+    relationship: "Schema alterations"
+
+  - source: "GOV-001 §12"
+    target: "GOV-001 §7"
+    relationship: "Timeout-triggered escalation"
+
+  - source: "GOV-001 §13"
+    target: "ORG-001 §10.2"
+    relationship: "Domain inheritance patterns"
+
+# Domain inheritance rules
+domain_inheritance:
+  - scope: "Tenant-wide"
+    applies_to: "All domains"
+    condition: "org_domain_id = NULL"
+    priority: "Lowest"
+
+  - scope: "Parent domain"
+    applies_to: "Domain + descendants"
+    condition: "org_domain in ancestor path"
+    priority: "Inherits from depth"
+
+  - scope: "Specific domain"
+    applies_to: "Exact domain only"
+    condition: "org_domain matches exactly"
+    priority: "Highest"
+
+# Compliance mapping
+compliance_mapping:
+  iso_9001:
+    - clause: "§8.5.1"
+      requirement: "Production process control"
+      implementation: "§8 Preflight validation"
+
+    - clause: "§8.5.6"
+      requirement: "Control of changes"
+      implementation: "§4.3 Change management pattern"
+
+  iso_27001:
+    - control: "A.5.1"
+      requirement: "Information security policies"
+      implementation: "§4 Governance rule patterns"
+
+    - control: "A.5.9"
+      requirement: "Asset inventory"
+      implementation: "§10 Domain-scoped rules"
+
+  cfr_part_11:
+    - section: "§11.50"
+      requirement: "Signature manifestations"
+      implementation: "§9.1 BinderSignature model"
+
+    - section: "§11.70"
+      requirement: "Signature/record linking"
+      implementation: "§9.2 Signature verification"
+
+  soc2:
+    - criteria: "CC6.1"
+      requirement: "Logical access controls"
+      implementation: "§6 Approval workflows"
+
+    - criteria: "CC8.1"
+      requirement: "Change management"
+      implementation: "§4.3 Change management pattern"

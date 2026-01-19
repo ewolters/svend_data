@@ -1,0 +1,604 @@
+# Synara Standards YAML Schema v1.1
+# Machine-readable equivalent of VAL-001.md
+# Generated: 2025-11-27
+# DO NOT EDIT MANUALLY - Generated from VAL-001.md
+
+metadata:
+  code: VAL-001
+  title: VALIDATION PATTERNS AND ENFORCEMENT STANDARD
+  version: "1.1"
+  status: APPROVED
+  date: 2025-11-27
+  supersedes: VAL-001 v1.0 (Added Security/Schema/Audit Integration)
+  author: Claude (Systems Architect)
+  compliance:
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Biological Layering - Layer 3 Sensory Validation §6.3
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event Taxonomy - Event Structure §5
+    - standard: REF-001
+      min_version: "1.0"
+      description: Reflex Orchestration - Condition Evaluation §4.5
+    - standard: CGS-1001
+      min_version: 2025-RC3
+      description: Governance - Rule Validation §5.2
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/Output Contract - Schema Validation §4.2
+    - standard: SEC-001
+      min_version: "2.0"
+      description: Security Architecture - Input Sanitization §7, Tenant Isolation §5.2
+    - standard: SEC-002
+      min_version: "2.0"
+      description: Security Operations - Runtime Access Controls §4, Vulnerability SLA §5
+    - standard: SCHEMA-001
+      min_version: "1.1"
+      description: Schema Framework - Validation Integration §6, Constraint Mapping §8
+    - standard: DAT-001
+      min_version: "1.0"
+      description: Data Model - Canonical Triplet §18, Relationship Patterns §6-7
+    - standard: ENC-001
+      min_version: "1.0"
+      description: Encryption Controls - Encrypted Field Validation §5
+    - standard: AUD-001
+      min_version: "1.1"
+      description: Audit Logging - Validation Failure Audit §5
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation Structure §4
+    - standard: XRF-001
+      min_version: "1.0"
+      description: Cross-Reference Engine - Reference Validation §3
+    - standard: ISO 9001:2015
+      min_version: "2015"
+      description: Production Process Control §8.5
+    - standard: SOC 2 (2023 TSC)
+      min_version: "2023"
+      description: CC6.1 Logical and Physical Access Controls
+  related_standards:
+    - standard: SEC-001
+      min_version: "2.0"
+      description: Security Architecture - Governance-Before-Autonomy §4
+    - standard: SEC-002
+      min_version: "2.0"
+      description: Security Operations - Input Validation Scanning §5.1
+    - standard: SCHEMA-001
+      min_version: "1.1"
+      description: Schema Framework - Auto-Generated Validators §6
+    - standard: DAT-001
+      min_version: "1.0"
+      description: Data Model - Mandatory Fields §4.2, Cascade Behavior §7
+    - standard: ENC-001
+      min_version: "1.0"
+      description: Encryption Controls - Field-Level Encryption §5
+    - standard: AUD-001
+      min_version: "1.1"
+      description: Audit Logging - Security Event Audit §5
+  machine_readable_source: VAL-001.md
+  generated_at: 2025-11-27T00:00:00Z
+
+sections:
+  -
+    title: SCOPE AND PURPOSE
+    content: |
+      VAL-001 defines Validation Patterns and Enforcement for Synara—comprehensive strategies for input validation, schema enforcement, and security hardening across all system boundaries. Core focus areas include pre-emission event validation, AST-based rule validation, field-level validation, schema enforcement at API/event/persistence boundaries, validation timing, and security hardening against injection, XSS, and data corruption.
+
+      Core Principle: Validation is defense-in-depth—every boundary (API, event, model, rule) enforces schemas independently. Malformed data MUST be rejected before processing, not during execution.
+    requirements:
+      - id: REQ-1.0-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Every boundary (API, event, model, rule) must enforce schemas independently to reject malformed data before processing.
+        normative: true
+    subsections:
+      -
+        title: Purpose
+        content: |
+          Validation ensures malformed data is rejected before processing. The standard emphasizes pre-emission validation, AST-based rule validation, field-level validation, schema enforcement across boundaries, precise validation timing, and security hardening.
+        requirements:
+          - id: REQ-1.1-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Pre-emission validation must prevent malformed events from entering the SBL-001 pipeline.
+            normative: true
+          - id: REQ-1.1-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Schema enforcement must occur at API, event, and persistence boundaries.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: What are Validation Patterns?
+        content: |
+          Validation patterns solve for malformed data entering pipelines, code injection in rules, inconsistent field validation, and schema enforcement failures. Examples include validating event schema before Cortex.publish(), parsing JSONLogic conditions via AST to reject eval/exec, using reusable Django validators for emails or UUIDs, and applying DRF serializer validation before model save. Cross-field validation ensures dependent fields remain consistent, such as enforcing end_date ≥ start_date.
+        requirements: []
+        subsections: []
+        tables:
+          - id: TBL-1.2-1
+            title: Validation Patterns
+            headers: ["Pattern", "Problem Solved", "Example Use Case"]
+            rows:
+              - ["Pre-Emission Validation", "Malformed events enter pipeline", "Validate event schema BEFORE Cortex.publish()"]
+              - ["AST-Based Rule Validation", "Code injection in JSONLogic rules", "Parse condition to AST, reject if contains eval/exec"]
+              - ["Field-Level Validators", "Inconsistent validation across models", "Reusable Django validators for email, UUID, JSON"]
+              - ["Schema Enforcement", "API accepts invalid payloads", "DRF serializer validation before model save"]
+              - ["Cross-Field Validation", "Field valid alone, invalid together", "Custom validator: end_date >= start_date"]
+        cross_references: []
+      -
+        title: Scope
+        content: |
+          Applies to all API endpoints, event payloads, model fields, governance rules, reflex conditions, and primitive inputs. Excludes internal function arguments (use type hints + mypy), read-only computed fields, and migration scripts that explicitly bypass validation for data repair.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Validation vs Business Logic
+        content: |
+          Validation enforces schema correctness before pipeline entry, returning 400 errors on failure. Business logic implements domain rules during pipeline execution and may return error payloads with logging. Validation operates in Layer 1 (Hypothalamus) and Layer 3 (Sensory), while business logic resides in Layer 7 (Executor).
+        requirements: []
+        subsections: []
+        tables:
+          - id: TBL-1.4-1
+            title: Validation vs Business Logic
+            headers: ["Concern", "Validation", "Business Logic"]
+            rows:
+              - ["Purpose", "Enforce schema correctness", "Implement domain rules"]
+              - ["Timing", "Before pipeline entry", "During pipeline execution"]
+              - ["Failure Mode", "Reject input with 400 error", "Return error payload, log event"]
+              - ["Example", "email must be valid format", "email must not already exist"]
+              - ["Layer", "Layer 1 (Hypothalamus) + Layer 3 (Sensory)", "Layer 7 (Executor)"]
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: NORMATIVE REFERENCES
+    content: Standards and documents referenced by VAL-001.
+    requirements: []
+    subsections:
+      -
+        title: Foundation Standards
+        content: |
+          SBL-001 §§6.1, 6.3, 6.5, 6.7 cover pre-emission validation, Layer 3 schema validation, reflex condition validation, and primitive input validation. EVT-001 §5 details event payload structure, §4.1 covers event naming taxonomy, and §5.3 covers event metadata validation. REF-001 §4.5 governs reflex condition validation, §5.3 reflex payload_schema validation, and §6.2 next_emission validation. IO-001 §§4.2, 5.1, 5.2 address API input validation and primitive Input/OutputSchema validation.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: SBL-001
+            type: external
+          - target: EVT-001
+            type: external
+          - target: REF-001
+            type: external
+          - target: IO-001
+            type: external
+      -
+        title: Governance Standards
+        content: CGS-1001 Clause 5.2 requires governance rule condition validation, Clause 6.3 mandates validated rule conditions for policy evaluation, and Clause 8 requires validated audit trails for compliance evidence.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: CGS-1001
+            type: external
+      -
+        title: Component Standards
+        content: |
+          SEC-001 §7 requires input sanitization to prevent injection attacks. MOD-001 §4 mandates model field validation via validators parameter. SER-001 §2 covers DRF serializer field validation. API-001 §9 enforces request payload validation before database writes. FLD-001 §3.1 enforces snake_case field names. DAT-001 §4.2 mandates tenant_id, created_at, and is_deleted validation. MID-001 §5.1 enforces request validation middleware prior to view execution.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: SEC-001
+            type: external
+          - target: MOD-001
+            type: external
+          - target: SER-001
+            type: external
+          - target: API-001
+            type: external
+          - target: FLD-001
+            type: external
+          - target: DAT-001
+            type: external
+          - target: MID-001
+            type: external
+    tables: []
+    cross_references: []
+
+  -
+    title: TERMINOLOGY
+    content: Core validation definitions.
+    subsections:
+      -
+        title: Validation Concepts
+        content: |
+          Pre-Emission Validation occurs before an event enters the SBL-001 pipeline and prevents malformed data from cascading. AST-Based Validation parses user-provided logic to detect dangerous patterns such as eval, exec, or import. Schema Enforcement validates against formal schemas to ensure structural correctness. Field-Level Validation applies reusable Django validators to individual fields. Cross-Field Validation enforces constraints spanning multiple fields such as ensuring end_date ≥ start_date. Boundary Validation secures API, event bus, database, and external system interactions as part of defense-in-depth. Validation Error Context uses structured metadata aligned to RFC 7807 Problem Details. Fail-Fast Validation rejects input immediately on first error. Idempotent Validation yields consistent results across retries.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    requirements: []
+    tables: []
+    cross_references: []
+
+  -
+    title: PRE-EMISSION EVENT VALIDATION
+    content: Validation patterns that ensure events are validated before entering the pipeline and reinforced at Layer 3.
+    requirements: []
+    subsections:
+      -
+        title: Validation Timing
+        content: |
+          Pre-emission validation occurs before Cortex.publish() enters the SBL-001 pipeline. Correct implementation validates serializer input, performs pre-emission schema checks using validate_event_payload, and publishes only validated payloads. Incorrect implementations publish raw request data without validation, creating pipeline pollution.
+
+          Rationale: malformed data causes Layer 3 validation failures, prevents reflex triggering, breaks audit trails, and blocks governance rule evaluation. Pre-emission validation prevents pipeline pollution.
+        requirements:
+          - id: REQ-4.1-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Event payloads must be validated before invoking Cortex.publish().
+            normative: true
+          - id: REQ-4.1-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Malformed data must be rejected prior to pipeline entry to avoid downstream validation failures.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Event Payload Schema Validation
+        content: |
+          Every event type must have a registered schema. validate_event_payload(event_name, payload) raises errors when schemas are missing or payloads violate JSON Schema definitions that include required fields, types, formats, and additionalProperties restrictions.
+        requirements:
+          - id: REQ-4.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Event types must register schemas that include required fields, property definitions, and additionalProperties controls.
+            normative: true
+          - id: REQ-4.2-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: validate_event_payload must raise errors for unknown event schemas or payload schema violations.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Layer 3 Sensory Validation
+        content: |
+          Layer 3 performs defense-in-depth validation including structural checks for event_name, correlation_id, and tenant_id; payload schema re-validation via validate_event_payload; semantic validation such as ensuring timestamps are not in the future; and tenant isolation checks. If validation fails, the pipeline aborts, logs the errors with correlation_id context, emits validation failure signals, and returns PipelineResult(success=False).
+        requirements:
+          - id: REQ-4.3-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Layer 3 must abort pipeline processing when validation_result.valid is false and emit validation failure events.
+            normative: true
+          - id: REQ-4.3-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Layer 3 validation must enforce tenant existence and activity prior to proceeding.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Validation Error Handling
+        content: |
+          Validation errors must follow RFC 7807 Problem Details format, including type URI, title, HTTP status 400, field paths, human-readable messages, and sanitized invalid values. format_validation_errors aggregates structured errors for client responses.
+        requirements:
+          - id: REQ-4.4-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Validation error responses must conform to RFC 7807 with structured fields and sanitized invalid values.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Event Schema Registration
+        content: |
+          Event schemas must be registered during system startup via SynaraCoreConfig.ready() calling register_event_schemas(), which scans installed apps for EVENT_SCHEMAS and aggregates them into the global registry.
+        requirements:
+          - id: REQ-4.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: System startup must register all event schemas from installed apps to populate the EVENT_SCHEMAS registry.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: AST-BASED RULE VALIDATION
+    content: AST parsing prevents code injection in governance rules and reflex conditions.
+    requirements: []
+    subsections:
+      -
+        title: The Code Injection Threat
+        content: |
+          Governance rules and reflex conditions accept user-provided JSONLogic. Without AST validation, attackers can embed eval or exec expressions to execute arbitrary code. AST-based validation prevents this by parsing JSONLogic and rejecting dangerous operations.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: JSONLogic AST Validator
+        content: |
+          The JSONLogicValidator enforces whitelisted operators, forbids dangerous operators such as eval, exec, compile, import, open, getattr, setattr, globals, locals, vars, and dir, and recursively validates rule structures with maximum depth protection. Non-dict rules, unknown operators, forbidden operators, and unexpected types produce validation errors.
+        requirements:
+          - id: REQ-5.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: JSONLogic validation must reject any rule containing forbidden operators including eval, exec, or import.
+            normative: true
+          - id: REQ-5.2-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: JSONLogic validation must enforce allowed operator whitelists and maximum nesting depth to prevent abuse.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Variable Access Restrictions
+        content: |
+          The validator restricts var operator usage to allowed prefixes such as payload., metadata., user., tenant., and execution., while forbidding sensitive paths like payload.__, user.password, user.password_hash, and tenant.secret_key. Violations produce explicit errors.
+        requirements:
+          - id: REQ-5.3-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Variable access must be limited to allowed prefixes and reject forbidden sensitive paths.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Usage in Reflex Creation
+        content: |
+          Reflex.clean() invokes JSONLogicValidator for the condition field and raises ValidationError when validation fails, ensuring stored reflex conditions are secure. API endpoints creating reflexes must perform AST validation before persisting conditions.
+        requirements:
+          - id: REQ-5.4-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Reflex conditions must be validated via JSONLogicValidator before save or persistence.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: FIELD-LEVEL VALIDATION
+    content: Field validators centralize reusable validation logic across models and serializers.
+    requirements:
+      - id: REQ-6.0-1
+        rule_type: recommended
+        rfc2119_keyword: SHOULD
+        content: Model fields should use validators such as RegexValidator, EmailValidator, and custom schema or JSONLogic validators for reusable enforcement.
+        normative: true
+    subsections:
+      -
+        title: Django Model Field Validators
+        content: |
+          Validators enforce snake_case naming, event name formats, JSON Schema validity, and JSONLogic security. Examples include validate_snake_case, validate_event_name, validate_json_schema, validate_jsonlogic, and domain-specific validators like validate_max_file_size or validate_choice_in. Model fields such as pdf_file or status can attach these validators for consistent enforcement.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: ANTI-PATTERNS
+    content: Forbidden patterns that violate VAL-001 requirements and create security or data integrity vulnerabilities.
+    requirements: []
+    subsections:
+      -
+        title: No Pre-Emission Event Validation
+        content: |
+          Publishing events without schema validation is forbidden. Correct implementations validate via serializers and validate_event_payload before calling Cortex.publish(). Violations lead to malformed events, missing fields, incomplete audit trails, pipeline pollution, and performance waste. Enforcement relies on pre-commit hooks detecting Cortex.publish() without validation, code review checklists, CI linters, and monitoring Layer 3 validation failure rates above 5%.
+        requirements:
+          - id: REQ-7.2-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Events must not be published without prior schema validation using validate_event_payload.
+            normative: true
+      -
+        title: Missing AST Validation for User-Provided Logic
+        content: |
+          Accepting JSONLogic rules without AST validation is forbidden because it enables code injection, violates SEC-001 input sanitization, and breaches SOC 2 CC6.1 controls. Correct implementations validate JSONLogic before saving reflexes and return structured errors when validation fails. Enforcement includes pre-commit hooks, security audits, CI/CD checks, and model-level clean() validation.
+        requirements:
+          - id: REQ-7.3-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: JSONLogic conditions must not be accepted or persisted without AST validation.
+            normative: true
+      -
+        title: Skipping Model full_clean() Before save()
+        content: |
+          Calling save() without full_clean() bypasses field validators and cross-field checks, leading to data corruption and violations of VAL-001 requirements. Correct patterns call full_clean() before save() or rely on DRF serializers that perform validation. Enforcement includes pre-commit hooks detecting .save() without .full_clean(), code review flags, linting, and preference for serializers.
+        requirements:
+          - id: REQ-7.4-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Models must not be saved without executing full_clean() when bypassing serializers.
+            normative: true
+      -
+        title: Missing Cross-Field Validation
+        content: |
+          Omitting Model.clean() for interdependent fields permits invalid data such as expiration_date earlier than effective_date or approved documents without approvers. Correct implementations centralize cross-field validation within clean(), leaving single-field validation to validators and serializers. Enforcement includes code review, refactoring to remove duplicated validation, linting for duplicates, and best practices to leverage model validators.
+        requirements:
+          - id: REQ-7.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Models with interdependent fields must implement cross-field validation within clean().
+            normative: true
+      -
+        title: Anti-Pattern Detection Checklist
+        content: |
+          Deployment readiness requires verifying pre-emission validation, AST validation coverage, Model.clean() presence, serializer usage in APIs, full_clean() before save(), sensitive field protections, centralized validation logic, schema registration, RFC 7807-compliant errors, 100% validation test coverage, enabled Layer 3 validation, and configured validation failure logging. Automated detection is available via scripts/check_validation_antipatterns.py to detect missing validations, direct model saves, missing cross-field validation, and schema registration gaps.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: TESTING
+    content: Testing requirements ensure validation logic is verified for correctness, performance, and coverage.
+    requirements:
+      - id: REQ-8.0-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Validation logic must achieve 100% test coverage across field-level, cross-field, AST, pre-emission, and error formatting components.
+        normative: true
+    subsections:
+      -
+        title: Test Coverage Requirements
+        content: |
+          Field-level validators require valid and invalid input tests. Cross-field validators must test constraint combinations. AST validators must exercise allowed and forbidden operators. Pre-emission validators require schema compliance tests. Error formatting tests must verify RFC 7807 responses.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Field Validator Tests
+        content: |
+          Tests validate snake_case enforcement, event name formats, and failure modes using pytest and Django ValidationError. Examples include validate_snake_case("my_field_name") passing and validate_snake_case("myFieldName") raising snake_case errors, plus event name validation for qms.document.created with failures for insufficient name parts.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: AST Validator Tests
+        content: |
+          Tests instantiate JSONLogicValidator and assert success for allowed operator combinations, rejection for forbidden eval operators, and rejection for sensitive field access such as user.password.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Integration Tests
+        content: |
+          Integration tests publish valid events with UUID identifiers and tenant IDs to confirm success, and assert ValidationError for invalid payloads missing tenant IDs or containing malformed fields.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Performance Tests
+        content: |
+          Performance tests ensure validate_event_payload executes under 10ms for typical payloads and JSONLogicValidator executes under 50ms while confirming valid results.
+        requirements:
+          - id: REQ-8.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Event validation should complete under 10ms for typical payloads and AST validation under 50ms while maintaining correctness.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: MIGRATION PATH
+    content: Phased rollout strategy prioritizing security-critical validation followed by systemic data integrity enforcement over six weeks.
+    requirements: []
+    subsections:
+      -
+        title: Phase 1: Event Schema Registry and Pre-Emission Validation (Weeks 1-2)
+        content: |
+          Objectives include building the event schema registry and enforcing pre-emission validation for all events by auditing Cortex.publish() usage and documenting event payload structures. Feature flags may guard rollout, but rollback of AST validation exposes the system to code injection and should occur only for catastrophic failures.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Post-Migration Monitoring
+        content: |
+          Monitor Layer 3 validation failure rates, pre-emission validation latency, AST validation latency and rejection rates, model validation error rates, and test coverage. Alert thresholds include Layer 3 failure rate >5%, AST rejection rate >10% (potential attack), and validation latency exceeding 50ms. Incident response includes alerting security and engineering teams based on thresholds.
+        requirements: []
+        subsections: []
+        tables:
+          - id: TBL-9.7-1
+            title: Post-Migration Monitoring Metrics
+            headers: ["Metric", "Target", "Alert Threshold"]
+            rows:
+              - ["Layer 3 validation failure rate", "≤2%", ">5%"]
+              - ["Pre-emission validation latency (P95)", "≤5ms", ">10ms"]
+              - ["AST validation latency (P95)", "≤20ms", ">50ms"]
+              - ["AST validation rejection rate", "≤5%", ">10% (potential attack)"]
+              - ["Model validation errors (production)", "≤1%", ">5%"]
+              - ["Test coverage (validation logic)", "≥100%", "<95%"]
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: ACCEPTANCE CRITERIA
+    content: Criteria that define complete implementation, quality gates, and validation evidence requirements.
+    requirements: []
+    subsections:
+      -
+        title: Implementation Completeness
+        content: |
+          Completion requires event schema registry coverage of at least 95% of event types, pre-emission validation for at least 95% of Cortex.publish() calls, AST validator deployment for all JSONLogic fields, Model.clean() coverage for at least 90% of interdependent models, exclusive use of DRF serializers for APIs, Layer 3 validation for all events, operational validation failure logging, operational anti-pattern detection scripts with at least seven checks, full validation test coverage, and deployed validation monitoring dashboards.
+        requirements:
+          - id: REQ-10.1-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Pre-emission validation must cover at least 95% of Cortex.publish() calls and Layer 3 validation must be enabled for all events.
+            normative: true
+          - id: REQ-10.1-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: AST validators must protect 100% of JSONLogic fields, and Model.clean() must cover at least 90% of models with interdependent fields.
+            normative: true
+          - id: REQ-10.1-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Validation monitoring dashboards and anti-pattern detection scripts must be operational with full validation test coverage.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Quality Gates
+        content: |
+          Security gates require zero successful code injections, zero sensitive field access violations, blocking at least ten forbidden operators in the AST validator, and protecting at least five sensitive field paths. Performance gates require P95 pre-emission validation latency ≤5ms, AST validation latency ≤20ms, field-level validation latency ≤1ms, Layer 3 validation latency ≤10ms, and validation overhead ≤2% of total request latency. Code quality gates require 100% coverage for validation logic, branch coverage for Model.clean(), AST validator coverage, zero anti-pattern violations, and integration of code review checklists into PR templates. Documentation gates require complete validator documentation, event schema registry examples, validation testing guides, debugging runbooks, and developer training materials with at least ten validation examples.
+        requirements:
+          - id: REQ-10.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Validation error responses must avoid leaking sensitive information while meeting performance and coverage thresholds defined in the quality gates.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Validation Evidence
+        content: |
+          Automated validation includes event schema coverage checks, pre-emission validation coverage analysis, AST validation coverage, Model.clean() coverage, and pytest coverage targets with --cov-fail-under=100 for validation modules. Anti-pattern detection scripts must report zero violations. Manual validation includes penetration testing for code injection, security audit of AST validator, monitoring Layer 3 validation failure rate ≤2% over 30 days, registry review for ≥95% coverage, and validation performance meeting SLAs.
+        requirements:
+          - id: REQ-10.3-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Validation evidence must demonstrate zero anti-pattern violations, full coverage of validation logic, and adherence to performance and security thresholds during audits.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []

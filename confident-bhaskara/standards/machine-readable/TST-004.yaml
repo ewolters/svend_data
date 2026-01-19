@@ -1,0 +1,498 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: TST-004
+  title: CI/CD TEST INFRASTRUCTURE STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Build Systems Team
+    role: CI/CD & Quality Engineering
+  category: testing
+  machine_readable_source: standards/TST-004.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Documentation structure and acceptance criteria
+    - standard: TST-001
+      min_version: "1.0"
+      description: Core test architecture and classification
+    - standard: TST-002
+      min_version: "1.0"
+      description: Canonical fixtures & factories
+    - standard: TST-003
+      min_version: "1.0"
+      description: Strict isolation mocking rules
+    - standard: PRF-001
+      min_version: "1.0"
+      description: Performance testing and regression thresholds
+    - standard: CMP-001
+      min_version: "1.0"
+      description: Compliance & security testing
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Governance enforcement of quality gates
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security posture for build pipelines
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    TST-004 defines the CI/CD infrastructure requirements for running the Synara
+    test suite. It specifies how tests are orchestrated, which stages are
+    mandatory, how coverage and performance gates are enforced, and how
+    evidence is collected for governance and external audits.
+
+  subsections:
+    - title: Purpose
+      content: >
+        CI/CD test infrastructure is responsible for:
+        - executing all TST-001/002/003/PRF-001/CMP-001-compliant tests  
+        - enforcing coverage thresholds and latency SLOs  
+        - preventing deployment when quality gates are not met  
+        - generating artifacts and evidence for CGS-1001 governance decisions  
+        - ensuring deterministic, reproducible test environments  
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI/CD pipelines MUST enforce all test standards (TST-001–TST-003, PRF-001, CMP-001) before deployment.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - all branches of Synara’s primary repositories
+          - all environments (dev, staging, production)
+          - all commits targeting protected branches
+          - all release and hotfix pipelines
+        excludes:
+          - local developer-only scripts not executed in CI
+          - experimental branches explicitly marked as such and excluded by policy
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. STANDARDS INTEGRATION
+# -------------------------------------------------------------------
+- title: STANDARDS INTEGRATION
+  content: >
+    TST-004 orchestrates the enforcement of multiple standards via CI/CD.
+
+  subsections:
+    - title: Upstream Standards
+      content:
+        - "TST-001: defines what tests exist and how they are organized."
+        - "TST-002: provides canonical fixtures used in tests."
+        - "TST-003: constrains mocking and isolation rules."
+        - "PRF-001: defines performance metrics and regression gates."
+        - "CMP-001: defines compliance/security test requirements."
+      requirements:
+        - id: REQ-2.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI/CD configurations MUST respect and enforce upstream testing standards.
+          normative: true
+
+# -------------------------------------------------------------------
+# 3. PIPELINE STAGES
+# -------------------------------------------------------------------
+- title: PIPELINE STAGES
+  content: >
+    CI/CD pipelines MUST consist of a well-defined set of stages which may run
+    in sequence or in parallel but MUST all pass before deployment.
+
+  subsections:
+    - title: Mandatory Stages
+      content:
+        stages:
+          - name: lint
+            description: Static style, type, and smell detection
+          - name: sml_validation
+            description: Validate SML/DOC-001 compliance of standards (SML-001)
+          - name: unit_tests
+            description: Fast unit suite per TST-001
+          - name: integration_tests
+            description: Cross-module tests, reflex-pipeline tests
+          - name: compliance_tests
+            description: CMP-001 tenant, redaction, governance tests
+          - name: performance_tests
+            description: PRF-001 latency and throughput benchmarks
+          - name: coverage_enforcement
+            description: Ensure coverage thresholds are met
+          - name: artifact_publishing
+            description: Publish reports and logs for governance
+
+      requirements:
+        - id: REQ-3.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All mandatory pipeline stages MUST complete successfully for any protected-branch merge or deployment.
+          normative: true
+
+    - title: Optional Stages
+      content:
+        - name: nightly_extended_tests
+          description: Heavier, long-running test suites
+        - name: chaos_experiments
+          description: Optional failure-injection experiments
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. ENVIRONMENTS & JOB TYPES
+# -------------------------------------------------------------------
+- title: ENVIRONMENTS & JOB TYPES
+  content: >
+    Defines standard CI job types and the environments in which they run.
+
+  subsections:
+    - title: CI Environments
+      content:
+        dev_env:
+          description: Fast feedback, relaxed resource caps, full test suite except very slow tests
+        staging_env:
+          description: Production-like environment with full data model and stricter resource limits
+        prod_preflight_env:
+          description: Environment mirroring production settings as closely as possible for final checks
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Performance and compliance tests MUST run in staging or prod_preflight environments, not dev-only.
+          normative: true
+
+    - title: Job Types
+      content:
+        - type: "build"
+          description: "compile, package, generate assets"
+        - type: "test"
+          description: "run full test matrix"
+        - type: "deploy"
+          description: "promote build to environment after quality gates"
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Deploy jobs MUST depend on successful completion of build and test jobs.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. TEST ORCHESTRATION & PARALLELISM
+# -------------------------------------------------------------------
+- title: TEST ORCHESTRATION & PARALLELISM
+  content: >
+    Specifies how tests are distributed and executed across CI workers.
+
+  subsections:
+    - title: Sharding Strategy
+      content:
+        shard_count_min: 4
+        shard_count_recommended: 8
+        sharding_basis:
+          - "by module (engine, primitives, governance, synara, events)"
+          - "by marker (unit, integration, compliance, performance)"
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI test execution MUST support parallel sharding with at least 4 shards.
+          normative: true
+
+    - title: Order Randomization
+      content:
+        random_order: true
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI MUST support randomized test order in at least one daily pipeline run to detect order-dependent tests.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. COVERAGE ENFORCEMENT
+# -------------------------------------------------------------------
+- title: COVERAGE ENFORCEMENT
+  content: >
+    Defines minimal coverage levels and how they are enforced within CI/CD.
+
+  subsections:
+    - title: Coverage Thresholds
+      content:
+        thresholds:
+          overall: 94
+          engine_module: 95
+          primitives_stdlib: 95
+          primitives_catalog: 90
+          governance_module: 95
+          cortex_module: 95
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI MUST fail if overall coverage falls below 94% or module-specific thresholds are not met.
+          normative: true
+
+    - title: Coverage Artifacts
+      content:
+        formats:
+          - xml
+          - html
+          - text_summary
+        retention_days: 90
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Coverage reports MUST be archived as CI artifacts for at least 90 days.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. PERFORMANCE & REGRESSION GATES
+# -------------------------------------------------------------------
+- title: PERFORMANCE & REGRESSION GATES
+  content: >
+    CI/CD must integrate PRF-001 thresholds and block regressions beyond allowed bounds.
+
+  subsections:
+    - title: Latency Gates
+      content:
+        max_allowed_regression_percent: 10
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Any >10% regression in p95 latency relative to baseline MUST fail the pipeline.
+          normative: true
+
+    - title: Throughput Gates
+      content:
+        min_qps_per_worker: 20
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: mandatory
+          rfc2119_keyword: SHOULD
+          content: Pipelines SHOULD enforce minimum throughput thresholds defined in PRF-001.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. COMPLIANCE & SECURITY GATES
+# -------------------------------------------------------------------
+- title: COMPLIANCE & SECURITY GATES
+  content: >
+    CMP-001 compliance tests MUST be integrated into CI/CD with mandatory gates.
+
+  subsections:
+    - title: Tenant Isolation Gates
+      content:
+        criteria:
+          - no_cross_tenant_test_failures
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Pipeline MUST fail if any tenant isolation test fails.
+          normative: true
+
+    - title: Redaction & Privacy Gates
+      content:
+        criteria:
+          - all_redaction_tests_pass
+          - no_unmasked_pii_in_test_artifacts
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Pipeline MUST fail if redaction/masking tests fail or unmasked PII/PHI is found in logs.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. ARTIFACTS & REPORTING
+# -------------------------------------------------------------------
+- title: ARTIFACTS & REPORTING
+  content: >
+    Defines which artifacts are required and how they must be structured for
+    downstream governance and audit.
+
+  subsections:
+    - title: Required Artifacts
+      content:
+        - unit_test_results
+        - integration_test_results
+        - compliance_test_results
+        - performance_benchmarks
+        - coverage_reports
+        - governance_decision_logs
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI MUST archive all test results and coverage in a standard location per run.
+          normative: true
+
+    - title: Reporting Format
+      content:
+        formats:
+          - junit_xml
+          - coverage_xml
+          - human_readable_summary
+      requirements: []
+
+# -------------------------------------------------------------------
+# 10. FAILURE POLICIES
+# -------------------------------------------------------------------
+- title: FAILURE POLICIES
+  content: >
+    Specifies how CI/CD must react to various failure types.
+
+  subsections:
+    - title: Hard Failures
+      content:
+        description: >
+          Failures that MUST block deployment with no override except explicit
+          governance intervention.
+        examples:
+          - unit test failure
+          - integration test failure
+          - compliance test failure
+          - regression beyond thresholds
+          - coverage below minimum
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Hard failures MUST halt the pipeline and prevent deployment.
+          normative: true
+
+    - title: Soft Failures
+      content:
+        description: >
+          Failures that SHOULD be visible and monitored but do not immediately
+          block deployment (e.g., non-critical test flakiness below threshold).
+      requirements: []
+
+# -------------------------------------------------------------------
+# 11. PRE-COMMIT & LOCAL ENFORCEMENT
+# -------------------------------------------------------------------
+- title: PRE-COMMIT & LOCAL ENFORCEMENT
+  content: >
+    Pre-commit checks enforce a subset of CI/CD rules locally.
+
+  subsections:
+    - title: Local Hooks
+      content:
+        - lint
+        - sml_validation
+        - unit_tests_subset
+      requirements:
+        - id: REQ-11.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All developers MUST run pre-commit hooks before pushing to protected branches.
+          normative: true
+
+# -------------------------------------------------------------------
+# 12. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Canonical list of forbidden CI/CD behaviors.
+
+  subsections:
+    - title: Forbidden CI Behaviors
+      content:
+        - skipping_test_stages_for_speed
+        - muting_or_hiding_failures
+        - lowering_coverage_thresholds_without_governance_approval
+        - running_different_tests_locally_vs_ci
+      requirements:
+        - id: REQ-12.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Pipelines MUST NOT skip test stages for temporary speed gains.
+          normative: true
+
+# -------------------------------------------------------------------
+# 13. MIGRATION PATH
+# -------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Guidance for migrating existing pipelines to TST-004 compliance.
+
+  subsections:
+    - title: Migration Phases
+      content:
+        - "Phase 1: Introduce lint + unit test stages."
+        - "Phase 2: Add integration, compliance, and coverage enforcement."
+        - "Phase 3: Add performance and regression gates."
+        - "Phase 4: Integrate governance approvals where overrides are needed."
+      requirements: []
+
+# -------------------------------------------------------------------
+# 14. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    TST-004 is considered implemented in a repository when all criteria below
+    are met.
+
+  subsections:
+    - title: Pipeline Coverage
+      content:
+        - all_mandatory_stages_present
+        - all_stages_hooked_into_deploy
+        - coverage_enforced_in_ci
+      requirements:
+        - id: REQ-14.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Deploy pipelines MUST include all mandatory stages defined in §3.
+          normative: true
+
+    - title: Quality Gates
+      content:
+        - performance_gates_active
+        - compliance_gates_active
+        - no_manual_deploy_bypassing_tests
+      requirements: []
+
+# -------------------------------------------------------------------
+# 15. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    Maps TST-004 responsibilities to internal and external standards.
+
+  subsections:
+    - title: CGS-1001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Requirement, Enforcement, Evidence]
+          rows:
+            - ["Quality gates", "CI stage gating", "Pipeline logs"]
+            - ["Governance intervention", "Override workflows", "Approval records"]
+      requirements: []
+
+    - title: SEC-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Control, Enforcement, Evidence]
+          rows:
+            - ["CI security", "Locked environments", "Audit of runner configs"]
+
+xrefs:
+  - target: TST-001
+  - target: TST-002
+  - target: TST-003
+  - target: PRF-001
+  - target: CMP-001
+  - target: CGS-1001
+  - target: SEC-001
+  - target: DOC-001

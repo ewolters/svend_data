@@ -1,0 +1,754 @@
+# SBL-002: Biological Layering Kernel Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: SBL-002
+  title: "Biological Layering Kernel Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: SBL-002.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 2.0"
+      section: "§4-14"
+      requirement: "Biological Layering Architecture - Policy Foundation"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Canonical Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Cross-Reference Syntax"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "All"
+      requirement: "Cross-Reference Engine"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4-7"
+      requirement: "Event Taxonomy"
+    - standard: EVT-002
+      version: "≥ 1.0"
+      section: "§6, §9"
+      requirement: "Core Events Implementation"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4-7"
+      requirement: "Reflex Orchestration"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§5-6"
+      requirement: "Primitive Architecture - InputSchema/OutputSchema"
+    - standard: PRM-002
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Primitive Performance - SLOs"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4-5"
+      requirement: "Causal Trace Graph"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04-06"
+      requirement: "Cognitive Governance Systems"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2, §6"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: DB-001
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Database Standards"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.12.4.1"
+      requirement: "Event logging"
+    - standard: "ISO 27001:2022"
+      section: "A.8.5"
+      requirement: "Secure authentication"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.1"
+      requirement: "Logical access controls"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2"
+      requirement: "System monitoring"
+    - standard: "GDPR"
+      section: "Art. 25"
+      requirement: "Data protection by design"
+
+related_standards:
+  - standard: SBL-001
+    version: "≥ 2.0"
+    relationship: "policy foundation (architecture)"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "event taxonomy"
+  - standard: EVT-002
+    version: "≥ 1.0"
+    relationship: "core events"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex orchestration"
+  - standard: PRM-001
+    version: "≥ 1.1"
+    relationship: "primitive architecture"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "causal trace graph"
+  - standard: CGS-1001
+    version: "≥ 2025-RC3"
+    relationship: "governance systems"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security architecture"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "SBL-001 vs. SBL-002"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+        rule: mandatory
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Event Standards"
+        type: normative
+      - number: "2.3"
+        title: "Component Standards"
+        type: normative
+      - number: "2.4"
+        title: "Security Standards"
+        type: normative
+      - number: "2.5"
+        title: "External Standards"
+        type: normative
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Kernel Terms"
+        type: normative
+      - number: "3.2"
+        title: "Data Terms"
+        type: normative
+      - number: "3.3"
+        title: "Processing Terms"
+        type: normative
+  - number: 4
+    title: "DIRECTORY STRUCTURE"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Kernel Package Layout"
+        type: normative
+      - number: "4.2"
+        title: "File Size Constraints"
+        type: normative
+        rule: mandatory
+  - number: 5
+    title: "PIPELINE PACKET IMPLEMENTATION"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "PipelinePacket Dataclass"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Immutability Enforcement"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "LayerContext Dataclass"
+        type: normative
+      - number: "5.4"
+        title: "LayerOutput Dataclass"
+        type: normative
+  - number: 6
+    title: "LAYER IMPLEMENTATIONS"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "BaseLayer Abstract Class"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Layer 1: Hypothalamus (Event Gateway)"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "Layer 2: Governance (Prefrontal Cortex)"
+        type: normative
+        rule: mandatory
+      - number: "6.4"
+        title: "Layer 3: Sensory (Schema Validation)"
+        type: normative
+        rule: mandatory
+      - number: "6.5"
+        title: "Layer 4: Matcher (Reflex Selection)"
+        type: normative
+        rule: mandatory
+      - number: "6.6"
+        title: "Layer 5: ConditionEvaluator (JSONLogic)"
+        type: normative
+        rule: mandatory
+      - number: "6.7"
+        title: "Layer 6: PayloadMapper (Parameter Binding)"
+        type: normative
+        rule: mandatory
+      - number: "6.8"
+        title: "Layer 7: Executor (Primitive Invocation)"
+        type: normative
+        rule: mandatory
+      - number: "6.9"
+        title: "Layer 8: Learning (Bayesian Update)"
+        type: normative
+        rule: mandatory
+      - number: "6.10"
+        title: "Layer 9: Memory (Audit & CTG)"
+        type: normative
+        rule: mandatory
+      - number: "6.11"
+        title: "Layer 10: Cascade (Event Emission)"
+        type: normative
+        rule: mandatory
+  - number: 7
+    title: "CORTEX ORCHESTRATOR"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Thin Orchestration Pattern"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Cortex Implementation"
+        type: normative
+        rule: mandatory
+  - number: 8
+    title: "EXCEPTION HIERARCHY"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Layer Exceptions"
+        type: normative
+  - number: 9
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+    subsections:
+      - number: "9.1"
+        title: "Cortex Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "9.2"
+        title: "Layer Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "9.3"
+        title: "Packet Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "9.4"
+        title: "Cascade Anti-Patterns"
+        type: normative
+        rule: prohibited
+  - number: 10
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Unit Test Requirements"
+        type: normative
+        rule: mandatory
+      - number: "10.2"
+        title: "Integration Test Scenarios"
+        type: normative
+        rule: mandatory
+      - number: "10.3"
+        title: "Performance Requirements"
+        type: normative
+        rule: mandatory
+      - number: "10.4"
+        title: "Compliance Acceptance"
+        type: normative
+        rule: mandatory
+  - number: 11
+    title: "COMPLIANCE MAPPING"
+    type: informative
+    subsections:
+      - number: "11.1"
+        title: "Internal Standards"
+        type: informative
+      - number: "11.2"
+        title: "External Standards"
+        type: informative
+  - number: 12
+    title: "REVISION HISTORY"
+    type: informative
+
+# Pipeline Components
+pipeline_packet:
+  file: "syn/engine/pipeline/packet.py"
+  class: PipelinePacket
+  core_fields:
+    - name: event_name
+      type: str
+      immutable_after_layer: 1
+    - name: payload
+      type: "Dict[str, Any]"
+      immutable_after_layer: 1
+    - name: tenant_id
+      type: str
+      immutable_after_layer: 1
+    - name: correlation_id
+      type: str
+      immutable_after_layer: 1
+    - name: parent_correlation_id
+      type: "Optional[str]"
+      immutable_after_layer: 1
+  layer_outputs:
+    - layer: 2
+      field: governance_decision
+      type: "Optional[str]"
+      values: ["ALLOW", "BLOCK", "ESCALATE"]
+    - layer: 3
+      field: schema_valid
+      type: bool
+    - layer: 4
+      field: matched_reflexes
+      type: "List[Reflex]"
+    - layer: 5
+      field: selected_reflex
+      type: "Optional[Reflex]"
+    - layer: 6
+      field: mapped_payload
+      type: "Optional[Dict]"
+    - layer: 7
+      field: primitive_result
+      type: "Optional[Dict]"
+    - layer: 8
+      field: confidence_after
+      type: "Optional[float]"
+    - layer: 9
+      field: execution_record_id
+      type: "Optional[str]"
+    - layer: 10
+      field: cascade_triggered
+      type: bool
+
+layers:
+  - number: 1
+    name: "Hypothalamus"
+    biological_analog: "Event Gateway"
+    file: "syn/engine/layers/hypothalamus.py"
+    class: HypothalamusLayer
+    responsibilities:
+      - "Generate correlation_id if missing"
+      - "Extract tenant_id from context"
+      - "Create CTG EvidenceNode"
+      - "Initialize PipelinePacket"
+      - "Freeze core fields"
+    inputs:
+      - "event_name"
+      - "payload"
+      - "context"
+    outputs:
+      - "correlation_id"
+      - "ctg_node_id"
+    references:
+      - "SBL-001 §6.1"
+      - "CTG-001 §4"
+
+  - number: 2
+    name: "Governance"
+    biological_analog: "Prefrontal Cortex"
+    file: "syn/engine/layers/governance.py"
+    class: GovernanceLayer
+    responsibilities:
+      - "Query active GovernanceRules"
+      - "Evaluate JSONLogic conditions"
+      - "Determine ALLOW/BLOCK/ESCALATE"
+      - "Create GovernanceJudgement audit record"
+      - "HALT pipeline on BLOCK"
+    inputs:
+      - "event_name"
+      - "payload"
+      - "tenant_id"
+    outputs:
+      - "governance_decision"
+      - "governance_judgement_id"
+    references:
+      - "SBL-001 §6.2"
+      - "CGS-1001 Clause 04"
+
+  - number: 3
+    name: "Sensory"
+    biological_analog: "Schema Validation"
+    file: "syn/engine/layers/sensory.py"
+    class: SensoryLayer
+    responsibilities:
+      - "Validate payload against event schema"
+      - "Normalize field names (snake_case)"
+      - "Extract feature vectors"
+      - "Mark validation status (does NOT block)"
+    inputs:
+      - "payload"
+      - "event_name"
+    outputs:
+      - "schema_valid"
+      - "validation_errors"
+      - "extracted_features"
+    references:
+      - "SBL-001 §6.3"
+      - "VAL-002 §5"
+
+  - number: 4
+    name: "Matcher"
+    biological_analog: "Reflex Selection"
+    file: "syn/engine/layers/matcher.py"
+    class: MatcherLayer
+    responsibilities:
+      - "Query Reflex by event_name + tenant_id"
+      - "Filter by enabled status"
+      - "Filter by schema_valid if strict_mode"
+      - "Enforce tenant isolation"
+    inputs:
+      - "event_name"
+      - "tenant_id"
+      - "schema_valid"
+    outputs:
+      - "matched_reflexes"
+    references:
+      - "SBL-001 §6.4"
+      - "REF-001 §4"
+      - "SEC-001 §5.2"
+
+  - number: 5
+    name: "ConditionEvaluator"
+    biological_analog: "JSONLogic Evaluation"
+    file: "syn/engine/layers/conditions.py"
+    class: ConditionEvaluatorLayer
+    responsibilities:
+      - "Iterate matched reflexes"
+      - "Evaluate JSONLogic conditions"
+      - "Select first passing reflex"
+      - "Record confidence_before"
+    inputs:
+      - "matched_reflexes"
+      - "payload"
+      - "extracted_features"
+    outputs:
+      - "selected_reflex"
+      - "selected_reflex_id"
+      - "confidence_before"
+    references:
+      - "SBL-001 §6.5"
+      - "REF-001 §5"
+
+  - number: 6
+    name: "PayloadMapper"
+    biological_analog: "Parameter Binding"
+    file: "syn/engine/layers/mapper.py"
+    class: PayloadMapperLayer
+    responsibilities:
+      - "Apply JMESPath payload_map"
+      - "Transform event payload to primitive input"
+      - "Validate against InputSchema"
+    inputs:
+      - "payload"
+      - "selected_reflex.payload_map"
+    outputs:
+      - "mapped_payload"
+      - "primitive_name"
+    references:
+      - "SBL-001 §6.6"
+      - "PRM-001 §5"
+
+  - number: 7
+    name: "Executor"
+    biological_analog: "Primitive Invocation"
+    file: "syn/engine/layers/executor.py"
+    class: ExecutorLayer
+    responsibilities:
+      - "Load primitive from registry"
+      - "Build ExecutionContext"
+      - "Invoke primitive.execute()"
+      - "Capture result and timing"
+    inputs:
+      - "mapped_payload"
+      - "selected_reflex.primitive"
+    outputs:
+      - "primitive_result"
+      - "primitive_success"
+      - "execution_duration_ms"
+    references:
+      - "SBL-001 §6.7"
+      - "PRM-001 §5-6"
+
+  - number: 8
+    name: "Learning"
+    biological_analog: "Bayesian Update"
+    file: "syn/engine/layers/learning.py"
+    class: LearningLayer
+    responsibilities:
+      - "Calculate outcome (1.0/0.0)"
+      - "Apply EMA formula"
+      - "Update reflex.confidence"
+      - "Record confidence_delta"
+    formula: "new = (0.1 × outcome) + (0.9 × old)"
+    inputs:
+      - "primitive_success"
+      - "selected_reflex"
+      - "confidence_before"
+    outputs:
+      - "confidence_after"
+      - "confidence_delta"
+    references:
+      - "SBL-001 §6.8"
+
+  - number: 9
+    name: "Memory"
+    biological_analog: "Audit & CTG"
+    file: "syn/engine/layers/memory.py"
+    class: MemoryLayer
+    responsibilities:
+      - "Create ReflexExecutionRecord"
+      - "Create CTG CausalEdge"
+      - "Persist execution timeline"
+      - "ISO 27001 compliance logging"
+    inputs:
+      - "full packet state"
+    outputs:
+      - "execution_record_id"
+      - "ctg_edge_id"
+    references:
+      - "SBL-001 §6.9"
+      - "CTG-001 §4-5"
+      - "ISO 27001 A.12.4.1"
+
+  - number: 10
+    name: "Cascade"
+    biological_analog: "Event Emission"
+    file: "syn/engine/layers/cascade.py"
+    class: CascadeLayer
+    responsibilities:
+      - "Check reflex.next_emission"
+      - "Enforce MAX_CASCADE_DEPTH (10)"
+      - "Emit follow-on event"
+      - "Detect and prevent cycles"
+    max_depth: 10
+    inputs:
+      - "selected_reflex.next_emission"
+      - "cascade_depth"
+    outputs:
+      - "next_emission"
+      - "cascade_triggered"
+    references:
+      - "SBL-001 §6.10"
+
+cortex:
+  file: "syn/engine/cortex.py"
+  class: Cortex
+  max_lines: 100
+  pattern: "thin orchestration"
+  responsibilities:
+    - "Coordinate sequential layer execution"
+    - "Handle exceptions"
+    - "No business logic"
+  methods:
+    - name: process
+      description: "Process event through 10-layer pipeline"
+      parameters:
+        - name: event_name
+          type: str
+        - name: payload
+          type: "Dict[str, Any]"
+        - name: tenant_id
+          type: str
+        - name: correlation_id
+          type: "Optional[str]"
+        - name: parent_correlation_id
+          type: "Optional[str]"
+        - name: cascade_depth
+          type: int
+          default: 0
+      returns: PipelinePacket
+    - name: publish
+      description: "Publish event to queue (async)"
+      parameters:
+        - name: event_name
+          type: str
+        - name: payload
+          type: "Dict[str, Any]"
+        - name: tenant_id
+          type: str
+        - name: parent_correlation_id
+          type: "Optional[str]"
+        - name: cascade_depth
+          type: int
+          default: 0
+      returns: None
+
+exceptions:
+  - name: PipelineException
+    description: "Base exception for pipeline errors"
+    layer: null
+  - name: LayerException
+    description: "Exception raised by a specific layer"
+    layer: null
+    parent: PipelineException
+  - name: HypothalamusException
+    description: "Layer 1 exception"
+    layer: 1
+    parent: LayerException
+  - name: GovernanceBlockedException
+    description: "Layer 2 BLOCK decision"
+    layer: 2
+    parent: LayerException
+  - name: SchemaValidationException
+    description: "Layer 3 schema validation failure"
+    layer: 3
+    parent: LayerException
+  - name: NoReflexMatchException
+    description: "Layer 4/5 no reflex matched"
+    layer: 4
+    parent: LayerException
+  - name: PrimitiveExecutionException
+    description: "Layer 7 primitive execution failure"
+    layer: 7
+    parent: LayerException
+  - name: CascadeDepthException
+    description: "Layer 10 cascade depth exceeded"
+    layer: 10
+    parent: LayerException
+  - name: CascadeCycleException
+    description: "Layer 10 cascade cycle detected"
+    layer: 10
+    parent: LayerException
+
+anti_patterns:
+  cortex:
+    - id: "ANTI-9.1-1"
+      name: "Fat Cortex"
+      description: "Business logic in Cortex"
+      severity: critical
+    - id: "ANTI-9.1-2"
+      name: "Stateful Cortex"
+      description: "Cortex holding state"
+      severity: critical
+  layer:
+    - id: "ANTI-9.2-1"
+      name: "Layer Skipping"
+      description: "Bypassing layer sequence"
+      severity: critical
+    - id: "ANTI-9.2-2"
+      name: "Cross-Layer Dependencies"
+      description: "Direct layer-to-layer coupling"
+      severity: high
+    - id: "ANTI-9.2-3"
+      name: "Mutable Core Fields"
+      description: "Modifying frozen packet fields"
+      severity: critical
+  packet:
+    - id: "ANTI-9.3-1"
+      name: "Metadata Overwrite"
+      description: "Overwriting metadata instead of append"
+      severity: medium
+    - id: "ANTI-9.3-2"
+      name: "Missing Timestamps"
+      description: "Not recording layer timestamps"
+      severity: medium
+  cascade:
+    - id: "ANTI-9.4-1"
+      name: "Unbounded Cascades"
+      description: "Ignoring depth limit"
+      severity: critical
+    - id: "ANTI-9.4-2"
+      name: "Self-Referential Events"
+      description: "Event triggers itself"
+      severity: critical
+
+acceptance_criteria:
+  unit_tests:
+    - component: PipelinePacket
+      file: test_packet.py
+      min_coverage: 95
+    - component: BaseLayer
+      file: test_base.py
+      min_coverage: 90
+    - component: Layers
+      file: "test_layers/test_*.py"
+      min_coverage: 90
+    - component: Cortex
+      file: test_cortex.py
+      min_coverage: 95
+    - component: Exceptions
+      file: test_exceptions.py
+      min_coverage: 100
+
+  performance:
+    - metric: "Pipeline Latency (P50)"
+      threshold_ms: 50
+      measurement: "Layers 1-10 total"
+    - metric: "Pipeline Latency (P95)"
+      threshold_ms: 200
+      measurement: "Layers 1-10 total"
+    - metric: "Pipeline Latency (P99)"
+      threshold_ms: 500
+      measurement: "Layers 1-10 total"
+    - metric: "Memory per Packet"
+      threshold_kb: 1024
+      measurement: "PipelinePacket instance"
+    - metric: "Governance Query"
+      threshold_ms: 10
+      measurement: "Layer 2 rule lookup"
+    - metric: "Reflex Query"
+      threshold_ms: 10
+      measurement: "Layer 4 reflex lookup"
+
+  compliance:
+    - id: "ACC-10.4-1"
+      requirement: "All layers MUST record entry/exit timestamps"
+      mandatory: true
+    - id: "ACC-10.4-2"
+      requirement: "All primitive executions MUST create ReflexExecutionRecord"
+      mandatory: true
+    - id: "ACC-10.4-3"
+      requirement: "All governance decisions MUST create GovernanceJudgement"
+      mandatory: true
+    - id: "ACC-10.4-4"
+      requirement: "Cascade depth MUST be enforced (max 10)"
+      mandatory: true
+    - id: "ACC-10.4-5"
+      requirement: "Tenant isolation MUST be enforced in Layer 4"
+      mandatory: true
+    - id: "ACC-10.4-6"
+      requirement: "Core packet fields MUST be immutable after Layer 1"
+      mandatory: true
+
+revision_history:
+  - version: "1.0"
+    date: "2025-11-28"
+    author: "Claude"
+    changes: "Initial release"

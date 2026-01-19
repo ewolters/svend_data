@@ -1,0 +1,888 @@
+# SSO-001: Enterprise Single Sign-On Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: SSO-001
+  title: "Enterprise Single Sign-On Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: "Eric Wolters, Claude (Systems Architect)"
+  category: security
+  module_path: syn/sso/
+  related_to: AUTH-001
+
+# =============================================================================
+# SECTION 1: PURPOSE AND SCOPE
+# =============================================================================
+
+purpose: |
+  Define standards for enterprise Single Sign-On (SSO) integration enabling
+  seamless authentication with external Identity Providers (IdPs).
+
+  This is an ENTERPRISE REQUIREMENT: No SSO = No enterprise adoption.
+
+  Key Capabilities:
+  - SAML 2.0 Service Provider (SP) implementation
+  - OAuth 2.0 / OpenID Connect (OIDC) client
+  - LDAP/Active Directory integration
+  - SCIM 2.0 user provisioning
+  - Just-in-Time (JIT) user provisioning
+  - Multi-IdP support per tenant
+  - Identity federation across tenants
+
+scope:
+  in_scope:
+    - "SAML 2.0 SP-initiated and IdP-initiated SSO"
+    - "OAuth 2.0 Authorization Code flow with PKCE"
+    - "OpenID Connect 1.0 authentication"
+    - "LDAP/Active Directory bind and search"
+    - "SCIM 2.0 user/group provisioning"
+    - "Just-in-Time user creation from IdP claims"
+    - "Multi-tenant IdP configuration"
+    - "Session linking between Synara and IdP"
+    - "Single Logout (SLO) propagation"
+  out_of_scope:
+    - "Acting as Identity Provider (IdP)"
+    - "Custom authentication protocols"
+    - "Social login (Google, GitHub, etc.) - see AUTH-002"
+
+# =============================================================================
+# SECTION 2: COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: AUTH-001
+      min_version: "1.0"
+      section: "§4-7"
+      description: "Core authentication architecture, JWT, sessions"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5, §9"
+      description: "Security governance, identity propagation"
+    - standard: SEC-002
+      min_version: "1.0"
+      section: "§4"
+      description: "Access control framework"
+    - standard: ORG-001
+      min_version: "1.0"
+      section: "§10"
+      description: "Domain-linked identity, org hierarchy"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Authentication audit logging"
+    - standard: GOV-001
+      min_version: "1.0"
+      section: "§7"
+      description: "SSO policy governance"
+  external:
+    - standard: SAML 2.0
+      version: "OASIS 2005"
+      description: "Security Assertion Markup Language"
+    - standard: OAuth 2.0
+      version: "RFC 6749"
+      description: "Authorization framework"
+    - standard: OIDC 1.0
+      version: "OpenID Foundation 2014"
+      description: "OpenID Connect Core"
+    - standard: SCIM 2.0
+      version: "RFC 7643/7644"
+      description: "System for Cross-domain Identity Management"
+    - standard: LDAP
+      version: "RFC 4511"
+      description: "Lightweight Directory Access Protocol"
+    - standard: ISO 27001:2022
+      controls: ["A.9.2", "A.9.4"]
+      description: "User access management, system access control"
+    - standard: SOC2
+      version: "Type II"
+      controls: ["CC6.1", "CC6.2", "CC6.3"]
+      description: "Logical access security"
+
+# =============================================================================
+# SECTION 3: ARCHITECTURE
+# =============================================================================
+
+architecture:
+  overview: |
+    The SSO system acts as a Service Provider (SP) integrating with external
+    Identity Providers (IdPs). It supports multiple protocols and provides
+    a unified authentication flow regardless of IdP type.
+
+  components:
+    - name: "SSO Gateway"
+      description: "Protocol-agnostic entry point for SSO flows"
+      endpoints:
+        - "/sso/saml/login"
+        - "/sso/saml/acs"
+        - "/sso/saml/slo"
+        - "/sso/oauth/authorize"
+        - "/sso/oauth/callback"
+        - "/sso/oidc/login"
+        - "/sso/oidc/callback"
+
+    - name: "IdP Configuration Registry"
+      description: "Stores tenant IdP configurations"
+      model: IdentityProviderConfig
+
+    - name: "SAML Processor"
+      description: "SAML 2.0 assertion parsing and validation"
+      service: SAMLProcessor
+
+    - name: "OAuth/OIDC Client"
+      description: "OAuth 2.0 / OIDC protocol handler"
+      service: OAuthClient
+
+    - name: "LDAP Connector"
+      description: "LDAP/AD bind and search operations"
+      service: LDAPConnector
+
+    - name: "SCIM Provider"
+      description: "SCIM 2.0 provisioning endpoint"
+      service: SCIMProvider
+
+    - name: "JIT Provisioner"
+      description: "Creates users from IdP claims on first login"
+      service: JITProvisioner
+
+  flow:
+    sp_initiated:
+      - step: 1
+        action: "User clicks 'Login with SSO'"
+        component: "SSO Gateway"
+      - step: 2
+        action: "Redirect to IdP with AuthnRequest"
+        component: "SAML Processor / OAuth Client"
+      - step: 3
+        action: "User authenticates at IdP"
+        component: "External IdP"
+      - step: 4
+        action: "IdP redirects back with assertion/token"
+        component: "SSO Gateway"
+      - step: 5
+        action: "Validate assertion, extract claims"
+        component: "SAML Processor / OAuth Client"
+      - step: 6
+        action: "JIT provision or lookup user"
+        component: "JIT Provisioner"
+      - step: 7
+        action: "Create Synara session, issue JWT"
+        component: "AUTH-001 Session Manager"
+      - step: 8
+        action: "Redirect to application"
+        component: "SSO Gateway"
+
+# =============================================================================
+# SECTION 4: DATA MODELS
+# =============================================================================
+
+models:
+  IdentityProviderConfig:
+    table: sso_identity_provider_config
+    base_class: SynaraEntity
+    description: "Configuration for an external Identity Provider"
+    fields:
+      - name: name
+        type: CharField
+        max_length: 100
+        help: "Display name (e.g., 'Okta Production')"
+      - name: slug
+        type: SlugField
+        max_length: 50
+        unique_with: tenant_id
+        help: "URL-safe identifier (e.g., 'okta-prod')"
+      - name: protocol
+        type: CharField
+        max_length: 20
+        choices: [saml, oauth2, oidc, ldap]
+        indexed: true
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: is_default
+        type: BooleanField
+        default: false
+        help: "Default IdP for tenant (only one allowed)"
+      - name: display_order
+        type: IntegerField
+        default: 0
+      - name: icon_url
+        type: URLField
+        nullable: true
+        help: "IdP logo for login page"
+      - name: config
+        type: JSONField
+        help: "Protocol-specific configuration"
+      - name: attribute_mapping
+        type: JSONField
+        default: {}
+        help: "Map IdP attributes to Synara user fields"
+      - name: group_mapping
+        type: JSONField
+        default: {}
+        help: "Map IdP groups to Synara roles"
+      - name: jit_enabled
+        type: BooleanField
+        default: true
+        help: "Create users on first SSO login"
+      - name: jit_default_role
+        type: CharField
+        max_length: 100
+        nullable: true
+        help: "Default role for JIT-created users"
+      - name: scim_enabled
+        type: BooleanField
+        default: false
+      - name: scim_token_hash
+        type: CharField
+        max_length: 64
+        nullable: true
+        help: "SHA-256 hash of SCIM bearer token"
+    indexes:
+      - fields: [tenant_id, is_active]
+      - fields: [tenant_id, protocol]
+    events:
+      domain: "syn.sso.idp"
+      emit: [created, updated, deleted]
+
+  SAMLConfiguration:
+    embedded_in: IdentityProviderConfig.config
+    description: "SAML 2.0 specific configuration"
+    fields:
+      - name: entity_id
+        type: string
+        required: true
+        help: "IdP Entity ID"
+      - name: sso_url
+        type: string
+        required: true
+        help: "IdP SSO endpoint URL"
+      - name: slo_url
+        type: string
+        nullable: true
+        help: "IdP SLO endpoint URL"
+      - name: certificate
+        type: string
+        required: true
+        help: "IdP X.509 certificate (PEM format)"
+      - name: signing_algorithm
+        type: string
+        default: "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
+      - name: want_assertions_signed
+        type: boolean
+        default: true
+      - name: want_response_signed
+        type: boolean
+        default: true
+      - name: name_id_format
+        type: string
+        default: "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
+
+  OAuthConfiguration:
+    embedded_in: IdentityProviderConfig.config
+    description: "OAuth 2.0 / OIDC specific configuration"
+    fields:
+      - name: client_id
+        type: string
+        required: true
+      - name: client_secret_encrypted
+        type: string
+        required: true
+        help: "AES-256-GCM encrypted client secret"
+      - name: authorization_endpoint
+        type: string
+        required: true
+      - name: token_endpoint
+        type: string
+        required: true
+      - name: userinfo_endpoint
+        type: string
+        nullable: true
+      - name: jwks_uri
+        type: string
+        nullable: true
+        help: "OIDC JWKS endpoint for token validation"
+      - name: issuer
+        type: string
+        nullable: true
+        help: "OIDC issuer for token validation"
+      - name: scopes
+        type: array
+        default: ["openid", "profile", "email"]
+      - name: pkce_enabled
+        type: boolean
+        default: true
+        help: "Use PKCE for authorization code flow"
+      - name: response_type
+        type: string
+        default: "code"
+
+  LDAPConfiguration:
+    embedded_in: IdentityProviderConfig.config
+    description: "LDAP/Active Directory configuration"
+    fields:
+      - name: server_url
+        type: string
+        required: true
+        help: "LDAP server URL (ldaps://...)"
+      - name: bind_dn
+        type: string
+        required: true
+        help: "Service account DN for binding"
+      - name: bind_password_encrypted
+        type: string
+        required: true
+      - name: base_dn
+        type: string
+        required: true
+        help: "Base DN for user searches"
+      - name: user_search_filter
+        type: string
+        default: "(sAMAccountName={username})"
+      - name: group_search_filter
+        type: string
+        default: "(member={user_dn})"
+      - name: use_ssl
+        type: boolean
+        default: true
+      - name: verify_ssl
+        type: boolean
+        default: true
+      - name: connection_timeout
+        type: integer
+        default: 10
+      - name: search_timeout
+        type: integer
+        default: 30
+
+  SSOSession:
+    table: sso_session
+    base_class: SynaraEntity
+    description: "Links Synara session to IdP session for SLO"
+    fields:
+      - name: user_id
+        type: UUIDField
+        indexed: true
+      - name: idp_config
+        type: ForeignKey
+        to: IdentityProviderConfig
+        on_delete: CASCADE
+      - name: synara_session_id
+        type: CharField
+        max_length: 64
+        indexed: true
+      - name: idp_session_id
+        type: CharField
+        max_length: 255
+        nullable: true
+        help: "IdP session identifier for SLO"
+      - name: name_id
+        type: CharField
+        max_length: 255
+        help: "SAML NameID or OIDC subject"
+      - name: claims
+        type: JSONField
+        default: {}
+        help: "Raw claims/attributes from IdP"
+      - name: authenticated_at
+        type: DateTimeField
+      - name: expires_at
+        type: DateTimeField
+        indexed: true
+      - name: is_active
+        type: BooleanField
+        default: true
+
+  SCIMUser:
+    table: sso_scim_user
+    base_class: SynaraEntity
+    description: "SCIM-provisioned user mapping"
+    fields:
+      - name: idp_config
+        type: ForeignKey
+        to: IdentityProviderConfig
+        on_delete: CASCADE
+      - name: scim_id
+        type: CharField
+        max_length: 255
+        unique_with: [tenant_id, idp_config]
+        help: "SCIM resource ID from IdP"
+      - name: external_id
+        type: CharField
+        max_length: 255
+        nullable: true
+        help: "ExternalId from IdP (e.g., employee number)"
+      - name: synara_user_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+        help: "Linked Synara user (null if pending)"
+      - name: username
+        type: CharField
+        max_length: 255
+      - name: email
+        type: EmailField
+      - name: display_name
+        type: CharField
+        max_length: 255
+      - name: given_name
+        type: CharField
+        max_length: 100
+        nullable: true
+      - name: family_name
+        type: CharField
+        max_length: 100
+        nullable: true
+      - name: active
+        type: BooleanField
+        default: true
+      - name: groups
+        type: JSONField
+        default: []
+        help: "SCIM group memberships"
+      - name: raw_scim
+        type: JSONField
+        default: {}
+        help: "Full SCIM resource for reference"
+      - name: last_synced_at
+        type: DateTimeField
+        auto_now: true
+
+# =============================================================================
+# SECTION 5: ATTRIBUTE MAPPING
+# =============================================================================
+
+attribute_mapping:
+  description: |
+    Maps IdP attributes/claims to Synara user fields. Supports SAML attributes,
+    OIDC claims, and LDAP attributes with optional transformation.
+
+  default_mappings:
+    saml:
+      - idp_attribute: "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
+        synara_field: "email"
+      - idp_attribute: "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname"
+        synara_field: "first_name"
+      - idp_attribute: "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname"
+        synara_field: "last_name"
+      - idp_attribute: "http://schemas.microsoft.com/ws/2008/06/identity/claims/groups"
+        synara_field: "groups"
+        transform: "split_by_comma"
+
+    oidc:
+      - idp_claim: "email"
+        synara_field: "email"
+      - idp_claim: "given_name"
+        synara_field: "first_name"
+      - idp_claim: "family_name"
+        synara_field: "last_name"
+      - idp_claim: "groups"
+        synara_field: "groups"
+      - idp_claim: "preferred_username"
+        synara_field: "username"
+
+    ldap:
+      - ldap_attribute: "mail"
+        synara_field: "email"
+      - ldap_attribute: "givenName"
+        synara_field: "first_name"
+      - ldap_attribute: "sn"
+        synara_field: "last_name"
+      - ldap_attribute: "sAMAccountName"
+        synara_field: "username"
+      - ldap_attribute: "memberOf"
+        synara_field: "groups"
+        transform: "extract_cn"
+
+  transforms:
+    - name: "split_by_comma"
+      description: "Split string by comma into array"
+    - name: "extract_cn"
+      description: "Extract CN from LDAP DN (e.g., 'CN=Admins,OU=...' → 'Admins')"
+    - name: "lowercase"
+      description: "Convert to lowercase"
+    - name: "trim"
+      description: "Remove leading/trailing whitespace"
+
+# =============================================================================
+# SECTION 6: SCIM 2.0 PROVISIONING
+# =============================================================================
+
+scim:
+  description: |
+    SCIM 2.0 endpoints for automated user/group provisioning from IdPs.
+    Supports Okta, Azure AD, OneLogin, and other SCIM-compliant IdPs.
+
+  endpoints:
+    - path: "/scim/v2/Users"
+      methods: [GET, POST]
+      description: "List/create users"
+    - path: "/scim/v2/Users/{id}"
+      methods: [GET, PUT, PATCH, DELETE]
+      description: "Get/update/delete user"
+    - path: "/scim/v2/Groups"
+      methods: [GET, POST]
+      description: "List/create groups"
+    - path: "/scim/v2/Groups/{id}"
+      methods: [GET, PUT, PATCH, DELETE]
+      description: "Get/update/delete group"
+    - path: "/scim/v2/ServiceProviderConfig"
+      methods: [GET]
+      description: "SCIM capabilities"
+    - path: "/scim/v2/Schemas"
+      methods: [GET]
+      description: "Supported SCIM schemas"
+    - path: "/scim/v2/ResourceTypes"
+      methods: [GET]
+      description: "Supported resource types"
+
+  supported_operations:
+    - operation: "Create"
+      http_method: POST
+      description: "Provision new user/group"
+    - operation: "Read"
+      http_method: GET
+      description: "Retrieve user/group"
+    - operation: "Replace"
+      http_method: PUT
+      description: "Full update of user/group"
+    - operation: "Update"
+      http_method: PATCH
+      description: "Partial update (e.g., disable user)"
+    - operation: "Delete"
+      http_method: DELETE
+      description: "Deprovision user/group"
+    - operation: "Search"
+      http_method: GET
+      description: "Filter users/groups"
+
+  authentication:
+    method: "Bearer Token"
+    token_storage: "SHA-256 hash in IdentityProviderConfig.scim_token_hash"
+    rotation: "Manual via admin UI"
+
+# =============================================================================
+# SECTION 7: EVENTS
+# =============================================================================
+
+events:
+  domain: "syn.sso"
+
+  lifecycle:
+    - event: "sso.login.initiated"
+      payload: [idp_config_id, protocol, tenant_id, redirect_url]
+      description: "SSO login flow started"
+
+    - event: "sso.login.success"
+      payload: [idp_config_id, user_id, session_id, jit_created]
+      description: "SSO authentication successful"
+
+    - event: "sso.login.failure"
+      payload: [idp_config_id, error_code, error_message]
+      description: "SSO authentication failed"
+
+    - event: "sso.logout.initiated"
+      payload: [user_id, session_id, propagate_slo]
+      description: "Logout initiated"
+
+    - event: "sso.logout.completed"
+      payload: [user_id, session_id, slo_success]
+      description: "Logout completed (including SLO)"
+
+    - event: "sso.jit.user_created"
+      payload: [idp_config_id, user_id, email, roles_assigned]
+      description: "User JIT-provisioned on first SSO login"
+
+    - event: "sso.scim.user_provisioned"
+      payload: [idp_config_id, scim_id, synara_user_id]
+      description: "User provisioned via SCIM"
+
+    - event: "sso.scim.user_updated"
+      payload: [idp_config_id, scim_id, changes]
+      description: "User updated via SCIM"
+
+    - event: "sso.scim.user_deprovisioned"
+      payload: [idp_config_id, scim_id, synara_user_id]
+      description: "User deprovisioned via SCIM"
+
+    - event: "sso.idp.configured"
+      payload: [idp_config_id, protocol, tenant_id]
+      description: "New IdP configuration created"
+
+    - event: "sso.idp.updated"
+      payload: [idp_config_id, changes]
+      description: "IdP configuration modified"
+
+    - event: "sso.idp.deleted"
+      payload: [idp_config_id, tenant_id]
+      description: "IdP configuration removed"
+
+# =============================================================================
+# SECTION 8: INVARIANTS
+# =============================================================================
+
+invariants:
+  - id: SSO-INV-001
+    name: "SAML Signature Validation Required"
+    description: "All SAML responses MUST have cryptographically verified signatures"
+    enforcement: "SAMLProcessor._validate_signature() using signxml library"
+    severity: CRITICAL
+    compliance: ["SOC 2 CC6.1", "ISO 27001 A.14.1.2"]
+    implementation:
+      file: "syn/sso/services/saml_processor.py"
+      method: "_validate_signature"
+      library: "signxml>=3.1.0"
+    failure_action: "BLOCK - raise ValueError"
+
+  - id: SSO-INV-002
+    name: "OIDC JWT Signature Validation Required"
+    description: "All OIDC ID tokens MUST have cryptographically verified signatures via JWKS"
+    enforcement: "OAuthClient._verify_jwt_signature() using PyJWT"
+    severity: CRITICAL
+    compliance: ["SOC 2 CC6.1", "RFC 7515", "RFC 7517"]
+    implementation:
+      file: "syn/sso/services/oauth_client.py"
+      method: "_verify_jwt_signature"
+      library: "PyJWT[crypto]>=2.8.0"
+    failure_action: "BLOCK - raise ValueError"
+
+  - id: SSO-INV-003
+    name: "Asymmetric JWT Algorithms Only"
+    description: "JWT tokens MUST use asymmetric signing algorithms (RS256, RS384, RS512, ES256, ES384, ES512)"
+    enforcement: "OAuthClient._verify_jwt_signature() algorithm whitelist"
+    severity: HIGH
+    compliance: ["CWE-327", "OWASP JWT Best Practices"]
+    blocked_algorithms: ["HS256", "HS384", "HS512", "none"]
+    failure_action: "BLOCK - Algorithm not allowed"
+
+  - id: SSO-INV-004
+    name: "Tenant Isolation"
+    description: "IdP configs MUST only be accessible to owning tenant"
+    enforcement: "All queries filter by tenant_id"
+    severity: CRITICAL
+
+  - id: SSO-INV-005
+    name: "Single Default IdP"
+    description: "Each tenant MUST have at most one default IdP"
+    enforcement: "DB constraint + service validation"
+    severity: MEDIUM
+
+  - id: SSO-INV-006
+    name: "IdP Certificate Required for SAML"
+    description: "SAML IdP configurations MUST include X.509 certificate for signature validation"
+    enforcement: "SAMLProcessor._validate_signature() certificate check"
+    severity: CRITICAL
+    failure_action: "BLOCK - Cannot verify SAML signature"
+
+  - id: SSO-INV-007
+    name: "Encrypted Secrets"
+    description: "Client secrets and passwords MUST be AES-256-GCM encrypted"
+    enforcement: "SecretManager integration"
+    severity: HIGH
+
+  - id: SSO-INV-008
+    name: "Session Binding"
+    description: "SSO sessions MUST be linked to Synara sessions"
+    enforcement: "SSOSession model required on SSO login"
+    severity: MEDIUM
+
+  - id: SSO-INV-009
+    name: "Audit Trail"
+    description: "All SSO events MUST be logged"
+    enforcement: "Event emission on all flows"
+    severity: HIGH
+
+  - id: SSO-INV-010
+    name: "SCIM Authentication"
+    description: "SCIM endpoints MUST require valid bearer token"
+    enforcement: "SCIMAuthMiddleware"
+    severity: HIGH
+
+# =============================================================================
+# SECTION 9: API ENDPOINTS
+# =============================================================================
+
+api:
+  sso_endpoints:
+    - path: "/sso/providers"
+      methods: [GET]
+      auth: "none"
+      description: "List available IdPs for login page"
+
+    - path: "/sso/saml/{idp_slug}/login"
+      methods: [GET]
+      auth: "none"
+      description: "Initiate SAML SP-initiated SSO"
+
+    - path: "/sso/saml/{idp_slug}/acs"
+      methods: [POST]
+      auth: "none"
+      description: "SAML Assertion Consumer Service"
+
+    - path: "/sso/saml/{idp_slug}/slo"
+      methods: [GET, POST]
+      auth: "none"
+      description: "SAML Single Logout endpoint"
+
+    - path: "/sso/saml/{idp_slug}/metadata"
+      methods: [GET]
+      auth: "none"
+      description: "SP SAML metadata XML"
+
+    - path: "/sso/oauth/{idp_slug}/authorize"
+      methods: [GET]
+      auth: "none"
+      description: "Initiate OAuth authorization"
+
+    - path: "/sso/oauth/{idp_slug}/callback"
+      methods: [GET]
+      auth: "none"
+      description: "OAuth callback handler"
+
+    - path: "/sso/oidc/{idp_slug}/login"
+      methods: [GET]
+      auth: "none"
+      description: "Initiate OIDC login"
+
+    - path: "/sso/oidc/{idp_slug}/callback"
+      methods: [GET]
+      auth: "none"
+      description: "OIDC callback handler"
+
+    - path: "/sso/ldap/authenticate"
+      methods: [POST]
+      auth: "none"
+      description: "LDAP bind authentication"
+
+  admin_endpoints:
+    - path: "/api/v1/sso/idps"
+      methods: [GET, POST]
+      auth: "admin"
+      description: "List/create IdP configurations"
+
+    - path: "/api/v1/sso/idps/{id}"
+      methods: [GET, PATCH, DELETE]
+      auth: "admin"
+      description: "Manage IdP configuration"
+
+    - path: "/api/v1/sso/idps/{id}/test"
+      methods: [POST]
+      auth: "admin"
+      description: "Test IdP connectivity"
+
+    - path: "/api/v1/sso/idps/{id}/scim-token"
+      methods: [POST]
+      auth: "admin"
+      description: "Generate new SCIM token"
+
+    - path: "/api/v1/sso/sessions"
+      methods: [GET]
+      auth: "admin"
+      description: "List active SSO sessions"
+
+    - path: "/api/v1/sso/sessions/{id}/revoke"
+      methods: [POST]
+      auth: "admin"
+      description: "Revoke SSO session"
+
+# =============================================================================
+# SECTION 10: PREBUILT IDP TEMPLATES
+# =============================================================================
+
+idp_templates:
+  - name: "Okta"
+    protocol: oidc
+    discovery_url: "https://{domain}.okta.com/.well-known/openid-configuration"
+    default_scopes: ["openid", "profile", "email", "groups"]
+    attribute_mapping:
+      email: "email"
+      first_name: "given_name"
+      last_name: "family_name"
+      groups: "groups"
+
+  - name: "Azure AD"
+    protocol: oidc
+    discovery_url: "https://login.microsoftonline.com/{tenant_id}/v2.0/.well-known/openid-configuration"
+    default_scopes: ["openid", "profile", "email"]
+    attribute_mapping:
+      email: "preferred_username"
+      first_name: "given_name"
+      last_name: "family_name"
+      groups: "groups"
+
+  - name: "Google Workspace"
+    protocol: oidc
+    discovery_url: "https://accounts.google.com/.well-known/openid-configuration"
+    default_scopes: ["openid", "profile", "email"]
+    attribute_mapping:
+      email: "email"
+      first_name: "given_name"
+      last_name: "family_name"
+
+  - name: "OneLogin"
+    protocol: saml
+    default_mapping:
+      email: "User.email"
+      first_name: "User.FirstName"
+      last_name: "User.LastName"
+
+  - name: "Ping Identity"
+    protocol: oidc
+    default_scopes: ["openid", "profile", "email"]
+
+  - name: "Active Directory (LDAP)"
+    protocol: ldap
+    default_config:
+      user_search_filter: "(sAMAccountName={username})"
+      group_search_filter: "(member={user_dn})"
+
+# =============================================================================
+# SECTION 11: GOVERNANCE RULES
+# =============================================================================
+
+governance_rules:
+  - id: "sso-gov-001"
+    name: "Require SSO for enterprise tenants"
+    condition: "tenant.plan == 'enterprise' AND auth.method != 'sso'"
+    judgment: "BLOCK"
+    message: "Enterprise tenants must use SSO"
+
+  - id: "sso-gov-002"
+    name: "Block inactive IdPs"
+    condition: "idp_config.is_active == false"
+    judgment: "BLOCK"
+    message: "This identity provider is disabled"
+
+  - id: "sso-gov-003"
+    name: "Require MFA via IdP"
+    condition: "tenant.require_mfa AND NOT claims.amr CONTAINS 'mfa'"
+    judgment: "BLOCK"
+    message: "Multi-factor authentication required"
+
+  - id: "sso-gov-004"
+    name: "Domain restriction"
+    condition: "email.domain NOT IN tenant.allowed_domains"
+    judgment: "BLOCK"
+    message: "Email domain not authorized for this tenant"
+
+# =============================================================================
+# SECTION 12: REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-12"
+    status: APPROVED
+    changes:
+      - "Initial release of Enterprise SSO Standard"
+      - "SAML 2.0, OAuth 2.0, OIDC, LDAP support"
+      - "SCIM 2.0 provisioning"
+      - "JIT user provisioning"
+      - "Multi-IdP per tenant"
+      - "Prebuilt templates for Okta, Azure AD, Google"

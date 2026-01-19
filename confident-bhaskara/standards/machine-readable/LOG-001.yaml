@@ -1,0 +1,447 @@
+# LOG-001: General Logging Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-26
+
+metadata:
+  standard_id: LOG-001
+  title: "General Logging Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: LOG-001.yaml
+
+compliance:
+  internal:
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§4, §14"
+      requirement: "Audit Logging - Specialized Audit Events, SIEM Integration"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Error Handling - Error Logging"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Security Architecture - Information Disclosure"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§8"
+      requirement: "Security Operations - SIEM Integration"
+    - standard: ENC-001
+      version: "≥ 1.0"
+      section: "§6, §9"
+      requirement: "Encryption Controls - TLS, Key Protection"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Catalog - Log Schema Registration"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event Taxonomy - Log Events"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Biological Layering - Layer Context"
+    - standard: DOC-001
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Canonical Documentation Structure"
+  external:
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "AU-2, AU-3, SI-4"
+      requirement: "Audit and Monitoring Controls"
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented Information"
+    - standard: "ISO 27001:2022"
+      section: "A.12.4.1"
+      requirement: "Event Logging"
+
+related_standards:
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit logging"
+  - standard: TEL-001
+    version: "≥ 1.0"
+    relationship: "telemetry integration"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "error logging §8, exception logging §5, severity §4"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "structured error logging §12, correlation §6"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations"
+  - standard: ENC-001
+    version: "≥ 1.0"
+    relationship: "encryption controls"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "catalog integration"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "LOG-001 vs. AUD-001"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "LOG LEVELS"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "STRUCTURED LOGGING"
+    type: normative
+    rule: mandatory
+
+  - number: 6
+    title: "CORRELATION AND CONTEXT"
+    type: normative
+    rule: mandatory
+
+  - number: 7
+    title: "PERFORMANCE CONSIDERATIONS"
+    type: normative
+
+  - number: 8
+    title: "SECURITY AND SENSITIVE DATA"
+    type: normative
+    rule: mandatory
+
+  - number: 9
+    title: "INTEGRATION PATTERNS"
+    type: normative
+
+  - number: 10
+    title: "LOG AGGREGATION AND MONITORING"
+    type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 12
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 15
+    title: "ENCRYPTION & TRANSPORT SECURITY"
+    type: normative
+    rule: mandatory
+
+  - number: 16
+    title: "AUTOMATED DRIFT DETECTION"
+    type: normative
+    rule: mandatory
+
+  - number: 17
+    title: "CTG-001 INTEGRATION"
+    type: normative
+    rule: mandatory
+
+  - number: 18
+    title: "SEC-002 INTEGRATION"
+    type: normative
+    rule: mandatory
+
+  - number: 19
+    title: "COMPLIANCE MAPPING (EXTENDED)"
+    type: normative
+
+# Encryption & Transport Security (ENC-001 Integration)
+encryption_transport:
+  tls:
+    min_version: "1.3"
+    cipher_suites:
+      - TLS_AES_256_GCM_SHA384
+      - TLS_CHACHA20_POLY1305_SHA256
+    certificate:
+      min_key_size: 2048
+      verify: true
+  key_protection:
+    enc_006_compliance: true
+    prohibited_patterns:
+      - "(password|secret|token|api_key|private_key)"
+      - "-----BEGIN.*KEY-----"
+      - "[A-Za-z0-9+/]{32,}={0,2}"
+
+# Automated Drift Detection
+drift_detection:
+  checks:
+    - name: correlation_id_presence
+      frequency: realtime
+      threshold: 1.00
+      action: block_log
+    - name: sensitive_data_leakage
+      frequency: realtime
+      threshold: 0.00
+      action: redact_and_alert
+    - name: log_level_compliance
+      frequency: hourly
+      threshold: "no DEBUG in prod"
+      action: alert
+    - name: schema_compliance
+      frequency: daily
+      threshold: 1.00
+      action: fail_pipeline
+
+# CTG-001 Catalog Integration
+ctg_integration:
+  registered_schemas:
+    - id: log-entry-v1
+      type: data_schema
+      version: "1.0"
+    - id: log-context-v1
+      type: data_schema
+      version: "1.0"
+    - id: log-aggregation-config
+      type: config_schema
+      version: "1.0"
+  schema_evolution:
+    allowed_changes:
+      - add_optional_field
+      - add_log_level
+    forbidden_changes:
+      - remove_required_field
+      - change_timestamp_format
+
+# SEC-002 Security Operations Integration
+sec_002_integration:
+  security_log_categories:
+    - category: authentication
+      sec_002_section: "§4.1"
+      log_level: ["INFO", "ERROR"]
+      siem_forward: always
+    - category: authorization
+      sec_002_section: "§4.2"
+      log_level: ["INFO", "ERROR"]
+      siem_forward: always
+    - category: rate_limiting
+      sec_002_section: "§4.3"
+      log_level: ["WARNING"]
+      siem_forward: always
+    - category: session_events
+      sec_002_section: "§4.4"
+      log_level: ["INFO"]
+      siem_forward: selective
+
+# Log levels (RFC 5424 aligned)
+log_levels:
+  - level: DEBUG
+    numeric: 7
+    description: "Debug-level messages"
+    use_case: "Variable values, detailed flow"
+    production: false
+
+  - level: INFO
+    numeric: 6
+    description: "Informational messages"
+    use_case: "Normal operation events"
+    production: true
+
+  - level: WARNING
+    numeric: 4
+    description: "Warning conditions"
+    use_case: "Unexpected but recoverable"
+    production: true
+
+  - level: ERROR
+    numeric: 3
+    description: "Error conditions"
+    use_case: "Operation failed"
+    production: true
+
+  - level: CRITICAL
+    numeric: 2
+    description: "Critical conditions"
+    use_case: "System stability at risk"
+    production: true
+
+# Structured log fields
+structured_fields:
+  - field: timestamp
+    type: ISO8601
+    required: true
+    description: "Event timestamp (UTC)"
+
+  - field: level
+    type: string
+    required: true
+    description: "Log level"
+
+  - field: logger
+    type: string
+    required: true
+    description: "Logger name"
+
+  - field: message
+    type: string
+    required: true
+    description: "Human-readable message"
+
+  - field: correlation_id
+    type: UUID
+    required: true
+    description: "Request chain tracking"
+
+  - field: tenant_id
+    type: UUID
+    required: false
+    description: "Multi-tenant context"
+
+  - field: layer
+    type: integer
+    required: false
+    description: "SBL-001 layer (1-10)"
+
+  - field: extra
+    type: object
+    required: false
+    description: "Additional context"
+
+# Forbidden patterns
+forbidden_patterns:
+  - pattern: "String concatenation"
+    wrong: 'logger.info("User " + user_id + " logged in")'
+    correct: 'logger.info("User logged in", extra={"user_id": user_id})'
+
+  - pattern: "Sensitive data"
+    wrong: 'logger.info("Password: %s", password)'
+    correct: 'logger.info("Authentication attempt", extra={"user_id": user_id})'
+
+  - pattern: "Missing correlation"
+    wrong: 'logger.info("Request processed")'
+    correct: 'logger.info("Request processed", extra={"correlation_id": correlation_id})'
+
+# Anti-patterns
+anti_patterns:
+  - id: "LOG-001-AP-001"
+    name: "String Concatenation"
+    description: "Building log messages with string concatenation"
+    rule: prohibited
+
+  - id: "LOG-001-AP-002"
+    name: "Sensitive Data Logging"
+    description: "Logging passwords, tokens, PII"
+    rule: prohibited
+
+  - id: "LOG-001-AP-003"
+    name: "Missing Context"
+    description: "Logs without correlation_id"
+    rule: prohibited
+
+  - id: "LOG-001-AP-004"
+    name: "Exception Swallowing"
+    description: "Catching exceptions without logging"
+    rule: prohibited
+
+  - id: "LOG-001-AP-005"
+    name: "Excessive DEBUG in Production"
+    description: "DEBUG level enabled in production"
+    rule: prohibited
+
+# =============================================================================
+# Invariants - Critical logging rules that MUST be enforced
+# =============================================================================
+
+invariants:
+  - id: LOG-INV-001
+    name: "Exception Handler Logging Before Fallback"
+    description: "All exception handlers MUST log before returning fallback values"
+    severity: MEDIUM
+    enforcement: "LOG-001 §9.4"
+    discovered: "Debug log analysis 2025-12-25"
+    implementation:
+      wrong_pattern: |
+        except Exception:
+            return None  # Silent failure - NO LOGGING!
+      correct_pattern: |
+        except Exception as e:
+            logger.exception("Operation failed", extra={"context": {...}})
+            return None  # Fallback AFTER logging
+    detection_grep: 'grep -P "except.*:\s*$" --include="*.py" -r syn/'
+    compliance: ["LOG-001 §4.2", "ERR-001 §5.2"]
+    failure_action: "SILENT_FAILURE - bugs masked, debugging time wasted"
+    rationale: |
+      Broad exception handlers that silently swallow errors mask multiple issues
+      simultaneously. Found try/except catching 3 different bugs with no logging.
+
+# Cross-references
+cross_references:
+  - source: "LOG-001 §4"
+    target: "TEL-001 §6"
+    relationship: "Log specification alignment"
+
+  - source: "LOG-001 §6"
+    target: "EVT-001 §5"
+    relationship: "Correlation ID propagation"
+
+  - source: "LOG-001 §8"
+    target: "SEC-001 §6"
+    relationship: "Sensitive data handling"
+
+  - source: "LOG-001 §15.1"
+    target: "ENC-001 §6"
+    relationship: "TLS transport encryption"
+
+  - source: "LOG-001 §15.2"
+    target: "ENC-001 §9"
+    relationship: "Key logging prevention (ENC-006)"
+
+  - source: "LOG-001 §17"
+    target: "CTG-001 §4"
+    relationship: "Log schema registration"
+
+  - source: "LOG-001 §18"
+    target: "SEC-002 §8"
+    relationship: "SIEM integration"
+
+  - source: "LOG-001 §18"
+    target: "SEC-002 §7"
+    relationship: "Incident response logging"
+
+# NIST SP 800-53 Compliance Mapping
+nist_mapping:
+  - control: AU-2
+    description: "Audit Events"
+    log_001_section: "§4"
+    implementation: "All security events logged"
+
+  - control: AU-3
+    description: "Content of Audit Records"
+    log_001_section: "§5"
+    implementation: "JSON with required fields"
+
+  - control: SI-4
+    description: "Information System Monitoring"
+    log_001_section: "§10"
+    implementation: "Centralized monitoring"

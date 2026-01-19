@@ -1,0 +1,704 @@
+# CONFIG-001: Deployment Configuration Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: CONFIG-001
+  title: "Deployment Configuration Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: CONFIG-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4"
+      requirement: "Documentation Structure - Mandatory Sections"
+    - standard: DOC-002
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Cross-Reference Patterns"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§8"
+      requirement: "Security Architecture - Secrets Management"
+    - standard: LOG-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Structured Logging - Configuration"
+    - standard: VAL-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Validation Patterns - Schema Validation"
+    - standard: ORG-002
+      version: "≥ 1.0"
+      section: "§4.1"
+      requirement: "Runtime Configuration Pattern"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Error Handling"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Audit Logging"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.5.1, A.8.9"
+      requirement: "Information Security Policies, Configuration Management"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.1, CC6.2"
+      requirement: "Logical Access Controls, User Authentication"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "CM-2, CM-3, SC-12"
+      requirement: "Baseline Configuration, Change Control, Key Management"
+
+related_standards:
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security integration"
+  - standard: ORG-002
+    version: "≥ 1.0"
+    relationship: "runtime configuration pattern"
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "logging configuration"
+  - standard: VAL-001
+    version: "≥ 1.0"
+    relationship: "validation patterns"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: normative
+      - number: "1.3"
+        title: "Configuration Hierarchy"
+        type: normative
+        rule: mandatory
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "ENVIRONMENT VARIABLE CATALOG"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Naming Conventions"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Core Configuration Variables"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Security Variables"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "FEATURE FLAG REGISTRY"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "Feature Flag Schema"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Feature Flag Lifecycle"
+        type: normative
+
+  - number: 6
+    title: "SETTINGS SCHEMA"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Pydantic BaseSettings Pattern"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Configuration Validation at Startup"
+        type: normative
+        rule: mandatory
+
+  - number: 7
+    title: "DEPLOYMENT PROFILES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "7.1"
+        title: "Profile Definitions"
+        type: normative
+      - number: "7.2"
+        title: "Local Development Profile"
+        type: normative
+      - number: "7.3"
+        title: "Docker Development Profile"
+        type: normative
+      - number: "7.4"
+        title: "Render Deployment Profile"
+        type: normative
+      - number: "7.5"
+        title: "Production Profile"
+        type: normative
+        rule: mandatory
+
+  - number: 8
+    title: "DEPLOYMENT TEMPLATES"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Docker Compose - Local Development"
+        type: normative
+      - number: "8.2"
+        title: "Docker Compose - High Scale Production"
+        type: normative
+
+  - number: 9
+    title: "SECRETS MANAGEMENT"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.1"
+        title: "Secret Classification"
+        type: normative
+        rule: mandatory
+      - number: "9.2"
+        title: "Vault Integration"
+        type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 13
+    title: "REVISION HISTORY"
+    type: informative
+
+# Environment variable definitions
+environment_variables:
+  django:
+    - variable: DJANGO_SECRET_KEY
+      type: string
+      required: true
+      min_length: 50
+      secret: true
+      description: "Cryptographic signing key"
+      reference: "CONFIG-001 §4.2"
+
+    - variable: DJANGO_DEBUG
+      type: boolean
+      required: false
+      default: false
+      description: "Debug mode (NEVER True in production)"
+
+    - variable: DJANGO_ALLOWED_HOSTS
+      type: csv
+      required: true
+      description: "Comma-separated allowed hostnames"
+
+    - variable: DJANGO_SETTINGS_MODULE
+      type: string
+      required: true
+      default: "synara_core.settings"
+      description: "Python settings module path"
+
+  database:
+    - variable: DB_ENGINE
+      type: string
+      required: false
+      default: "django.db.backends.postgresql"
+      description: "Database backend"
+
+    - variable: DB_NAME
+      type: string
+      required: true
+      description: "Database name"
+
+    - variable: DB_USER
+      type: string
+      required: true
+      description: "Database username"
+
+    - variable: DB_PASSWORD
+      type: string
+      required: true
+      secret: true
+      description: "Database password"
+
+    - variable: DB_HOST
+      type: string
+      required: true
+      description: "Database hostname"
+
+    - variable: DB_PORT
+      type: integer
+      required: false
+      default: 5432
+      min: 1
+      max: 65535
+      description: "Database port"
+
+    - variable: DATABASE_URL
+      type: url
+      required: false
+      description: "Full connection URL (alternative)"
+
+  redis:
+    - variable: REDIS_URL
+      type: url
+      required: true
+      description: "Redis connection URL"
+
+  celery:
+    - variable: CELERY_BROKER_URL
+      type: url
+      required: true
+      description: "Celery message broker URL"
+
+    - variable: CELERY_RESULT_BACKEND
+      type: url
+      required: true
+      description: "Celery result backend URL"
+
+    - variable: CELERY_WORKER_CONCURRENCY
+      type: integer
+      required: false
+      default: 2
+      min: 1
+      max: 32
+      description: "Worker process count"
+
+    - variable: CELERY_TASK_ACKS_LATE
+      type: boolean
+      required: false
+      default: true
+      description: "Acknowledge after completion"
+
+  authentication:
+    - variable: JWT_SECRET
+      type: string
+      required: true
+      min_length: 32
+      secret: true
+      description: "JWT signing secret"
+
+    - variable: JWT_ALGORITHM
+      type: string
+      required: false
+      default: "HS256"
+      allowed_values: ["HS256", "HS384", "HS512", "RS256", "RS384", "RS512"]
+      description: "JWT signing algorithm"
+
+    - variable: JWT_EXPIRATION_SECONDS
+      type: integer
+      required: false
+      default: 3600
+      min: 60
+      max: 86400
+      description: "Token lifetime in seconds"
+
+    - variable: REQUIRE_AUTH
+      type: boolean
+      required: false
+      default: true
+      description: "Require authentication"
+
+  observability:
+    - variable: LOG_LEVEL
+      type: enum
+      required: false
+      default: "INFO"
+      allowed_values: ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+      description: "Logging level"
+
+    - variable: LOG_FORMAT
+      type: enum
+      required: false
+      default: "json"
+      allowed_values: ["json", "text"]
+      description: "Log format"
+
+    - variable: OTEL_EXPORTER_OTLP_ENDPOINT
+      type: url
+      required: false
+      description: "OpenTelemetry collector endpoint"
+
+    - variable: OTEL_SERVICE_NAME
+      type: string
+      required: false
+      default: "synara-core"
+      description: "Service name for traces"
+
+    - variable: OPA_URL
+      type: url
+      required: false
+      description: "Open Policy Agent URL"
+
+  security:
+    - variable: CSRF_COOKIE_SECURE
+      type: boolean
+      required: false
+      default: false
+      production_value: true
+      description: "CSRF cookie over HTTPS only"
+
+    - variable: SESSION_COOKIE_SECURE
+      type: boolean
+      required: false
+      default: false
+      production_value: true
+      description: "Session cookie over HTTPS only"
+
+    - variable: SECURE_SSL_REDIRECT
+      type: boolean
+      required: false
+      default: false
+      production_value: true
+      description: "Redirect HTTP to HTTPS"
+
+    - variable: SECURE_CONTENT_TYPE_NOSNIFF
+      type: boolean
+      required: false
+      default: false
+      production_value: true
+      description: "Prevent MIME sniffing"
+
+    - variable: X_FRAME_OPTIONS
+      type: string
+      required: false
+      default: "SAMEORIGIN"
+      production_value: "DENY"
+      description: "Clickjacking protection"
+
+# Feature flags registry
+feature_flags:
+  - flag: enable_soft_delete_cascade
+    type: boolean
+    default: true
+    env_var: FEATURE_ENABLE_SOFT_DELETE_CASCADE
+    state: GA
+    owner: "Core Team"
+    description: "Allow cascade soft delete operations"
+    reference: "ORG-002 §4.1"
+
+  - flag: enable_membership_reassignment
+    type: boolean
+    default: true
+    env_var: FEATURE_ENABLE_MEMBERSHIP_REASSIGNMENT
+    state: GA
+    owner: "Core Team"
+    description: "Auto-reassign memberships on domain delete"
+
+  - flag: enable_cross_domain_audit
+    type: boolean
+    default: true
+    env_var: FEATURE_ENABLE_CROSS_DOMAIN_AUDIT
+    state: GA
+    owner: "Security Team"
+    description: "Log cross-domain access patterns"
+    reference: "ORG-001 §12.11"
+
+  - flag: enable_oidc_authentication
+    type: boolean
+    default: false
+    env_var: OIDC_ENABLED
+    state: GA
+    owner: "Auth Team"
+    description: "Enable OIDC SSO authentication"
+
+  - flag: enable_api_keys
+    type: boolean
+    default: false
+    env_var: API_KEYS_ENABLED
+    state: GA
+    owner: "Auth Team"
+    description: "Enable API key authentication"
+
+  - flag: enable_vault_secrets
+    type: boolean
+    default: false
+    env_var: VAULT_ENABLED
+    state: GA
+    owner: "Security Team"
+    description: "Load secrets from HashiCorp Vault"
+
+# Deployment profiles
+deployment_profiles:
+  - profile: local
+    purpose: "Developer workstation"
+    debug: true
+    security: relaxed
+    observability: minimal
+    database: sqlite
+    services: [web]
+
+  - profile: docker
+    purpose: "Local Docker testing"
+    debug: true
+    security: relaxed
+    observability: full_stack
+    database: postgresql
+    services: [web, worker, beat, db, redis, opa, jaeger, prometheus, grafana]
+
+  - profile: staging
+    purpose: "Pre-production testing"
+    debug: false
+    security: strict
+    observability: full_stack
+    database: postgresql_managed
+    services: [web, worker, beat]
+
+  - profile: production
+    purpose: "Live deployment"
+    debug: false
+    security: maximum
+    observability: full_stack_alerting
+    database: postgresql_managed
+    services: [web, worker, beat, nginx]
+
+  - profile: render
+    purpose: "Render.com deployment"
+    debug: false
+    security: strict
+    observability: platform_integrated
+    database: render_postgresql
+    services: [web, worker, redis]
+
+# Secret classification
+secret_classification:
+  critical:
+    - DJANGO_SECRET_KEY
+    - JWT_SECRET
+    - DB_PASSWORD
+    - VAULT_TOKEN
+    storage: vault_only
+    access: service_accounts
+
+  sensitive:
+    - OIDC_CLIENT_SECRET
+    - SERVICE_API_KEY
+    - AWS_SECRET_ACCESS_KEY
+    - EMAIL_HOST_PASSWORD
+    - GRAFANA_ADMIN_PASSWORD
+    storage: vault_or_platform
+    access: limited_team
+
+  internal:
+    - REDIS_URL
+    - CELERY_BROKER_URL
+    - OPA_URL
+    - OTEL_EXPORTER_OTLP_ENDPOINT
+    storage: env_or_config
+    access: development_team
+
+  public:
+    - LOG_LEVEL
+    - LOG_FORMAT
+    - DJANGO_DEBUG
+    - DB_PORT
+    storage: code_defaults
+    access: anyone
+
+# Docker service definitions
+docker_services:
+  web:
+    image: synara-core
+    ports: ["8000:8000"]
+    healthcheck: "/health/ready"
+    depends_on: [db, redis]
+    resources:
+      limits:
+        cpus: "2.0"
+        memory: 2G
+      reservations:
+        cpus: "0.5"
+        memory: 512M
+
+  worker:
+    image: synara-core
+    command: "celery worker"
+    depends_on: [db, redis]
+    resources:
+      limits:
+        cpus: "2.0"
+        memory: 2G
+
+  beat:
+    image: synara-core
+    command: "celery beat"
+    replicas: 1
+    depends_on: [db, redis]
+    resources:
+      limits:
+        cpus: "0.5"
+        memory: 512M
+
+  db:
+    image: postgres:15-alpine
+    ports: ["5432:5432"]
+    healthcheck: "pg_isready"
+    resources:
+      limits:
+        cpus: "2.0"
+        memory: 2G
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck: "redis-cli ping"
+    resources:
+      limits:
+        cpus: "1.0"
+        memory: 512M
+
+  nginx:
+    image: nginx:alpine
+    ports: ["80:80", "443:443"]
+    depends_on: [web]
+    resources:
+      limits:
+        cpus: "0.5"
+        memory: 256M
+
+# Scaling configurations
+scaling_profiles:
+  - profile: minimal
+    web_replicas: 1
+    worker_replicas: 1
+    suitable_for: "Development, testing"
+    monthly_requests: "<10K"
+
+  - profile: standard
+    web_replicas: 2
+    worker_replicas: 2
+    suitable_for: "Small production"
+    monthly_requests: "10K-100K"
+
+  - profile: high_availability
+    web_replicas: 4
+    worker_replicas: 4
+    suitable_for: "Medium production"
+    monthly_requests: "100K-1M"
+
+  - profile: enterprise
+    web_replicas: 8
+    worker_replicas: 8
+    suitable_for: "Large production"
+    monthly_requests: ">1M"
+
+# Anti-patterns
+anti_patterns:
+  - id: "CONFIG-001-AP-001"
+    name: "Hardcoded Secrets"
+    description: "Secrets hardcoded in source code"
+    rule: prohibited
+    reference: "CONFIG-001 §9, SEC-001 §8"
+
+  - id: "CONFIG-001-AP-002"
+    name: "No Startup Validation"
+    description: "Missing configuration validation at service startup"
+    rule: prohibited
+    reference: "CONFIG-001 §6.2"
+
+  - id: "CONFIG-001-AP-003"
+    name: "Debug in Production"
+    description: "DEBUG=True or ALLOWED_HOSTS=* in production"
+    rule: prohibited
+    reference: "CONFIG-001 §4.2"
+
+  - id: "CONFIG-001-AP-004"
+    name: "Inconsistent Naming"
+    description: "Environment variables not following UPPER_SNAKE_CASE with prefix"
+    rule: prohibited
+    reference: "CONFIG-001 §4.1"
+
+  - id: "CONFIG-001-AP-005"
+    name: "Implicit Defaults"
+    description: "Critical production settings relying on implicit defaults"
+    rule: prohibited
+    reference: "CONFIG-001 §7.5"
+
+# Acceptance criteria
+acceptance_criteria:
+  - id: AC-1
+    criterion: "All env vars follow naming convention"
+    validation_method: "Linting rule"
+
+  - id: AC-2
+    criterion: "No hardcoded secrets in codebase"
+    validation_method: "Secret scanner"
+
+  - id: AC-3
+    criterion: "Pydantic settings validate at startup"
+    validation_method: "Unit tests"
+
+  - id: AC-4
+    criterion: "Production security vars all True"
+    validation_method: "Deployment check"
+
+  - id: AC-5
+    criterion: "Feature flags have lifecycle metadata"
+    validation_method: "Schema validation"
+
+  - id: AC-6
+    criterion: "Vault integration works for critical secrets"
+    validation_method: "Integration test"
+
+  - id: AC-7
+    criterion: "All profiles have complete variable sets"
+    validation_method: "Template validation"
+
+# Cross-references
+cross_references:
+  - source: "CONFIG-001 §4"
+    target: "ORG-002 §4.1"
+    relationship: "Extends runtime configuration pattern"
+
+  - source: "CONFIG-001 §6"
+    target: "VAL-001 §4"
+    relationship: "Implements schema validation"
+
+  - source: "CONFIG-001 §9"
+    target: "SEC-001 §8"
+    relationship: "Secrets management integration"
+
+  - source: "CONFIG-001 §4.2"
+    target: "LOG-001 §5"
+    relationship: "Logging configuration"
+
+  - source: "CONFIG-001 §6.2"
+    target: "ERR-001 §4"
+    relationship: "Startup error handling"
+
+  - source: "CONFIG-001 §5"
+    target: "AUD-001 §5"
+    relationship: "Configuration change audit"

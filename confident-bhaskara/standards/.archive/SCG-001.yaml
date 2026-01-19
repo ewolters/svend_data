@@ -1,0 +1,569 @@
+# SCG-001: Synara Code Generator Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: SCG-001
+  title: "Synara Code Generator Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: "SCG-001 v1.0"
+  author: "Eric Wilson (Founder & CTO) / Claude (Systems Architect)"
+  machine_readable: SCG-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§5.3, §7.8"
+      requirement: "Documentation Structure - Machine Readability"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§4, §4.2"
+      requirement: "Data Model Design - Field Standards, Mandatory Fields"
+    - standard: MOD-001
+      version: "≥ 1.0"
+      section: "§4, §7, §9"
+      requirement: "Django Model Patterns"
+    - standard: SER-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Serializer Patterns - Validation Hierarchy"
+    - standard: VAL-001
+      version: "≥ 1.0"
+      section: "§3, §5"
+      requirement: "Validation Patterns"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§3, §4"
+      requirement: "Error Handling - Exception Hierarchy, Error Context"
+    - standard: ERR-002
+      version: "≥ 0.1"
+      section: "§7"
+      requirement: "Error Registry - SCG Error Codes"
+    - standard: MIG-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Migration Standard"
+    - standard: DB-001
+      version: "≥ 1.0"
+      section: "§6, §7"
+      requirement: "Database Standard"
+    - standard: LST-001
+      version: "≥ 1.0"
+      requirement: "Linting Standard"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      requirement: "Cross-Reference Engine"
+    - standard: CLI-001
+      version: "≥ 1.0"
+      section: "§4.3, §7"
+      requirement: "CLI Standard"
+    - standard: SPEC-001
+      version: "≥ 1.0"
+      section: "§16.3"
+      requirement: "Capability Specification"
+    - standard: SPEC-002
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Domain Implementation"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Primitive Architecture"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Reflex Orchestration"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event Taxonomy"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§5"
+      requirement: "Security Operations - Generated Code Security Scanning"
+    - standard: LOG-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "General Logging - Pipeline Logging"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Audit Logging - Generation Audit Trail"
+    - standard: CTG-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Continuous Trust Graph - Generation Correlation"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Biological Layering"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Input/Output Contract"
+    - standard: FLD-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Field Naming Conventions"
+    - standard: API-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "REST API Design"
+    - standard: TST-001
+      version: "≥ 1.0"
+      section: "§5, §7"
+      requirement: "Testing Standard"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04.4"
+      requirement: "Cognitive Governance"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented Information"
+    - standard: "ISO 27001:2022"
+      section: "A.14.2.1"
+      requirement: "Secure Development"
+
+related_standards:
+  - standard: SPEC-001
+    version: "≥ 1.0"
+    relationship: "input specification"
+  - standard: SPEC-002
+    version: "≥ 1.0"
+    relationship: "input specification"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security compliance"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "error registry"
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "logging compliance"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit compliance"
+  - standard: CTG-001
+    version: "≥ 1.0"
+    relationship: "tracing compliance"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is the Synara Code Generator (SCG)?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "SCG GENERATION PIPELINE"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Overview"
+        type: normative
+      - number: "4.2"
+        title: "Stage 1: Parse"
+        type: normative
+      - number: "4.3"
+        title: "Stage 2: Validate"
+        type: normative
+        rule: mandatory
+
+  - number: "4A"
+    title: "SCG DSL SPECIFICATION"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "TEMPLATE SYSTEM"
+    type: normative
+
+  - number: 6
+    title: "OUTPUT CATEGORIES"
+    type: normative
+
+  - number: 7
+    title: "INVARIANTS"
+    type: normative
+    rule: mandatory
+
+  - number: 8
+    title: "IDEMPOTENCY"
+    type: normative
+    rule: mandatory
+
+  - number: 9
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 10
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 11
+    title: "COMPILER ARCHITECTURE"
+    type: normative
+
+  - number: 12
+    title: "CLI TOOL SPECIFICATION"
+    type: normative
+
+  - number: 13
+    title: "PERFORMANCE AND OPTIMIZATION"
+    type: normative
+
+  - number: 14
+    title: "ERROR TAXONOMY AND RECOVERY"
+    type: normative
+
+  - number: 15
+    title: "REVISION HISTORY"
+    type: informative
+
+# Pipeline stages
+pipeline_stages:
+  - stage: 1
+    name: "Parse"
+    description: "Read and normalize input specifications"
+    inputs:
+      - "SPEC-001 YAML/JSON/Markdown"
+      - "SPEC-002 YAML/JSON/Markdown"
+    outputs:
+      - "Internal SCG representation"
+      - "Dependency graph"
+
+  - stage: 2
+    name: "Validate"
+    description: "Check all invariants before generation"
+    validations:
+      - "SPEC-001/SPEC-002 Invariants"
+      - "Security Invariants (SEC-001/SEC-002)"
+      - "Primitive Invariants (PRM-001)"
+      - "Reflex Invariants (REF-001)"
+      - "Data Model Standards (DAT-001)"
+      - "Model Pattern Standards (MOD-001)"
+      - "XRF Pre-Generation Validation"
+
+  - stage: 3
+    name: "Expand"
+    description: "Transform shorthand syntax into full structures"
+
+  - stage: 4
+    name: "Generate"
+    description: "Apply templates to expanded structures"
+
+  - stage: "4.5"
+    name: "Post-Generation Validation"
+    description: "Validate code quality before emission"
+    validations:
+      - "Syntax validation"
+      - "Linting (flake8, mypy, bandit)"
+      - "Standards compliance"
+      - "Security scanning"
+
+  - stage: 5
+    name: "Emit"
+    description: "Write files to filesystem"
+
+# SCG error codes (ERR-002 §7 registration)
+error_codes:
+  - code: scg.parse.invalid_yaml
+    http_status: 422
+    retryable: false
+    message: "YAML syntax error in specification"
+    category: parse
+    severity: error
+
+  - code: scg.parse.missing_metadata
+    http_status: 422
+    retryable: false
+    message: "Required metadata field missing"
+    category: parse
+    severity: error
+
+  - code: scg.validate.missing_tenant_id
+    http_status: 422
+    retryable: false
+    message: "Model missing tenant_id field"
+    category: validation
+    severity: error
+
+  - code: scg.validate.invariant_violation
+    http_status: 422
+    retryable: false
+    message: "Architectural invariant violated"
+    category: validation
+    severity: error
+
+  - code: scg.validate.xrf_reference_invalid
+    http_status: 422
+    retryable: false
+    message: "Invalid compliance reference"
+    category: validation
+    severity: error
+
+  - code: scg.generate.template_not_found
+    http_status: 500
+    retryable: false
+    message: "Template file not found"
+    category: generation
+    severity: error
+
+  - code: scg.generate.template_error
+    http_status: 500
+    retryable: false
+    message: "Template rendering failed"
+    category: generation
+    severity: error
+
+  - code: scg.emit.permission_denied
+    http_status: 500
+    retryable: false
+    message: "Cannot write to output path"
+    category: emission
+    severity: error
+
+  - code: scg.emit.disk_full
+    http_status: 503
+    retryable: true
+    message: "Insufficient disk space"
+    category: emission
+    severity: error
+
+# Pipeline log events (LOG-001 §5)
+log_events:
+  - event: scg.pipeline.started
+    level: INFO
+    fields: [correlation_id, spec_file, timestamp]
+
+  - event: scg.stage.parse.completed
+    level: INFO
+    fields: [correlation_id, models_count, primitives_count]
+
+  - event: scg.stage.validate.completed
+    level: INFO
+    fields: [correlation_id, invariants_checked, errors_count]
+
+  - event: scg.stage.generate.completed
+    level: INFO
+    fields: [correlation_id, files_generated]
+
+  - event: scg.stage.emit.completed
+    level: INFO
+    fields: [correlation_id, files_written, bytes_written]
+
+  - event: scg.pipeline.failed
+    level: ERROR
+    fields: [correlation_id, stage, error_code, error_message]
+
+# Audit events (AUD-001 §5)
+audit_events:
+  - event: scg.generation.started
+    trigger: "Pipeline start"
+    retention: "7_years"
+
+  - event: scg.generation.completed
+    trigger: "Successful emission"
+    retention: "7_years"
+
+  - event: scg.generation.failed
+    trigger: "Pipeline failure"
+    retention: "7_years"
+
+  - event: scg.validation.security_violation
+    trigger: "SEC-001/002 violation detected"
+    retention: "7_years"
+
+  - event: scg.file.created
+    trigger: "New file emitted"
+    retention: "7_years"
+
+  - event: scg.file.overwritten
+    trigger: "Existing file modified"
+    retention: "7_years"
+
+# Trace spans (CTG-001 §5.2)
+trace_spans:
+  - span: scg.pipeline
+    description: "Root span for entire generation"
+
+  - span: scg.pipeline.parse
+    description: "Stage 1: Parse"
+
+  - span: scg.pipeline.validate
+    description: "Stage 2: Validate"
+
+  - span: scg.pipeline.expand
+    description: "Stage 3: Expand"
+
+  - span: scg.pipeline.generate
+    description: "Stage 4: Generate"
+
+  - span: scg.pipeline.validate_post
+    description: "Stage 4.5: Post-validation"
+
+  - span: scg.pipeline.emit
+    description: "Stage 5: Emit"
+
+span_attributes:
+  - name: scg.spec_id
+    type: string
+    description: "e.g., COG-001"
+
+  - name: scg.spec_version
+    type: string
+    description: "e.g., 1.0"
+
+  - name: scg.models_count
+    type: integer
+    description: "Number of models in spec"
+
+  - name: scg.files_generated
+    type: integer
+    description: "Number of files generated"
+
+  - name: scg.validation_errors
+    type: integer
+    description: "Number of validation errors"
+
+# Invariants
+invariants:
+  - id: "SCG-001-INV-001"
+    name: "Scaffolding Only"
+    description: "SCG generates scaffolding, never business logic"
+    rule: mandatory
+
+  - id: "SCG-001-INV-002"
+    name: "Tenant Isolation"
+    description: "All generated models include tenant_id"
+    reference: "SEC-001 §5.2"
+    rule: mandatory
+
+  - id: "SCG-001-INV-003"
+    name: "Primitive Purity"
+    description: "Generated primitives have no side effects"
+    reference: "PRM-001 §6"
+    rule: mandatory
+
+  - id: "SCG-001-INV-004"
+    name: "Event Taxonomy"
+    description: "Generated events follow EVT-001 taxonomy"
+    reference: "EVT-001 §4"
+    rule: mandatory
+
+  - id: "SCG-001-INV-005"
+    name: "Audit Fields"
+    description: "All models include audit fields"
+    reference: "DAT-001 §4.2"
+    rule: mandatory
+
+  - id: "SCG-001-INV-006"
+    name: "Deterministic Output"
+    description: "Same input produces byte-identical output"
+    rule: mandatory
+
+  - id: "SCG-001-INV-007"
+    name: "Correlation ID"
+    description: "All models include correlation_id"
+    reference: "MOD-001 §5"
+    rule: mandatory
+
+  - id: "SCG-001-INV-008"
+    name: "VAL-001 Patterns"
+    description: "Generated code follows validation patterns"
+    reference: "VAL-001 §2"
+    rule: mandatory
+
+  - id: "SCG-001-INV-009"
+    name: "ERR-001 Error Context"
+    description: "Generated code includes error context enrichment"
+    reference: "ERR-001 §4"
+    rule: mandatory
+
+  - id: "SCG-001-INV-010"
+    name: "MOD-001 Patterns"
+    description: "Generated models follow soft delete and ActiveManager patterns"
+    reference: "MOD-001 §9"
+    rule: mandatory
+
+  - id: "SCG-001-INV-011"
+    name: "LST-001 Linting"
+    description: "Generated code passes flake8, mypy, bandit"
+    reference: "LST-001"
+    rule: mandatory
+
+  - id: "SCG-001-INV-012"
+    name: "API-001 Patterns"
+    description: "Generated endpoints follow API patterns"
+    reference: "API-001 §5"
+    rule: mandatory
+
+# Cross-references
+cross_references:
+  - source: "SCG-001 §4.3.2"
+    target: "SEC-001 §5.2"
+    relationship: "Security invariants"
+
+  - source: "SCG-001 §4.3.2"
+    target: "SEC-002 §4.2"
+    relationship: "Access control validation"
+
+  - source: "SCG-001 §10.11"
+    target: "SEC-002 §5"
+    relationship: "Security operations compliance"
+
+  - source: "SCG-001 §10.12"
+    target: "ERR-002 §7"
+    relationship: "Error registry"
+
+  - source: "SCG-001 §10.13"
+    target: "LOG-001 §5"
+    relationship: "Structured logging"
+
+  - source: "SCG-001 §10.14"
+    target: "AUD-001 §5"
+    relationship: "Audit logging"
+
+  - source: "SCG-001 §10.15"
+    target: "CTG-001 §5"
+    relationship: "Correlation tracking"
+
+# Version history
+version_history:
+  - version: "1.0"
+    date: "2025-11-19"
+    author: "Eric Wilson / Claude"
+    changes: "Initial release"
+
+  - version: "1.1"
+    date: "2025-11-27"
+    author: "Claude"
+    changes: "Integrated SEC-002, ERR-002, LOG-001, AUD-001, CTG-001; Added §10.11-10.15 compliance sections"

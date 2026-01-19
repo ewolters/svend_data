@@ -1,0 +1,1947 @@
+# Synara Standards YAML Schema v1.0
+# Machine-readable equivalent of FMT-001.md
+# Generated: 2025-11-18
+# DO NOT EDIT MANUALLY - Generated from FMT-001.md
+metadata:
+  code: FMT-001
+  title: FORMATTING & STRUCTURE STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: '2025-11-18'
+  supersedes: None (Foundation Document)
+  author: Claude (Systems Architect)
+  compliance:
+  - standard: DOC-001
+    min_version: '2.0'
+    description: Canonical Documentation Structure
+    section: null
+  - standard: SCG-001
+    min_version: '1.0'
+    description: Schema Code Generator - Generated Code Must Follow FMT-001
+    section: null
+  - standard: LST-001
+    min_version: '1.0'
+    description: Linting Standard - Validates FMT-001 Compliance
+    section: null
+  - standard: XRF-001
+    min_version: '1.0'
+    description: Cross-Reference Engine - Reference Placement
+    section: null
+  - standard: PRM-001
+    min_version: '1.0'
+    description: Primitive Architecture - Module Structure
+    section: null
+  - standard: REF-001
+    min_version: '1.0'
+    description: Reflex Orchestration - Reflex Structure
+    section: null
+  - standard: TST-001
+    min_version: '1.0'
+    description: Testing Standard - Test File Structure
+    section: null
+  - standard: ISO 9001:2015
+    min_version: 7.5.3
+    description: Control of Documented Information
+    section: null
+  machine_readable_source: FMT-001.md
+sections:
+- title: Document Overview
+  content: '⟡ **FMT-001: FORMATTING & STRUCTURE STANDARD**
+
+
+    **Version:** 1.0
+
+    **Status:** APPROVED
+
+    **Date:** 2025-11-18
+
+    **Supersedes:** None (Foundation Document)
+
+    **Author:** Claude (Systems Architect)
+
+    **Compliance:**
+
+    - DOC-001 ≥ 2.0 (Canonical Documentation Structure)
+
+    - SCG-001 ≥ 1.0 (Schema Code Generator - Generated Code Must Follow FMT-001)
+
+    - LST-001 ≥ 1.0 (Linting Standard - Validates FMT-001 Compliance)
+
+    - XRF-001 ≥ 1.0 (Cross-Reference Engine - Reference Placement)
+
+    - PRM-001 ≥ 1.0 (Primitive Architecture - Module Structure)
+
+    - REF-001 ≥ 1.0 (Reflex Orchestration - Reflex Structure)
+
+    - TST-001 ≥ 1.0 (Testing Standard - Test File Structure)
+
+    - ISO 9001:2015 §7.5.3 (Control of Documented Information)
+
+
+    ---'
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: SCOPE AND PURPOSE
+  requirements: []
+  subsections:
+  - title: Purpose
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      FMT-001 defines the **Formatting & Structure Standard**—a canonical, rigid specification for organizing all code in
+      the Synara ecosystem, ensuring consistency between generated and manual code.
+
+
+      This standard establishes:
+
+      - **Django code structure** (models, serializers, views, managers)
+
+      - **Pydantic schema structure** (Input/Output patterns)
+
+      - **Primitive module organization** (category-based structure)
+
+      - **Reflex module organization** (workflow-oriented structure)
+
+      - **Test file structure** (AAA pattern, fixture organization)
+
+      - **Migration structure** (timestamp naming, reversibility)
+
+      - **App folder layout** (canonical directory hierarchy)
+
+      - **Import ordering** (standard import sections)
+
+      - **File naming conventions** (snake_case, consistent patterns)
+
+
+      **Core Principle:**
+
+
+      > Structure is not negotiable. FMT-001 defines the ONE TRUE WAY to organize Synara code. Both humans and SCG-001 follow
+      the same rigid structure, creating a uniform codebase where any file can be understood instantly.'
+  - title: Why Rigid Structure Matters
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Benefits:**
+
+      1. **Zero cognitive load**: Every file follows the same pattern
+
+      2. **Instant navigation**: Know exactly where to find any code
+
+      3. **SCG alignment**: Generated code indistinguishable from manual code
+
+      4. **Automated validation**: LST-001 enforces structure automatically
+
+      5. **Onboarding speed**: New developers learn one pattern, apply everywhere
+
+
+      **Anti-Pattern (Without FMT-001):**
+
+      ```python
+
+      # ❌ Chaotic structure - every file different
+
+      # File 1: imports at bottom, class at top
+
+      # File 2: multiple classes, no organization
+
+      # File 3: mixed imports with code
+
+      ```
+
+
+      **Correct (With FMT-001):**
+
+      ```python
+
+      # ✅ Every file follows identical structure
+
+      # Section 1: Imports (standard order)
+
+      # Section 2: Constants
+
+      # Section 3: Class/Function definitions
+
+      # Section 4: Main execution (if applicable)
+
+      ```
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: NORMATIVE REFERENCES
+  requirements: []
+  subsections:
+  - title: Synara Standards
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **DOC-001: Canonical Documentation Structure**
+
+      - §2: Standard structure - FMT-001 follows DOC-001 v2.0
+
+      - Required for standard format compliance
+
+
+      **SCG-001: Schema Code Generator**
+
+      - §4.5: Generated code templates - Must follow FMT-001 structure
+
+      - §4.6: Stage 4.5 validation - LST-001 validates FMT-001 compliance
+
+      - Required for code generation alignment
+
+
+      **LST-001: Linting Standard**
+
+      - §4: Naming conventions - Enforces FMT-001 naming rules
+
+      - §9.3: SCG integration - Validates FMT-001 structure in generated code
+
+      - Required for automated structure validation
+
+
+      **PRM-001: Primitive Architecture**
+
+      - §5: Primitive structure - Module organization, category-based layout
+
+      - Required for primitive module design
+
+
+      **REF-001: Reflex Orchestration**
+
+      - §X: Reflex structure - Workflow module organization
+
+      - Required for reflex module design
+
+
+      **TST-001: Testing Standard**
+
+      - §X: Test structure - AAA pattern, fixture placement
+
+      - Required for test file organization'
+  - title: External Standards
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **PEP 8: Python Style Guide**
+
+      - Import ordering, naming conventions
+
+      - Required baseline for Python formatting
+
+
+      **Django Coding Style**
+
+      - Model Meta ordering, manager placement
+
+      - Required for Django-specific structure
+
+
+      **Black Code Formatter**
+
+      - Line length (88 chars default, FMT-001 uses 120)
+
+      - Automatic formatting enforcement
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: TERMINOLOGY
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+  content: '
+
+    **Canonical Structure**
+
+    - The ONE official way to organize code in Synara
+
+    - Non-negotiable, enforced by LST-001
+
+
+    **Module Layout**
+
+    - Top-level organization of a Python module (.py file)
+
+    - Sections: imports, constants, classes, functions, main
+
+
+    **App Layout**
+
+    - Directory structure of a Django app
+
+    - Standard folders: models/, serializers/, primitives/, tests/
+
+
+    **Section Ordering**
+
+    - Mandatory order of code sections within a file
+
+    - Example: imports → constants → classes → functions
+
+
+    **Import Blocks**
+
+    - Three distinct import sections: stdlib, third-party, local
+
+    - Separated by blank lines, sorted alphabetically
+
+
+    ---'
+- title: DJANGO MODEL STRUCTURE
+  requirements: []
+  subsections:
+  - title: Canonical Model File Layout
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**File:** `syn/models/<model_name>.py`\n\n```python\n\"\"\"\n<Model Name> Django model.\n\nCompliance:\n-\
+      \ FMT-001 §4 (Django Model Structure)\n- MOD-001 §4 (Model Patterns - Registry, Soft Delete, Tenant-Scoped Managers)\n\
+      - DAT-001 §4 (Data Model Design)\n\"\"\"\n\n# ============================================================================\n\
+      # SECTION 1: IMPORTS (3 blocks)\n# ============================================================================\n\n\
+      # Standard library imports\nimport uuid\nfrom datetime import datetime\nfrom typing import Optional\n\n# Third-party\
+      \ imports\nfrom django.db import models\nfrom django.utils import timezone\n\n# Local imports\nfrom syn.managers import\
+      \ ActiveManager, TenantScopedManager\n\n\n# ============================================================================\n\
+      # SECTION 2: CONSTANTS (if needed)\n# ============================================================================\n\
+      \nMAX_NAME_LENGTH = 255\nDEFAULT_STATUS = \"draft\"\n\n\n# ============================================================================\n\
+      # SECTION 3: MODEL CLASS\n# ============================================================================\n\nclass Order(models.Model):\n\
+      \    \"\"\"\n    Order model representing customer orders.\n\n    Compliance:\n    - MOD-001 §4 (Registry Pattern)\n\
+      \    - DAT-001 §4.2 (Mandatory Fields)\n    - SEC-001 §4 (Tenant Isolation)\n    \"\"\"\n\n    # ========================================================================\n\
+      \    # SUBSECTION 3.1: Primary Key\n    # ========================================================================\n\
+      \    id = models.UUIDField(\n        primary_key=True,\n        default=uuid.uuid4,\n        editable=False\n    )\n\
+      \n    # ========================================================================\n    # SUBSECTION 3.2: Tenant Isolation\
+      \ (SEC-001 §4)\n    # ========================================================================\n    tenant_id = models.CharField(\n\
+      \        max_length=255,\n        db_index=True,\n        help_text=\"Multi-tenant isolation\"\n    )\n\n    # ========================================================================\n\
+      \    # SUBSECTION 3.3: CTG Integration (Correlation Tracking)\n    # ========================================================================\n\
+      \    correlation_id = models.CharField(\n        max_length=255,\n        db_index=True,\n        null=True,\n     \
+      \   blank=True,\n        help_text=\"CTG event lineage tracking\"\n    )\n\n    # Business Fields (Alphabetical Order)\n\
+      \    customer_name = models.CharField(max_length=255)\n    order_date = models.DateTimeField(default=timezone.now)\n\
+      \    order_number = models.CharField(max_length=50, unique=True)\n    order_total = models.DecimalField(max_digits=19,\
+      \ decimal_places=4)\n    status = models.CharField(max_length=50, default=DEFAULT_STATUS)\n\n    # Soft Delete (MOD-001\
+      \ §9)\n    is_deleted = models.BooleanField(default=False, db_index=True)\n    deleted_at = models.DateTimeField(null=True,\
+      \ blank=True)\n\n    # Audit Fields (DAT-001 §4.2) - Always Last\n    created_at = models.DateTimeField(auto_now_add=True)\n\
+      \    updated_at = models.DateTimeField(auto_now=True)\n    created_by = models.CharField(max_length=255)\n    updated_by\
+      \ = models.CharField(max_length=255)\n\n    # Managers (MOD-001 §7)\n    objects = models.Manager()\n    active = ActiveManager()\n\
+      \    tenant_scoped = TenantScopedManager()\n\n    # Meta Class\n    class Meta:\n        db_table = 'synara_order'\n\
+      \        verbose_name = \"Order\"\n        verbose_name_plural = \"Orders\"\n        ordering = ['-created_at']\n  \
+      \      indexes = [\n            models.Index(fields=['tenant_id'], name='idx_order_tenant'),\n            models.Index(fields=['correlation_id'],\
+      \ name='idx_order_correlation'),\n            models.Index(fields=['order_number'], name='idx_order_number'),\n    \
+      \    ]\n        constraints = [\n            models.UniqueConstraint(\n                fields=['tenant_id', 'order_number'],\n\
+      \                name='unique_order_per_tenant'\n            )\n        ]\n\n    # String Representation\n    def __str__(self):\n\
+      \        return f\"Order({self.order_number})\"\n\n    # Business Methods (Alphabetical Order)\n    def calculate_tax(self)\
+      \ -> Decimal:\n        \"\"\"Calculate tax for this order.\"\"\"\n        from syn.primitives.finance import calculate_order_tax\n\
+      \        return calculate_order_tax(self.order_total)\n\n    def soft_delete(self, deleted_by: str):\n        \"\"\"\
+      Soft delete this order (MOD-001 §9).\"\"\"\n        self.is_deleted = True\n        self.deleted_at = timezone.now()\n\
+      \        self.updated_by = deleted_by\n        self.save()\n```"
+  - title: Model File Structure Rules
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Mandatory Order:**\n1. Module docstring with compliance references\n2. Imports (3 blocks: stdlib, third-party,\
+      \ local)\n3. Constants (if any)\n4. Model class with subsections:\n   - Primary key\n   - Tenant isolation fields\n\
+      \   - CTG correlation field\n   - Business fields (alphabetical)\n   - Soft delete fields\n   - Audit fields (always\
+      \ last)\n   - Managers\n   - Meta class\n   - `__str__` and `__repr__`\n   - Business methods (alphabetical)\n\n**Violations:**\n\
+      - ❌ Audit fields before business fields\n- ❌ Managers after Meta class\n- ❌ Unsorted business fields\n- ❌ Missing compliance\
+      \ docstrings\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: DJANGO SERIALIZER STRUCTURE
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+  content: "\n**File:** `syn/serializers/<model_name>_serializer.py`\n\n```python\n\"\"\"\n<Model Name> DRF serializer.\n\n\
+    Compliance:\n- FMT-001 §5 (Serializer Structure)\n- SER-001 §2 (Three-Layer Validation Hierarchy)\n\"\"\"\n\n# Imports\n\
+    from rest_framework import serializers\nfrom syn.models import Order\n\n\nclass OrderSerializer(serializers.ModelSerializer):\n\
+    \    \"\"\"Order serializer with SER-001 validation.\"\"\"\n\n    # Extra Fields (computed, read-only)\n    order_total_with_tax\
+    \ = serializers.SerializerMethodField()\n\n    # Meta Class\n    class Meta:\n        model = Order\n        fields =\
+    \ ['id', 'tenant_id', 'order_number', 'order_total',\n                  'order_total_with_tax', 'created_at', 'updated_at']\n\
+    \        read_only_fields = ['id', 'created_at', 'updated_at']\n\n    # Field Validators (validate_<field>) - Alphabetical\n\
+    \    def validate_order_number(self, value):\n        \"\"\"Validate order number format (SER-001 §2.2).\"\"\"\n     \
+    \   if not value.startswith('ORD-'):\n            raise serializers.ValidationError(\"Order number must start with 'ORD-'\"\
+    )\n        return value\n\n    # Cross-Field Validation (validate method)\n    def validate(self, attrs):\n        \"\"\
+    \"Cross-field validation (SER-001 §2.3).\"\"\"\n        return attrs\n\n    # Computed Fields (get_<field>) - Alphabetical\n\
+    \    def get_order_total_with_tax(self, obj):\n        \"\"\"Calculate order total including tax.\"\"\"\n        return\
+    \ obj.calculate_tax() + obj.order_total\n```\n\n---"
+- title: PYDANTIC SCHEMA STRUCTURE
+  requirements: []
+  subsections:
+  - title: Primitive Input/Output Schemas
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**File:** `syn/primitives/schemas/<primitive_name>_schema.py`\n\n```python\n\"\"\"\n<Primitive Name> Pydantic\
+      \ schemas.\n\nCompliance:\n- FMT-001 §6 (Pydantic Schema Structure)\n- PRM-001 §6 (Primitive Architecture - Schema Design)\n\
+      - VAL-001 §3 (Validation Patterns)\n\"\"\"\n\n# Imports\nfrom typing import Optional\nfrom decimal import Decimal\n\
+      from pydantic import BaseModel, Field, validator\n\n\n# ============================================================================\n\
+      # INPUT SCHEMA\n# ============================================================================\n\nclass CalculateDiscountInput(BaseModel):\n\
+      \    \"\"\"Input schema for calculate_discount primitive.\"\"\"\n\n    # Required System Fields (Always First)\n   \
+      \ tenant_id: str = Field(..., description=\"Multi-tenant isolation\")\n    correlation_id: Optional[str] = Field(None,\
+      \ description=\"CTG event lineage\")\n\n    # Business Fields (Alphabetical Order)\n    discount_rate: Decimal = Field(...,\
+      \ ge=0.0, le=1.0, description=\"Discount rate\")\n    original_price: Decimal = Field(..., gt=0, description=\"Original\
+      \ price\")\n\n    # Field Validators (Alphabetical Order)\n    @validator('discount_rate')\n    def validate_discount_rate(cls,\
+      \ v):\n        if v > 0.9:\n            raise ValueError(\"Discount rate cannot exceed 90%\")\n        return v\n\n\
+      \    # Config\n    class Config:\n        json_schema_extra = {\n            \"example\": {\n                \"tenant_id\"\
+      : \"tenant-123\",\n                \"original_price\": \"100.00\",\n                \"discount_rate\": \"0.15\"\n  \
+      \          }\n        }\n\n\n# ============================================================================\n# OUTPUT\
+      \ SCHEMA\n# ============================================================================\n\nclass CalculateDiscountOutput(BaseModel):\n\
+      \    \"\"\"Output schema for calculate_discount primitive.\"\"\"\n\n    # Required Output Fields (Always First)\n  \
+      \  success: bool = Field(..., description=\"Execution status\")\n\n    # Business Result Fields (Alphabetical Order)\n\
+      \    discount_amount: Decimal = Field(..., description=\"Calculated discount\")\n    final_price: Decimal = Field(...,\
+      \ description=\"Price after discount\")\n\n    # Metadata Fields (Always Last)\n    confidence: float = Field(..., ge=0.0,\
+      \ le=1.0, description=\"Result confidence\")\n    metadata: dict = Field(default_factory=dict, description=\"Additional\
+      \ context\")\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: PRIMITIVE MODULE STRUCTURE
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+  content: "\n**File:** `syn/primitives/<category>/<primitive_name>.py`\n\n```python\n\"\"\"\n<Primitive Name> primitive.\n\
+    \nCategory: <category> (e.g., finance, io.read, compute)\n\nCompliance:\n- FMT-001 §7 (Primitive Module Structure)\n-\
+    \ PRM-001 §6 (Primitive Architecture)\n- ERR-001 §4 (Error Handling)\n\"\"\"\n\n# ============================================================================\n\
+    # IMPORTS\n# ============================================================================\nimport logging\nfrom decimal\
+    \ import Decimal\nfrom typing import Optional\n\nfrom syn.primitives.schemas.calculate_discount_schema import (\n    CalculateDiscountInput,\n\
+    \    CalculateDiscountOutput,\n)\nfrom syn.exceptions import PrimitiveValidationError\n\n# ============================================================================\n\
+    # LOGGER\n# ============================================================================\nlogger = logging.getLogger(__name__)\n\
+    \n\n# ============================================================================\n# PRIMITIVE FUNCTION\n# ============================================================================\n\
+    \ndef calculate_discount(input_data: CalculateDiscountInput) -> CalculateDiscountOutput:\n    \"\"\"Calculate discount\
+    \ amount and final price.\"\"\"\n\n    # Entry Logging (ERR-001 §4)\n    logger.info(f\"calculate_discount invoked\",\
+    \ extra={\n        'correlation_id': input_data.correlation_id,\n        'tenant_id': input_data.tenant_id\n    })\n\n\
+    \    # Business Logic\n    try:\n        discount_amount = input_data.original_price * input_data.discount_rate\n    \
+    \    final_price = input_data.original_price - discount_amount\n\n        return CalculateDiscountOutput(\n          \
+    \  success=True,\n            discount_amount=discount_amount,\n            final_price=final_price,\n            confidence=1.0,\n\
+    \            metadata={\"primitive\": \"calculate_discount\"}\n        )\n\n    # Error Handling (ERR-001 §4)\n    except\
+    \ Exception as e:\n        logger.error(f\"calculate_discount error\", extra={\n            'correlation_id': input_data.correlation_id,\n\
+    \            'error': str(e)\n        })\n        raise PrimitiveValidationError(\n            f\"Discount calculation\
+    \ failed: {e}\",\n            correlation_id=input_data.correlation_id\n        )\n```\n\n---"
+- title: REFLEX MODULE STRUCTURE
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+  content: "\n**File:** `syn/reflexes/<workflow_name>_reflex.py`\n\n```python\n\"\"\"\n<Workflow Name> reflex.\n\nCompliance:\n\
+    - FMT-001 §8 (Reflex Module Structure)\n- REF-001 §X (Reflex Orchestration)\n\"\"\"\n\n# Imports\nimport logging\nfrom\
+    \ syn.reflex import ReflexContext, ReflexResult\nfrom syn.primitives.finance import calculate_discount\n\nlogger = logging.getLogger(__name__)\n\
+    \n\ndef order_approval_reflex(context: ReflexContext) -> ReflexResult:\n    \"\"\"\n    Order approval workflow reflex.\n\
+    \n    Compliance:\n    - REF-001 §X (Reflex Pattern)\n    - PRM-001 §7 (Primitive Orchestration)\n    \"\"\"\n    # Step\
+    \ 1: Validate order\n    # Step 2: Calculate discount\n    # Step 3: Approve order\n    # Step 4: Return result\n    pass\n\
+    ```\n\n---"
+- title: TEST STRUCTURE
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+  content: "\n**File:** `tests/<module>/test_<functionality>.py`\n\n```python\n\"\"\"Tests for <functionality>.\"\"\"\n\n\
+    import pytest\nfrom decimal import Decimal\nfrom syn.primitives.finance import calculate_discount\nfrom syn.primitives.schemas.calculate_discount_schema\
+    \ import CalculateDiscountInput\n\n@pytest.fixture\ndef valid_input():\n    \"\"\"Fixture for valid input data.\"\"\"\n\
+    \    return CalculateDiscountInput(\n        tenant_id=\"tenant-123\",\n        original_price=Decimal(\"100.00\"),\n\
+    \        discount_rate=Decimal(\"0.15\")\n    )\n\ndef test_calculate_discount_happy_path(valid_input):\n    \"\"\"Test\
+    \ calculate_discount with valid input (AAA Pattern).\"\"\"\n    # Act\n    result = calculate_discount(valid_input)\n\n\
+    \    # Assert\n    assert result.success is True\n    assert result.discount_amount == Decimal(\"15.00\")\n    assert\
+    \ result.final_price == Decimal(\"85.00\")\n```\n\n---"
+- title: APP FOLDER LAYOUT
+  requirements: []
+  subsections:
+  - title: Canonical App Structure
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      ```
+
+      syn/
+
+      ├── __init__.py
+
+      ├── models/                    # Django models (one file per model)
+
+      │   ├── __init__.py           # Import all models for registry
+
+      │   ├── order.py              # Order model
+
+      │   ├── customer.py           # Customer model
+
+      │   └── product.py            # Product model
+
+      ├── serializers/               # DRF serializers
+
+      │   ├── __init__.py
+
+      │   ├── order_serializer.py
+
+      │   └── customer_serializer.py
+
+      ├── views/                     # Django views/viewsets
+
+      │   ├── __init__.py
+
+      │   ├── order_views.py
+
+      │   └── customer_views.py
+
+      ├── managers/                  # Custom model managers
+
+      │   ├── __init__.py
+
+      │   ├── active_manager.py
+
+      │   └── tenant_scoped_manager.py
+
+      ├── primitives/                # Primitive functions (category-based)
+
+      │   ├── __init__.py
+
+      │   ├── schemas/              # Pydantic schemas
+
+      │   │   ├── __init__.py
+
+      │   │   └── calculate_discount_schema.py
+
+      │   ├── finance/              # Finance category
+
+      │   │   ├── __init__.py
+
+      │   │   └── calculate_discount.py
+
+      │   ├── io/                   # I/O category
+
+      │   │   ├── __init__.py
+
+      │   │   ├── read/
+
+      │   │   └── write/
+
+      │   └── compute/              # Compute category
+
+      │       ├── __init__.py
+
+      │       └── aggregate.py
+
+      ├── reflexes/                  # Reflex orchestrations
+
+      │   ├── __init__.py
+
+      │   ├── order_approval_reflex.py
+
+      │   └── customer_onboarding_reflex.py
+
+      ├── migrations/                # Django migrations
+
+      │   ├── __init__.py
+
+      │   ├── 0001_initial.py
+
+      │   └── 0002_add_order_fields.py
+
+      ├── tests/                     # Tests (mirror source structure)
+
+      │   ├── __init__.py
+
+      │   ├── models/
+
+      │   │   └── test_order.py
+
+      │   ├── primitives/
+
+      │   │   └── test_calculate_discount.py
+
+      │   └── reflexes/
+
+      │       └── test_order_approval_reflex.py
+
+      └── urls.py                    # URL routing
+
+      ```
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: IMPORT ORDERING
+  requirements: []
+  subsections:
+  - title: Standard Import Blocks
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Three blocks separated by blank lines:**
+
+
+      ```python
+
+      # ============================================================================
+
+      # SECTION 1: STANDARD LIBRARY IMPORTS (Alphabetical)
+
+      # ============================================================================
+
+      import json
+
+      import logging
+
+      import uuid
+
+      from datetime import datetime
+
+      from decimal import Decimal
+
+      from typing import Optional, List, Dict
+
+
+      # ============================================================================
+
+      # SECTION 2: THIRD-PARTY IMPORTS (Alphabetical)
+
+      # ============================================================================
+
+      from django.db import models
+
+      from pydantic import BaseModel, Field
+
+      from rest_framework import serializers
+
+
+      # ============================================================================
+
+      # SECTION 3: LOCAL IMPORTS (Alphabetical by module)
+
+      # ============================================================================
+
+      from syn.exceptions import PrimitiveValidationError
+
+      from syn.managers import ActiveManager
+
+      from syn.models import Order
+
+      from syn.primitives.finance import calculate_discount
+
+      ```
+
+
+      **Rules:**
+
+      - ✅ Three blocks: stdlib, third-party, local
+
+      - ✅ Alphabetical within each block
+
+      - ✅ One blank line between blocks
+
+      - ✅ Absolute imports for local code
+
+      - ❌ Relative imports (use absolute: `from syn.models` not `from .models`)
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: FILE NAMING CONVENTIONS
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+  content: '
+
+    **All Files: snake_case**
+
+
+    | Type | Pattern | Example |
+
+    |------|---------|---------|
+
+    | Models | `<name>.py` | `order.py`, `customer.py` |
+
+    | Serializers | `<name>_serializer.py` | `order_serializer.py` |
+
+    | Views | `<name>_views.py` | `order_views.py` |
+
+    | Primitives | `<action>_<noun>.py` | `calculate_discount.py` |
+
+    | Schemas | `<primitive>_schema.py` | `calculate_discount_schema.py` |
+
+    | Reflexes | `<workflow>_reflex.py` | `order_approval_reflex.py` |
+
+    | Tests | `test_<functionality>.py` | `test_calculate_discount.py` |
+
+    | Migrations | `<timestamp>_<description>.py` | `0001_initial.py` |
+
+
+    ---'
+- title: TYPE ANNOTATIONS AND TYPE SAFETY
+  requirements: []
+  subsections:
+  - title: Required Type Annotations
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**All code MUST include comprehensive type annotations:**\n\n```python\n# ✅ CORRECT: Full type annotations\n\
+      from typing import Optional, List, Dict, Union\nfrom decimal import Decimal\nfrom datetime import datetime\n\ndef calculate_order_total(\n\
+      \    items: List[Dict[str, Union[str, Decimal]]],\n    discount_rate: Decimal,\n    tax_rate: Decimal,\n    tenant_id:\
+      \ str\n) -> Decimal:\n    \"\"\"\n    Calculate order total with discount and tax.\n\n    Args:\n        items: List\
+      \ of order items with price and quantity\n        discount_rate: Discount as decimal (0.0-1.0)\n        tax_rate: Tax\
+      \ rate as decimal\n        tenant_id: Multi-tenant isolation identifier\n\n    Returns:\n        Total order amount\
+      \ including discount and tax\n\n    Raises:\n        ValueError: If discount_rate or tax_rate invalid\n\n    Compliance:\n\
+      \        - FMT-001 §13.1 (Type Annotations)\n        - PRM-001 §6.2 (Pure Function Contract)\n    \"\"\"\n    if not\
+      \ (0.0 <= discount_rate <= 1.0):\n        raise ValueError(\"Discount rate must be between 0.0 and 1.0\")\n\n    subtotal:\
+      \ Decimal = sum(\n        Decimal(item['price']) * Decimal(item['quantity'])\n        for item in items\n    )\n   \
+      \ discounted: Decimal = subtotal * (Decimal('1.0') - discount_rate)\n    total: Decimal = discounted * (Decimal('1.0')\
+      \ + tax_rate)\n\n    return total\n\n# ❌ WRONG: Missing type annotations\ndef calculate_order_total(items, discount_rate,\
+      \ tax_rate, tenant_id):  # LINT ERROR\n    subtotal = sum(item['price'] * item['quantity'] for item in items)\n    return\
+      \ subtotal * (1 - discount_rate) * (1 + tax_rate)\n```"
+  - title: Complex Type Annotations
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Use typing module for complex types:**\n\n```python\nfrom typing import TypedDict, Protocol, Callable, Literal\n\
+      from pydantic import BaseModel\n\n# TypedDict for structured dictionaries\nclass OrderItem(TypedDict):\n    \"\"\"Order\
+      \ item structure.\"\"\"\n    product_id: str\n    price: Decimal\n    quantity: int\n\n# Protocol for duck-typing\n\
+      class TenantScopedModel(Protocol):\n    \"\"\"Protocol for models with tenant isolation.\"\"\"\n    tenant_id: str\n\
+      \n    def for_tenant(self, tenant_id: str) -> 'QuerySet':\n        \"\"\"Filter by tenant.\"\"\"\n        ...\n\n# Literal\
+      \ for exact values\nOrderStatus = Literal[\"draft\", \"pending\", \"approved\", \"rejected\"]\n\ndef update_order_status(\n\
+      \    order_id: str,\n    new_status: OrderStatus,  # Only accept specific values\n    tenant_id: str\n) -> bool:\n \
+      \   \"\"\"Update order status with type-safe status values.\"\"\"\n    pass\n```"
+  - title: Pydantic V2 Schemas
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Use Pydantic V2 for all schemas:**\n\n```python\nfrom pydantic import BaseModel, Field, field_validator,\
+      \ model_validator\nfrom typing import Optional\nfrom decimal import Decimal\n\nclass CalculateDiscountInput(BaseModel):\n\
+      \    \"\"\"Input schema for calculate_discount primitive.\"\"\"\n\n    # System fields\n    tenant_id: str = Field(...,\
+      \ min_length=1, description=\"Multi-tenant isolation\")\n    correlation_id: Optional[str] = Field(None, description=\"\
+      CTG event lineage\")\n\n    # Business fields\n    original_price: Decimal = Field(..., gt=0, description=\"Original\
+      \ price\")\n    discount_rate: Decimal = Field(..., ge=0.0, le=1.0, description=\"Discount rate\")\n\n    # Field-level\
+      \ validation (Pydantic V2 syntax)\n    @field_validator('discount_rate')\n    @classmethod\n    def validate_discount_rate(cls,\
+      \ v: Decimal) -> Decimal:\n        \"\"\"Validate discount rate doesn't exceed 90%.\"\"\"\n        if v > Decimal('0.9'):\n\
+      \            raise ValueError(\"Discount rate cannot exceed 90%\")\n        return v\n\n    # Model-level validation\n\
+      \    @model_validator(mode='after')\n    def validate_business_rules(self) -> 'CalculateDiscountInput':\n        \"\"\
+      \"Validate cross-field business rules.\"\"\"\n        # Add any cross-field validation here\n        return self\n\n\
+      \    class Config:\n        \"\"\"Pydantic configuration.\"\"\"\n        frozen = True  # Immutable\n        json_schema_extra\
+      \ = {\n            \"example\": {\n                \"tenant_id\": \"tenant-123\",\n                \"original_price\"\
+      : \"100.00\",\n                \"discount_rate\": \"0.15\"\n            }\n        }\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: DOCSTRING STANDARDS
+  requirements: []
+  subsections:
+  - title: Module Docstrings
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Every module MUST have a docstring with compliance references:**
+
+
+      ```python
+
+      """
+
+      Order processing primitives.
+
+
+      This module contains pure functions for order calculations,
+
+      discount application, and tax computation.
+
+
+      Compliance:
+
+      - FMT-001 §7 (Primitive Module Structure)
+
+      - PRM-001 §6 (Pure Function Contract)
+
+      - ERR-001 §4 (Error Handling)
+
+
+      Category: finance
+
+      """
+
+      ```'
+  - title: Function/Method Docstrings
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Use Google-style docstrings with Args, Returns, Raises:**\n\n```python\ndef process_refund(\n    order_id:\
+      \ str,\n    refund_amount: Decimal,\n    reason: str,\n    tenant_id: str,\n    correlation_id: Optional[str] = None\n\
+      ) -> RefundResult:\n    \"\"\"\n    Process customer refund with validation.\n\n    Calculates refund amount, validates\
+      \ against order total,\n    and creates refund record. Does not modify order directly\n    (pure function).\n\n    Args:\n\
+      \        order_id: UUID of order to refund\n        refund_amount: Amount to refund (must not exceed order total)\n\
+      \        reason: Refund reason for audit trail\n        tenant_id: Multi-tenant isolation identifier\n        correlation_id:\
+      \ Optional CTG event lineage tracking\n\n    Returns:\n        RefundResult with success status, refund details, and\
+      \ metadata\n\n    Raises:\n        ValueError: If refund_amount exceeds order total\n        PrimitiveValidationError:\
+      \ If order not found or invalid state\n\n    Example:\n        >>> result = process_refund(\n        ...     order_id=\"\
+      ord-123\",\n        ...     refund_amount=Decimal(\"50.00\"),\n        ...     reason=\"Customer request\",\n      \
+      \  ...     tenant_id=\"tenant-abc\"\n        ... )\n        >>> assert result.success is True\n\n    Compliance:\n \
+      \       - PRM-001 §6.2 (Pure Function - No Side Effects)\n        - ERR-001 §4 (Error Context with correlation_id)\n\
+      \        - SEC-001 §4 (Tenant Isolation)\n    \"\"\"\n    # Implementation\n    pass\n```"
+  - title: Class Docstrings
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Document class purpose, attributes, and compliance:**\n\n```python\nclass Order(models.Model):\n    \"\"\
+      \"\n    Order model representing customer orders.\n\n    Implements multi-tenant isolation, soft delete pattern,\n \
+      \   and correlation-based event tracking.\n\n    Attributes:\n        id: Primary key (UUID)\n        tenant_id: Multi-tenant\
+      \ isolation (indexed)\n        correlation_id: CTG event lineage tracking\n        order_number: Unique order identifier\
+      \ per tenant\n        order_total: Total order amount (Decimal 19,4)\n        status: Order status (draft/pending/approved/rejected)\n\
+      \        is_deleted: Soft delete flag\n        created_at/updated_at: Audit timestamps\n        created_by/updated_by:\
+      \ Audit user tracking\n\n    Managers:\n        objects: Default manager (includes deleted)\n        active: Active\
+      \ records only (excludes deleted)\n        tenant_scoped: Tenant-filtered queryset\n\n    Compliance:\n        - FMT-001\
+      \ §4 (Django Model Structure)\n        - MOD-001 §4 (Registry Pattern)\n        - DAT-001 §4.2 (Mandatory Fields)\n\
+      \        - SEC-001 §4 (Tenant Isolation)\n\n    Example:\n        >>> order = Order.active.filter(\n        ...    \
+      \ tenant_id=tenant_id,\n        ...     status='approved'\n        ... ).first()\n    \"\"\"\n    # Model definition\n\
+      \    pass\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: COMMENT STANDARDS
+  requirements: []
+  subsections:
+  - title: Inline Comments
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Use comments to explain WHY, not WHAT:**\n\n```python\n# ✅ CORRECT: Explains reasoning\ndef calculate_tax(amount:\
+      \ Decimal, region: str) -> Decimal:\n    \"\"\"Calculate tax based on region.\"\"\"\n\n    # SECURITY: Validate region\
+      \ against allowed list to prevent injection\n    # SEC-001 §8 requires input validation at all boundaries\n    if region\
+      \ not in VALID_REGIONS:\n        raise ValueError(f\"Invalid region: {region}\")\n\n    # BUSINESS RULE: EU VAT rates\
+      \ include digital services tax\n    # See compliance/tax-rules-2024-Q4.pdf for rate sources\n    if region.startswith('EU-'):\n\
+      \        base_rate = EU_VAT_RATES.get(region, Decimal('0.20'))\n        digital_services_tax = Decimal('0.03')\n   \
+      \     return amount * (base_rate + digital_services_tax)\n\n    return amount * TAX_RATES.get(region, Decimal('0.0'))\n\
+      \n# ❌ WRONG: States the obvious\ndef calculate_tax(amount, region):\n    # Get the region from the input  ← Obvious\
+      \ from code\n    region_code = region\n\n    # Calculate the tax  ← Function name already says this\n    tax = amount\
+      \ * TAX_RATES[region_code]\n\n    # Return the result  ← Every function returns\n    return tax\n```"
+  - title: Compliance Comments
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Mark security-critical code with compliance references:**\n\n```python\n# CRITICAL: Tenant isolation enforced\
+      \ per SEC-001 §3.1.2\n# All queries MUST filter by tenant_id to prevent cross-tenant data leakage\nqueryset = Order.objects.filter(tenant_id=get_current_tenant())\n\
+      \n# SECURITY: Rate limiting applied per SEC-001 §7.4\n# API endpoints limited to 100 requests/minute per tenant\n@ratelimit(key='tenant',\
+      \ rate='100/m', method='ALL')\ndef api_endpoint(request):\n    pass\n\n# AUDIT: All state changes logged per CGS-1001\
+      \ Clause 06\n# Creates immutable audit trail for compliance evidence\naudit_log.record_event(\n    event_type=\"order.status.changed\"\
+      ,\n    tenant_id=tenant_id,\n    correlation_id=correlation_id,\n    metadata={\"old_status\": old, \"new_status\":\
+      \ new}\n)\n```"
+  - title: TODO/FIXME Comments
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Structure action items with owner and deadline:**\n\n```python\n# TODO(ewilters, 2025-12-01): Refactor this\
+      \ to use async primitives\n# Current implementation blocks on external API call\n# Target: PRM-001 §8 async primitive\
+      \ pattern\ndef fetch_external_data(product_id: str) -> dict:\n    response = requests.get(f\"{API_URL}/products/{product_id}\"\
+      )\n    return response.json()\n\n# FIXME(ewilters, URGENT): Race condition in concurrent reflex execution\n# REF-001\
+      \ §9 requires idempotent reflexes, current impl not safe\n# See: https://github.com/ewolters/synara_qms/issues/245\n\
+      def process_concurrent_reflex(event: Event) -> None:\n    # Temporary lock until fixed\n    with redis_lock(f\"reflex:{event.id}\"\
+      ):\n        execute_reflex(event)\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: ERROR HANDLING PATTERNS
+  requirements: []
+  subsections:
+  - title: Exception Hierarchy
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Use Synara exception hierarchy (ERR-001 §3):**\n\n```python\nfrom syn.exceptions import (\n    SynaraException,\n\
+      \    PrimitiveValidationError,\n    TenantIsolationError,\n    ReflexExecutionError\n)\n\ndef validate_order(order_data:\
+      \ dict, tenant_id: str) -> Order:\n    \"\"\"\n    Validate order with proper exception handling.\n\n    Compliance:\
+      \ ERR-001 §3 (Exception Hierarchy)\n    \"\"\"\n    try:\n        # Validation logic\n        if not order_data.get('tenant_id'):\n\
+      \            raise TenantIsolationError(\n                \"Order missing tenant_id\",\n                correlation_id=order_data.get('correlation_id'),\n\
+      \                tenant_id=tenant_id\n            )\n\n        order = Order(**order_data)\n        order.full_clean()\n\
+      \n    except ValidationError as e:\n        # Convert Django validation to Synara exception\n        raise PrimitiveValidationError(\n\
+      \            f\"Order validation failed: {e}\",\n            correlation_id=order_data.get('correlation_id'),\n    \
+      \        context={'errors': e.message_dict}\n        ) from e\n\n    except Exception as e:\n        # Catch-all with\
+      \ context\n        logger.error(\n            \"Unexpected error validating order\",\n            exc_info=e,\n    \
+      \        extra={\n                'correlation_id': order_data.get('correlation_id'),\n                'tenant_id':\
+      \ tenant_id\n            }\n        )\n        raise\n\n    return order\n```"
+  - title: Error Context
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Always include correlation_id and tenant_id in errors:**\n\n```python\n# ✅ CORRECT: Rich error context\n\
+      try:\n    result = execute_primitive(input_data)\nexcept PrimitiveError as e:\n    logger.error(\n        \"Primitive\
+      \ execution failed\",\n        exc_info=e,\n        extra={\n            'correlation_id': input_data.correlation_id,\n\
+      \            'tenant_id': input_data.tenant_id,\n            'primitive': 'calculate_discount',\n            'input':\
+      \ input_data.dict()\n        }\n    )\n    raise\n\n# ❌ WRONG: No context\ntry:\n    result = execute_primitive(input_data)\n\
+      except Exception as e:\n    logger.error(\"Error\")  # No context!\n    raise\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: LOGGING STANDARDS
+  requirements: []
+  subsections:
+  - title: Structured Logging
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**Use structured logging with extra context:**\n\n```python\nimport logging\nlogger = logging.getLogger(__name__)\n\
+      \ndef process_order(order_id: str, tenant_id: str, correlation_id: str) -> None:\n    \"\"\"Process order with structured\
+      \ logging.\"\"\"\n\n    # Entry logging\n    logger.info(\n        \"Processing order\",\n        extra={\n        \
+      \    'correlation_id': correlation_id,\n            'tenant_id': tenant_id,\n            'order_id': order_id,\n   \
+      \         'operation': 'process_order',\n            'stage': 'entry'\n        }\n    )\n\n    # Business logic\n  \
+      \  try:\n        order = Order.objects.get(id=order_id, tenant_id=tenant_id)\n\n        # State transition logging\n\
+      \        logger.info(\n            \"Order status transition\",\n            extra={\n                'correlation_id':\
+      \ correlation_id,\n                'tenant_id': tenant_id,\n                'order_id': order_id,\n                'old_status':\
+      \ order.status,\n                'new_status': 'processing'\n            }\n        )\n\n        order.status = 'processing'\n\
+      \        order.save()\n\n    except Order.DoesNotExist:\n        logger.warning(\n            \"Order not found\",\n\
+      \            extra={\n                'correlation_id': correlation_id,\n                'tenant_id': tenant_id,\n \
+      \               'order_id': order_id\n            }\n        )\n        raise\n\n    # Success logging\n    logger.info(\n\
+      \        \"Order processed successfully\",\n        extra={\n            'correlation_id': correlation_id,\n       \
+      \     'tenant_id': tenant_id,\n            'order_id': order_id,\n            'stage': 'complete',\n            'duration_ms':\
+      \ 150\n        }\n    )\n```"
+  - title: Log Levels
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Use appropriate log levels:**
+
+
+      - **DEBUG**: Detailed information for debugging (not in production)
+
+      - **INFO**: General informational messages (entry/exit, state changes)
+
+      - **WARNING**: Unexpected but handled situations (missing optional data)
+
+      - **ERROR**: Error conditions that should be investigated
+
+      - **CRITICAL**: System-level failures requiring immediate action
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: INTEGRATION WITH XRF-SCG-LST PIPELINE
+  requirements: []
+  subsections:
+  - title: Pipeline Overview
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**FMT-001 enforced at multiple stages:**\n\n```\nSPEC-001/002 (Schema Definition)\n        ↓\n    XRF-001\
+      \ (Validate Spec References)  ← Checks compliance comments\n        ↓\n    SCG-001 Stages 1-4 (Generate Code)   ← Templates\
+      \ follow FMT-001\n        ↓\n    SCG-001 Stage 4.5 (LST Validation)   ← Validates FMT-001 structure\n        ↓\n   \
+      \ LST-001 Pre-commit                   ← Enforces FMT-001 rules\n        ↓\n    Git Commit\n```"
+  - title: 'SCG-001 Template Integration (SCG-001 Stage 4: Generate)'
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**SCG-001 Stage 4 templates generate FMT-001 compliant code:**\n\n```python\n# syn/scg/templates/django_model.py.j2\n\
+      \"\"\"\n{{ model_name }} Django model.\n\nGenerated by: SCG-001 Stage 4 (Generate)\nValidated by: SCG-001 Stage 4.5\
+      \ → LST-001 §9.3.1\n\nCompliance:\n- FMT-001 §4 (Django Model Structure)\n- MOD-001 §4 (Model Patterns)\n- DAT-001 §4.2\
+      \ (Mandatory Fields)\n\"\"\"\n\n# ============================================================================\n# IMPORTS\
+      \ (FMT-001 §11)\n# ============================================================================\nimport uuid\nfrom decimal\
+      \ import Decimal\nfrom typing import Optional\n\nfrom django.db import models\nfrom django.utils import timezone\n\n\
+      from syn.managers import ActiveManager, TenantScopedManager\n\n# ============================================================================\n\
+      # MODEL CLASS (FMT-001 §4)\n# ============================================================================\nclass {{\
+      \ model_name }}(models.Model):\n    \"\"\"{{ model_description }}\"\"\"\n\n    # Primary Key (FMT-001 §4.2.1)\n    id\
+      \ = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)\n\n    # Tenant Isolation (FMT-001 §4.2.2)\n\
+      \    tenant_id = models.CharField(max_length=255, db_index=True)\n\n    # Fields follow FMT-001 §4 ordering\n    {%\
+      \ for field in business_fields %}\n    {{ field.name }} = {{ field.definition }}\n    {% endfor %}\n\n    # Audit fields\
+      \ (always last per FMT-001 §4.2.6)\n    created_at = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)\n\
+      ```"
+  - title: LST-001 Validation Rules (SCG-001 Stage 4.5)
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**LST-001 §9.3.1 validates FMT-001 compliance:**\n\n```python\n# syn/linting/rules/fmt_structure.py\n\"\"\"\
+      LST-001 rules for FMT-001 compliance.\"\"\"\n\nclass FMTStructureRule(LintRule):\n    \"\"\"\n    Validate code follows\
+      \ FMT-001 structure.\n\n    Referenced by: SCG-001 Invariant 11 (§5.11)\n    Compliance: LST-001 §9.3.1 (Rule Engine\
+      \ Interface)\n    \"\"\"\n\n    def check_model_field_ordering(self, tree: ast.ClassDef) -> List[LintViolation]:\n \
+      \       \"\"\"Validate model fields ordered per FMT-001 §4.\"\"\"\n        violations = []\n\n        field_order =\
+      \ self._extract_field_order(tree)\n        expected_order = [\n            'primary_key', 'tenant_id', 'correlation_id',\n\
+      \            'business_fields', 'soft_delete', 'audit_fields'\n        ]\n\n        if not self._matches_expected_order(field_order,\
+      \ expected_order):\n            violations.append(LintViolation(\n                file_path=str(self.file_path),\n \
+      \               line=tree.lineno,\n                rule_code=\"LST-001-FMT-001\",\n                severity=\"ERROR\"\
+      ,\n                message=\"Model fields not ordered per FMT-001 §4.2\"\n            ))\n\n        return violations\n\
+      ```"
+  - title: Common SCG Failure Modes and Prevention
+    requirements: []
+    subsections:
+    - title: Field Ordering Violations
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n**Problem:** SCG template generates fields in wrong order\n\n```python\n# ❌ SCG GENERATES (WRONG):\nclass\
+        \ Order(models.Model):\n    order_number = models.CharField(max_length=50)  # Business field first!\n    id = models.UUIDField(primary_key=True)\
+        \  # PK should be first\n    tenant_id = models.CharField(max_length=255)\n```\n\n**Root Cause:** Template iterates\
+        \ fields without grouping by type\n\n**Solution:** Template MUST group fields by FMT-001 §4 categories\n\n```jinja2\n\
+        {# syn/scg/templates/django_model.py.j2 - CORRECT #}\nclass {{ model_name }}(models.Model):\n    # PRIMARY KEY (FMT-001\
+        \ §4.2.1)\n    {% if primary_key_field %}\n    {{ primary_key_field.name }} = {{ primary_key_field.definition }}\n\
+        \    {% else %}\n    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)\n    {% endif %}\n\
+        \n    # TENANT ISOLATION (FMT-001 §4.2.2)\n    tenant_id = models.CharField(max_length=255, db_index=True)\n\n   \
+        \ # CORRELATION TRACKING (FMT-001 §4.2.3)\n    {% if include_correlation %}\n    correlation_id = models.CharField(max_length=255,\
+        \ db_index=True, null=True, blank=True)\n    {% endif %}\n\n    # BUSINESS FIELDS (FMT-001 §4.2.4 - alphabetical)\n\
+        \    {% for field in business_fields|sort(attribute='name') %}\n    {{ field.name }} = {{ field.definition }}\n  \
+        \  {% endfor %}\n\n    # SOFT DELETE (FMT-001 §4.2.5)\n    {% if include_soft_delete %}\n    is_deleted = models.BooleanField(default=False,\
+        \ db_index=True)\n    deleted_at = models.DateTimeField(null=True, blank=True)\n    {% endif %}\n\n    # AUDIT FIELDS\
+        \ (FMT-001 §4.2.6 - always last)\n    created_at = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)\n\
+        \    created_by = models.CharField(max_length=255)\n    updated_by = models.CharField(max_length=255)\n```\n\n**LST-001\
+        \ Validation:** Stage 4.5 checks field order matches expected sequence"
+    - title: Missing Type Annotations
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n**Problem:** SCG generates primitive without return type\n\n```python\n# ❌ SCG GENERATES (WRONG):\ndef calculate_discount(input_data):\
+        \  # Missing types!\n    return input_data.original_price * input_data.discount_rate\n```\n\n**Root Cause:** Template\
+        \ doesn't include type annotations\n\n**Solution:** Template MUST include full type annotations\n\n```jinja2\n{# syn/scg/templates/primitive.py.j2\
+        \ - CORRECT #}\nfrom typing import Optional\nfrom decimal import Decimal\n\ndef {{ primitive_name }}(\n    input_data:\
+        \ {{ input_schema_name }},\n    tenant_id: str,\n    correlation_id: Optional[str] = None\n) -> {{ output_schema_name\
+        \ }}:\n    \"\"\"\n    {{ primitive_description }}\n\n    Args:\n        input_data: Validated input schema\n    \
+        \    tenant_id: Multi-tenant isolation\n        correlation_id: Optional CTG event tracking\n\n    Returns:\n    \
+        \    {{ output_schema_name }} with results\n\n    Compliance:\n        - FMT-001 §13.1 (Type Annotations)\n      \
+        \  - PRM-001 §6.2 (Pure Function Contract)\n    \"\"\"\n    # Generated logic here\n    pass\n```\n\n**LST-001 Validation:**\
+        \ Mypy strict mode catches missing annotations"
+    - title: Import Order Violations
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: '
+
+        **Problem:** SCG generates imports in random order
+
+
+        **Solution:** Template MUST use three import groups
+
+
+        ```jinja2
+
+        {# syn/scg/templates/model.py.j2 - CORRECT #}
+
+        """
+
+        {{ model_name }} Django model.
+
+
+        Compliance:
+
+        - FMT-001 §4 (Django Model Structure)
+
+        - DAT-001 §4.2 (Mandatory Fields)
+
+        """
+
+
+        # ============================================================================
+
+        # STANDARD LIBRARY IMPORTS (FMT-001 §11.1)
+
+        # ============================================================================
+
+        {% for import in stdlib_imports|sort %}
+
+        {{ import }}
+
+        {% endfor %}
+
+
+        # ============================================================================
+
+        # THIRD-PARTY IMPORTS (FMT-001 §11.2)
+
+        # ============================================================================
+
+        {% for import in thirdparty_imports|sort %}
+
+        {{ import }}
+
+        {% endfor %}
+
+
+        # ============================================================================
+
+        # LOCAL IMPORTS (FMT-001 §11.3)
+
+        # ============================================================================
+
+        {% for import in local_imports|sort %}
+
+        {{ import }}
+
+        {% endfor %}
+
+        ```
+
+
+        **LST-001 Validation:** Ruff `I` rules validate import ordering'
+    - title: Missing Compliance Comments
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: '
+
+        **Problem:** Generated code lacks compliance annotations
+
+
+        **Solution:** Templates MUST include compliance docstrings
+
+
+        ```jinja2
+
+        {# Every generated file includes compliance header #}
+
+        """
+
+        {{ module_description }}
+
+
+        Generated by SCG-001 on {{ generation_timestamp }}
+
+        Correlation ID: {{ correlation_id }}
+
+
+        Compliance:
+
+        - FMT-001 §{{ applicable_sections|join('', §'') }}
+
+        - {{ standard_refs|join(''\n- '') }}
+
+
+        DO NOT EDIT: This file is managed by SCG-001.
+
+        Manual changes will be overwritten on next generation.
+
+        To modify, update the SPEC and regenerate.
+
+        """
+
+        ```
+
+
+        **XRF-001 Validation:** Validates compliance references during pre-commit'
+    - title: Hardcoded Values
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: '
+
+        **Problem:** SCG embeds configuration values directly
+
+
+        ```python
+
+        # ❌ WRONG:
+
+        MAX_RETRIES = 3  # Hardcoded in template!
+
+        ```
+
+
+        **Solution:** Use settings module
+
+
+        ```jinja2
+
+        {# Reference settings, don''t hardcode #}
+
+        from django.conf import settings
+
+
+        MAX_RETRIES = settings.{{ setting_name }}
+
+        ```'
+    - title: Complexity Violations
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n**Problem:** Generated method exceeds cyclomatic complexity limit (10)\n\n**Root Cause:** Template nests\
+        \ too many conditionals\n\n**Solution:** Break into smaller methods\n\n```python\n# ❌ WRONG: Complexity = 15\ndef\
+        \ process_order(self):\n    if self.status == 'draft':\n        if self.has_errors:\n            if self.error_count\
+        \ > 5:\n                if self.owner.is_admin:\n                    # Many nested conditions...\n               \
+        \     pass\n\n# ✅ CORRECT: Complexity = 4 per method\ndef process_order(self):\n    if not self.can_process():\n \
+        \       return\n\n    if self.has_critical_errors():\n        self.handle_critical_errors()\n    else:\n        self.process_normal_flow()\n\
+        \ndef can_process(self) -> bool:\n    \"\"\"Check if order can be processed.\"\"\"\n    return self.status == 'draft'\n\
+        \ndef has_critical_errors(self) -> bool:\n    \"\"\"Check for critical validation errors.\"\"\"\n    return self.has_errors\
+        \ and self.error_count > 5\n```\n\n**LST-001 Validation:** Complexity rule blocks functions over limit\n\n---"
+    tables: []
+    cross_references: []
+    content: '
+
+      **SCG Stage 4.5 validation failures occur when generated code violates FMT-001 structure.**'
+  tables: []
+  cross_references: []
+  content: ''
+- title: ANTI-PATTERNS
+  requirements: []
+  subsections:
+  - title: Inconsistent Field Ordering
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**❌ FORBIDDEN: Random field ordering in models**\n\n```python\n# ❌ WRONG: Fields not following FMT-001 §4\
+      \ order\nclass Order(models.Model):\n    created_at = models.DateTimeField(auto_now_add=True)  # Audit fields first!\n\
+      \    order_number = models.CharField(max_length=50)\n    id = models.UUIDField(primary_key=True)  # PK should be first!\n\
+      \    tenant_id = models.CharField(max_length=255)\n```\n\n**✅ CORRECT: FMT-001 §4 ordering**\n\n```python\n# ✅ CORRECT:\
+      \ Proper field ordering\nclass Order(models.Model):\n    # 1. Primary Key\n    id = models.UUIDField(primary_key=True,\
+      \ default=uuid.uuid4)\n\n    # 2. Tenant Isolation\n    tenant_id = models.CharField(max_length=255, db_index=True)\n\
+      \n    # 3. Business Fields (alphabetical)\n    order_number = models.CharField(max_length=50)\n\n    # 4. Audit Fields\
+      \ (always last)\n    created_at = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)\n\
+      ```\n\n**Why This Matters:** Consistent ordering makes code predictable and easier to review. SCG-001 generates code\
+      \ in this order, and LST-001 validates it.\n\n**Enforcement:** LST-001 rule `LST-001-FMT-001` blocks commits with incorrect\
+      \ field ordering."
+  - title: Missing Compliance Comments
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**❌ FORBIDDEN: Security-critical code without compliance annotations**\n\n```python\n# ❌ WRONG: No compliance\
+      \ comment\ndef get_all_orders():\n    return Order.objects.all()  # Cross-tenant data leak!\n```\n\n**✅ CORRECT: Compliance\
+      \ annotation**\n\n```python\n# ✅ CORRECT: Compliance comment explains security requirement\ndef get_tenant_orders(tenant_id:\
+      \ str):\n    \"\"\"\n    Get orders for specific tenant.\n\n    Compliance: SEC-001 §4 (Tenant Isolation)\n    \"\"\"\
+      \n    # CRITICAL: Tenant isolation enforced per SEC-001 §3.1.2\n    return Order.objects.filter(tenant_id=tenant_id)\n\
+      ```\n\n**Why This Matters:** Compliance comments create audit trail linking code to requirements. XRF-001 validates\
+      \ these references.\n\n**Enforcement:** XRF-001 validates compliance comments during pre-commit."
+  - title: Inconsistent Import Grouping
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **❌ FORBIDDEN: Mixed import groups**
+
+
+      ```python
+
+      # ❌ WRONG: Imports not grouped
+
+      from django.db import models
+
+      import uuid
+
+      from syn.managers import ActiveManager
+
+      from typing import Optional
+
+      import logging
+
+      ```
+
+
+      **✅ CORRECT: Three import groups (FMT-001 §11)**
+
+
+      ```python
+
+      # ✅ CORRECT: Standard library
+
+      import logging
+
+      import uuid
+
+      from typing import Optional
+
+
+      # Third-party imports
+
+      from django.db import models
+
+
+      # Local imports
+
+      from syn.managers import ActiveManager
+
+      ```
+
+
+      **Why This Matters:** Consistent import ordering improves readability and prevents circular import issues.
+
+
+      **Enforcement:** Ruff `I` rules auto-fix import ordering in pre-commit hooks.'
+  - title: Hardcoded Configuration
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**❌ FORBIDDEN: Magic numbers and hardcoded values**\n\n```python\n# ❌ WRONG: Hardcoded values\ndef calculate_late_fee(days_late:\
+      \ int) -> Decimal:\n    if days_late > 30:  # What is 30?\n        return Decimal('50.00')  # Why 50?\n    return Decimal('10.00')\n\
+      ```\n\n**✅ CORRECT: Named constants**\n\n```python\n# ✅ CORRECT: Named constants with documentation\n# Late fee thresholds\
+      \ (business rule from finance team)\nLATE_FEE_GRACE_PERIOD_DAYS = 30\nLATE_FEE_STANDARD = Decimal('10.00')\nLATE_FEE_EXTENDED\
+      \ = Decimal('50.00')\n\ndef calculate_late_fee(days_late: int) -> Decimal:\n    \"\"\"\n    Calculate late fee based\
+      \ on days overdue.\n\n    Compliance: FIN-001 §4 (Late Fee Calculation)\n    \"\"\"\n    if days_late > LATE_FEE_GRACE_PERIOD_DAYS:\n\
+      \        return LATE_FEE_EXTENDED\n    return LATE_FEE_STANDARD\n```\n\n**Why This Matters:** Named constants are self-documenting\
+      \ and easier to update.\n\n**Enforcement:** Code review checklist includes constant extraction for magic numbers."
+  - title: God Classes
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**❌ FORBIDDEN: Classes with too many responsibilities**\n\n```python\n# ❌ WRONG: Order class does everything\n\
+      class Order(models.Model):\n    # ... fields ...\n\n    def calculate_total(self):\n        \"\"\"Calculate order total.\"\
+      \"\"\n        pass\n\n    def apply_discount(self):\n        \"\"\"Apply discounts.\"\"\"\n        pass\n\n    def calculate_tax(self):\n\
+      \        \"\"\"Calculate tax.\"\"\"\n        pass\n\n    def send_confirmation_email(self):  # Email in model!\n   \
+      \     \"\"\"Send email.\"\"\"\n        pass\n\n    def charge_credit_card(self):  # Payment in model!\n        \"\"\"\
+      Charge card.\"\"\"\n        pass\n\n    def update_inventory(self):  # Inventory in model!\n        \"\"\"Update stock.\"\
+      \"\"\n        pass\n```\n\n**✅ CORRECT: Separation of concerns with primitives**\n\n```python\n# ✅ CORRECT: Model is\
+      \ data, primitives are logic\nclass Order(models.Model):\n    # ... fields only ...\n    pass\n\n# Primitives handle\
+      \ business logic (PRM-001)\n@primitive(category=\"finance\")\ndef calculate_order_total(order_id: str, tenant_id: str)\
+      \ -> Decimal:\n    \"\"\"Calculate order total (pure function).\"\"\"\n    pass\n\n@primitive(category=\"communication\"\
+      )\ndef send_order_confirmation(order_id: str, tenant_id: str) -> bool:\n    \"\"\"Send order confirmation email.\"\"\
+      \"\n    pass\n\n# Reflexes orchestrate workflows (REF-001)\ndef order_approved_reflex(context: ReflexContext) -> ReflexResult:\n\
+      \    \"\"\"Handle order approval workflow.\"\"\"\n    # 1. Calculate total\n    # 2. Charge payment\n    # 3. Update\
+      \ inventory\n    # 4. Send confirmation\n    pass\n```\n\n**Why This Matters:** Separation of concerns improves testability\
+      \ and maintainability. Models are data, primitives are logic.\n\n**Enforcement:** LST-001 complexity rules limit method\
+      \ count per class."
+  - title: Performance Anti-Patterns
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**❌ FORBIDDEN: N+1 Query Problems**\n\n```python\n# ❌ WRONG: N+1 queries (1 for orders + N for customers)\n\
+      orders = Order.objects.filter(tenant_id=tenant_id)\nfor order in orders:\n    customer_name = order.customer.name  #\
+      \ Separate query per order!\n```\n\n**✅ CORRECT: Use select_related**\n\n```python\n# ✅ CORRECT: Single query with JOIN\n\
+      orders = Order.objects.filter(tenant_id=tenant_id).select_related('customer')\nfor order in orders:\n    customer_name\
+      \ = order.customer.name  # No additional query\n```\n\n**Enforcement:** Django Debug Toolbar shows query count in development\n\
+      \n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: COMPLEX MODEL PATTERNS (SCG TEMPLATES)
+  requirements: []
+  subsections:
+  - title: Model Inheritance
+    requirements: []
+    subsections:
+    - title: Abstract Base Models
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n```python\nclass TenantScopedModel(models.Model):\n    \"\"\"\n    Abstract base for tenant-scoped models.\n\
+        \n    Provides common tenant isolation fields.\n    No database table created (abstract=True).\n\n    Compliance:\
+        \ FMT-001 §4, SEC-001 §4\n    \"\"\"\n    # Tenant isolation (inherited by all subclasses)\n    tenant_id = models.CharField(max_length=255,\
+        \ db_index=True)\n\n    # Audit fields (inherited)\n    created_at = models.DateTimeField(auto_now_add=True)\n   \
+        \ updated_at = models.DateTimeField(auto_now=True)\n    created_by = models.CharField(max_length=255)\n    updated_by\
+        \ = models.CharField(max_length=255)\n\n    class Meta:\n        abstract = True  # No DB table\n        ordering\
+        \ = ['-created_at']\n\n\nclass Order(TenantScopedModel):\n    \"\"\"Order inheriting tenant isolation.\"\"\"\n\n \
+        \   # Explicit PK (always first)\n    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)\n\
+        \n    # Business fields (inherited fields implicit)\n    order_number = models.CharField(max_length=50)\n    order_total\
+        \ = models.DecimalField(max_digits=19, decimal_places=4)\n\n    # Note: tenant_id, audit fields inherited\n\n    class\
+        \ Meta(TenantScopedModel.Meta):\n        db_table = 'orders_order'\n```\n\n**SCG Template Pattern:**\n```jinja2\n\
+        {% if base_model %}\nclass {{ model_name }}({{ base_model }}):\n{% else %}\nclass {{ model_name }}(models.Model):\n\
+        {% endif %}\n```"
+    - title: Proxy Models
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n```python\nclass Order(models.Model):\n    \"\"\"Standard order model.\"\"\"\n    id = models.UUIDField(primary_key=True,\
+        \ default=uuid.uuid4)\n    tenant_id = models.CharField(max_length=255, db_index=True)\n    status = models.CharField(max_length=20)\n\
+        \n    created_at = models.DateTimeField(auto_now_add=True)\n\n\nclass PendingOrder(Order):\n    \"\"\"\n    Proxy\
+        \ for pending orders.\n\n    Same table, different queryset/methods.\n\n    Compliance: FMT-001 §4, MOD-001 §7\n \
+        \   \"\"\"\n\n    class Meta:\n        proxy = True\n\n    objects = models.Manager()\n\n    class PendingManager(models.Manager):\n\
+        \        def get_queryset(self):\n            return super().get_queryset().filter(status='pending')\n\n    pending\
+        \ = PendingManager()\n```"
+    tables: []
+    cross_references: []
+    content: '
+
+      **Django supports three inheritance patterns that SCG MUST handle correctly:**'
+  - title: Advanced Field Patterns
+    requirements: []
+    subsections:
+    - title: Monetary Fields (DAT-001 §4)
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n```python\nfrom decimal import Decimal\nfrom django.core.validators import MinValueValidator\n\nclass Invoice(models.Model):\n\
+        \    \"\"\"Invoice with precise monetary calculations.\"\"\"\n\n    id = models.UUIDField(primary_key=True, default=uuid.uuid4)\n\
+        \    tenant_id = models.CharField(max_length=255, db_index=True)\n\n    # MONETARY: Always DecimalField(19, 4)\n \
+        \   subtotal = models.DecimalField(\n        max_digits=19,\n        decimal_places=4,\n        default=Decimal('0.0000')\n\
+        \    )\n\n    discount = models.DecimalField(\n        max_digits=19,\n        decimal_places=4,\n        default=Decimal('0.0000'),\n\
+        \        validators=[MinValueValidator(Decimal('0.0000'))]\n    )\n\n    tax = models.DecimalField(\n        max_digits=19,\n\
+        \        decimal_places=4,\n        default=Decimal('0.0000')\n    )\n\n    total = models.DecimalField(\n       \
+        \ max_digits=19,\n        decimal_places=4,\n        default=Decimal('0.0000')\n    )\n\n    # Currency (ISO 4217)\n\
+        \    currency = models.CharField(max_length=3, default='USD')\n\n    # Audit\n    created_at = models.DateTimeField(auto_now_add=True)\n\
+        \    updated_at = models.DateTimeField(auto_now=True)\n```"
+    - title: Status Fields with Validation
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n```python\nclass Order(models.Model):\n    \"\"\"Order with validated status transitions.\"\"\"\n\n    id\
+        \ = models.UUIDField(primary_key=True, default=uuid.uuid4)\n    tenant_id = models.CharField(max_length=255, db_index=True)\n\
+        \n    class StatusChoices(models.TextChoices):\n        DRAFT = 'draft', 'Draft'\n        PENDING = 'pending', 'Pending'\n\
+        \        APPROVED = 'approved', 'Approved'\n        COMPLETED = 'completed', 'Completed'\n\n    status = models.CharField(\n\
+        \        max_length=20,\n        choices=StatusChoices.choices,\n        default=StatusChoices.DRAFT,\n        db_index=True\n\
+        \    )\n\n    # Audit\n    created_at = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)\n\
+        \n    class Meta:\n        constraints = [\n            models.CheckConstraint(\n                check=models.Q(status__in=[\n\
+        \                    'draft', 'pending', 'approved', 'completed'\n                ]),\n                name='valid_order_status'\n\
+        \            )\n        ]\n```"
+    - title: JSON Fields with Schema
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+      content: "\n```python\nfrom django.contrib.postgres.fields import JSONField\n\nclass Configuration(models.Model):\n\
+        \    \"\"\"Configuration with JSON schema validation.\"\"\"\n\n    id = models.UUIDField(primary_key=True, default=uuid.uuid4)\n\
+        \    tenant_id = models.CharField(max_length=255, db_index=True)\n\n    # JSON with validation\n    settings = models.JSONField(\n\
+        \        default=dict,\n        help_text=\"Configuration settings\"\n    )\n\n    config_name = models.CharField(max_length=100)\n\
+        \n    # Audit\n    created_at = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)\n\
+        \n    class Meta:\n        constraints = [\n            models.UniqueConstraint(\n                fields=['tenant_id',\
+        \ 'config_name'],\n                name='unique_config_per_tenant'\n            )\n        ]\n```"
+    tables: []
+    cross_references: []
+    content: ''
+  - title: Manager Patterns
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\nclass ActiveManager(models.Manager):\n    \"\"\"\n    Excludes soft-deleted records.\n\n    Compliance:\
+      \ MOD-001 §9\n    \"\"\"\n\n    def get_queryset(self):\n        return super().get_queryset().filter(is_deleted=False)\n\
+      \n\nclass TenantScopedManager(models.Manager):\n    \"\"\"\n    Auto-filters by tenant.\n\n    Compliance: SEC-001 §4\n\
+      \    \"\"\"\n\n    def for_tenant(self, tenant_id: str):\n        return self.get_queryset().filter(tenant_id=tenant_id)\n\
+      \n\nclass Order(models.Model):\n    \"\"\"Order with multiple managers.\"\"\"\n\n    id = models.UUIDField(primary_key=True,\
+      \ default=uuid.uuid4)\n    tenant_id = models.CharField(max_length=255, db_index=True)\n    is_deleted = models.BooleanField(default=False,\
+      \ db_index=True)\n\n    order_number = models.CharField(max_length=50)\n\n    # Audit\n    created_at = models.DateTimeField(auto_now_add=True)\n\
+      \    updated_at = models.DateTimeField(auto_now=True)\n\n    # MANAGERS (FMT-001 §4.3)\n    objects = models.Manager()\
+      \  # Default\n    active = ActiveManager()  # Excludes deleted\n    tenant_scoped = TenantScopedManager()  # Tenant\
+      \ filter\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: ADVANCED SERIALIZER PATTERNS
+  requirements: []
+  subsections:
+  - title: Nested Serializers
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\nfrom rest_framework import serializers\n\nclass OrderLineItemSerializer(serializers.ModelSerializer):\n\
+      \    \"\"\"Line item serializer.\"\"\"\n\n    line_total = serializers.SerializerMethodField()\n\n    class Meta:\n\
+      \        model = OrderLineItem\n        fields = ['id', 'product_id', 'quantity', 'unit_price', 'line_total']\n    \
+      \    read_only_fields = ['id', 'line_total']\n\n    def get_line_total(self, obj) -> Decimal:\n        return obj.quantity\
+      \ * obj.unit_price\n\n\nclass OrderSerializer(serializers.ModelSerializer):\n    \"\"\"\n    Order serializer with nested\
+      \ line items.\n\n    Compliance:\n        - FMT-001 §5 (Serializer Structure)\n        - SER-001 §2 (Validation Hierarchy)\n\
+      \    \"\"\"\n\n    # Nested serializer\n    line_items = OrderLineItemSerializer(many=True, required=False)\n    order_total\
+      \ = serializers.SerializerMethodField()\n\n    class Meta:\n        model = Order\n        fields = [\n            'id',\
+      \ 'tenant_id', 'order_number',\n            'line_items', 'order_total',\n            'created_at'\n        ]\n    \
+      \    read_only_fields = ['id', 'order_total', 'created_at']\n\n    def get_order_total(self, obj) -> Decimal:\n    \
+      \    return sum(\n            item.quantity * item.unit_price\n            for item in obj.line_items.all()\n      \
+      \  )\n\n    def create(self, validated_data):\n        \"\"\"Create with nested line items.\"\"\"\n        line_items_data\
+      \ = validated_data.pop('line_items', [])\n        order = Order.objects.create(**validated_data)\n\n        for item_data\
+      \ in line_items_data:\n            OrderLineItem.objects.create(order=order, **item_data)\n\n        return order\n\n\
+      \    def validate(self, attrs):\n        \"\"\"Cross-field validation.\"\"\"\n        line_items = attrs.get('line_items',\
+      \ [])\n        if not line_items:\n            raise serializers.ValidationError({\n                'line_items': 'Order\
+      \ must have at least one line item'\n            })\n        return attrs\n```"
+  - title: Dynamic Fields
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\nclass DynamicFieldsSerializer(serializers.ModelSerializer):\n    \"\"\"\n    Serializer with dynamic\
+      \ field selection.\n\n    Usage:\n        OrderSerializer(order, fields=['id', 'status'])\n\n    Compliance: API-001\
+      \ §5 (Sparse Fieldsets)\n    \"\"\"\n\n    def __init__(self, *args, **kwargs):\n        fields = kwargs.pop('fields',\
+      \ None)\n        super().__init__(*args, **kwargs)\n\n        if fields is not None:\n            allowed = set(fields)\n\
+      \            existing = set(self.fields.keys())\n            for field_name in existing - allowed:\n               \
+      \ self.fields.pop(field_name)\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: PERFORMANCE CONSIDERATIONS
+  requirements: []
+  subsections:
+  - title: Query Optimization
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\n# ✅ CORRECT: Use select_related for ForeignKey\norders = Order.objects.filter(\n    tenant_id=tenant_id\n\
+      ).select_related('customer')  # JOIN customer table\n\n# ✅ CORRECT: Use prefetch_related for reverse FK/M2M\norders\
+      \ = Order.objects.filter(\n    tenant_id=tenant_id\n).prefetch_related('line_items')  # Separate query for items\n\n\
+      # ✅ CORRECT: Use only() to limit fields\norders = Order.objects.filter(\n    tenant_id=tenant_id\n).only('id', 'order_number',\
+      \ 'status')  # SELECT only these columns\n```"
+  - title: Bulk Operations
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\n# ✅ CORRECT: Use bulk_create for multiple inserts\nitems = [\n    OrderLineItem(order=order, product_id=p,\
+      \ quantity=1)\n    for p in product_ids\n]\nOrderLineItem.objects.bulk_create(items)  # Single INSERT\n\n# ✅ CORRECT:\
+      \ Use bulk_update for multiple updates\norders = Order.objects.filter(status='pending')\nfor order in orders:\n    order.status\
+      \ = 'processing'\nOrder.objects.bulk_update(orders, ['status'])  # Single UPDATE\n```"
+  - title: Database Indexes
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\nclass Order(models.Model):\n    \"\"\"Order with optimized indexes.\"\"\"\n\n    id = models.UUIDField(primary_key=True,\
+      \ default=uuid.uuid4)\n    tenant_id = models.CharField(max_length=255, db_index=True)\n    status = models.CharField(max_length=20,\
+      \ db_index=True)\n    order_number = models.CharField(max_length=50)\n\n    created_at = models.DateTimeField(auto_now_add=True)\n\
+      \    updated_at = models.DateTimeField(auto_now=True)\n\n    class Meta:\n        # Composite index for common query\n\
+      \        indexes = [\n            models.Index(fields=['tenant_id', 'status']),\n            models.Index(fields=['tenant_id',\
+      \ '-created_at']),\n            models.Index(fields=['order_number']),\n        ]\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: VALIDATION PATTERNS
+  requirements: []
+  subsections:
+  - title: Model-Level Validation
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\nclass Order(models.Model):\n    \"\"\"Order with comprehensive validation.\"\"\"\n\n    id = models.UUIDField(primary_key=True,\
+      \ default=uuid.uuid4)\n    tenant_id = models.CharField(max_length=255, db_index=True)\n\n    total = models.DecimalField(max_digits=19,\
+      \ decimal_places=4)\n    discount = models.DecimalField(max_digits=19, decimal_places=4)\n\n    created_at = models.DateTimeField(auto_now_add=True)\n\
+      \    updated_at = models.DateTimeField(auto_now=True)\n\n    def clean(self):\n        \"\"\"Model-level validation.\"\
+      \"\"\n        super().clean()\n\n        # Validate discount doesn't exceed total\n        if self.discount > self.total:\n\
+      \            raise ValidationError({\n                'discount': 'Discount cannot exceed total'\n            })\n\n\
+      \        # Validate total is positive\n        if self.total < Decimal('0.00'):\n            raise ValidationError({\n\
+      \                'total': 'Total must be positive'\n            })\n```"
+  - title: Serializer-Level Validation
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n```python\nclass OrderSerializer(serializers.ModelSerializer):\n    \"\"\"Order serializer with multi-layer\
+      \ validation.\"\"\"\n\n    class Meta:\n        model = Order\n        fields = '__all__'\n\n    def validate_total(self,\
+      \ value):\n        \"\"\"Field-level validation (SER-001 §2.2).\"\"\"\n        if value < Decimal('0.00'):\n       \
+      \     raise serializers.ValidationError(\"Total must be positive\")\n        return value\n\n    def validate(self,\
+      \ attrs):\n        \"\"\"Cross-field validation (SER-001 §2.3).\"\"\"\n        if attrs['discount'] > attrs['total']:\n\
+      \            raise serializers.ValidationError({\n                'discount': 'Discount cannot exceed total'\n     \
+      \       })\n        return attrs\n```\n\n---"
+  tables: []
+  cross_references: []
+  content: ''
+- title: TESTING
+  requirements: []
+  subsections:
+  - title: Validation Strategy
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      FMT-001 compliance is verified through:
+
+
+      1. **Automated Linting**: LST-001 validates structure at pre-commit
+
+      2. **Code Review**: Manual review of complex formatting decisions
+
+      3. **SCG Output Validation**: SCG Stage 4.5 validates generated code
+
+      4. **XRF Validation**: Cross-reference integrity for compliance comments'
+  - title: Pre-commit Validation
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**.pre-commit-config.yaml:**\n\n```yaml\nrepos:\n  - repo: https://github.com/astral-sh/ruff-pre-commit\n\
+      \    rev: v0.1.8\n    hooks:\n      - id: ruff\n        args: [--fix, --exit-non-zero-on-fix]\n      - id: ruff-format\n\
+      \n  - repo: https://github.com/pre-commit/mirrors-mypy\n    rev: v1.7.1\n    hooks:\n      - id: mypy\n        additional_dependencies:\
+      \ [django-stubs]\n\n  - repo: local\n    hooks:\n      - id: fmt-structure-check\n        name: FMT-001 Structure Validation\n\
+      \        entry: python scripts/check_fmt_structure.py\n        language: system\n        types: [python]\n\n      -\
+      \ id: xrf-validate\n        name: XRF-001 Cross-Reference Validation\n        entry: synara xrf validate --strict\n\
+      \        language: system\n        pass_filenames: false\n```"
+  - title: Manual Verification Checklist
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Before Committing:**
+
+      - [ ] All imports grouped in 3 sections (stdlib, third-party, local)
+
+      - [ ] Model fields ordered per FMT-001 §4 (PK, tenant_id, business, audit)
+
+      - [ ] All functions have type annotations
+
+      - [ ] All modules have docstrings with compliance references
+
+      - [ ] Security-critical code has CRITICAL/SECURITY comments
+
+      - [ ] No magic numbers (use named constants)
+
+      - [ ] No print statements (use logger)
+
+      - [ ] Compliance comments reference valid standards (XRF validated)
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: MIGRATION PATH
+  requirements: []
+  subsections:
+  - title: Adoption Strategy
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: "\n**For New Code:**\n1. Use SCG-001 to generate FMT-001 compliant scaffolding\n2. Pre-commit hooks enforce FMT-001\
+      \ automatically\n3. No action required beyond following templates\n\n**For Existing Code:**\n1. **Phase 1 (Week 1)**:\
+      \ Enable Ruff auto-formatting\n   - Run `ruff format .` on entire codebase\n   - Fix import ordering automatically\n\
+      \   - Commit with `[FMT-001] Auto-format codebase`\n\n2. **Phase 2 (Week 2)**: Fix structural issues\n   - Reorder model\
+      \ fields per FMT-001 §4\n   - Add missing type annotations\n   - Add module docstrings\n\n3. **Phase 3 (Week 3)**: Add\
+      \ compliance comments\n   - Annotate security-critical code\n   - Add compliance references to docstrings\n   - Validate\
+      \ with XRF-001\n\n4. **Phase 4 (Week 4)**: Enable strict enforcement\n   - Pre-commit hooks block non-compliant code\n\
+      \   - CI/CD enforces FMT-001 validation\n   - Code review checklist includes FMT-001 items"
+  - title: Success Criteria
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Completion Milestones:**
+
+      - [ ] 100% of files pass Ruff formatting
+
+      - [ ] 100% of models follow FMT-001 §4 field ordering
+
+      - [ ] 95% of functions have complete type annotations
+
+      - [ ] 100% of modules have compliance docstrings
+
+      - [ ] Pre-commit hooks block FMT-001 violations
+
+      - [ ] XRF-001 validates all compliance comments
+
+      - [ ] SCG-001 Stage 4.5 validates generated code
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: ACCEPTANCE CRITERIA
+  requirements: []
+  subsections:
+  - title: Implementation Completeness
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      FMT-001 is considered **fully implemented** when:
+
+
+      - [ ] All Django models follow §4 structure
+
+      - [ ] All serializers follow §5 structure
+
+      - [ ] All Pydantic schemas follow §6 structure (Pydantic V2)
+
+      - [ ] All primitives follow §7 structure
+
+      - [ ] All reflexes follow §8 structure
+
+      - [ ] All tests follow §9 structure (AAA pattern)
+
+      - [ ] All app folders follow §10 layout
+
+      - [ ] All imports follow §11 ordering (3 groups)
+
+      - [ ] All files follow §12 naming conventions (snake_case)
+
+      - [ ] All code has type annotations (§13)
+
+      - [ ] All modules have compliance docstrings (§14)
+
+      - [ ] Security-critical code has compliance comments (§15)
+
+      - [ ] All code uses structured logging (§17)
+
+      - [ ] SCG-001 Stage 4.5 validates generated code
+
+      - [ ] LST-001 pre-commit hooks enforce FMT-001
+
+      - [ ] XRF-001 validates compliance comments'
+  - title: Quality Gates
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Code Quality:**
+
+      - [ ] 100% of generated code follows FMT-001 (SCG Stage 4.5)
+
+      - [ ] 100% of manual code follows FMT-001 (LST pre-commit)
+
+      - [ ] LST-001 FMT validation passes all files
+
+      - [ ] No FMT-001 violations in main branch
+
+      - [ ] Ruff formatting passes (120 char line length)
+
+      - [ ] Mypy type checking passes (strict mode)
+
+      - [ ] No unscoped database queries (SEC-001 compliance)
+
+
+      **Developer Experience:**
+
+      - [ ] FMT-001 documented with comprehensive examples
+
+      - [ ] LST-001 auto-fix available for import ordering
+
+      - [ ] VSCode snippets available for common patterns
+
+      - [ ] Developer training completed on FMT-001
+
+      - [ ] Code review checklist includes FMT-001 items
+
+
+      **Pipeline Integration:**
+
+      - [ ] XRF-001 validates spec compliance comments
+
+      - [ ] SCG-001 templates generate FMT-001 code
+
+      - [ ] LST-001 Stage 4.5 validates generated code
+
+      - [ ] Pre-commit hooks block non-compliant code
+
+      - [ ] CI/CD pipeline enforces FMT-001'
+  - title: Validation Evidence
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **Required Artifacts:**
+
+      - [ ] Pre-commit hook execution logs (all passing)
+
+      - [ ] LST-001 validation report (0 FMT violations)
+
+      - [ ] SCG-001 Stage 4.5 report (generated code compliant)
+
+      - [ ] XRF-001 validation report (compliance refs valid)
+
+      - [ ] Code review sign-offs (≥2 reviewers per PR)
+
+      - [ ] Developer training completion records
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: COMPLIANCE MAPPING
+  requirements: []
+  subsections:
+  - title: Synara Standards Integration
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      | Standard | FMT-001 Integration | Benefit |
+
+      |----------|-------------------|---------|
+
+      | **XRF-001** | §15.2 - Compliance comment validation | Broken references caught at pre-commit |
+
+      | **SCG-001** | §18.2 - Templates generate FMT code | Generated code indistinguishable from manual |
+
+      | **LST-001** | §18.3 - Structure validation rules | Automated enforcement at multiple stages |
+
+      | **PRM-001** | §7 - Primitive module structure | Pure functions, category organization |
+
+      | **MOD-001** | §4 - Model field ordering | Registry, soft delete, tenant managers |
+
+      | **DAT-001** | §4.3 - Mandatory fields | tenant_id, audit fields, UUID primary keys |
+
+      | **SEC-001** | §15.2 - Security annotations | Tenant isolation, rate limiting documented |
+
+      | **ERR-001** | §16 - Exception patterns | Synara exception hierarchy, error context |
+
+      | **TST-001** | §9 - Test structure | AAA pattern, fixture organization |
+
+      | **DOC-001** | All sections - Standard structure | Metadata, sections, compliance mapping |'
+  - title: Development Pipeline Integration
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **XRF → SCG → LST Pipeline:**
+
+
+      | Pipeline Stage | FMT-001 Role | Validation |
+
+      |----------------|--------------|------------|
+
+      | **SPEC Definition** | Developer writes specs | Compliance comments in YAML |
+
+      | **XRF Validation** | Validates spec references | Broken references blocked |
+
+      | **SCG Stages 1-4** | Templates follow FMT-001 | Code generation uses §4-12 |
+
+      | **SCG Stage 4.5** | LST validates structure | FMT violations block emission |
+
+      | **Pre-commit** | LST enforces FMT-001 | Import order, field order, types |
+
+      | **CI/CD** | Full validation pipeline | 0 violations required for merge |'
+  - title: ISO Standards Mapping
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      | ISO Standard | FMT-001 Section | Implementation | Evidence |
+
+      |--------------|----------------|----------------|----------|
+
+      | ISO 9001:2015 §7.5.3 | §14 Docstrings | Documented code with compliance refs | Module docstrings, XRF validation |
+
+      | ISO 27001:2022 A.8.28 | §15.2 Security comments | Secure coding annotations | CRITICAL/SECURITY comments |'
+  - title: Benefits of FMT-001
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+    content: '
+
+      **For Developers:**
+
+      - Zero time deciding "where to put this code"
+
+      - Instant understanding of any file''s structure
+
+      - Muscle memory for code organization
+
+      - Type safety catches bugs at development time
+
+      - Comprehensive docstrings aid code review
+
+
+      **For Code Generation:**
+
+      - SCG-001 templates produce human-like code
+
+      - Generated code passes manual review
+
+      - No distinction between manual and generated
+
+      - Stage 4.5 validation ensures quality
+
+
+      **For Code Quality:**
+
+      - LST-001 enforces structure automatically
+
+      - Pre-commit hooks prevent non-FMT code
+
+      - Entire codebase follows ONE pattern
+
+      - XRF-001 validates compliance audit trail
+
+      - Structured logging enables observability
+
+
+      ---'
+  tables: []
+  cross_references: []
+  content: ''
+- title: END OF FMT-001
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+  content: '
+
+    **Document Status:** APPROVED
+
+    **Implementation Timeline:** 2 weeks
+
+    **Next Review Date:** 2026-05-18
+
+
+    ---
+
+
+    **Related Standards:**
+
+    - SCG-001: Schema Code Generator (templates must follow FMT-001)
+
+    - LST-001: Linting Standard (validates FMT-001 compliance)
+
+    - PRM-001: Primitive Architecture (primitive module structure)
+
+    - MOD-001: Django Model Patterns (model field ordering)
+
+    - TST-001: Testing Standard (test structure)
+
+    - DOC-001: Canonical Documentation Structure (FMT-001 follows DOC-001 v2.0)
+
+
+    ⟡ S Y N A R A / rigid structure, zero ambiguity'

@@ -1,0 +1,171 @@
+# SEARCH-001: Enterprise Search Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: SEARCH-001
+  title: "Enterprise Search Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: search
+  machine_readable_source: standards/SEARCH-001.md
+  generated_at: "2025-12-12T00:00:00Z"
+
+compliance:
+  internal:
+    - standard: SBL-001
+      min_version: "2.0"
+      section: "§3.3"
+      description: "Layer 3 Sensory Integration"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§5"
+      description: "Tenant Isolation"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Search Activity Logging"
+    - standard: ORG-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Domain-Scoped Search"
+    - standard: CTG-001
+      min_version: "2.0"
+      description: "Search Lineage"
+  external:
+    - framework: "ISO 27001:2022"
+      clause: "A.8.11"
+      description: "Data Masking"
+    - framework: "SOC 2 (2023 TSC)"
+      clause: "CC6.1"
+      description: "Logical Access Controls"
+    - framework: "GDPR"
+      clause: "Article 17"
+      description: "Right to Erasure"
+
+related_standards:
+  - standard: SEARCH-002
+    min_version: "1.0"
+    relationship: "implementation patterns"
+  - standard: DAT-001
+    min_version: "1.0"
+    relationship: "data model standards"
+  - standard: API-001
+    min_version: "1.0"
+    relationship: "REST API design"
+
+data_models:
+  SearchIndex:
+    description: "Search index configuration for entity type"
+    base_class: SynaraRegistry
+    standard_section: "§4.1"
+    fields:
+      - name: entity_type
+        type: CharField
+        max_length: 100
+        unique: true
+      - name: entity_model
+        type: CharField
+        max_length: 255
+      - name: searchable_fields
+        type: JSONField
+        default: list
+      - name: filterable_fields
+        type: JSONField
+        default: list
+      - name: facet_fields
+        type: JSONField
+        default: list
+      - name: title_field
+        type: CharField
+        max_length: 100
+      - name: description_field
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: url_template
+        type: CharField
+        max_length: 255
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: document_count
+        type: IntegerField
+        default: 0
+
+  SavedSearch:
+    description: "Saved search configuration"
+    base_class: SynaraEntity
+    standard_section: "§4.2"
+    fields:
+      - name: name
+        type: CharField
+        max_length: 255
+      - name: query_text
+        type: TextField
+        blank: true
+      - name: entity_types
+        type: JSONField
+        default: list
+      - name: filters
+        type: JSONField
+        default: dict
+      - name: owner_user_id
+        type: UUIDField
+        indexed: true
+      - name: is_shared
+        type: BooleanField
+        default: false
+      - name: execution_count
+        type: IntegerField
+        default: 0
+
+  SearchAlert:
+    description: "Alert for new search results"
+    base_class: SynaraEntity
+    standard_section: "§4.3"
+    fields:
+      - name: saved_search
+        type: ForeignKey
+        to: SavedSearch
+      - name: frequency
+        type: CharField
+        max_length: 20
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: notify_email
+        type: BooleanField
+        default: true
+      - name: notify_in_app
+        type: BooleanField
+        default: true
+
+sdk_methods:
+  - method: query
+    signature: "query(text: str, context: SearchContext, **kwargs) -> SearchResults"
+    description: "Execute search query"
+  - method: get_suggestions
+    signature: "get_suggestions(prefix: str, context: SearchContext) -> List[str]"
+    description: "Get search suggestions"
+  - method: reindex
+    signature: "reindex(entity_type: str, context: SearchContext) -> None"
+    description: "Reindex entity type"
+
+acceptance_criteria:
+  - criterion: "Search Index"
+    metric: "Entity types registered"
+    validation: "Index count"
+  - criterion: "Full-Text Search"
+    metric: "Results < 500ms"
+    validation: "Performance test"
+  - criterion: "Tenant Isolation"
+    metric: "No cross-tenant results"
+    validation: "Security test"

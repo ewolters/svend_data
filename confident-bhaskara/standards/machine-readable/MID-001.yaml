@@ -1,0 +1,973 @@
+# Synara Standards YAML Schema v1.0
+# Machine-readable equivalent of MID-001.md
+# Generated: 2025-11-20
+# DO NOT EDIT MANUALLY - Generated from MID-001.md
+
+metadata:
+  code: MID-001
+  title: DJANGO MIDDLEWARE PATTERNS STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-17
+  supersedes: None (Foundation Document)
+  author: Claude (Systems Architect)
+  compliance:
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security Architecture - Tenant Isolation §5.2
+      section: §5.2
+    - standard: MGR-001
+      min_version: "1.0"
+      description: Django Manager Patterns - TenantMiddleware §4
+      section: §4
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Biological Layering - Event Processing §6
+      section: §6
+    - standard: ISO 27001:2022
+      min_version: "A.8.2"
+      description: Access Control
+      section: A.8.2
+    - standard: SOC 2 (2023 TSC)
+      min_version: "CC6.1"
+      description: Logical Access
+      section: CC6.1
+  machine_readable_source: MID-001.md
+  generated_at: 2025-11-20T00:00:00Z
+
+sections:
+  -
+    title: SCOPE AND PURPOSE
+    content: |-
+      Defines Django middleware patterns that govern request/response processing for
+      tenant isolation, context safety, and observability across Synara services.
+    requirements:
+      - id: REQ-1.0-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Tenant isolation enforcement MUST occur at the HTTP request boundary through middleware.
+        normative: true
+    subsections:
+      -
+        title: Purpose
+        content: |-
+          MID-001 establishes Django middleware patterns that enforce tenant isolation, manage
+          thread-local context, inject correlation identifiers for tracing, define exempted
+          paths for health and public endpoints, and ensure security boundaries are enforced
+          before view execution.
+          Core Principle: Middleware is the first line of defense—it establishes context,
+          enforces security, and prevents violations before they reach application code.
+        requirements:
+          - id: REQ-1.1-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Tenant context management MUST be performed by middleware rather than relying on manual developer filtering.
+            normative: true
+          - id: REQ-1.1-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Correlation identifiers MUST be injected at the HTTP boundary to support tracing across layers.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: What are Middleware Patterns?
+        content: |-
+          Middleware patterns address cross-tenant isolation, distributed tracing, exempted
+          paths for operational endpoints, and security context propagation through
+          thread-local state.
+        requirements: []
+        subsections: []
+        tables:
+          - id: TAB-1.2-1
+            title: Middleware Pattern Examples
+            headers: [Pattern, Problem Solved, Example Use Case]
+            rows:
+              - ["Tenant Isolation Middleware", "Cross-tenant data leakage", "Auto-inject tenant_id from authenticated user"]
+              - ["Correlation ID Middleware", "Distributed tracing across layers", "Assign UUID to every request for SBL-001 pipeline"]
+              - ["Exempted Paths Pattern", "Health checks fail auth checks", "Bypass tenant/auth for /health, /metrics"]
+              - ["Security Context Middleware", "Authorization context missing", "Populate thread-local with user, tenant, permissions"]
+        cross_references: []
+      -
+        title: Scope
+        content: |-
+          Applies to all Django HTTP request/response processing, API endpoints, and view
+          functions. Does not apply to Celery workers, management commands, or background tasks
+          that require manual context management.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: NORMATIVE REFERENCES
+    content: |-
+      Foundation and component standards that MID-001 depends on for security, manager
+      integration, event tracing, and API alignment.
+    requirements: []
+    subsections:
+      -
+        title: Foundation Standards
+        content: |-
+          SEC-001: Security Architecture (§5.2.1 tenant isolation, §5.2.2 row-level security,
+          §4 governance-first rules). MGR-001: Django Manager Patterns (§4.2 tenant middleware,
+          §4.3 TenantScopedManager, §4.4 tenant context APIs). SBL-001: Biological Layering
+          (§6.1 correlation assignment, §5 pipeline packet context, §6.2 governance evaluation).
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: SEC-001
+            type: external
+          - target: MGR-001
+            type: external
+          - target: SBL-001
+            type: external
+      -
+        title: Component Standards
+        content: |-
+          MOD-001 (§5 correlation ID architecture), EVT-001 (event payload context), API-001
+          (API views rely on middleware context), AUD-001 (audit trails with correlation
+          identifiers).
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: MOD-001
+            type: external
+          - target: EVT-001
+            type: external
+          - target: API-001
+            type: external
+          - target: AUD-001
+            type: external
+    tables: []
+    cross_references: []
+
+  -
+    title: TERMINOLOGY
+    content: Core definitions for Django middleware patterns, context safety, and tenant isolation.
+    requirements: []
+    subsections:
+      -
+        title: Definitions
+        content: |-
+          Middleware executes before and after view functions in the Django MIDDLEWARE order.
+          Thread-local context uses threading.local() to isolate concurrent request state.
+          Tenant isolation automatically filters queries by authenticated tenant_id to prevent
+          cross-tenant leakage. Correlation ID is a UUID assigned to each HTTP request for
+          tracing across layers and async tasks. Exempted paths are URL patterns that bypass
+          middleware processing (e.g., /health, /metrics, /docs/). Security context is the
+          thread-local state containing user, tenant_id, and permissions. Fail-closed security
+          denies access when tenant_id is unavailable, returning empty querysets. Context leakage
+          is residual thread-local state persisting across requests and is prevented via
+          clear_current_tenant().
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: TENANT ISOLATION MIDDLEWARE
+    content: |-
+      Describes the TenantMiddleware pattern that auto-injects tenant context, enforces cleanup,
+      and integrates with tenant-scoped managers.
+    requirements:
+      - id: REQ-4.0-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: TenantMiddleware MUST set tenant context for authenticated users and clear it using a finally block to prevent leakage.
+        normative: true
+      - id: REQ-4.0-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: TenantMiddleware MUST execute after AuthenticationMiddleware to ensure request.user is populated.
+        normative: true
+    subsections:
+      -
+        title: Pattern Overview
+        content: |-
+          Problem: Cross-tenant data leakage occurs when manual filtering is missed. Solution:
+          TenantMiddleware auto-injects tenant_id into thread-local context consumed by
+          TenantScopedManager. Security benefit: managers auto-filter queries, preventing
+          cross-tenant access even when developers forget filters.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: TenantMiddleware Implementation
+        content: |-
+          Example middleware implementation with thread-local context management and guaranteed
+          cleanup using try/finally.
+          ```python
+          import threading
+          import logging
+
+          logger = logging.getLogger(__name__)
+          _thread_locals = threading.local()
+
+          def get_current_tenant():
+              """Retrieve current tenant_id from thread-local context."""
+              return getattr(_thread_locals, 'tenant_id', None)
+
+          def set_current_tenant(tenant_id):
+              """Set current tenant_id in thread-local context."""
+              _thread_locals.tenant_id = tenant_id
+              logger.debug(f"Tenant context set: {tenant_id}")
+
+          def clear_current_tenant():
+              """Clear tenant_id from thread-local context. Prevents context leakage."""
+              if hasattr(_thread_locals, 'tenant_id'):
+                  del _thread_locals.tenant_id
+
+          class TenantMiddleware:
+              """Enforce tenant isolation at HTTP request boundary (SEC-001 §5.2.1)."""
+
+              def __init__(self, get_response):
+                  self.get_response = get_response
+
+              def __call__(self, request):
+                  tenant_id = None
+                  if request.user.is_authenticated:
+                      tenant_id = getattr(request.user, 'tenant_id', None)
+                      if tenant_id:
+                          set_current_tenant(tenant_id)
+
+                  try:
+                      response = self.get_response(request)
+                  finally:
+                      clear_current_tenant()  # CRITICAL: Prevent context leakage
+
+                  return response
+          ```
+        requirements:
+          - id: REQ-4.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Tenant context cleanup MUST occur in a finally block to avoid cross-request contamination.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Thread-Local Context Safety
+        content: |-
+          Thread pools reuse threads; leftover context causes cross-request contamination. Using
+          finally ensures cleanup even when exceptions occur. Validation references §7.2 for
+          context leakage prevention tests.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Middleware Configuration
+        content: |-
+          Recommended MIDDLEWARE order: Django security/session/CSRF defaults; AuthenticationMiddleware;
+          TenantMiddleware; CorrelationMiddleware. AuthenticationMiddleware MUST precede TenantMiddleware
+          to provide request.user for tenant context.
+        requirements:
+          - id: REQ-4.4-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: AuthenticationMiddleware MUST run before TenantMiddleware in settings.MIDDLEWARE.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Integration with TenantScopedManager
+        content: |-
+          TenantScopedManager consumes middleware context to enforce tenant scoping on queries and
+          fails closed when tenant_id is missing.
+          ```python
+          from django.db import models
+          from syn.middleware.tenant import get_current_tenant
+
+          class TenantScopedManager(models.Manager):
+              def get_queryset(self):
+                  qs = super().get_queryset()
+                  tenant_id = get_current_tenant()  # From middleware
+                  if tenant_id is None:
+                      return qs.none()  # Fail-closed security
+                  return qs.filter(tenant_id=tenant_id)
+
+          class Document(models.Model):
+              tenant_id = models.UUIDField(db_index=True)
+              title = models.CharField(max_length=255)
+              objects = models.Manager()  # Unscoped
+              tenant_objects = TenantScopedManager()  # Auto-scoped
+          ```
+        requirements:
+          - id: REQ-4.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Managers that depend on tenant context MUST fail closed (return none) when tenant_id is absent.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: EXEMPTED PATHS PATTERN
+    content: |-
+      Defines patterns for bypassing middleware on specific operational endpoints while ensuring
+      security reviews and precise regex definitions.
+    requirements:
+      - id: REQ-5.0-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Every exempted path MUST undergo documented security review with risk and mitigation notes.
+        normative: true
+    subsections:
+      -
+        title: Pattern Overview
+        content: |-
+          Problem: Health checks, metrics endpoints, and public documentation require bypassing
+          authentication and tenant checks. Solution: Predefined exempted paths that skip tenant
+          isolation while acknowledging associated security risks.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Implementation
+        content: |-
+          Exempted path handling in TenantMiddleware uses compiled regex patterns and skips tenant
+          isolation when a request path matches.
+          ```python
+          import re
+
+          class TenantMiddleware:
+              EXEMPT_PATHS = [r'^/health/?$', r'^/metrics/?$', r'^/docs/?', r'^/static/', r'^/media/']
+
+              def __init__(self, get_response):
+                  self.get_response = get_response
+                  self.exempt_patterns = [re.compile(p) for p in self.EXEMPT_PATHS]
+
+              def is_exempt_path(self, path):
+                  return any(pattern.match(path) for pattern in self.exempt_patterns)
+
+              def __call__(self, request):
+                  if self.is_exempt_path(request.path):
+                      return self.get_response(request)  # Skip tenant isolation
+
+                  tenant_id = getattr(request.user, 'tenant_id', None) if request.user.is_authenticated else None
+                  if tenant_id:
+                      set_current_tenant(tenant_id)
+                  try:
+                      response = self.get_response(request)
+                  finally:
+                      clear_current_tenant()
+                  return response
+          ```
+        requirements:
+          - id: REQ-5.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Exempted path regex patterns MUST be precise and anchored to minimize unintended matches.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Security Review Requirements
+        content: |-
+          Each exempt path requires documented purpose, risk, and mitigation. A review template
+          captures reviewer, date, risk, mitigation, and next review date.
+          ```python
+          # SECURITY REVIEW: /metrics exempt path
+          # Reviewed: 2025-11-17 | Reviewer: Security Team
+          # Risk: LOW - Read-only system metrics, no PII
+          # Mitigation: Kubernetes NetworkPolicy restricts to monitoring namespace
+          # Next Review: 2026-05-17
+          ```
+        requirements: []
+        subsections: []
+        tables:
+          - id: TAB-5.3-1
+            title: Exempt Path Security Review Matrix
+            headers: [Path, Purpose, Security Risk, Mitigation]
+            rows:
+              - ["/health", "Load balancer checks", "Reveals app status", "No sensitive data returned"]
+              - ["/metrics", "Prometheus monitoring", "Exposes performance data", "IP whitelist (infra only)"]
+              - ["/docs", "API documentation", "Reveals API structure", "Public APIs only"]
+              - ["/static", "CSS/JS assets", "None (public)", "CDN recommended"]
+              - ["/media", "User uploads", "Unauth access to files", "S3 signed URLs"]
+        cross_references: []
+      -
+        title: Dynamic Exemptions
+        content: |-
+          Environment-specific overrides allow different exempt paths per deployment (e.g., add
+          /__debug__/ or /silk/ in development). Settings may override TENANT_MIDDLEWARE_EXEMPT_PATHS
+          while maintaining review requirements.
+          ```python
+          exempt_paths = getattr(settings, 'TENANT_MIDDLEWARE_EXEMPT_PATHS', self.EXEMPT_PATHS)
+          ```
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: ANTI-PATTERNS
+    content: |-
+      Documents forbidden middleware patterns, explains why they are dangerous, and prescribes
+      correct alternatives with enforcement mechanisms.
+    requirements: []
+    subsections:
+      -
+        title: Overview
+        content: |-
+          Anti-patterns highlight missing cleanup, incorrect ordering, unsafe exemptions, misuse
+          outside HTTP context, absent middleware installation, improper request/response
+          modification, and detection controls.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Missing Context Cleanup (Context Leakage)
+        content: |-
+          Setting tenant context without a finally block leaks state across requests when
+          exceptions occur. Correct usage wraps get_response in try/finally and always clears
+          context.
+          ```python
+          # Bad example
+          class TenantMiddleware:
+              def __call__(self, request):
+                  tenant_id = request.user.tenant_id if request.user.is_authenticated else None
+                  if tenant_id:
+                      set_current_tenant(tenant_id)
+
+                  response = self.get_response(request)
+                  clear_current_tenant()  # NOT executed if exception occurs!
+                  return response
+          ```
+          ```python
+          # Good example
+          class TenantMiddleware:
+              def __call__(self, request):
+                  tenant_id = request.user.tenant_id if request.user.is_authenticated else None
+                  if tenant_id:
+                      set_current_tenant(tenant_id)
+
+                  try:
+                      response = self.get_response(request)
+                  finally:
+                      clear_current_tenant()  # CRITICAL: Always executes
+
+                  return response
+          ```
+        requirements:
+          - id: REQ-6.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Middleware that sets tenant context MUST clear it in a finally block even when exceptions occur.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Incorrect Middleware Ordering
+        content: |-
+          Placing TenantMiddleware before AuthenticationMiddleware results in AnonymousUser access
+          and empty tenant context. Correct ordering ensures authentication precedes tenant
+          isolation.
+          ```python
+          # Bad example
+          MIDDLEWARE = [
+              'django.middleware.security.SecurityMiddleware',
+              'syn.middleware.tenant.TenantMiddleware',  # TOO EARLY!
+              'django.contrib.auth.middleware.AuthenticationMiddleware',
+          ]
+          ```
+          ```python
+          # Good example
+          MIDDLEWARE = [
+              'django.middleware.security.SecurityMiddleware',
+              'django.contrib.sessions.middleware.SessionMiddleware',
+              'django.middleware.csrf.CsrfViewMiddleware',
+              'django.contrib.auth.middleware.AuthenticationMiddleware',
+              'syn.middleware.tenant.TenantMiddleware',
+              'syn.middleware.correlation.CorrelationMiddleware',
+          ]
+          ```
+        requirements:
+          - id: REQ-6.3-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Deployment validation MUST fail if TenantMiddleware precedes AuthenticationMiddleware.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Unsafe Exempted Paths
+        content: |-
+          Broad or unanchored regex exemptions create security holes. Precise anchored patterns
+          with documented reviews reduce attack surface.
+          ```python
+          # Bad example
+          class TenantMiddleware:
+              EXEMPT_PATHS = [
+                  r'^/api/',
+                  r'/admin',
+                  r'.*debug.*',
+              ]
+          ```
+          ```python
+          # Good example
+          class TenantMiddleware:
+              EXEMPT_PATHS = [
+                  r'^/health/?$',
+                  r'^/metrics/?$',
+                  r'^/docs/?$',
+                  r'^/static/',
+              ]
+          
+              # Each pattern reviewed 2025-11-17 | Next review: 2026-05-17
+          ```
+        requirements:
+          - id: REQ-6.4-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Exempted path additions MUST include anchored regex patterns and documented security review dates.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Accessing Thread-Local Outside Request Context
+        content: |-
+          Celery tasks lack HTTP context; using get_current_tenant() returns None and silently
+          skips work. Tasks must accept tenant_id and manage context manually with try/finally.
+          ```python
+          # Bad example
+          @shared_task
+          def process_documents():
+              tenant_id = get_current_tenant()  # Returns None - no HTTP request!
+              documents = Document.tenant_objects.all()
+              for doc in documents:
+                  process(doc)
+          ```
+          ```python
+          # Good example
+          @shared_task
+          def process_documents(tenant_id):
+              set_current_tenant(tenant_id)
+              try:
+                  documents = Document.tenant_objects.all()
+                  for doc in documents:
+                      process(doc)
+              finally:
+                  clear_current_tenant()
+          ```
+        requirements:
+          - id: REQ-6.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Asynchronous tasks MUST accept tenant_id parameters and manage thread-local context explicitly.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Middleware Not Installed
+        content: |-
+          Using TenantScopedManager without installing TenantMiddleware results in empty querysets
+          and broken functionality. System checks validate presence in settings.MIDDLEWARE.
+          ```python
+          # Good example - system check
+          from django.core.checks import Error, register
+          from django.conf import settings
+
+          @register()
+          def check_tenant_middleware_installed(app_configs, **kwargs):
+              errors = []
+              middleware_list = settings.MIDDLEWARE
+
+              if 'syn.middleware.tenant.TenantMiddleware' not in middleware_list:
+                  errors.append(Error(
+                      'TenantMiddleware not installed',
+                      hint='Add TenantMiddleware to settings.MIDDLEWARE',
+                      id='mid001.E001',
+                  ))
+
+              return errors
+          ```
+        requirements:
+          - id: REQ-6.6-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Deployments MUST include TenantMiddleware in settings.MIDDLEWARE with system checks enforcing its presence.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Modifying Request/Response Incorrectly
+        content: |-
+          Middleware must avoid mutating request attributes that downstream components rely on and
+          should limit response modifications to additive, non-breaking headers.
+          ```python
+          # Bad example
+          class TenantMiddleware:
+              def __call__(self, request):
+                  request.user = None
+                  set_current_tenant(request.headers.get('X-Tenant-ID'))
+                  response = self.get_response(request)
+                  response.status_code = 200
+                  return response
+          ```
+          ```python
+          # Good example
+          class TenantMiddleware:
+              def __call__(self, request):
+                  tenant_id = None
+                  if request.user.is_authenticated:
+                      tenant_id = getattr(request.user, 'tenant_id', None)
+
+                  if tenant_id:
+                      set_current_tenant(tenant_id)
+
+                  try:
+                      response = self.get_response(request)
+                      response['X-Correlation-ID'] = get_correlation_id()
+                  finally:
+                      clear_current_tenant()
+
+                  return response
+          ```
+        requirements:
+          - id: REQ-6.7-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Middleware MUST source tenant identifiers from authenticated server-side context, not client-controlled headers.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Anti-Pattern Detection
+        content: |-
+          Automated checks include pre-commit hooks for cleanup detection, system checks for
+          middleware presence and ordering, static analysis for tenant_id sourcing, and linters
+          for async context usage. Manual reviews cover exempted paths, request.user mutations,
+          penetration testing, and audit log review for exempted path anomalies.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: TESTING REQUIREMENTS
+    content: |-
+      Testing ensures tenant isolation, context cleanup, and exempted path behaviors function as
+      specified under normal and exceptional conditions.
+    requirements: []
+    subsections:
+      -
+        title: Tenant Isolation Tests
+        content: |-
+          Required cases: authenticated requests set tenant context and clear it afterward;
+          unauthenticated requests have no tenant context; concurrent requests maintain isolation.
+          Example verifies tenant context cleared after response.
+          ```python
+          def test_authenticated_request_sets_tenant_context(factory, middleware, tenant_a):
+              user = User.objects.create(tenant_id=tenant_a.id)
+              request = factory.get('/api/documents/')
+              request.user = user
+              middleware(request)
+              assert get_current_tenant() is None
+          ```
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Context Leakage Prevention Tests
+        content: |-
+          Required cases: context cleared on exception; concurrent requests do not contaminate
+          each other; thread pool reuse leaves no residual context. Critical validation ensures
+          finally executes even when views raise exceptions.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Exempted Paths Tests
+        content: |-
+          Required cases: exempt paths bypass tenant isolation (/health, /metrics, /docs/);
+          non-exempt paths require tenant context; parametrized tests validate all exempt path
+          patterns and confirm success without tenant context set.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: MIGRATION PATH
+    content: |-
+      Provides adoption strategies for new and existing Django projects, phased rollout guidance,
+      success criteria, and backward compatibility measures.
+    requirements: []
+    subsections:
+      -
+        title: Adoption Strategy
+        content: |-
+          For new projects: include TenantMiddleware from project start, configure ordering,
+          implement system checks, document exempted paths, and build test suites. For existing
+          projects: assess middleware stack, identify views needing tenant isolation, map exempted
+          paths, review Celery tasks, implement middleware and system checks, configure EXEMPT_PATHS
+          with review, update tasks for manual context, test isolation/cleanup, and perform staged
+          rollout with monitoring and audits.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Rollout Phases
+        content: |-
+          Phase 1 (Week 1): Implement TenantMiddleware, system checks, and pre-commit detection.
+          Phase 2 (Week 2): Add middleware to settings, configure reviewed exemptions, update
+          managers. Phase 3 (Week 3): Audit Celery tasks for tenant context and add explicit
+          parameters with set/clear operations. Phase 4 (Week 4): Execute full test suite,
+          security audit, and load testing. Phase 5 (Week 5): Canary then full production rollout
+          with monitoring for context leakage and latency.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Success Criteria
+        content: |-
+          Checklists include production deployment of TenantMiddleware, validated middleware order,
+          ≥95% test coverage, zero context leakage incidents over 30 days, explicit tenant context
+          in all Celery tasks, documented exempted paths with review dates, and P95 middleware
+          overhead ≤5ms.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Backward Compatibility
+        content: |-
+          Breaking changes require migration from manual tenant filtering, explicit tenant_id
+          parameters in Celery tasks, and enforced middleware ordering. Migration period is two
+          months with deprecation warnings and CI/CD enforcement. Rollback plan includes feature
+          flag to disable TenantMiddleware, fallback to manual filtering, and per-view exemption
+          decorator for gradual migration.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: ACCEPTANCE CRITERIA
+    content: |-
+      Defines completion, quality gates, validation evidence, and operational readiness for
+      middleware deployment.
+    requirements: []
+    subsections:
+      -
+        title: Implementation Completeness
+        content: |-
+          Completion requires operational TenantMiddleware with thread-local context, correct
+          installation and ordering, ≥95% of views using middleware-provided context, explicit
+          tenant management in all Celery tasks with try/finally, reviewed exempted paths, active
+          anti-pattern detection scripts, and ≥95% test coverage for isolation, cleanup, and
+          exemptions.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Quality Gates
+        content: |-
+          Security: zero context leakage incidents in production over 30 days, zero critical
+          vulnerabilities, penetration testing coverage for exempted paths, dual security engineer
+          approval, and quarterly reviews of exemptions.
+          Performance: P95 middleware overhead ≤5ms, P99 ≤10ms, thread-local operations ≤1µs, and
+          no degradation at ≥1000 req/sec.
+          Code Quality: ≥95% test coverage, middleware docstrings with SEC-001/MGR-001 references,
+          zero pylint/mypy violations, and successful `manage.py check --deploy` runs.
+          Documentation: middleware patterns documented with ✅/❌ examples, ≥7 anti-patterns with
+          enforcement, complete migration guide, and maintained exemption registry with review
+          dates.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Validation Evidence
+        content: |-
+          Required artifacts include test suite reports (≥95% passing), security audit and
+          penetration testing reports, load testing results (P95 ≤5ms at 1000 req/sec), code
+          review sign-offs, Django system check output, and context leakage monitoring dashboard
+          showing zero incidents over 30 days. Approval checklist spans technical, security,
+          performance, compliance, and standards board reviews.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: Operational Readiness
+        content: |-
+          Monitoring: dashboards for context leakage, alerts on middleware exceptions (≥10 per
+          hour threshold), performance SLOs (P95 ≤5ms, P99 ≤10ms), and access logging for exempted
+          paths. Support: runbook for context leakage debugging, on-call training, incident
+          response plan for tenant isolation breaches, tested rollback procedure. Metrics: adoption
+          rate ≥95% of views, manual tenant filtering incidents ≤1 per month, 100% Celery tasks
+          with explicit context, middleware-related bug rate <1% of total.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  -
+    title: COMPLIANCE MAPPING
+    content: |-
+      Maps MID-001 patterns to related standards including SEC-001, MGR-001, SBL-001, ISO 27001,
+      and SOC 2.
+    requirements: []
+    subsections:
+      -
+        title: SEC-001 Security Architecture Integration
+        content: |-
+          TenantMiddleware enforces tenant boundaries (§5.2.1); thread-local context isolates per
+          request (§5.2.2); fail-closed security supports governance-before-autonomy (§4); context
+          cleanup maintains audit trail integrity (§6).
+        requirements: []
+        subsections: []
+        tables:
+          - id: TAB-10.1-1
+            title: SEC-001 Mapping
+            headers: [MID-001 Pattern, SEC-001 Requirement, Implementation]
+            rows:
+              - ["TenantMiddleware", "§5.2.1 Auto-enforce tenant boundaries", "Sets thread-local tenant_id per request"]
+              - ["Thread-Local Context", "§5.2.2 Isolation per request", "threading.local() prevents cross-request contamination"]
+              - ["Fail-Closed Security", "§4 Governance-before-autonomy", "return qs.none() if tenant_id missing"]
+              - ["Context Cleanup", "§6 Audit trail integrity", "finally: clear_current_tenant() prevents leakage"]
+        cross_references: []
+      -
+        title: MGR-001 Django Manager Patterns Integration
+        content: |-
+          TenantMiddleware delivers thread-local context APIs (§4.2), supports management command
+          lifecycle (§4.4), and integrates with TenantScopedManager (§4.3) to enforce tenant
+          scoping.
+        requirements: []
+        subsections: []
+        tables:
+          - id: TAB-10.2-1
+            title: MGR-001 Mapping
+            headers: [MID-001 Pattern, MGR-001 Requirement, Implementation]
+            rows:
+              - ["TenantMiddleware", "§4.2 Thread-local context API", "Implements get/set/clear_current_tenant()"]
+              - ["Context Lifecycle", "§4.4 Management command usage", "Manual context for Celery/commands"]
+              - ["Manager Integration", "§4.3 TenantScopedManager", "Manager consumes middleware context"]
+        cross_references: []
+      -
+        title: SBL-001 Biological Layering Integration
+        content: |-
+          Correlation ID middleware injects UUIDs at the HTTP boundary (§6.1), tenant context feeds
+          pipeline packets (§5), and correlation IDs link HTTP, Event, and CTG layers (§6.9).
+        requirements: []
+        subsections: []
+        tables:
+          - id: TAB-10.3-1
+            title: SBL-001 Mapping
+            headers: [MID-001 Pattern, SBL-001 Requirement, Implementation]
+            rows:
+              - ["Correlation ID Middleware", "§6.1 Layer 1 assigns correlation_id", "Middleware injects UUID at HTTP boundary"]
+              - ["Tenant Context", "§5 PipelinePacket includes tenant_id", "Middleware provides context for event flow"]
+              - ["Audit Trail", "§6.9 Layer 9 records events", "Correlation ID links HTTP → Event → CTG"]
+        cross_references: []
+      -
+        title: ISO 27001:2022 Integration
+        content: |-
+          Access control (A.8.2) is supported by enforcing tenant isolation at the request
+          boundary, fail-closed behavior for unauthorized access, and reviewed exempted paths with
+          documented mitigations.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      -
+        title: SOC 2 (2023 TSC) Integration
+        content: |-
+          Logical access (CC6.1) is ensured by establishing security context before view execution
+          with thread-local isolation, while monitoring (CC7.2) leverages correlation IDs and
+          exempted path logging for auditability.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+# =============================================================================
+# Invariants - Critical middleware rules that MUST be enforced
+# =============================================================================
+
+invariants:
+  - id: MID-INV-001
+    name: "Middleware Hook Consistency"
+    description: "Path filtering MUST be applied to ALL middleware hooks, not just __call__"
+    severity: HIGH
+    enforcement: "MID-001 §7.4"
+    discovered: "Debug log analysis 2025-12-25"
+    implementation:
+      wrong_pattern: |
+        class ErrorEnvelopeMiddleware:
+            def __call__(self, request):
+                if not request.path.startswith("/api/"):
+                    return self.get_response(request)  # Path check here...
+            def process_exception(self, request, exception):
+                # NO PATH CHECK! Catches ALL exceptions including non-API
+                return JsonResponse({"error": str(exception)}, status=500)
+      correct_pattern: |
+        class ErrorEnvelopeMiddleware:
+            def __call__(self, request):
+                if not request.path.startswith("/api/"):
+                    return self.get_response(request)
+            def process_exception(self, request, exception):
+                if not request.path.startswith("/api/"):
+                    return None  # Let Django handle non-API exceptions
+                return JsonResponse({"error": "An error occurred"}, status=500)
+      affected_files:
+        - "syn/api/middleware.py"
+    compliance: ["MID-001 §4.1", "API-001 §6.2"]
+    failure_action: "UI_BROKEN - non-API routes receive JSON instead of HTML"
+    rationale: |
+      Middleware hooks (__call__, process_exception, process_view, process_response)
+      are called independently. Each hook needs its own path filtering.
+
+  -
+    title: END OF MID-001
+    content: |-
+      Status: APPROVED v1.0
+      Effective Date: 2025-11-17
+      Next Review: 2026-05-17 (6 months)
+      ⟡ S Y N A R A / middleware patterns complete
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []

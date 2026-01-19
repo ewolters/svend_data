@@ -1,0 +1,1340 @@
+# =============================================================================
+# CMP-002: Real-Time Compliance Dashboard & Continuous Audit Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# =============================================================================
+# Version: 1.0.0
+# Status: APPROVED
+# Generated: 2025-12-12
+# Author: Synara Architecture Guild
+# =============================================================================
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: CMP-002
+  title: "Real-Time Compliance Dashboard & Continuous Audit Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: "Synara Architecture Guild"
+  category: compliance
+  module_path: syn/compliance/
+  machine_readable_source: CMP-002.yaml
+  generated_at: "2025-12-12T00:00:00Z"
+
+# =============================================================================
+# SECTION 1: PURPOSE AND SCOPE
+# =============================================================================
+
+purpose: |
+  Establish the comprehensive standard for Synara's enterprise-grade Real-Time
+  Compliance Dashboard and Continuous Audit system. SOC 2 auditors demand
+  "show me controls in action" - this standard delivers real-time compliance
+  visibility.
+
+  Key Capabilities:
+  - Real-time compliance posture dashboard with drill-down
+  - Continuous audit session management and tracking
+  - Automated evidence collection and verification
+  - Threshold-based alerting with multi-channel notification
+  - Evidence linking to Causal Trace Graph (CTG) for complete lineage
+  - Cross-framework compliance mapping (SOC 2, ISO 27001, HIPAA, CGS-1001)
+  - Audit finding lifecycle management
+  - Compliance trend analysis and forecasting
+
+scope:
+  in_scope:
+    - "Real-time compliance dashboard API and data models"
+    - "Continuous audit session lifecycle (start, checkpoint, complete)"
+    - "Alert threshold configuration and management"
+    - "Multi-channel alert delivery (email, webhook, SIEM, Slack)"
+    - "Evidence-to-CTG linking for audit traceability"
+    - "Audit finding creation, remediation tracking, and closure"
+    - "Historical compliance trend storage and visualization"
+    - "Cross-framework control mapping matrix"
+    - "Compliance report generation (PDF, CSV, JSON)"
+  out_of_scope:
+    - "External auditor portal (see future AUD-003)"
+    - "GRC tool integrations beyond webhook (see INT-001)"
+    - "Automated remediation actions (see CGS-1002)"
+
+# =============================================================================
+# SECTION 2: COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: VIZ-001
+      min_version: "1.0"
+      section: "§3-6"
+      description: "Visualization engine primitives, dashboards"
+    - standard: VIZ-002
+      min_version: "1.0"
+      section: "§3-5"
+      description: "Advanced primitives, accessibility"
+    - standard: CMP-001
+      min_version: "1.0"
+      section: "All"
+      description: "Compliance testing framework"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-6"
+      description: "Audit logging structure, retention"
+    - standard: AUD-002
+      min_version: "1.0"
+      section: "§3-5"
+      description: "Audit implementation patterns"
+    - standard: CTG-001
+      min_version: "2.0"
+      section: "§4, §9"
+      description: "Causal node schema, lineage propagation"
+    - standard: CTG-002
+      min_version: "1.0"
+      section: "§4-5"
+      description: "CTG Django models, queries"
+    - standard: GOV-001
+      min_version: "1.1"
+      section: "§4-7"
+      description: "Governance rule patterns"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5-6"
+      description: "Security architecture, tenant isolation"
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§4-6"
+      description: "Event taxonomy and schemas"
+    - standard: ORG-001
+      min_version: "1.1"
+      section: "§4, §10"
+      description: "Organizational hierarchy, domain scoping"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.18.1, A.18.2"
+      description: "Compliance evaluation, technical compliance"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2, CC8.1"
+      description: "System monitoring, change management"
+    - standard: "HIPAA"
+      section: "§164.308(a)(8)"
+      description: "Evaluation of security controls"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "CA-2, CA-7"
+      description: "Continuous monitoring"
+    - standard: "21 CFR Part 11"
+      section: "§11.10"
+      description: "Electronic records audit trail"
+
+# =============================================================================
+# SECTION 3: DATA MODELS
+# =============================================================================
+
+models:
+  CompliancePosture:
+    table: compliance_posture
+    base_class: SynaraEntity
+    description: "Real-time compliance posture snapshot"
+    fields:
+      - name: overall_score
+        type: FloatField
+        help: "Aggregate posture score (0-100)"
+        validators:
+          - MinValueValidator(0)
+          - MaxValueValidator(100)
+      - name: framework_scores
+        type: JSONField
+        default: {}
+        help: "Per-framework scores {'SOC2': 85.2, 'ISO27001': 78.5}"
+      - name: evidence_health
+        type: JSONField
+        default: {}
+        help: "Evidence status breakdown"
+      - name: calculated_at
+        type: DateTimeField
+        auto_now_add: true
+        indexed: true
+      - name: trend_direction
+        type: CharField
+        max_length: 20
+        choices: [IMPROVING, STABLE, DECLINING]
+        default: STABLE
+      - name: trend_delta
+        type: FloatField
+        default: 0.0
+        help: "Change from previous calculation"
+    indexes:
+      - fields: [tenant_id, calculated_at]
+        name: "comp_posture_tenant_calc"
+      - fields: [tenant_id, overall_score]
+        name: "comp_posture_tenant_score"
+    events:
+      domain: "syn.compliance.posture"
+      emit: [calculated, changed]
+
+  AuditSession:
+    table: compliance_audit_session
+    base_class: SynaraEntity
+    description: "Continuous audit session tracking"
+    fields:
+      - name: session_type
+        type: CharField
+        max_length: 20
+        choices: [CONTINUOUS, SCHEDULED, ON_DEMAND]
+        default: ON_DEMAND
+        indexed: true
+      - name: framework
+        type: CharField
+        max_length: 20
+        nullable: true
+        help: "Target framework (null=all)"
+      - name: scope
+        type: JSONField
+        default: {}
+        help: "Audit scope definition"
+      - name: started_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: started_by_id
+        type: UUIDField
+        nullable: true
+        help: "User who initiated"
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [RUNNING, PAUSED, COMPLETED, FAILED]
+        default: RUNNING
+        indexed: true
+      - name: completed_at
+        type: DateTimeField
+        nullable: true
+      - name: controls_audited
+        type: IntegerField
+        default: 0
+      - name: findings_count
+        type: IntegerField
+        default: 0
+      - name: coverage_achieved
+        type: FloatField
+        default: 0.0
+    indexes:
+      - fields: [tenant_id, status]
+        name: "comp_audit_tenant_status"
+      - fields: [tenant_id, session_type, status]
+        name: "comp_audit_tenant_type_status"
+      - fields: [started_at]
+        name: "comp_audit_started"
+    constraints:
+      - type: check
+        condition: "NOT (session_type = 'CONTINUOUS' AND status = 'RUNNING') OR (SELECT COUNT(*) FROM compliance_audit_session WHERE tenant_id = tenant_id AND session_type = 'CONTINUOUS' AND status = 'RUNNING') <= 1"
+        name: "one_continuous_session_per_tenant"
+    events:
+      domain: "syn.compliance.audit"
+      emit: [session_started, checkpoint_created, session_completed, session_failed]
+
+  AuditCheckpoint:
+    table: compliance_audit_checkpoint
+    base_class: SynaraEntity
+    description: "Incremental audit progress tracking"
+    fields:
+      - name: session
+        type: ForeignKey
+        to: AuditSession
+        on_delete: CASCADE
+        related_name: checkpoints
+      - name: checkpoint_number
+        type: IntegerField
+        help: "Sequential checkpoint number"
+      - name: controls_checked
+        type: IntegerField
+        default: 0
+      - name: evidence_collected
+        type: IntegerField
+        default: 0
+      - name: findings_created
+        type: IntegerField
+        default: 0
+      - name: posture_snapshot
+        type: FloatField
+        default: 0.0
+      - name: timestamp
+        type: DateTimeField
+        auto_now_add: true
+      - name: metadata
+        type: JSONField
+        default: {}
+    indexes:
+      - fields: [session, checkpoint_number]
+        name: "comp_checkpoint_session_num"
+    constraints:
+      - type: unique
+        fields: [session, checkpoint_number]
+        name: "unique_checkpoint_per_session"
+
+  ComplianceFinding:
+    table: compliance_finding
+    base_class: SynaraEntity
+    description: "Audit finding with full lifecycle"
+    fields:
+      - name: session
+        type: ForeignKey
+        to: AuditSession
+        on_delete: SET_NULL
+        nullable: true
+        related_name: findings
+        help: "Discovering audit session"
+      - name: control
+        type: ForeignKey
+        to: Control
+        on_delete: CASCADE
+        related_name: findings
+        help: "Related compliance control"
+      - name: title
+        type: CharField
+        max_length: 500
+        help: "Finding title"
+      - name: description
+        type: TextField
+        help: "Detailed finding description"
+      - name: severity
+        type: CharField
+        max_length: 20
+        choices: [CRITICAL, HIGH, MEDIUM, LOW, INFO]
+        indexed: true
+        help: "Finding severity"
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [OPEN, IN_PROGRESS, REMEDIATED, CLOSED, ACCEPTED_RISK]
+        default: OPEN
+        indexed: true
+      - name: evidence_refs
+        type: JSONField
+        default: []
+        help: "CTG node IDs supporting finding"
+      - name: discovered_at
+        type: DateTimeField
+        auto_now_add: true
+        indexed: true
+      - name: discovered_by_id
+        type: UUIDField
+        nullable: true
+      - name: assigned_to_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+      - name: due_date
+        type: DateField
+        nullable: true
+        indexed: true
+      - name: remediated_at
+        type: DateTimeField
+        nullable: true
+      - name: remediated_by_id
+        type: UUIDField
+        nullable: true
+      - name: remediation_notes
+        type: TextField
+        blank: true
+        default: ""
+      - name: verified_at
+        type: DateTimeField
+        nullable: true
+      - name: verified_by_id
+        type: UUIDField
+        nullable: true
+      - name: ctg_node_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+        help: "CTG node for this finding"
+    indexes:
+      - fields: [tenant_id, status, severity]
+        name: "comp_finding_tenant_status_sev"
+      - fields: [tenant_id, control, status]
+        name: "comp_finding_tenant_ctrl_status"
+      - fields: [tenant_id, due_date, status]
+        name: "comp_finding_tenant_due"
+      - fields: [assigned_to_id, status]
+        name: "comp_finding_assigned_status"
+    events:
+      domain: "syn.compliance.finding"
+      emit: [created, assigned, remediated, verified, closed, overdue]
+
+  ComplianceAlert:
+    table: compliance_alert
+    base_class: SynaraEntity
+    description: "Alert configuration"
+    fields:
+      - name: name
+        type: CharField
+        max_length: 200
+        help: "Alert name"
+      - name: description
+        type: TextField
+        blank: true
+        default: ""
+      - name: alert_type
+        type: CharField
+        max_length: 20
+        choices: [THRESHOLD, ANOMALY, FINDING, EVIDENCE_STALE]
+        indexed: true
+      - name: is_enabled
+        type: BooleanField
+        default: true
+        indexed: true
+      - name: framework
+        type: CharField
+        max_length: 20
+        nullable: true
+        help: "Scope to framework (null=all)"
+      - name: threshold_config
+        type: JSONField
+        default: {}
+        help: "Threshold configuration"
+      - name: notification_channels
+        type: JSONField
+        default: []
+        help: "Delivery channels ['email', 'webhook', 'slack', 'siem']"
+      - name: cooldown_minutes
+        type: IntegerField
+        default: 60
+        help: "Minimum time between alerts"
+      - name: escalation_policy
+        type: JSONField
+        default: {}
+        help: "Escalation rules"
+      - name: created_by_id
+        type: UUIDField
+        nullable: true
+    indexes:
+      - fields: [tenant_id, is_enabled, alert_type]
+        name: "comp_alert_tenant_enabled_type"
+    constraints:
+      - type: unique
+        fields: [tenant_id, name]
+        name: "unique_alert_name_per_tenant"
+
+  ComplianceAlertInstance:
+    table: compliance_alert_instance
+    base_class: SynaraEntity
+    description: "Individual alert occurrences"
+    fields:
+      - name: alert
+        type: ForeignKey
+        to: ComplianceAlert
+        on_delete: CASCADE
+        related_name: instances
+      - name: triggered_at
+        type: DateTimeField
+        auto_now_add: true
+        indexed: true
+      - name: trigger_value
+        type: FloatField
+        help: "Value that triggered alert"
+      - name: threshold_value
+        type: FloatField
+        help: "Configured threshold"
+      - name: severity
+        type: CharField
+        max_length: 20
+        choices: [CRITICAL, HIGH, MEDIUM, LOW]
+        indexed: true
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [ACTIVE, ACKNOWLEDGED, RESOLVED]
+        default: ACTIVE
+        indexed: true
+      - name: acknowledged_at
+        type: DateTimeField
+        nullable: true
+      - name: acknowledged_by_id
+        type: UUIDField
+        nullable: true
+      - name: resolved_at
+        type: DateTimeField
+        nullable: true
+      - name: resolved_by_id
+        type: UUIDField
+        nullable: true
+      - name: notification_sent
+        type: JSONField
+        default: {}
+        help: "Delivery status per channel"
+      - name: context
+        type: JSONField
+        default: {}
+        help: "Additional context data"
+      - name: ctg_node_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+    indexes:
+      - fields: [tenant_id, status, severity]
+        name: "comp_alert_inst_tenant_status_sev"
+      - fields: [alert, triggered_at]
+        name: "comp_alert_inst_alert_triggered"
+    events:
+      domain: "syn.compliance.alert"
+      emit: [triggered, acknowledged, resolved, escalated]
+
+  EvidenceVerification:
+    table: compliance_evidence_verification
+    base_class: SynaraEntity
+    description: "Evidence verification history"
+    fields:
+      - name: evidence_link
+        type: ForeignKey
+        to: EvidenceLink
+        on_delete: CASCADE
+        related_name: verifications
+      - name: verification_type
+        type: CharField
+        max_length: 20
+        choices: [AUTOMATIC, MANUAL, SCHEDULED]
+      - name: result
+        type: CharField
+        max_length: 20
+        choices: [VALID, INVALID, EXPIRED, NOT_FOUND]
+        indexed: true
+      - name: verified_at
+        type: DateTimeField
+        auto_now_add: true
+        indexed: true
+      - name: verified_by_id
+        type: UUIDField
+        nullable: true
+      - name: previous_status
+        type: CharField
+        max_length: 20
+      - name: new_status
+        type: CharField
+        max_length: 20
+      - name: ctg_evidence_ids
+        type: JSONField
+        default: []
+        help: "Supporting CTG nodes"
+      - name: metadata
+        type: JSONField
+        default: {}
+    indexes:
+      - fields: [evidence_link, verified_at]
+        name: "comp_evid_verif_link_at"
+      - fields: [tenant_id, result]
+        name: "comp_evid_verif_tenant_result"
+
+  ComplianceTrendSnapshot:
+    table: compliance_trend_snapshot
+    base_class: SynaraEntity
+    description: "Historical trend data for analysis"
+    fields:
+      - name: snapshot_date
+        type: DateField
+        indexed: true
+      - name: framework
+        type: CharField
+        max_length: 20
+        nullable: true
+        help: "Framework (null=overall)"
+      - name: posture_score
+        type: FloatField
+      - name: controls_total
+        type: IntegerField
+        default: 0
+      - name: controls_compliant
+        type: IntegerField
+        default: 0
+      - name: evidence_collected
+        type: IntegerField
+        default: 0
+      - name: evidence_stale
+        type: IntegerField
+        default: 0
+      - name: findings_open
+        type: IntegerField
+        default: 0
+      - name: findings_closed_period
+        type: IntegerField
+        default: 0
+      - name: metadata
+        type: JSONField
+        default: {}
+    indexes:
+      - fields: [tenant_id, snapshot_date, framework]
+        name: "comp_trend_tenant_date_fw"
+    constraints:
+      - type: unique
+        fields: [tenant_id, snapshot_date, framework]
+        name: "unique_trend_snapshot"
+
+# =============================================================================
+# SECTION 4: ALERT THRESHOLDS
+# =============================================================================
+
+alert_thresholds:
+  default_configurations:
+    - name: posture_critical
+      type: THRESHOLD
+      metric: posture_score
+      operator: lt
+      value: 70.0
+      severity: CRITICAL
+      description: "Posture drops below 70%"
+
+    - name: posture_warning
+      type: THRESHOLD
+      metric: posture_score
+      operator: lt
+      value: 85.0
+      severity: HIGH
+      description: "Posture drops below 85%"
+
+    - name: evidence_stale
+      type: THRESHOLD
+      metric: stale_evidence_percent
+      operator: gt
+      value: 10.0
+      severity: MEDIUM
+      description: "More than 10% evidence stale"
+
+    - name: finding_critical
+      type: FINDING
+      severity_filter: CRITICAL
+      trigger_on: created
+      severity: CRITICAL
+      description: "Any critical finding created"
+
+    - name: coverage_drop
+      type: ANOMALY
+      metric: coverage_delta
+      operator: lt
+      value: -5.0
+      window_hours: 24
+      severity: HIGH
+      description: "Coverage drops more than 5% in 24h"
+
+  notification_channels:
+    - channel: email
+      config_fields: [recipients, subject_template]
+      use_case: "Primary notifications"
+
+    - channel: webhook
+      config_fields: [url, headers, payload_template]
+      use_case: "External system integration"
+
+    - channel: slack
+      config_fields: [webhook_url, channel, mention_users]
+      use_case: "Team notifications"
+
+    - channel: siem
+      config_fields: [aud_001_integration]
+      use_case: "Security operations"
+
+    - channel: in_app
+      config_fields: [notification_model]
+      use_case: "Dashboard alerts"
+
+# =============================================================================
+# SECTION 5: CTG INTEGRATION
+# =============================================================================
+
+ctg_integration:
+  node_types:
+    - type: evidence
+      event_name: compliance.evidence.collected
+      description: "Evidence collection event"
+
+    - type: evidence
+      event_name: compliance.evidence.verified
+      description: "Evidence verification event"
+
+    - type: judgment
+      event_name: compliance.finding.created
+      description: "Audit finding as judgment"
+
+    - type: session
+      event_name: compliance.audit.session_started
+      description: "Audit session boundary"
+
+  causal_edge_types:
+    - type: material
+      source: "Evidence source"
+      target: "Evidence node"
+      description: "Evidence provenance"
+
+    - type: logical
+      source: "Evidence node"
+      target: "Finding node"
+      description: "Finding based on evidence"
+
+    - type: temporal
+      source: "Session node"
+      target: "Checkpoint nodes"
+      description: "Session progression"
+
+    - type: governance
+      source: "Finding node"
+      target: "Remediation node"
+      description: "Remediation action"
+
+# =============================================================================
+# SECTION 6: EVENTS
+# =============================================================================
+
+events:
+  domain: "syn.compliance"
+
+  dashboard_events:
+    - event: "compliance.posture.calculated"
+      payload: [posture_id, score, framework_scores, tenant_id]
+      siem_forward: false
+
+    - event: "compliance.posture.threshold_breached"
+      payload: [tenant_id, score, threshold, severity]
+      siem_forward: true
+      siem_severity: high
+
+    - event: "compliance.posture.improved"
+      payload: [tenant_id, old_score, new_score]
+      siem_forward: false
+
+    - event: "compliance.posture.degraded"
+      payload: [tenant_id, old_score, new_score, delta]
+      siem_forward: true
+
+  audit_session_events:
+    - event: "compliance.audit.session_started"
+      payload: [session_id, session_type, scope, started_by, tenant_id]
+      siem_forward: true
+
+    - event: "compliance.audit.checkpoint_created"
+      payload: [session_id, checkpoint_number, posture, tenant_id]
+      siem_forward: false
+
+    - event: "compliance.audit.session_completed"
+      payload: [session_id, controls_audited, findings_count, tenant_id]
+      siem_forward: true
+
+    - event: "compliance.audit.session_failed"
+      payload: [session_id, error_reason, tenant_id]
+      siem_forward: true
+      siem_severity: high
+
+  finding_events:
+    - event: "compliance.finding.created"
+      payload: [finding_id, control_id, severity, tenant_id]
+      siem_forward: true
+
+    - event: "compliance.finding.assigned"
+      payload: [finding_id, assigned_to_id, tenant_id]
+      siem_forward: false
+
+    - event: "compliance.finding.remediated"
+      payload: [finding_id, remediated_by_id, tenant_id]
+      siem_forward: true
+
+    - event: "compliance.finding.verified"
+      payload: [finding_id, verified_by_id, tenant_id]
+      siem_forward: true
+
+    - event: "compliance.finding.closed"
+      payload: [finding_id, resolution, tenant_id]
+      siem_forward: true
+
+    - event: "compliance.finding.overdue"
+      payload: [finding_id, days_overdue, tenant_id]
+      siem_forward: true
+
+  alert_events:
+    - event: "compliance.alert.triggered"
+      payload: [alert_id, trigger_value, threshold, severity, tenant_id]
+      siem_forward: true
+
+    - event: "compliance.alert.acknowledged"
+      payload: [alert_id, acknowledged_by_id, tenant_id]
+      siem_forward: false
+
+    - event: "compliance.alert.resolved"
+      payload: [alert_id, resolved_by_id, tenant_id]
+      siem_forward: false
+
+    - event: "compliance.alert.escalated"
+      payload: [alert_id, escalation_level, tenant_id]
+      siem_forward: true
+
+# =============================================================================
+# SECTION 7: API ENDPOINTS
+# =============================================================================
+
+api:
+  dashboard_endpoints:
+    - method: GET
+      path: "/api/v1/compliance/dashboard/posture"
+      description: "Current posture overview"
+      permissions: ["compliance.dashboard.read"]
+
+    - method: GET
+      path: "/api/v1/compliance/dashboard/posture/history"
+      description: "Historical posture trend"
+      permissions: ["compliance.dashboard.read"]
+
+    - method: GET
+      path: "/api/v1/compliance/dashboard/frameworks"
+      description: "Framework coverage breakdown"
+      permissions: ["compliance.dashboard.read"]
+
+    - method: GET
+      path: "/api/v1/compliance/dashboard/evidence/health"
+      description: "Evidence health status"
+      permissions: ["compliance.dashboard.read"]
+
+    - method: GET
+      path: "/api/v1/compliance/dashboard/alerts/active"
+      description: "Active alerts summary"
+      permissions: ["compliance.dashboard.read"]
+
+    - method: GET
+      path: "/api/v1/compliance/dashboard/findings/summary"
+      description: "Findings summary"
+      permissions: ["compliance.dashboard.read"]
+
+  audit_endpoints:
+    - method: GET
+      path: "/api/v1/compliance/audit/sessions"
+      description: "List audit sessions"
+      permissions: ["compliance.audit.read"]
+
+    - method: POST
+      path: "/api/v1/compliance/audit/sessions"
+      description: "Start new audit session"
+      permissions: ["compliance.audit.create"]
+
+    - method: GET
+      path: "/api/v1/compliance/audit/sessions/{id}"
+      description: "Get session details"
+      permissions: ["compliance.audit.read"]
+
+    - method: POST
+      path: "/api/v1/compliance/audit/sessions/{id}/pause"
+      description: "Pause session"
+      permissions: ["compliance.audit.update"]
+
+    - method: POST
+      path: "/api/v1/compliance/audit/sessions/{id}/resume"
+      description: "Resume session"
+      permissions: ["compliance.audit.update"]
+
+    - method: POST
+      path: "/api/v1/compliance/audit/sessions/{id}/complete"
+      description: "Complete session"
+      permissions: ["compliance.audit.update"]
+
+    - method: GET
+      path: "/api/v1/compliance/audit/sessions/{id}/checkpoints"
+      description: "Get checkpoints"
+      permissions: ["compliance.audit.read"]
+
+  finding_endpoints:
+    - method: GET
+      path: "/api/v1/compliance/findings"
+      description: "List findings"
+      permissions: ["compliance.finding.read"]
+
+    - method: POST
+      path: "/api/v1/compliance/findings"
+      description: "Create finding"
+      permissions: ["compliance.finding.create"]
+
+    - method: GET
+      path: "/api/v1/compliance/findings/{id}"
+      description: "Get finding details"
+      permissions: ["compliance.finding.read"]
+
+    - method: PATCH
+      path: "/api/v1/compliance/findings/{id}"
+      description: "Update finding"
+      permissions: ["compliance.finding.update"]
+
+    - method: POST
+      path: "/api/v1/compliance/findings/{id}/assign"
+      description: "Assign finding"
+      permissions: ["compliance.finding.assign"]
+
+    - method: POST
+      path: "/api/v1/compliance/findings/{id}/remediate"
+      description: "Mark remediated"
+      permissions: ["compliance.finding.remediate"]
+
+    - method: POST
+      path: "/api/v1/compliance/findings/{id}/verify"
+      description: "Verify remediation"
+      permissions: ["compliance.finding.verify"]
+
+    - method: POST
+      path: "/api/v1/compliance/findings/{id}/close"
+      description: "Close finding"
+      permissions: ["compliance.finding.close"]
+
+    - method: GET
+      path: "/api/v1/compliance/findings/{id}/evidence"
+      description: "Get evidence chain"
+      permissions: ["compliance.finding.read"]
+
+  alert_endpoints:
+    - method: GET
+      path: "/api/v1/compliance/alerts"
+      description: "List alert configurations"
+      permissions: ["compliance.alert.read"]
+
+    - method: POST
+      path: "/api/v1/compliance/alerts"
+      description: "Create alert"
+      permissions: ["compliance.alert.create"]
+
+    - method: GET
+      path: "/api/v1/compliance/alerts/{id}"
+      description: "Get alert config"
+      permissions: ["compliance.alert.read"]
+
+    - method: PATCH
+      path: "/api/v1/compliance/alerts/{id}"
+      description: "Update alert"
+      permissions: ["compliance.alert.update"]
+
+    - method: DELETE
+      path: "/api/v1/compliance/alerts/{id}"
+      description: "Delete alert"
+      permissions: ["compliance.alert.delete"]
+
+    - method: GET
+      path: "/api/v1/compliance/alerts/{id}/instances"
+      description: "Alert instances"
+      permissions: ["compliance.alert.read"]
+
+    - method: POST
+      path: "/api/v1/compliance/alerts/{id}/test"
+      description: "Test alert"
+      permissions: ["compliance.alert.test"]
+
+    - method: GET
+      path: "/api/v1/compliance/alert-instances"
+      description: "All alert instances"
+      permissions: ["compliance.alert.read"]
+
+    - method: POST
+      path: "/api/v1/compliance/alert-instances/{id}/acknowledge"
+      description: "Acknowledge"
+      permissions: ["compliance.alert.acknowledge"]
+
+    - method: POST
+      path: "/api/v1/compliance/alert-instances/{id}/resolve"
+      description: "Resolve"
+      permissions: ["compliance.alert.resolve"]
+
+  report_endpoints:
+    - method: POST
+      path: "/api/v1/compliance/reports/generate"
+      description: "Generate report"
+      permissions: ["compliance.report.create"]
+
+    - method: GET
+      path: "/api/v1/compliance/reports"
+      description: "List reports"
+      permissions: ["compliance.report.read"]
+
+    - method: GET
+      path: "/api/v1/compliance/reports/{id}/download"
+      description: "Download report"
+      permissions: ["compliance.report.read"]
+
+# =============================================================================
+# SECTION 8: INVARIANTS
+# =============================================================================
+
+invariants:
+  data_integrity:
+    - id: CMP-002-INV-001
+      name: "Valid Posture Score"
+      description: "Posture scores MUST be between 0-100"
+      enforcement: "Model validation"
+
+    - id: CMP-002-INV-002
+      name: "Session Correlation"
+      description: "Audit sessions MUST have correlation_id"
+      enforcement: "Model default"
+
+    - id: CMP-002-INV-003
+      name: "Finding Control Reference"
+      description: "Findings MUST reference valid controls"
+      enforcement: "FK constraint"
+
+    - id: CMP-002-INV-004
+      name: "Alert Instance Reference"
+      description: "Alert instances MUST reference parent alert"
+      enforcement: "FK constraint"
+
+    - id: CMP-002-INV-005
+      name: "Evidence Link Update"
+      description: "Evidence verification MUST update EvidenceLink"
+      enforcement: "Signal handler"
+
+  business_logic:
+    - id: CMP-002-INV-006
+      name: "Single Continuous Session"
+      description: "Only one CONTINUOUS audit session per tenant"
+      enforcement: "Service validation"
+
+    - id: CMP-002-INV-007
+      name: "Finding Closure Requires Verification"
+      description: "Findings CANNOT be closed without remediation verification"
+      enforcement: "Workflow engine"
+
+    - id: CMP-002-INV-008
+      name: "Critical Finding Alert"
+      description: "Critical findings MUST trigger alerts"
+      enforcement: "Reflex trigger"
+
+    - id: CMP-002-INV-009
+      name: "Alert Cooldown"
+      description: "Alert cooldown MUST be respected"
+      enforcement: "Service validation"
+
+    - id: CMP-002-INV-010
+      name: "Full Framework Posture"
+      description: "Posture calculation MUST include all frameworks"
+      enforcement: "Aggregation logic"
+
+  ctg_integration:
+    - id: CMP-002-INV-011
+      name: "Finding CTG Node"
+      description: "Findings MUST create CTG judgment nodes"
+      enforcement: "Service requirement"
+
+    - id: CMP-002-INV-012
+      name: "Verification CTG Link"
+      description: "Evidence verification MUST link to CTG evidence"
+      enforcement: "Service requirement"
+
+    - id: CMP-002-INV-013
+      name: "Session CTG Node"
+      description: "Audit sessions MUST create CTG session nodes"
+      enforcement: "Service requirement"
+
+    - id: CMP-002-INV-014
+      name: "Correlation Preservation"
+      description: "All CTG edges MUST preserve correlation_id"
+      enforcement: "CTG-001 compliance"
+
+# =============================================================================
+# SECTION 9: GOVERNANCE RULES
+# =============================================================================
+
+governance_rules:
+  - id: cmp-002-gov-001
+    name: "Critical finding auto-escalation"
+    trigger: "compliance.finding.created"
+    condition: "finding.severity == 'CRITICAL'"
+    action:
+      - create_alert
+      - notify_security_team
+      - create_ctg_governance_edge
+    judgment: ESCALATE
+
+  - id: cmp-002-gov-002
+    name: "Overdue finding alert"
+    trigger: "compliance.finding.due_date_passed"
+    condition: "finding.status IN ('OPEN', 'IN_PROGRESS')"
+    action:
+      - create_alert_instance
+      - escalate_to_manager
+    judgment: WARN
+
+  - id: cmp-002-gov-003
+    name: "Posture degradation block"
+    trigger: "compliance.posture.calculated"
+    condition: "posture.score < 60.0"
+    action:
+      - block_high_risk_operations
+      - notify_compliance_officer
+    judgment: BLOCK
+
+  - id: cmp-002-gov-004
+    name: "Evidence staleness alert"
+    trigger: "compliance.evidence.verification_due"
+    condition: "evidence.days_since_verification > 30"
+    action:
+      - mark_evidence_outdated
+      - create_alert
+    judgment: AUDIT
+
+# =============================================================================
+# SECTION 10: COMPLIANCE MAPPING
+# =============================================================================
+
+compliance_mapping:
+  soc2:
+    - criteria: CC7.2
+      requirement: "System monitoring"
+      implementation: "Real-time posture dashboard"
+      evidence: "Dashboard API, alerts"
+
+    - criteria: CC7.3
+      requirement: "Evaluate security events"
+      implementation: "Continuous audit engine"
+      evidence: "AuditSession, findings"
+
+    - criteria: CC7.4
+      requirement: "Respond to incidents"
+      implementation: "Alert escalation, findings"
+      evidence: "ComplianceAlert, workflows"
+
+    - criteria: CC8.1
+      requirement: "Change management"
+      implementation: "Evidence verification tracking"
+      evidence: "EvidenceVerification"
+
+  iso27001:
+    - control: A.18.1.1
+      requirement: "Identify applicable legislation"
+      implementation: "Framework coverage tracking"
+      evidence: "CompliancePosture"
+
+    - control: A.18.2.1
+      requirement: "Independent review"
+      implementation: "Audit session management"
+      evidence: "AuditSession, reports"
+
+    - control: A.18.2.2
+      requirement: "Compliance with policies"
+      implementation: "Continuous monitoring"
+      evidence: "Dashboard, alerts"
+
+    - control: A.18.2.3
+      requirement: "Technical compliance review"
+      implementation: "Evidence verification"
+      evidence: "EvidenceVerification"
+
+  hipaa:
+    - section: §164.308(a)(1)
+      requirement: "Security management"
+      implementation: "Posture tracking, findings"
+      evidence: "CompliancePosture"
+
+    - section: §164.308(a)(8)
+      requirement: "Evaluation"
+      implementation: "Continuous audit"
+      evidence: "AuditSession"
+
+    - section: §164.312(b)
+      requirement: "Audit controls"
+      implementation: "CTG evidence linking"
+      evidence: "CTG integration"
+
+# =============================================================================
+# SECTION 11: ANTI-PATTERNS
+# =============================================================================
+
+anti_patterns:
+  - id: CMP-002-AP-001
+    name: "Mocking posture calculation"
+    description: "Must test real aggregation logic"
+    rule: prohibited
+
+  - id: CMP-002-AP-002
+    name: "Skipping CTG node creation"
+    description: "Breaks audit traceability requirements"
+    rule: prohibited
+
+  - id: CMP-002-AP-003
+    name: "Alert without cooldown"
+    description: "Alert storm risk"
+    rule: prohibited
+
+  - id: CMP-002-AP-004
+    name: "Closing findings without verification"
+    description: "Compliance gap risk"
+    rule: prohibited
+
+  - id: CMP-002-AP-005
+    name: "Cross-tenant posture queries"
+    description: "SEC-001 violation"
+    rule: prohibited
+
+  - id: CMP-002-AP-006
+    name: "Hardcoded thresholds"
+    description: "Must be configurable per tenant"
+    rule: prohibited
+
+# =============================================================================
+# SECTION 12: VISUALIZATION (VIZ-001/002 INTEGRATION)
+# =============================================================================
+
+visualization:
+  dashboard:
+    id: compliance-posture
+    name: "Compliance Posture Dashboard"
+    slug: compliance-posture
+    layout_type: grid
+    columns: 12
+    visibility: tenant
+
+  widgets:
+    - widget_id: posture-gauge
+      viz_type: Gauge
+      data_source: compliance.scores
+      description: "Overall posture with threshold coloring"
+      grid: {x: 0, y: 0, w: 4, h: 2}
+
+    - widget_id: framework-bars
+      viz_type: BarChart
+      data_source: compliance.scores
+      description: "Coverage by framework comparison"
+      grid: {x: 4, y: 0, w: 8, h: 2}
+
+    - widget_id: trend-line
+      viz_type: LineChart
+      data_source: compliance.scores
+      description: "30-day posture trend"
+      grid: {x: 0, y: 2, w: 8, h: 2}
+
+    - widget_id: evidence-donut
+      viz_type: DonutChart
+      data_source: compliance.scores
+      description: "Evidence health distribution"
+      grid: {x: 8, y: 2, w: 4, h: 2}
+
+    - widget_id: findings-stacked
+      viz_type: StackedBar
+      data_source: compliance.scores
+      description: "Findings by severity"
+      grid: {x: 0, y: 4, w: 6, h: 2}
+
+    - widget_id: alert-timeline
+      viz_type: Timeline
+      data_source: ctg.events
+      description: "Recent alert activity"
+      grid: {x: 6, y: 4, w: 6, h: 2}
+
+    - widget_id: control-matrix
+      viz_type: Heatmap
+      data_source: compliance.scores
+      description: "Control vs evidence type matrix"
+      grid: {x: 0, y: 6, w: 12, h: 3}
+
+  data_sources:
+    - name: compliance.scores
+      description: "CMP-002 compliance posture and coverage metrics"
+      handler_class: ComplianceDataSource
+      handler_location: "syn/viz/data/compliance_source.py"
+      returns: ComplianceReport
+      parameters:
+        - name: tenant_id
+          type: UUID
+          required: true
+        - name: framework
+          type: string
+          required: false
+        - name: time_range
+          type: string
+          required: false
+          default: "30d"
+
+  theme_colors:
+    posture_critical: "#E74C3C"
+    posture_warning: "#E67E22"
+    posture_healthy: "#27AE60"
+    evidence_collected: "#27AE60"
+    evidence_missing: "#E74C3C"
+    evidence_outdated: "#E67E22"
+    severity_critical: "#8E44AD"
+    severity_high: "#E74C3C"
+    severity_medium: "#E67E22"
+    severity_low: "#F1C40F"
+    severity_info: "#3498DB"
+
+# =============================================================================
+# SECTION 13: ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  implementation:
+    - criterion: "CompliancePosture model and calculation"
+      validation: "Unit tests + integration tests"
+
+    - criterion: "AuditSession lifecycle management"
+      validation: "Workflow tests"
+
+    - criterion: "ComplianceFinding with full workflow"
+      validation: "State machine tests"
+
+    - criterion: "ComplianceAlert threshold engine"
+      validation: "Alert evaluation tests"
+
+    - criterion: "Multi-channel notification delivery"
+      validation: "Integration tests"
+
+    - criterion: "CTG integration for evidence nodes"
+      validation: "CTG node creation tests"
+
+    - criterion: "Dashboard API endpoints"
+      validation: "API tests"
+
+    - criterion: "Historical trend storage"
+      validation: "Snapshot tests"
+
+    - criterion: "Report generation"
+      validation: "Report output tests"
+
+  quality_gates:
+    - gate: "Posture Calculation Latency"
+      requirement: "< 500ms p95"
+      evidence: "Metrics"
+
+    - gate: "Alert Delivery SLA"
+      requirement: "< 60s for CRITICAL"
+      evidence: "Metrics"
+
+    - gate: "Evidence Verification Coverage"
+      requirement: "100% of controls"
+      evidence: "Test suite"
+
+    - gate: "CTG Node Creation"
+      requirement: "100% for findings/sessions"
+      evidence: "Test suite"
+
+    - gate: "API Response Time"
+      requirement: "< 200ms p95"
+      evidence: "Metrics"
+
+  test_coverage:
+    - category: "Model validation"
+      minimum_coverage: 100
+
+    - category: "API endpoints"
+      minimum_coverage: 95
+
+    - category: "Alert evaluation"
+      minimum_coverage: 100
+
+    - category: "CTG integration"
+      minimum_coverage: 100
+
+    - category: "Workflow transitions"
+      minimum_coverage: 100
+
+# =============================================================================
+# SECTION 13: REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-12"
+    status: APPROVED
+    changes:
+      - "Initial release - Real-Time Compliance Dashboard & Continuous Audit"
+      - "CompliancePosture, AuditSession, ComplianceFinding models"
+      - "ComplianceAlert threshold engine"
+      - "CTG evidence integration"
+      - "Multi-channel notifications"
+      - "Governance automation rules"

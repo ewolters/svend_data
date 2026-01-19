@@ -1,0 +1,729 @@
+# TASK-002: Task Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: TASK-002
+  title: "Task Implementation Standard"
+  version: "1.2"
+  status: APPROVED
+  date: "2025-12-08"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: task-implementation
+  module_location: syn/task/
+  machine_readable_source: TASK-002.md
+  generated_at: "2025-11-27T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation Structure - Mandatory Sections
+    - standard: DOC-002
+      min_version: "1.0"
+      description: Cross-Reference & Integration Patterns
+    - standard: TASK-001
+      min_version: "1.0"
+      description: Cognitive Task Management - Core Concepts
+    - standard: DAT-001
+      min_version: "2.0"
+      description: Data Model Core - Field Types
+    - standard: DAT-002
+      min_version: "1.0"
+      description: Data Model Relationships
+    - standard: DAT-003
+      min_version: "1.0"
+      description: Data Model Constraints
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Synara Business Layer - Pipeline Architecture
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event System Architecture
+    - standard: CTG-001
+      min_version: "1.0"
+      description: Causal Trace Graph Integration
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security Architecture
+    - standard: TST-001
+      min_version: "1.0"
+      description: Testing Standards
+    - standard: MIG-001
+      min_version: "1.0"
+      description: Migration Standards
+    - standard: LOG-001
+      min_version: "1.0"
+      description: Logging Standards
+    - standard: AUD-001
+      min_version: "1.0"
+      description: Audit Standards
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: Documented Information
+    - framework: "ISO 27001:2022"
+      clause: "A.12.4"
+      description: Logging
+    - framework: "SOC 2"
+      clause: "CC7.2"
+      description: Change Management
+
+related_standards:
+  - standard: TASK-001
+    min_version: "1.0"
+    relationship: "implements core concepts"
+  - standard: SBL-001
+    min_version: "1.0"
+    relationship: "Cortex.publish integration"
+  - standard: EVT-001
+    min_version: "1.0"
+    relationship: "event emission patterns"
+  - standard: CTG-001
+    min_version: "1.0"
+    relationship: "correlation lineage"
+  - standard: SEC-001
+    min_version: "1.0"
+    relationship: "tenant isolation"
+  - standard: AUD-001
+    min_version: "1.0"
+    relationship: "audit trail immutability"
+
+# Split Architecture
+split_architecture:
+  family: TASK
+  pattern: "dyad"
+  standards:
+    - code: TASK-001
+      focus: "Core Concepts"
+      description: "Philosophy, entity definitions, lifecycle, anti-patterns"
+    - code: TASK-002
+      focus: "Implementation"
+      description: "Django models, signals, reflexes, admin, testing"
+
+# Section Structure
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "DJANGO MODEL IMPLEMENTATIONS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Model Meta Configuration"
+        type: normative
+      - number: "4.2"
+        title: "TaskManager Implementation"
+        type: normative
+      - number: "4.3"
+        title: "TaskLog Immutability Enforcement"
+        type: normative
+      - number: "4.4"
+        title: "Registry Model Pattern"
+        type: normative
+
+  - number: 5
+    title: "SIGNAL HANDLER PATTERNS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "Post-Save Signal Handler"
+        type: normative
+      - number: "5.2"
+        title: "Event Payload Structure"
+        type: normative
+
+  - number: 6
+    title: "REFLEX IMPLEMENTATION DETAILS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Reflex Structure"
+        type: normative
+      - number: "6.2"
+        title: "Snapshot Helper Function"
+        type: normative
+
+  - number: 7
+    title: "PRIMITIVE IMPLEMENTATION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "7.1"
+        title: "Pure Primitive Pattern"
+        type: normative
+      - number: "7.2"
+        title: "Validation Primitive"
+        type: normative
+
+  - number: 8
+    title: "ADMIN INTERFACE REQUIREMENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "8.1"
+        title: "Registry Admin Configuration"
+        type: normative
+      - number: "8.2"
+        title: "TaskLog Admin (Read-Only)"
+        type: normative
+
+  - number: 9
+    title: "MANAGEMENT COMMANDS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.1"
+        title: "Registry Seeding Command"
+        type: normative
+
+  - number: 10
+    title: "VALIDATORS AND EVIDENCE"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Event Validator"
+        type: normative
+      - number: "10.2"
+        title: "Idempotent Evidence Emission"
+        type: normative
+
+  - number: 11
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "11.1"
+        title: "Unit Test Coverage"
+        type: normative
+      - number: "11.2"
+        title: "Integration Test Requirements"
+        type: normative
+
+  - number: 12
+    title: "MIGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Safe Migration Practices"
+        type: normative
+
+  - number: 13
+    title: "CANON INTEGRATION"
+    type: normative
+
+  - number: 14
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 15
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 16
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# Implementation Files
+implementation_files:
+  models:
+    path: "syn/task/models.py"
+    description: "Django models for Task, TaskStatus, TaskPriority, TaskType, TaskComment, TaskLog"
+    classes:
+      - name: Task
+        type: model
+        manager: TaskManager
+      - name: TaskStatus
+        type: registry_model
+      - name: TaskPriority
+        type: registry_model
+      - name: TaskType
+        type: registry_model
+        note: "Includes source_module field for module ownership tracking (TASK-001 §5.3)"
+      - name: TaskComment
+        type: model
+      - name: TaskLog
+        type: model
+        immutable: true
+
+  managers:
+    path: "syn/task/managers.py"
+    description: "Tenant-scoped QuerySet and Manager"
+    classes:
+      - name: TaskQuerySet
+        type: queryset
+        methods:
+          - _filter_by_tenant
+          - all
+          - filter
+          - create
+          - bulk_create
+      - name: TaskManager
+        type: manager
+        inherits: TaskQuerySet
+
+  signals:
+    path: "syn/task/signals.py"
+    description: "Django signal handlers for Cortex event emissions"
+    handlers:
+      - name: task_post_save_handler
+        signal: post_save
+        sender: Task
+        events_emitted:
+          - task.created
+          - task.updated
+          - task.status_changed
+          - task.completed
+          - task.overdue.high_priority
+
+  reflexes:
+    path: "syn/task/reflexes.py"
+    description: "Deterministic, idempotent task operations"
+    functions:
+      - name: task_create
+        events: ["task.created"]
+        idempotent: true
+        atomic: true
+      - name: task_assign
+        events: ["task.assigned"]
+        atomic: true
+      - name: task_update_status
+        events: ["task.status_changed", "task.completed"]
+        atomic: true
+      - name: task_comment
+        events: ["task.commented"]
+        idempotent: true
+        atomic: true
+      - name: task_update
+        events: ["task.updated"]
+        atomic: true
+    helpers:
+      - name: _ensure_uuid
+        description: "Convert string/UUID to UUID object"
+      - name: _create_task_snapshot
+        description: "Create JSON snapshot for audit logging"
+
+  primitives:
+    - path: "syn/task/primitives/lifecycle.py"
+      description: "Status transition and completion primitives"
+      functions:
+        - name: task_update_status
+          layer: 7
+          pure: true
+        - name: task_completion_handler
+          layer: 7
+          pure: true
+    - path: "syn/task/primitives/validation.py"
+      description: "Validation primitives"
+      functions:
+        - name: validate_task_due_date
+          layer: 7
+          pure: true
+
+  admin:
+    path: "syn/task/admin.py"
+    description: "Django admin configuration"
+    classes:
+      - name: TaskStatusAdmin
+        model: TaskStatus
+        features:
+          - colored_label
+          - task_count
+      - name: TaskPriorityAdmin
+        model: TaskPriority
+        features:
+          - colored_label
+          - task_count
+      - name: TaskTypeAdmin
+        model: TaskType
+        features:
+          - colored_label
+          - task_count
+      - name: TaskAdmin
+        model: Task
+        features:
+          - view_logs_link
+          - date_hierarchy
+      - name: TaskCommentAdmin
+        model: TaskComment
+        features:
+          - parent_task_link
+          - soft_delete_display
+      - name: TaskLogAdmin
+        model: TaskLog
+        read_only: true
+        features:
+          - formatted_changes
+          - parent_task_link
+
+  management_commands:
+    - path: "syn/task/management/commands/seed_task_registries.py"
+      name: seed_task_registries
+      description: "Seed TaskStatus, TaskPriority, TaskType registries"
+      arguments:
+        - name: "--reset"
+          type: boolean
+          description: "Delete existing entries before seeding"
+
+  validators:
+    path: "syn/task/validators.py"
+    description: "Event schema validators"
+    functions:
+      - name: validate_task_event
+        description: "Basic event validation"
+      - name: validate_task_event_strict
+        description: "Strict validation against known schemas"
+
+  evidence:
+    path: "syn/task/evidence.py"
+    description: "Idempotent evidence emission"
+    functions:
+      - name: emit_task_evidence_once
+        description: "Emit event exactly once per correlation_id"
+        cache_ttl: 86400
+      - name: clear_evidence_cache
+        description: "Clear idempotency cache (testing only)"
+      - name: check_evidence_emitted
+        description: "Check if evidence already emitted"
+
+# Signal Events
+signal_events:
+  - event: "task.created"
+    trigger: "post_save with created=True"
+    payload:
+      - task_id
+      - correlation_id
+      - parent_correlation_id
+      - title
+      - status
+      - priority
+      - task_type
+      - assignee
+      - owner
+      - tenant_id
+
+  - event: "task.updated"
+    trigger: "post_save with created=False"
+    payload:
+      - task_id
+      - correlation_id
+      - title
+      - status
+      - priority
+
+  - event: "task.completed"
+    trigger: "post_save when status.is_terminal=True"
+    payload:
+      - task_id
+      - correlation_id
+      - completion_reason
+      - completed_at
+
+  - event: "task.overdue.high_priority"
+    trigger: "post_save when due_date < now AND priority.weight >= 75"
+    payload:
+      - task_id
+      - correlation_id
+      - alert_reason
+      - days_overdue
+
+# Manager Methods
+manager_methods:
+  TaskQuerySet:
+    - name: _filter_by_tenant
+      description: "Apply tenant filter if context exists"
+      returns: QuerySet
+    - name: all
+      description: "Return tenant-scoped all()"
+      returns: QuerySet
+    - name: filter
+      description: "Return tenant-scoped filter()"
+      returns: QuerySet
+    - name: create
+      description: "Create with auto-injected tenant_id"
+      returns: Model
+    - name: bulk_create
+      description: "Bulk create with tenant_id injection"
+      returns: List[Model]
+
+# Admin Permissions
+admin_permissions:
+  TaskLogAdmin:
+    has_add_permission: false
+    has_change_permission: false
+    has_delete_permission: false
+    reason: "Immutability for audit compliance"
+
+# Testing Requirements
+testing:
+  unit_tests:
+    - test_task_create_reflex
+    - test_task_create_idempotent
+    - test_task_update_status
+    - test_task_terminal_sets_completed_at
+    - test_task_in_progress_sets_started_at
+    - test_tasklog_immutable_save
+    - test_tasklog_immutable_delete
+    - test_task_manager_tenant_filter
+    - test_validate_task_event
+    - test_emit_evidence_idempotent
+
+  integration_tests:
+    - reflex_event_log_chain
+    - signal_cortex_integration
+    - tenant_isolation_end_to_end
+    - registry_protect_cascade
+
+# Migration Patterns
+migration_patterns:
+  add_index:
+    method: "AddIndexConcurrently"
+    atomic: false
+    example: |
+      from django.contrib.postgres.operations import AddIndexConcurrently
+      class Migration(migrations.Migration):
+          atomic = False
+          operations = [
+              AddIndexConcurrently(model_name='task', index=...),
+          ]
+
+  add_field:
+    steps:
+      - "Add nullable column"
+      - "Backfill data (data migration)"
+      - "Make non-nullable (separate migration)"
+
+  drop_column:
+    steps:
+      - "Mark as deprecated in code"
+      - "Remove from code (field still in DB)"
+      - "Drop in future release after verification"
+
+# Anti-patterns
+anti_patterns:
+  - name: "Blocking signal handlers"
+    severity: CRITICAL
+    description: "Making blocking HTTP calls in signal handlers"
+    correct_pattern: "Emit event to Cortex for async processing"
+
+  - name: "Direct ORM without tenant filter"
+    severity: CRITICAL
+    description: "Querying tasks without tenant isolation"
+    correct_pattern: "Always use TaskManager methods"
+
+  - name: "Raising exceptions in signals"
+    severity: CRITICAL
+    description: "Raising exceptions breaks save transaction"
+    correct_pattern: "Log errors, do not re-raise"
+
+  - name: "Side effects in primitives"
+    severity: WARNING
+    description: "Database operations in Layer 7 primitives"
+    correct_pattern: "Primitives must be pure functions"
+
+  - name: "Mutable TaskLog"
+    severity: CRITICAL
+    description: "Attempting to update/delete TaskLog"
+    correct_pattern: "TaskLog is write-only, create new entries"
+
+# Canon Integration
+canon_integration:
+  - standard: SBL-001
+    integration_point: "Cortex.publish"
+    implementation: "Signal handlers, reflexes"
+
+  - standard: EVT-001
+    integration_point: "Event schemas"
+    implementation: "JSON Schema in schemas/"
+
+  - standard: CTG-001
+    integration_point: "Correlation lineage"
+    implementation: "parent_correlation_id → correlation_id edges"
+
+  - standard: SEC-001
+    integration_point: "Tenant isolation"
+    implementation: "TaskManager._filter_by_tenant()"
+
+  - standard: AUD-001
+    integration_point: "Audit trails"
+    implementation: "TaskLog immutability"
+
+  - standard: LOG-001
+    integration_point: "Logging"
+    implementation: "logger.info/warning/error"
+
+  - standard: TST-001
+    integration_point: "Testing"
+    implementation: "Unit/integration test coverage"
+
+  - standard: MIG-001
+    integration_point: "Migrations"
+    implementation: "CONCURRENTLY, nullable-first"
+
+# Acceptance Criteria
+acceptance_criteria:
+  - criterion: "TaskManager tenant filter"
+    metric: "100% queries filtered"
+    method: "Code review"
+
+  - criterion: "TaskLog immutability"
+    metric: "save/delete raise error"
+    method: "Unit test"
+
+  - criterion: "Signal event emission"
+    metric: "All saves emit events"
+    method: "Integration test"
+
+  - criterion: "Reflex atomic transactions"
+    metric: "All reflexes in @transaction.atomic"
+    method: "Code review"
+
+  - criterion: "Primitive purity"
+    metric: "No DB ops in primitives"
+    method: "Code review"
+
+  - criterion: "Admin read-only TaskLog"
+    metric: "has_add/change/delete return False"
+    method: "Unit test"
+
+  - criterion: "Seed command idempotent"
+    metric: "get_or_create used"
+    method: "Code review"
+
+  - criterion: "Evidence idempotency"
+    metric: "Cache-based dedup"
+    method: "Unit test"
+
+# Project Model Implementation (§17)
+project_implementation:
+  models:
+    - name: Project
+      path: "syn/task/models.py"
+      manager: ProjectManager
+      description: "Project entity per TASK-001 §17.2"
+
+    - name: ProjectStatus
+      path: "syn/task/models.py"
+      type: registry_model
+      description: "Project status registry per TASK-001 §17.3.1"
+
+    - name: ProjectPriority
+      path: "syn/task/models.py"
+      type: registry_model
+      description: "Project priority registry per TASK-001 §17.3.2"
+
+  task_relationship:
+    field: "project"
+    on_delete: SET_NULL
+    nullable: true
+    related_name: "tasks"
+    description: "Task.project FK to Project"
+
+  signals:
+    - name: project_post_save_handler
+      signal: post_save
+      sender: Project
+      events_emitted:
+        - project.created
+        - project.updated
+        - project.status_changed
+        - project.completed
+
+  admin:
+    - name: ProjectAdmin
+      model: Project
+      features: [task_count, date_hierarchy]
+    - name: ProjectStatusAdmin
+      model: ProjectStatus
+      features: [colored_label, project_count]
+
+# Task Link Implementation (§18)
+task_link_implementation:
+  models:
+    - name: TaskLink
+      path: "syn/task/models.py"
+      description: "Task relationship link per TASK-001 §18.2"
+
+    - name: TaskLinkType
+      path: "syn/task/models.py"
+      type: registry_model
+      description: "Task link type registry per TASK-001 §18.3"
+
+  blocking_validation:
+    reflex: "task_update_status"
+    description: "Validate blocking links before terminal transition"
+    query: "TaskLink.filter(source_task=task, link_type__is_blocking=True)"
+    reject_if: "any(not link.target_task.status.is_terminal for link in links)"
+    event: "task.blocked"
+
+  signals:
+    - name: task_link_post_save_handler
+      signal: post_save
+      sender: TaskLink
+      events_emitted:
+        - task.linked
+
+    - name: task_link_post_delete_handler
+      signal: post_delete
+      sender: TaskLink
+      events_emitted:
+        - task.unlinked
+
+  admin:
+    - name: TaskLinkAdmin
+      model: TaskLink
+      features: [source_task, link_type, target_task]
+    - name: TaskLinkTypeAdmin
+      model: TaskLinkType
+      features: [code, label, reverse_label, is_blocking, is_hierarchical]
+
+# Task Type Event Binding Implementation (§19)
+task_type_event_binding_implementation:
+  model:
+    name: TaskTypeEventBinding
+    path: "syn/task/models.py"
+    description: "Task type event binding per TASK-001 §19.2"
+
+  signal_handler:
+    name: emit_type_bound_events
+    path: "syn/task/signals.py"
+    triggers: [task.created, task.status_changed]
+    description: "Emit bound events per trigger phase"
+
+  admin:
+    - name: TaskTypeEventBindingAdmin
+      model: TaskTypeEventBinding
+      features: [task_type, event_type, trigger_phase, is_active]
+
+# Extended Revision History
+revision_history:
+  - version: "1.0"
+    date: "2025-11-27"
+    author: Claude
+    changes: "Initial release"
+  - version: "1.1"
+    date: "2025-11-29"
+    author: Claude
+    changes: "Added Project (§17), TaskLink (§18), TaskTypeEventBinding (§19), Admin (§20)"
+  - version: "1.2"
+    date: "2025-12-08"
+    author: Claude
+    changes: "Documented source_module field on TaskType model per TASK-001 §5.3"

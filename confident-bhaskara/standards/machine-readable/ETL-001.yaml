@@ -1,0 +1,243 @@
+# ETL-001: Data Import/Export Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: ETL-001
+  title: "Data Import/Export Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: infrastructure
+  module_path: syn/etl/
+
+compliance:
+  internal:
+    - standard: SBL-001
+      min_version: "2.0"
+      description: "Biological Layering"
+    - standard: SEC-001
+      min_version: "1.0"
+      description: "Security Architecture"
+    - standard: IO-001
+      min_version: "1.0"
+      description: "I/O Contract Standard"
+    - standard: AUD-001
+      min_version: "1.1"
+      description: "Audit Logging"
+
+# Supported Formats
+formats:
+  - key: csv
+    name: "CSV"
+    content_type: "text/csv"
+    import: true
+    export: true
+  - key: xlsx
+    name: "Excel"
+    content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    import: true
+    export: true
+  - key: json
+    name: "JSON"
+    content_type: "application/json"
+    import: true
+    export: true
+  - key: jsonl
+    name: "JSON Lines"
+    content_type: "application/x-ndjson"
+    import: true
+    export: true
+
+# Job Status Values
+job_status:
+  - key: pending
+    label: "Pending"
+  - key: validating
+    label: "Validating"
+  - key: importing
+    label: "Importing"
+  - key: exporting
+    label: "Exporting"
+  - key: completed
+    label: "Completed"
+  - key: failed
+    label: "Failed"
+  - key: canceled
+    label: "Canceled"
+
+# Data Models
+models:
+  ImportJob:
+    table: etl_import_job
+    base_class: SynaraEntity
+    fields:
+      - name: entity_type
+        type: CharField
+        max_length: 100
+      - name: source_file_path
+        type: CharField
+        max_length: 500
+      - name: source_format
+        type: CharField
+        max_length: 20
+      - name: source_row_count
+        type: IntegerField
+        nullable: true
+      - name: field_mapping
+        type: JSONField
+        default: {}
+      - name: transformation_rules
+        type: JSONField
+        default: []
+      - name: status
+        type: CharField
+        max_length: 20
+        default: pending
+        indexed: true
+      - name: processed_rows
+        type: IntegerField
+        default: 0
+      - name: successful_rows
+        type: IntegerField
+        default: 0
+      - name: failed_rows
+        type: IntegerField
+        default: 0
+      - name: validation_errors
+        type: JSONField
+        default: []
+      - name: import_errors
+        type: JSONField
+        default: []
+      - name: started_at
+        type: DateTimeField
+        nullable: true
+      - name: completed_at
+        type: DateTimeField
+        nullable: true
+
+  ExportJob:
+    table: etl_export_job
+    base_class: SynaraEntity
+    fields:
+      - name: entity_type
+        type: CharField
+        max_length: 100
+      - name: query_filter
+        type: JSONField
+        default: {}
+      - name: output_format
+        type: CharField
+        max_length: 20
+        default: csv
+      - name: output_file_path
+        type: CharField
+        max_length: 500
+        blank: true
+      - name: included_fields
+        type: JSONField
+        default: []
+      - name: field_labels
+        type: JSONField
+        default: {}
+      - name: status
+        type: CharField
+        max_length: 20
+        default: pending
+        indexed: true
+      - name: total_rows
+        type: IntegerField
+        nullable: true
+      - name: exported_rows
+        type: IntegerField
+        default: 0
+      - name: started_at
+        type: DateTimeField
+        nullable: true
+      - name: completed_at
+        type: DateTimeField
+        nullable: true
+      - name: download_token
+        type: CharField
+        max_length: 100
+        unique: true
+      - name: expires_at
+        type: DateTimeField
+        indexed: true
+
+# Events
+events:
+  etl.import.started:
+    domain: etl
+    entity: import
+    action: started
+    version: "1.0"
+    payload:
+      job_id: { type: uuid, required: true }
+      entity_type: { type: string, required: true }
+      source_format: { type: string, required: true }
+      tenant_id: { type: uuid, required: true }
+
+  etl.import.completed:
+    domain: etl
+    entity: import
+    action: completed
+    version: "1.0"
+    payload:
+      job_id: { type: uuid, required: true }
+      successful_rows: { type: integer, required: true }
+      failed_rows: { type: integer, required: true }
+      tenant_id: { type: uuid, required: true }
+
+  etl.export.started:
+    domain: etl
+    entity: export
+    action: started
+    version: "1.0"
+    payload:
+      job_id: { type: uuid, required: true }
+      entity_type: { type: string, required: true }
+      output_format: { type: string, required: true }
+      tenant_id: { type: uuid, required: true }
+
+  etl.export.completed:
+    domain: etl
+    entity: export
+    action: completed
+    version: "1.0"
+    payload:
+      job_id: { type: uuid, required: true }
+      exported_rows: { type: integer, required: true }
+      tenant_id: { type: uuid, required: true }
+
+# SDK Methods
+sdk_methods:
+  - method: create_import_job
+    signature: "create_import_job(entity_type, source_file, field_mapping, **kwargs) -> ImportJob"
+    description: "Create and start an import job"
+
+  - method: validate_import
+    signature: "validate_import(job_id) -> ValidationResult"
+    description: "Validate import data before processing"
+
+  - method: execute_import
+    signature: "execute_import(job_id, dry_run=False) -> ImportResult"
+    description: "Execute the import"
+
+  - method: get_import_template
+    signature: "get_import_template(entity_type) -> bytes"
+    description: "Get import template with headers"
+
+  - method: create_export_job
+    signature: "create_export_job(entity_type, query_filter, output_format, **kwargs) -> ExportJob"
+    description: "Create and start an export job"
+
+  - method: download_export
+    signature: "download_export(job_id) -> bytes"
+    description: "Download completed export"

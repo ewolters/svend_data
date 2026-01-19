@@ -1,0 +1,693 @@
+# ORG-002: Organizational Hierarchy Runtime & Operations Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: ORG-002
+  title: "Organizational Hierarchy Runtime & Operations Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: null
+  extends: ORG-001
+  author: "Claude (Systems Architect)"
+  machine_readable: ORG-002.yaml
+
+compliance:
+  internal:
+    - standard: ORG-001
+      version: "≥ 1.0"
+      section: "§4-11"
+      requirement: "Organizational Hierarchy Architecture"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2"
+      requirement: "Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4, §8"
+      requirement: "Access Control, SIEM Integration"
+    - standard: CTG-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Correlation Tracking"
+    - standard: LOG-001
+      version: "≥ 1.1"
+      section: "§5, §6"
+      requirement: "Structured Logging"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5, §14"
+      requirement: "Audit Logging"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Error Schema"
+    - standard: ERR-002
+      version: "≥ 0.1"
+      section: "§7"
+      requirement: "Error Registry"
+    - standard: DOC-001
+      version: "≥ 2.2"
+      requirement: "Documentation Structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      requirement: "Cross-Reference Engine"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.9.2, A.12.4"
+      requirement: "User Access Management, Event Logging"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.1-CC6.3, CC7.2"
+      requirement: "Logical Access, Monitoring"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "AC-2, AU-2, AU-3"
+      requirement: "Account Management, Audit Events"
+
+related_standards:
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "core dependency"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations"
+  - standard: API-002
+    version: "≥ 1.0"
+    relationship: "operational endpoints"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "RUNTIME CONFIGURATION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Service Configuration Parameters"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Configuration Validation"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "SECURITY INTEGRATION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "Tenant Isolation Enforcement"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Access Control Audit"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "SIEM Integration"
+        type: normative
+        rule: mandatory
+
+  - number: 6
+    title: "CTG TRACING INTEGRATION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Correlation ID Propagation"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Domain Operation Tracing"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "Trace Context Injection"
+        type: normative
+
+  - number: 7
+    title: "STRUCTURED LOGGING"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "7.1"
+        title: "Domain Log Schema"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Domain Log Events"
+        type: normative
+      - number: "7.3"
+        title: "Audit Trail Requirements"
+        type: normative
+        rule: mandatory
+
+  - number: 8
+    title: "ERROR HANDLING"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "8.1"
+        title: "Domain Error Codes"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Error Response Format"
+        type: normative
+
+  - number: 9
+    title: "HEALTH MONITORING"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.1"
+        title: "Health Endpoints"
+        type: normative
+        rule: mandatory
+      - number: "9.2"
+        title: "Domain Metrics"
+        type: normative
+        rule: mandatory
+
+  - number: 10
+    title: "PERFORMANCE BENCHMARKS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "10.1"
+        title: "Operation SLAs"
+        type: normative
+        rule: mandatory
+      - number: "10.2"
+        title: "Throughput Requirements"
+        type: normative
+      - number: "10.3"
+        title: "Scaling Limits"
+        type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 12
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 14
+    title: "REVISION HISTORY"
+    type: informative
+
+# Runtime configuration parameters
+runtime_configuration:
+  hierarchy_constraints:
+    - parameter: max_hierarchy_depth
+      type: integer
+      default: 10
+      min: 1
+      max: 20
+      description: "Maximum domain hierarchy depth"
+      reference: "ORG-001 §6.2"
+
+    - parameter: max_children_per_domain
+      type: integer
+      default: 1000
+      min: 1
+      description: "Maximum direct children per domain"
+
+  operation_timeouts:
+    - parameter: query_timeout_ms
+      type: integer
+      default: 5000
+      min: 100
+      max: 30000
+      description: "Database query timeout"
+
+    - parameter: reparent_timeout_ms
+      type: integer
+      default: 30000
+      min: 1000
+      max: 120000
+      description: "Reparent operation timeout"
+
+  batch_limits:
+    - parameter: max_subtree_batch_size
+      type: integer
+      default: 1000
+      min: 100
+      max: 10000
+      description: "Maximum nodes in subtree batch"
+      reference: "ORG-001 §12.6"
+
+    - parameter: max_membership_batch_size
+      type: integer
+      default: 500
+      min: 50
+      max: 5000
+      description: "Maximum memberships in batch"
+
+  cache_configuration:
+    - parameter: path_cache_ttl_seconds
+      type: integer
+      default: 300
+      min: 0
+      max: 3600
+      description: "Materialized path cache TTL"
+
+    - parameter: ancestry_cache_ttl_seconds
+      type: integer
+      default: 300
+      min: 0
+      max: 3600
+      description: "Ancestry query cache TTL"
+
+  security_settings:
+    - parameter: enable_cross_domain_audit
+      type: boolean
+      default: true
+      description: "Log cross-domain access patterns"
+      reference: "ORG-001 §12.11"
+
+    - parameter: protected_domain_governance_required
+      type: boolean
+      default: true
+      description: "Require governance for protected domains"
+
+  feature_flags:
+    - parameter: enable_soft_delete_cascade
+      type: boolean
+      default: true
+      description: "Allow cascade soft delete"
+
+    - parameter: enable_membership_reassignment
+      type: boolean
+      default: true
+      description: "Auto-reassign memberships on delete"
+
+# Domain error codes registry
+error_codes:
+  - code: org.domain.not_found
+    http_status: 404
+    retryable: false
+    message: "The requested organizational domain was not found."
+    doc: "https://docs.synara.io/errors/org.domain.not_found"
+    category: not_found
+    severity: error
+
+  - code: org.domain.already_exists
+    http_status: 409
+    retryable: false
+    message: "Domain with this slug already exists."
+    doc: "https://docs.synara.io/errors/org.domain.already_exists"
+    category: conflict
+    severity: error
+
+  - code: org.domain.cycle_detected
+    http_status: 422
+    retryable: false
+    message: "Reparenting would create a cycle in the hierarchy."
+    doc: "https://docs.synara.io/errors/org.domain.cycle_detected"
+    category: validation
+    severity: error
+
+  - code: org.domain.max_depth_exceeded
+    http_status: 422
+    retryable: false
+    message: "Operation would exceed maximum hierarchy depth of 10."
+    doc: "https://docs.synara.io/errors/org.domain.max_depth_exceeded"
+    category: validation
+    severity: error
+
+  - code: org.domain.protected
+    http_status: 403
+    retryable: false
+    message: "Domain is protected and requires governance approval."
+    doc: "https://docs.synara.io/errors/org.domain.protected"
+    category: authorization
+    severity: warning
+
+  - code: org.domain.has_children
+    http_status: 422
+    retryable: false
+    message: "Cannot delete domain with active children."
+    doc: "https://docs.synara.io/errors/org.domain.has_children"
+    category: validation
+    severity: error
+
+  - code: org.domain.tenant_mismatch
+    http_status: 403
+    retryable: false
+    message: "Domain does not belong to the current tenant."
+    doc: "https://docs.synara.io/errors/org.domain.tenant_mismatch"
+    category: security
+    severity: critical
+
+  - code: org.membership.not_found
+    http_status: 404
+    retryable: false
+    message: "The requested membership was not found."
+    doc: "https://docs.synara.io/errors/org.membership.not_found"
+    category: not_found
+    severity: error
+
+  - code: org.membership.already_exists
+    http_status: 409
+    retryable: false
+    message: "Membership already exists."
+    doc: "https://docs.synara.io/errors/org.membership.already_exists"
+    category: conflict
+    severity: error
+
+  - code: org.membership.invalid_type
+    http_status: 422
+    retryable: false
+    message: "Invalid membership type."
+    doc: "https://docs.synara.io/errors/org.membership.invalid_type"
+    category: validation
+    severity: error
+
+  - code: org.hierarchy.operation_timeout
+    http_status: 504
+    retryable: true
+    message: "Hierarchy operation timed out."
+    doc: "https://docs.synara.io/errors/org.hierarchy.operation_timeout"
+    category: timeout
+    severity: error
+
+  - code: org.hierarchy.batch_too_large
+    http_status: 422
+    retryable: false
+    message: "Batch size exceeds configured limit."
+    doc: "https://docs.synara.io/errors/org.hierarchy.batch_too_large"
+    category: validation
+    severity: error
+
+# SIEM integration events
+siem_events:
+  high_severity:
+    - event: org.domain.tenant_isolation_violation
+      forward: immediate
+      alert: true
+
+    - event: org.domain.protected_domain_modified
+      forward: immediate
+      alert: true
+
+    - event: org.domain.cross_domain_access
+      forward: immediate
+      alert: false
+
+    - event: org.domain.governance_override
+      forward: immediate
+      alert: true
+
+  medium_severity:
+    - event: org.domain.reparented
+      forward: batch
+      alert: false
+
+    - event: org.domain.deleted
+      forward: batch
+      alert: false
+
+    - event: org.membership.elevated_access
+      forward: batch
+      alert: false
+
+# Performance SLAs
+performance_slas:
+  operations:
+    - operation: create_domain
+      p50_ms: 20
+      p95_ms: 50
+      p99_ms: 100
+      max_ms: 500
+
+    - operation: update_domain
+      p50_ms: 15
+      p95_ms: 40
+      p99_ms: 80
+      max_ms: 300
+
+    - operation: delete_domain_no_cascade
+      p50_ms: 20
+      p95_ms: 50
+      p99_ms: 100
+      max_ms: 500
+
+    - operation: delete_domain_cascade_100
+      p50_ms: 100
+      p95_ms: 250
+      p99_ms: 500
+      max_ms: 2000
+
+    - operation: reparent_domain_100_descendants
+      p50_ms: 200
+      p95_ms: 500
+      p99_ms: 1000
+      max_ms: 5000
+
+    - operation: get_ancestors
+      p50_ms: 5
+      p95_ms: 10
+      p99_ms: 20
+      max_ms: 50
+
+    - operation: get_descendants_1000
+      p50_ms: 50
+      p95_ms: 100
+      p99_ms: 200
+      max_ms: 500
+
+    - operation: add_membership
+      p50_ms: 15
+      p95_ms: 40
+      p99_ms: 80
+      max_ms: 300
+
+    - operation: check_permission
+      p50_ms: 10
+      p95_ms: 25
+      p99_ms: 50
+      max_ms: 100
+
+  throughput:
+    - category: read_operations
+      requests_per_second: 1000
+
+    - category: write_operations
+      requests_per_second: 200
+
+    - category: ancestry_queries
+      requests_per_second: 2000
+
+    - category: permission_checks
+      requests_per_second: 5000
+
+# Scaling limits
+scaling_limits:
+  - constraint: max_domains_per_tenant
+    limit: 100000
+    rationale: "Query performance"
+
+  - constraint: max_hierarchy_depth
+    limit: 10
+    rationale: "Path storage, query complexity"
+
+  - constraint: max_children_per_domain
+    limit: 1000
+    rationale: "UI rendering, batch operations"
+
+  - constraint: max_memberships_per_domain
+    limit: 10000
+    rationale: "Permission calculation"
+
+  - constraint: max_domains_in_reparent
+    limit: 10000
+    rationale: "Transaction size"
+
+# Metrics definitions
+metrics:
+  counters:
+    - name: org_domain_operations_total
+      labels: [operation, tenant_id, status]
+      description: "Total domain operations"
+
+    - name: org_domain_cache_hits_total
+      labels: [cache_type]
+      description: "Domain cache hits"
+
+    - name: org_domain_cache_misses_total
+      labels: [cache_type]
+      description: "Domain cache misses"
+
+    - name: org_domain_errors_total
+      labels: [error_code, tenant_id]
+      description: "Domain errors by type"
+
+    - name: org_domain_tenant_violations_total
+      labels: [tenant_id]
+      description: "Tenant isolation violations"
+
+    - name: org_domain_cross_domain_access_total
+      labels: [tenant_id, access_type]
+      description: "Cross-domain access events"
+
+  histograms:
+    - name: org_domain_operation_duration_seconds
+      labels: [operation]
+      buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0]
+      description: "Domain operation latency"
+
+  gauges:
+    - name: org_domain_hierarchy_max_depth
+      labels: [tenant_id]
+      description: "Maximum hierarchy depth per tenant"
+
+    - name: org_domain_count
+      labels: [tenant_id, domain_type]
+      description: "Total domain count per tenant"
+
+# Health endpoints
+health_endpoints:
+  - path: /health
+    method: GET
+    auth_required: false
+    response_time_ms: 100
+    description: "Basic health check"
+
+  - path: /ready
+    method: GET
+    auth_required: false
+    description: "Readiness probe"
+
+  - path: /live
+    method: GET
+    auth_required: false
+    description: "Liveness probe"
+
+  - path: /metrics
+    method: GET
+    auth_required: true
+    description: "Prometheus metrics"
+
+# Domain log events
+log_events:
+  - event: domain.created
+    level: INFO
+    fields: [domain_id, parent_id, depth]
+
+  - event: domain.updated
+    level: INFO
+    fields: [domain_id, changed_fields]
+
+  - event: domain.reparented
+    level: INFO
+    fields: [domain_id, old_parent, new_parent, descendants_updated]
+
+  - event: domain.deleted
+    level: INFO
+    fields: [domain_id, cascade]
+
+  - event: domain.access_denied
+    level: WARNING
+    fields: [domain_id, actor_id, required_permission]
+
+  - event: domain.hierarchy_violation
+    level: ERROR
+    fields: [domain_id, violation_type]
+
+  - event: domain.tenant_violation
+    level: CRITICAL
+    fields: [domain_id, tenant_id, actor_tenant_id]
+
+# Audit retention
+audit_retention:
+  - event_pattern: "domain.*"
+    retention: "7_years"
+
+  - event_pattern: "membership.*"
+    retention: "7_years"
+
+# Anti-patterns
+anti_patterns:
+  - id: "ORG-002-AP-001"
+    name: "Missing Correlation ID"
+    description: "Domain operations without correlation tracking"
+    rule: prohibited
+
+  - id: "ORG-002-AP-002"
+    name: "Unstructured Logging"
+    description: "Print statements or unstructured logs"
+    rule: prohibited
+
+  - id: "ORG-002-AP-003"
+    name: "Missing Security Audit"
+    description: "Security operations without audit trail"
+    rule: prohibited
+
+  - id: "ORG-002-AP-004"
+    name: "Hardcoded Configuration"
+    description: "Runtime parameters not externalized"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "ORG-002 §4"
+    target: "ORG-001 §6.2"
+    relationship: "Configuration implements hierarchy constraints"
+
+  - source: "ORG-002 §5"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation enforcement"
+
+  - source: "ORG-002 §5"
+    target: "SEC-002 §4, §8"
+    relationship: "Access audit, SIEM integration"
+
+  - source: "ORG-002 §6"
+    target: "CTG-001 §5"
+    relationship: "Correlation tracking"
+
+  - source: "ORG-002 §7"
+    target: "LOG-001 §5, §6"
+    relationship: "Structured logging"
+
+  - source: "ORG-002 §7"
+    target: "AUD-001 §5, §14"
+    relationship: "Audit trail"
+
+  - source: "ORG-002 §8"
+    target: "ERR-001 §4"
+    relationship: "Error envelope"
+
+  - source: "ORG-002 §8"
+    target: "ERR-002 §7"
+    relationship: "Error registry"
+
+  - source: "ORG-002 §9"
+    target: "API-002 §17"
+    relationship: "Health endpoints"

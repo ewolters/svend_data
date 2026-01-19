@@ -1,0 +1,678 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: SLA-999
+  title: SYNARA SERVICE LEVEL AGREEMENT CATALOG
+  version: "1.0"
+  status: APPROVED
+  date: 2025-12-08
+  supersedes: None (Consolidation Document)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: performance
+  machine_readable_source: standards/SLA-999.md
+  generated_at: "2025-12-08T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical Documentation Structure
+    - standard: XRF-001
+      min_version: "1.0"
+      description: Cross-Reference Format
+    - standard: TEL-001
+      min_version: "2.0"
+      description: Telemetry - SLA Monitoring
+    - standard: VIZ-001
+      min_version: "1.0"
+      description: Native Visualization - SLA Dashboards
+
+related_standards:
+  - standard: TEL-001
+    version: "≥ 2.0"
+    relationship: "SLA metrics collection and monitoring"
+  - standard: OBS-001
+    version: "≥ 1.0"
+    relationship: "Observability alias for SLA monitoring"
+  - standard: VIZ-001
+    version: "≥ 1.0"
+    relationship: "Native visualization for SLA dashboards"
+  - standard: PRF-001
+    version: "≥ 1.0"
+    relationship: "Performance testing for SLA validation"
+
+# =========================================================================
+# SLA DEFINITIONS
+# =========================================================================
+
+slas:
+
+  # -----------------------------------------------------------------------
+  # PIPELINE SLAs (Section 2)
+  # -----------------------------------------------------------------------
+  pipeline:
+    source_standard: TST-001
+    source_section: "§11"
+
+    metrics:
+      - name: full_pipeline_latency
+        description: "Full 10-layer pipeline latency"
+        sli: pipeline.latency.p95
+        slo_p95_ms: 100
+        sla_ms: 150
+        alert_threshold_ms: 150
+        unit: milliseconds
+
+      - name: ctg_traversal_latency
+        description: "CTG traversal for depth 10 cascade"
+        sli: ctg.traversal.p95
+        slo_p95_ms: 50
+        sla_ms: 75
+        alert_threshold_ms: 75
+        unit: milliseconds
+
+      - name: event_validation_latency
+        description: "Event validation latency"
+        sli: event.validation.p95
+        slo_p95_ms: 5
+        sla_ms: 10
+        alert_threshold_ms: 10
+        unit: milliseconds
+
+      - name: primitive_execution_latency
+        description: "Complex primitive execution"
+        sli: primitive.execution.p95
+        slo_p95_ms: 50
+        sla_ms: 100
+        alert_threshold_ms: 100
+        unit: milliseconds
+
+  # -----------------------------------------------------------------------
+  # LAYER SLAs (Section 2.2)
+  # -----------------------------------------------------------------------
+  layers:
+    source_standard: SBL-001
+    source_section: "§6"
+
+    metrics:
+      - name: layer1_hypothalamus
+        layer: 1
+        description: "L1 Hypothalamus (Ingestion)"
+        slo_p95_ms: 5
+        sla_ms: 10
+
+      - name: layer2_governance
+        layer: 2
+        description: "L2 Governance"
+        slo_p95_ms: 10
+        sla_ms: 20
+
+      - name: layer3_sensory
+        layer: 3
+        description: "L3 Sensory (Validation)"
+        slo_p95_ms: 5
+        sla_ms: 10
+
+      - name: layer4_matcher
+        layer: 4
+        description: "L4 ReflexMatcher"
+        slo_p95_ms: 20
+        sla_ms: 30
+        source: REF-001 §3.4
+
+      - name: layer5_condition
+        layer: 5
+        description: "L5 Condition Evaluation"
+        slo_p95_ms: 5
+        sla_ms: 10
+
+      - name: layer6_mapper
+        layer: 6
+        description: "L6 Mapper"
+        slo_p95_ms: 5
+        sla_ms: 10
+
+      - name: layer7_executor
+        layer: 7
+        description: "L7 Executor"
+        slo_p95_ms: 30
+        sla_ms: 50
+
+      - name: layer8_learning
+        layer: 8
+        description: "L8 Learning"
+        slo_p95_ms: 5
+        sla_ms: 10
+
+      - name: layer9_memory
+        layer: 9
+        description: "L9 Memory (Persistence)"
+        slo_p95_ms: 10
+        sla_ms: 20
+
+      - name: layer10_cascade
+        layer: 10
+        description: "L10 Cascade (Emission)"
+        slo_p95_ms: 10
+        sla_ms: 20
+
+  # -----------------------------------------------------------------------
+  # REFLEX SLAs (Section 3)
+  # -----------------------------------------------------------------------
+  reflex:
+    source_standard: RCONF-001
+    source_section: "§3"
+
+    execution_metrics:
+      - name: event_driven_reflex
+        type: event_driven
+        slo_p95_ms: 100
+        sla_ms: 150
+        alert_threshold_ms: 150
+
+      - name: temporal_reflex
+        type: temporal
+        slo_p95_ms: 200
+        sla_ms: 300
+        alert_threshold_ms: 300
+
+      - name: governance_evaluation
+        type: governance
+        slo_p95_ms: 200
+        sla_ms: 300
+        alert_threshold_ms: 300
+
+      - name: neural_link
+        type: neural
+        slo_p95_ms: 50
+        sla_ms: 75
+        alert_threshold_ms: 75
+
+      - name: reflex_matching
+        description: "Matching 100 reflexes"
+        slo_p95_ms: 20
+        sla_ms: 30
+        alert_threshold_ms: 30
+        source: TST-001 §11
+
+      - name: condition_evaluation
+        slo_p95_ms: 5
+        sla_ms: 10
+        source: REF-001 §12
+
+      - name: payload_mapping
+        slo_p95_ms: 10
+        sla_ms: 15
+        source: REF-001 §12
+
+      - name: confidence_update
+        slo_p95_ms: 5
+        sla_ms: 10
+        source: REF-001 §12
+
+      - name: cascade_emission
+        slo_p95_ms: 10
+        sla_ms: 15
+        source: REF-001 §12
+
+    timeouts:
+      source: REF-001 §12.6
+      values:
+        pattern_matching_seconds: 1
+        condition_evaluation_seconds: 5
+        payload_mapping_seconds: 2
+        primitive_execution_seconds: 30
+        confidence_update_ms: 500
+        audit_record_seconds: 2
+        cascade_emission_seconds: 1
+        total_execution_seconds: 45
+
+  # -----------------------------------------------------------------------
+  # API SLAs (Section 4)
+  # -----------------------------------------------------------------------
+  api:
+    source_standard: API-001
+    source_section: "§14"
+
+    latency:
+      - name: api_response_p50
+        percentile: 50
+        slo_ms: 50
+        sla_ms: 100
+        alert_threshold_ms: 100
+
+      - name: api_response_p95
+        percentile: 95
+        slo_ms: 200
+        sla_ms: 300
+        alert_threshold_ms: 300
+
+      - name: api_response_p99
+        percentile: 99
+        slo_ms: 500
+        sla_ms: 750
+        alert_threshold_ms: 750
+
+      - name: rate_limit_enforcement
+        slo_ms: 5
+        sla_ms: 10
+        alert_threshold_ms: 10
+
+      - name: batch_operations_p95
+        percentile: 95
+        slo_ms: 200
+        sla_ms: 300
+        alert_threshold_ms: 300
+
+    availability:
+      - name: api_availability
+        slo_percent: 99.9
+        sla_percent: 99.5
+        alert_threshold_percent: 99.0
+
+      - name: error_rate
+        slo_percent: 1.0
+        sla_percent: 2.0
+        alert_threshold_percent: 2.0
+
+  # -----------------------------------------------------------------------
+  # TELEMETRY SLAs (Section 5)
+  # -----------------------------------------------------------------------
+  telemetry:
+    source_standard: TEL-001
+
+    query_primitives:
+      - name: telemetry_query_metrics
+        primitive: telemetry.query_metrics
+        slo_p95_ms: 100
+        sla_ms: 150
+        alert_threshold_ms: 150
+        source: TEL-002 §7.1
+
+      - name: telemetry_query_logs
+        primitive: telemetry.query_logs
+        slo_p95_ms: 150
+        sla_ms: 200
+        alert_threshold_ms: 200
+        source: TEL-002 §7.2
+
+      - name: telemetry_query_traces
+        primitive: telemetry.query_traces
+        slo_p95_ms: 100
+        sla_ms: 150
+        alert_threshold_ms: 150
+        source: TEL-001 §7.5
+
+      - name: telemetry_query_energy
+        primitive: telemetry.query_energy
+        slo_p95_ms: 50
+        sla_ms: 75
+        alert_threshold_ms: 75
+        source: TEL-001 §5.5
+
+      - name: telemetry_verify_log_chain
+        primitive: telemetry.verify_log_chain
+        slo_p95_ms: 500
+        sla_ms: 750
+        alert_threshold_ms: 750
+        source: TEL-002 §7.3
+
+      - name: telemetry_get_dashboard
+        primitive: telemetry.get_dashboard
+        slo_p95_ms: 500
+        sla_ms: 750
+        alert_threshold_ms: 750
+        source: TEL-001 §9.5
+
+    emission:
+      source: TEL-001 §4.3
+      metrics:
+        - name: emission_overhead
+          slo_ms: 1
+          sla_ms: 2
+          alert_threshold_ms: 2
+
+        - name: ctg_telemetrystore_write
+          slo_ms: 5
+          sla_ms: 10
+          alert_threshold_ms: 10
+
+        - name: event_throughput
+          slo_per_second: 1000
+          sla_per_second: 500
+          alert_threshold_per_second: 500
+
+    alert_response:
+      source: TEL-001 §3.4
+      severities:
+        - severity: CRITICAL
+          response_slo_minutes: 5
+          response_sla_minutes: 15
+          escalation: "Immediate page + incident"
+
+        - severity: HIGH
+          response_slo_minutes: 15
+          response_sla_minutes: 30
+          escalation: "On-call notification"
+
+        - severity: MEDIUM
+          response_slo_minutes: 60
+          response_sla_minutes: 120
+          escalation: "Team notification"
+
+        - severity: LOW
+          response_slo_minutes: 240
+          response_sla_minutes: 480
+          escalation: "Ticket creation"
+
+        - severity: INFO
+          response_slo_minutes: null
+          response_sla_minutes: null
+          escalation: "Log only"
+
+  # -----------------------------------------------------------------------
+  # VALIDATION SLAs (Section 6)
+  # -----------------------------------------------------------------------
+  validation:
+    source_standard: VAL-001
+    source_section: "§12"
+
+    metrics:
+      - name: pre_emission_validation
+        slo_p95_ms: 5
+        sla_ms: 10
+        alert_threshold_ms: 10
+
+      - name: ast_validation
+        slo_p95_ms: 20
+        sla_ms: 50
+        alert_threshold_ms: 50
+
+      - name: schema_validation
+        slo_p95_ms: 5
+        sla_ms: 10
+        alert_threshold_ms: 10
+
+  # -----------------------------------------------------------------------
+  # ORGANIZATION SLAs (Section 7)
+  # -----------------------------------------------------------------------
+  organization:
+    source_standard: ORG-001
+    source_section: "§12"
+
+    metrics:
+      - name: get_ancestors
+        operation: get_ancestors
+        slo_ms: 10
+        sla_ms: 20
+        scale: "N/A (path-based)"
+
+      - name: get_descendants
+        operation: get_descendants
+        slo_ms: 100
+        sla_ms: 150
+        scale: "1,000 nodes"
+
+      - name: create_domain
+        operation: create_domain
+        slo_ms: 50
+        sla_ms: 100
+
+      - name: reparent_domain
+        operation: reparent_domain
+        slo_ms: 500
+        sla_ms: 750
+        scale: "1,000 descendants"
+
+      - name: membership_query
+        operation: membership_query
+        slo_ms: 20
+        sla_ms: 30
+
+  # -----------------------------------------------------------------------
+  # CACHE SLAs (Section 8)
+  # -----------------------------------------------------------------------
+  cache:
+    vml:
+      source_standard: VML-001
+      source_section: "§8"
+      metrics:
+        - name: cache_read
+          slo_p95_ms: 1
+          sla_ms: 2
+          alert_threshold_ms: 2
+
+        - name: cache_write
+          slo_p95_ms: 2
+          sla_ms: 5
+          alert_threshold_ms: 5
+
+        - name: eviction_throughput
+          slo_per_second: 10000
+          sla_per_second: 5000
+          alert_threshold_per_second: 5000
+
+    settings:
+      source_standard: SCONF-001
+      source_section: "§7"
+      metrics:
+        - name: cached_settings_read
+          slo_p95_ms: 2
+          sla_ms: 5
+
+        - name: uncached_settings_read
+          slo_p95_ms: 10
+          sla_ms: 20
+
+  # -----------------------------------------------------------------------
+  # SECURITY SLAs (Section 9)
+  # -----------------------------------------------------------------------
+  security:
+    session:
+      source_standard: AUTH-001
+      source_section: "§5"
+      timeouts:
+        absolute_timeout_hours: 8
+        idle_timeout_minutes: 30
+        token_refresh_window_minutes: 5
+
+    governance:
+      source_standard: SEC-002
+      source_section: "§6"
+      metrics:
+        - name: governance_evaluation
+          slo_p95_ms: 100
+          sla_ms: 250
+          alert_threshold_ms: 250
+
+  # -----------------------------------------------------------------------
+  # RETENTION SLAs (Section 10)
+  # -----------------------------------------------------------------------
+  retention:
+    audit:
+      source_standard: AUD-001
+      source_section: "§7"
+      policies:
+        - type: critical_audit_logs
+          hot_days: 90
+          warm_years: 1
+          cold_years: 3
+          compliance_years: 7
+
+        - type: reflex_executions
+          hot_days: 90
+          warm_years: 1
+          cold_years: 3
+          compliance_years: 7
+          source: REF-001 §5.1
+
+        - type: governance_decisions
+          hot_days: 90
+          warm_years: 1
+          cold_years: 3
+          compliance_years: 7
+
+    telemetry:
+      source_standard: TEL-001
+      source_section: "§6.4"
+      log_levels:
+        - level: DEBUG
+          hot_days: 3
+          warm_days: 0
+          cold_days: 0
+
+        - level: INFO
+          hot_days: 7
+          warm_days: 30
+          cold_days: 0
+
+        - level: NOTICE
+          hot_days: 14
+          warm_days: 90
+          cold_years: 1
+
+        - level: WARNING
+          hot_days: 30
+          warm_days: 90
+          cold_years: 1
+
+        - level: ERROR
+          hot_days: 30
+          warm_years: 1
+          cold_years: 3
+          compliance_years: 7
+
+        - level: CRITICAL
+          hot_days: 90
+          warm_years: 1
+          cold_years: 3
+          compliance_years: 7
+
+        - level: ALERT
+          hot_days: 90
+          warm_years: 1
+          cold_years: 3
+          compliance_years: 7
+
+        - level: EMERGENCY
+          hot_days: 90
+          warm_years: 1
+          cold_years: 3
+          compliance_years: 7
+
+      signals:
+        - type: metrics
+          hot_days: 90
+          warm_years: 1
+
+        - type: traces
+          hot_days: 14
+          warm_days: 90
+
+        - type: energy
+          hot_days: 30
+          warm_years: 1
+
+  # -----------------------------------------------------------------------
+  # THROUGHPUT SLAs (Section 11)
+  # -----------------------------------------------------------------------
+  throughput:
+    system:
+      - name: event_ingestion
+        slo_per_second: 10000
+        sla_per_second: 5000
+        source: SBL-001 §3
+
+      - name: telemetry_events
+        slo_per_second: 1000
+        sla_per_second: 500
+        source: TEL-001 §4.3
+
+      - name: reflex_executions
+        slo_per_second: 1000
+        sla_per_second: 500
+        source: REF-001 §12.10
+
+      - name: api_requests
+        slo_per_second: 1000
+        sla_per_second: 500
+        source: API-001 §14
+
+# =========================================================================
+# VISUALIZATION CONFIG
+# =========================================================================
+
+visualization:
+  integration: VIZ-001
+  dashboards:
+    - id: DASHBOARD-SLA-OVERVIEW
+      name: "SLA Overview"
+      refresh_seconds: 30
+      panels:
+        - type: gauge
+          metric: slas.pipeline.metrics[*].slo_p95_ms
+        - type: gauge
+          metric: slas.api.availability[*].slo_percent
+
+    - id: DASHBOARD-SLA-PIPELINE
+      name: "Pipeline SLA Trends"
+      refresh_seconds: 15
+
+    - id: DASHBOARD-SLA-API
+      name: "API Performance"
+      refresh_seconds: 30
+
+    - id: DASHBOARD-SLA-RETENTION
+      name: "Retention Compliance"
+      refresh_seconds: 3600
+
+# =========================================================================
+# CROSS-REFERENCES
+# =========================================================================
+
+xrefs:
+  - target: TST-001
+    type: internal
+    description: "Pipeline and reflex latency SLAs"
+  - target: REF-001
+    type: internal
+    description: "Reflex execution SLAs and timeouts"
+  - target: RCONF-001
+    type: internal
+    description: "Reflex type SLOs"
+  - target: API-001
+    type: internal
+    description: "HTTP API performance SLAs"
+  - target: TEL-001
+    type: internal
+    description: "Telemetry, alerts, retention SLAs"
+  - target: TEL-002
+    type: internal
+    description: "Query primitive SLOs"
+  - target: VAL-001
+    type: internal
+    description: "Validation latency SLAs"
+  - target: ORG-001
+    type: internal
+    description: "Hierarchy operation SLAs"
+  - target: VML-001
+    type: internal
+    description: "Cache performance SLAs"
+  - target: SCONF-001
+    type: internal
+    description: "Settings cache SLAs"
+  - target: AUTH-001
+    type: internal
+    description: "Session timeout SLAs"
+  - target: SEC-002
+    type: internal
+    description: "Governance latency SLAs"
+  - target: AUD-001
+    type: internal
+    description: "Audit retention SLAs"
+  - target: SBL-001
+    type: internal
+    description: "Layer latency SLAs"
+  - target: VIZ-001
+    type: internal
+    description: "SLA dashboard visualization"

@@ -1,0 +1,1571 @@
+# TASK-001: Cognitive Task Management Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: TASK-001
+  title: "Cognitive Task Management Standard"
+  version: "1.5"
+  status: APPROVED
+  date: "2025-12-16"
+  supersedes: "TASK-001 v1.4 (Extended §20.5 for direct task creation custom events)"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: cognitive-task-management
+  module_location: syn/task/
+  machine_readable_source: TASK-001.md
+  generated_at: "2025-11-27T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation Structure - Mandatory Sections
+      sections: ["§4"]
+    - standard: DOC-002
+      min_version: "1.0"
+      description: Cross-Reference & Integration Patterns
+      sections: ["§4-5"]
+    - standard: DAT-001
+      min_version: "2.0"
+      description: Data Model Core - Field Types, Audit Fields
+      sections: ["§4-5", "§9"]
+    - standard: DAT-002
+      min_version: "1.0"
+      description: Data Model Relationships - Cascade Behavior
+      sections: ["§4-5"]
+    - standard: DAT-003
+      min_version: "1.0"
+      description: Data Model Constraints - Indexing Strategy
+      sections: ["§5"]
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Synara Business Layer - Pipeline Architecture
+      sections: ["§7"]
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security Architecture - Tenant Isolation
+      sections: ["§5.2"]
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: Documented Information
+    - framework: "ISO 27001:2022"
+      clause: "A.9.4"
+      description: Access Control
+    - framework: "ISO 27001:2022"
+      clause: "A.12.4"
+      description: Logging
+    - framework: "SOC 2"
+      clause: "CC7.2"
+      description: Automated Lifecycle Management
+    - framework: "SOC 2"
+      clause: "CC6.1"
+      description: Access Control
+
+related_standards:
+  - standard: TASK-002
+    min_version: "1.0"
+    relationship: "implementation standard (TASK Dyad)"
+  - standard: DAT-001
+    min_version: "2.0"
+    relationship: "field type definitions"
+  - standard: DAT-002
+    min_version: "1.0"
+    relationship: "relationship patterns"
+  - standard: DAT-003
+    min_version: "1.0"
+    relationship: "indexing strategy"
+  - standard: SBL-001
+    min_version: "1.0"
+    relationship: "pipeline architecture"
+  - standard: SCH-001
+    min_version: "2.0"
+    relationship: "scheduler (NOT task - different domain)"
+
+# Split Architecture
+split_architecture:
+  family: TASK
+  pattern: "dyad"
+  standards:
+    - code: TASK-001
+      focus: "Core Concepts"
+      description: "Philosophy, entity definitions, lifecycle, anti-patterns"
+      applies_to:
+        - "Conceptual task definitions"
+        - "Entity and registry specifications"
+        - "Lifecycle state machine"
+        - "Anti-patterns and acceptance criteria"
+      does_not_apply_to:
+        - "Django model implementations"
+        - "Signal handler code"
+        - "Admin interface configuration"
+    - code: TASK-002
+      focus: "Implementation"
+      description: "Django models, signals, reflexes, admin, testing"
+      applies_to:
+        - "Django model Meta and indexes"
+        - "TaskManager tenant isolation"
+        - "Signal handlers and event emission"
+        - "Admin interface configuration"
+        - "Management commands"
+        - "Testing requirements"
+      does_not_apply_to:
+        - "Conceptual definitions"
+        - "Philosophy and principles"
+
+# Standard Family Disambiguation
+standard_family:
+  family: TASK
+  domain: "Human Task Management"
+  description: "Cognitive task management for human-executable work items (action item register)"
+  not_to_be_confused_with:
+    - family: SCH
+      domain: "Scheduler/Automation"
+      reason: "SCH handles automated background jobs; TASK handles human work items"
+
+# Scope Definition
+scope:
+  applies_to:
+    - Human-executable work items
+    - Action items, defects, features, investigations
+    - Tasks linked to parent entities via correlation
+    - Multi-tenant SaaS deployments
+  does_not_apply_to:
+    - Automated scheduler tasks (SCH-001)
+    - System-internal batch jobs (SCH-002)
+    - AI/ML model execution (SCH-003)
+    - Governance rule definitions (GOV-001)
+
+# Section Structure
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Philosophical Foundation"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Definitions"
+        type: normative
+      - number: "3.2"
+        title: "Status Definitions"
+        type: normative
+      - number: "3.3"
+        title: "Priority Definitions"
+        type: normative
+
+  - number: 4
+    title: "TASK ENTITY DEFINITION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Core Fields"
+        type: normative
+      - number: "4.2"
+        title: "Correlation Architecture"
+        type: normative
+      - number: "4.3"
+        title: "Index Strategy"
+        type: normative
+
+  - number: 5
+    title: "REGISTRY ARCHITECTURE"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "TaskStatus Registry"
+        type: normative
+      - number: "5.2"
+        title: "TaskPriority Registry"
+        type: normative
+      - number: "5.3"
+        title: "TaskType Registry"
+        type: normative
+
+  - number: 6
+    title: "LIFECYCLE MANAGEMENT"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Status Lifecycle"
+        type: normative
+      - number: "6.2"
+        title: "Temporal Field Logic"
+        type: normative
+
+  - number: 7
+    title: "REFLEX OPERATIONS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "7.1"
+        title: "Reflex Requirements"
+        type: normative
+      - number: "7.2"
+        title: "Available Reflexes"
+        type: normative
+      - number: "7.3"
+        title: "Reflex Signatures"
+        type: normative
+
+  - number: 8
+    title: "AUDIT TRAIL REQUIREMENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "8.1"
+        title: "TaskLog Model"
+        type: normative
+      - number: "8.2"
+        title: "Event Names"
+        type: normative
+      - number: "8.3"
+        title: "Snapshot Format"
+        type: normative
+
+  - number: 9
+    title: "EVENT SCHEMA DEFINITIONS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.1"
+        title: "Event Schema Requirements"
+        type: normative
+      - number: "9.2"
+        title: "Schema Example"
+        type: informative
+
+  - number: 10
+    title: "MULTI-TENANCY SUPPORT"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "10.1"
+        title: "Tenant Isolation"
+        type: normative
+      - number: "10.2"
+        title: "Tenant-Scoped Indexes"
+        type: normative
+
+  - number: 11
+    title: "TASK COMMENT MODEL"
+    type: normative
+
+  - number: 12
+    title: "PRIMITIVES (SBL-001 LAYER 7)"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Primitive Requirements"
+        type: normative
+      - number: "12.2"
+        title: "Available Primitives"
+        type: normative
+
+  - number: 13
+    title: "DOMAIN EXAMPLES"
+    type: informative
+
+  - number: 14
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 15
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 16
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 17
+    title: "PROJECT MANAGEMENT"
+    type: normative
+    subsections:
+      - number: "17.1"
+        title: "Purpose"
+        type: informative
+      - number: "17.2"
+        title: "Project Entity"
+        type: normative
+      - number: "17.3"
+        title: "Project Registry Models"
+        type: normative
+      - number: "17.4"
+        title: "Task-Project Relationship"
+        type: normative
+      - number: "17.5"
+        title: "Project Events"
+        type: normative
+
+  - number: 18
+    title: "TASK LINKING"
+    type: normative
+    subsections:
+      - number: "18.1"
+        title: "Purpose"
+        type: informative
+      - number: "18.2"
+        title: "TaskLink Entity"
+        type: normative
+      - number: "18.3"
+        title: "TaskLinkTypeRegistry"
+        type: normative
+      - number: "18.4"
+        title: "Link Semantics"
+        type: normative
+      - number: "18.5"
+        title: "Link Events"
+        type: normative
+
+  - number: 19
+    title: "TASK TYPE EVENT BINDING"
+    type: normative
+    subsections:
+      - number: "19.1"
+        title: "Purpose"
+        type: informative
+      - number: "19.2"
+        title: "TaskTypeEventBinding Entity"
+        type: normative
+      - number: "19.3"
+        title: "Trigger Phases"
+        type: normative
+      - number: "19.4"
+        title: "Event Emission Pattern"
+        type: normative
+      - number: "19.5"
+        title: "Integration with CTG"
+        type: normative
+
+  - number: 20
+    title: "CUSTOM TASK EVENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "20.1"
+        title: "Purpose"
+        type: informative
+      - number: "20.2"
+        title: "Custom Event Naming Convention"
+        type: normative
+        rule: mandatory
+        cross_references: ["EVT-001 §4.1"]
+      - number: "20.3"
+        title: "CustomTaskEvent Entity"
+        type: normative
+        rule: mandatory
+        cross_references: ["DAT-001 §4", "SEC-001 §5.2", "CTG-001 §4.1"]
+      - number: "20.4"
+        title: "Template Event Emission"
+        type: normative
+        rule: mandatory
+        cross_references: ["SBL-001 §4.2", "EVT-001 §5"]
+      - number: "20.5"
+        title: "UI Requirements"
+        type: normative
+        rule: mandatory
+        cross_references: ["UI-001 §6"]
+      - number: "20.6"
+        title: "Reflex Integration"
+        type: informative
+        cross_references: ["REF-001 §5"]
+      - number: "20.7"
+        title: "Schema Invariance"
+        type: normative
+        rule: mandatory
+        cross_references: ["EVT-001 §5", "GOV-001 §4"]
+
+# Core Models
+models:
+  Task:
+    description: "Core human-executable work item"
+    module: "syn.task.models"
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: correlation_id
+        type: UUIDField
+        unique: true
+        db_index: true
+        description: "CTG identifier (immutable)"
+      - name: parent_correlation_id
+        type: UUIDField
+        null: true
+        db_index: true
+        description: "Parent entity correlation"
+      - name: title
+        type: CharField
+        max_length: 500
+        db_index: true
+      - name: description
+        type: TextField
+        blank: true
+      - name: status
+        type: ForeignKey
+        to: TaskStatus
+        on_delete: PROTECT
+      - name: priority
+        type: ForeignKey
+        to: TaskPriority
+        on_delete: PROTECT
+      - name: task_type
+        type: ForeignKey
+        to: TaskType
+        on_delete: PROTECT
+      - name: assignee
+        type: CharField
+        max_length: 255
+        db_index: true
+      - name: owner
+        type: CharField
+        max_length: 255
+        db_index: true
+      - name: due_date
+        type: DateTimeField
+        null: true
+        db_index: true
+      - name: started_at
+        type: DateTimeField
+        null: true
+        db_index: true
+      - name: completed_at
+        type: DateTimeField
+        null: true
+        db_index: true
+      - name: attributes
+        type: JSONField
+        default: {}
+      - name: metadata
+        type: JSONField
+        default: {}
+      - name: tenant_id
+        type: CharField
+        max_length: 255
+        null: true
+        db_index: true
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+        db_index: true
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+    indexes:
+      - name: task_correlation_id
+        fields: ["correlation_id"]
+      - name: task_parent_corr_id
+        fields: ["parent_correlation_id"]
+      - name: task_tenant_status
+        fields: ["tenant_id", "status"]
+      - name: task_tenant_assignee
+        fields: ["tenant_id", "assignee"]
+      - name: task_due_date
+        fields: ["due_date"]
+      - name: task_created_at
+        fields: ["created_at"]
+      - name: task_assignee_status
+        fields: ["assignee", "status"]
+      - name: task_owner_status
+        fields: ["owner", "status"]
+      - name: task_status_pri_due
+        fields: ["status", "priority", "due_date"]
+
+  TaskStatus:
+    description: "Registry of task statuses"
+    module: "syn.task.models"
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: name
+        type: CharField
+        max_length: 100
+        unique: true
+        db_index: true
+      - name: slug
+        type: SlugField
+        max_length: 100
+        unique: true
+        db_index: true
+      - name: description
+        type: TextField
+        blank: true
+      - name: color
+        type: CharField
+        max_length: 7
+        default: "#808080"
+      - name: is_terminal
+        type: BooleanField
+        default: false
+      - name: display_order
+        type: IntegerField
+        default: 0
+        db_index: true
+      - name: is_active
+        type: BooleanField
+        default: true
+        db_index: true
+
+  TaskPriority:
+    description: "Registry of task priorities with numeric weight"
+    module: "syn.task.models"
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: name
+        type: CharField
+        max_length: 100
+        unique: true
+        db_index: true
+      - name: slug
+        type: SlugField
+        max_length: 100
+        unique: true
+        db_index: true
+      - name: description
+        type: TextField
+        blank: true
+      - name: color
+        type: CharField
+        max_length: 7
+        default: "#808080"
+      - name: weight
+        type: IntegerField
+        default: 50
+        db_index: true
+      - name: display_order
+        type: IntegerField
+        default: 0
+        db_index: true
+      - name: is_active
+        type: BooleanField
+        default: true
+        db_index: true
+
+  TaskType:
+    description: "Registry of task types/categories with source module tracking"
+    module: "syn.task.models"
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: name
+        type: CharField
+        max_length: 100
+        unique: true
+        db_index: true
+      - name: slug
+        type: SlugField
+        max_length: 100
+        unique: true
+        db_index: true
+      - name: description
+        type: TextField
+        blank: true
+      - name: icon
+        type: CharField
+        max_length: 50
+        blank: true
+      - name: color
+        type: CharField
+        max_length: 7
+        default: "#808080"
+      - name: source_module
+        type: CharField
+        max_length: 50
+        default: "task"
+        db_index: true
+        description: "Module that created/owns this task type (default: 'task')"
+      - name: display_order
+        type: IntegerField
+        default: 0
+        db_index: true
+      - name: is_active
+        type: BooleanField
+        default: true
+        db_index: true
+
+  TaskComment:
+    description: "Correlation-linked comments on tasks"
+    module: "syn.task.models"
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: correlation_id
+        type: UUIDField
+        unique: true
+        db_index: true
+      - name: parent_correlation_id
+        type: UUIDField
+        db_index: true
+        description: "Task correlation_id"
+      - name: body
+        type: TextField
+        description: "Comment text (markdown)"
+      - name: author
+        type: CharField
+        max_length: 255
+        db_index: true
+      - name: metadata
+        type: JSONField
+        default: {}
+      - name: is_deleted
+        type: BooleanField
+        default: false
+        db_index: true
+      - name: deleted_at
+        type: DateTimeField
+        null: true
+      - name: deleted_by
+        type: CharField
+        max_length: 255
+        blank: true
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+        db_index: true
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+
+  TaskLog:
+    description: "Write-only, immutable audit log"
+    module: "syn.task.models"
+    immutable: true
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: correlation_id
+        type: UUIDField
+        unique: true
+        db_index: true
+      - name: parent_correlation_id
+        type: UUIDField
+        db_index: true
+        description: "Task correlation_id"
+      - name: event_name
+        type: CharField
+        max_length: 100
+        db_index: true
+      - name: actor
+        type: CharField
+        max_length: 255
+        db_index: true
+      - name: before_snapshot
+        type: JSONField
+        null: true
+      - name: after_snapshot
+        type: JSONField
+      - name: changes
+        type: JSONField
+        default: {}
+      - name: reason
+        type: TextField
+        blank: true
+      - name: metadata
+        type: JSONField
+        default: {}
+      - name: tenant_id
+        type: CharField
+        max_length: 255
+        null: true
+        db_index: true
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+        db_index: true
+    constraints:
+      - type: immutability
+        description: "TaskLog entries cannot be updated or deleted"
+
+# Polymorphic Taxonomy (TASK-001 §3.3, MOD-001 §4 Registry Pattern)
+polymorphic_taxonomy:
+  _section: "TASK-001 §3.3"
+  pattern_reference: "MOD-001 §4"
+  core_principle: "All task taxonomies (statuses, priorities, types) are user-defined via registries, not hardcoded enums"
+
+  registry_models:
+    - name: TaskStatusRegistry
+      purpose: "User-defined task status classifications"
+      fields: [code, label, color, is_terminal, display_order, is_active, tenant_id]
+    - name: TaskPriorityRegistry
+      purpose: "User-defined task priority classifications"
+      fields: [code, label, color, weight, display_order, is_active, tenant_id]
+    - name: TaskTypeRegistry
+      purpose: "User-defined task type classifications with source module tracking"
+      fields: [code, label, icon, color, source_module, display_order, is_active, tenant_id]
+
+# Registry Seed Data (User-Customizable Labels)
+registry_seed_data:
+  _note: "Suggested seed data - labels are user-customizable per MOD-001 §4"
+
+  statuses:
+    - name: "Open"
+      slug: "open"
+      color: "#3498db"
+      is_terminal: false
+      display_order: 1
+    - name: "In Progress"
+      slug: "in_progress"
+      color: "#f39c12"
+      is_terminal: false
+      display_order: 2
+    - name: "Blocked"
+      slug: "blocked"
+      color: "#e74c3c"
+      is_terminal: false
+      display_order: 3
+    - name: "Completed"
+      slug: "completed"
+      color: "#2ecc71"
+      is_terminal: true
+      display_order: 4
+    - name: "Cancelled"
+      slug: "cancelled"
+      color: "#95a5a6"
+      is_terminal: true
+      display_order: 5
+
+  priorities:
+    - name: "Critical"
+      slug: "critical"
+      color: "#c0392b"
+      weight: 100
+      display_order: 1
+    - name: "High"
+      slug: "high"
+      color: "#e74c3c"
+      weight: 75
+      display_order: 2
+    - name: "Medium"
+      slug: "medium"
+      color: "#3498db"
+      weight: 50
+      display_order: 3
+    - name: "Low"
+      slug: "low"
+      color: "#95a5a6"
+      weight: 25
+      display_order: 4
+
+  task_types:
+    - name: "Defect"
+      slug: "defect"
+      icon: "bug"
+      color: "#e74c3c"
+      source_module: "task"
+      display_order: 1
+    - name: "Feature"
+      slug: "feature"
+      icon: "star"
+      color: "#3498db"
+      source_module: "task"
+      display_order: 2
+    - name: "Investigation"
+      slug: "investigation"
+      icon: "search"
+      color: "#9b59b6"
+      source_module: "task"
+      display_order: 3
+    - name: "Documentation"
+      slug: "documentation"
+      icon: "file-text"
+      color: "#16a085"
+      source_module: "task"
+      display_order: 4
+    - name: "Action Item"
+      slug: "action_item"
+      icon: "check-square"
+      color: "#f39c12"
+      source_module: "task"
+      display_order: 5
+
+# Lifecycle State Machine
+lifecycle:
+  states:
+    - name: "open"
+      terminal: false
+      transitions: ["in_progress", "blocked", "cancelled"]
+    - name: "in_progress"
+      terminal: false
+      transitions: ["open", "blocked", "completed", "cancelled"]
+      auto_actions:
+        - field: started_at
+          action: "set_if_null"
+          value: "now()"
+    - name: "blocked"
+      terminal: false
+      transitions: ["open", "in_progress", "cancelled"]
+    - name: "completed"
+      terminal: true
+      transitions: []
+      auto_actions:
+        - field: completed_at
+          action: "set"
+          value: "now()"
+    - name: "cancelled"
+      terminal: true
+      transitions: []
+      auto_actions:
+        - field: completed_at
+          action: "set"
+          value: "now()"
+
+# Reflex Definitions
+reflexes:
+  - name: task_create
+    description: "Create new task with audit trail and event emission"
+    module: "syn.task.reflexes"
+    events: ["task.created"]
+    idempotent: true
+    idempotency_key: "correlation_id"
+
+  - name: task_assign
+    description: "Change task assignee with audit"
+    module: "syn.task.reflexes"
+    events: ["task.assigned"]
+
+  - name: task_update_status
+    description: "Status transition with auto-completion logic"
+    module: "syn.task.reflexes"
+    events: ["task.status_changed", "task.completed"]
+
+  - name: task_comment
+    description: "Add comment with correlation lineage"
+    module: "syn.task.reflexes"
+    events: ["task.commented"]
+    idempotent: true
+    idempotency_key: "comment_correlation_id"
+
+  - name: task_update
+    description: "Update task fields with audit trail"
+    module: "syn.task.reflexes"
+    events: ["task.updated"]
+
+# Primitive Definitions
+primitives:
+  - name: task_update_status
+    description: "Calculate status transition logic (pure)"
+    module: "syn.task.primitives.lifecycle"
+    layer: 7
+    pure: true
+
+  - name: task_completion_handler
+    description: "Calculate completion metadata (pure)"
+    module: "syn.task.primitives.lifecycle"
+    layer: 7
+    pure: true
+
+  - name: validate_task_due_date
+    description: "Validate due date constraints"
+    module: "syn.task.primitives.validation"
+    layer: 7
+    pure: true
+
+# Event Schemas
+event_schemas:
+  - event: "task.created"
+    schema_file: "syn/task/schemas/task_created.json"
+    required_fields:
+      - task_id
+      - correlation_id
+      - title
+      - status
+      - priority
+      - actor
+
+  - event: "task.assigned"
+    schema_file: "syn/task/schemas/task_assigned.json"
+    required_fields:
+      - task_id
+      - correlation_id
+      - old_assignee
+      - new_assignee
+      - actor
+
+  - event: "task.status_changed"
+    schema_file: "syn/task/schemas/task_status_changed.json"
+    required_fields:
+      - task_id
+      - correlation_id
+      - previous_status
+      - status
+      - actor
+
+  - event: "task.completed"
+    schema_file: "syn/task/schemas/task_completed.json"
+    required_fields:
+      - task_id
+      - correlation_id
+      - completed_at
+
+  - event: "task.commented"
+    schema_file: "syn/task/schemas/task_commented.json"
+    required_fields:
+      - task_id
+      - correlation_id
+      - comment_correlation_id
+      - author
+
+  - event: "task.updated"
+    schema_file: "syn/task/schemas/task_updated.json"
+    required_fields:
+      - task_id
+      - correlation_id
+      - fields_updated
+      - actor
+
+# Anti-patterns
+anti_patterns:
+  - name: "Direct ORM creation"
+    severity: CRITICAL
+    description: "Creating tasks via Task.objects.create() bypasses audit trail and events"
+    correct_pattern: "Use task_create() reflex"
+
+  - name: "Cross-module foreign keys"
+    severity: CRITICAL
+    description: "ForeignKey to models in other modules breaks correlation architecture"
+    correct_pattern: "Use parent_correlation_id (UUID)"
+
+  - name: "Missing actor"
+    severity: CRITICAL
+    description: "Reflex calls without actor identifier break audit compliance"
+    correct_pattern: "Always provide actor parameter"
+
+  - name: "Hardcoded enums"
+    severity: WARNING
+    description: "Using TextChoices instead of registry ForeignKey"
+    correct_pattern: "Use TaskStatus/TaskPriority/TaskType registries"
+
+  - name: "Mutable TaskLog"
+    severity: CRITICAL
+    description: "Attempting to update/delete TaskLog entries"
+    correct_pattern: "TaskLog is immutable - create new entries only"
+
+  - name: "Missing tenant isolation"
+    severity: CRITICAL
+    description: "Queries without tenant filtering in multi-tenant deployment"
+    correct_pattern: "Use TaskManager (auto-filters by tenant)"
+
+# Acceptance Criteria
+acceptance_criteria:
+  model_compliance:
+    - criterion: "Task correlation_id"
+      metric: "100% tasks have correlation_id"
+      method: "Model inspection"
+    - criterion: "Task indexes"
+      metric: "All required indexes present"
+      method: "Migration inspection"
+    - criterion: "Registry PROTECT"
+      metric: "All FKs use PROTECT cascade"
+      method: "Model inspection"
+    - criterion: "Audit fields"
+      metric: "All models have created_at, updated_at"
+      method: "Model inspection"
+    - criterion: "TaskLog immutability"
+      metric: "save() blocks updates"
+      method: "Unit test"
+    - criterion: "TaskLog delete blocked"
+      metric: "delete() raises error"
+      method: "Unit test"
+
+  reflex_compliance:
+    - criterion: "Audit trail"
+      metric: "100% operations logged"
+      method: "Integration test"
+    - criterion: "Event emission"
+      metric: "100% operations emit events"
+      method: "Integration test"
+    - criterion: "Idempotency"
+      metric: "Duplicate correlation_id returns existing"
+      method: "Unit test"
+    - criterion: "Transaction atomic"
+      metric: "All operations in atomic block"
+      method: "Code review"
+
+  multitenancy_compliance:
+    - criterion: "Tenant filtering"
+      metric: "All queries scoped to tenant"
+      method: "Integration test"
+    - criterion: "Tenant injection"
+      metric: "Create auto-injects tenant_id"
+      method: "Unit test"
+    - criterion: "No cross-tenant leakage"
+      metric: "Tenant A cannot see Tenant B"
+      method: "Security test"
+
+# Project Management (§17)
+project_management:
+  entity:
+    name: Project
+    description: "Project entity for task grouping per TASK-001 §17.2"
+    module: syn.task
+    table: task_project
+    inherits: [TenantScopedModel, AuditableMixin]
+
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+        description: "CTG node identifier"
+      - name: parent_correlation_id
+        type: UUIDField
+        nullable: true
+        db_index: true
+      - name: code
+        type: CharField
+        max_length: 32
+        description: "Unique project code"
+      - name: name
+        type: CharField
+        max_length: 255
+      - name: description
+        type: TextField
+        blank: true
+      - name: status
+        type: ForeignKey
+        to: ProjectStatus
+        on_delete: PROTECT
+      - name: priority
+        type: ForeignKey
+        to: ProjectPriority
+        on_delete: PROTECT
+        nullable: true
+      - name: owner
+        type: ForeignKey
+        to: auth.User
+        on_delete: PROTECT
+      - name: start_date
+        type: DateField
+        nullable: true
+      - name: target_date
+        type: DateField
+        nullable: true
+      - name: completed_at
+        type: DateTimeField
+        nullable: true
+      - name: is_deleted
+        type: BooleanField
+        default: false
+
+    constraints:
+      - type: UniqueConstraint
+        fields: [tenant_id, code]
+        name: unique_project_code_per_tenant
+
+  registries:
+    project_status:
+      name: ProjectStatus
+      table: task_project_status_registry
+      default_entries:
+        - code: draft
+          label: "Draft"
+          weight: 0
+          is_terminal: false
+        - code: active
+          label: "Active"
+          weight: 50
+          is_terminal: false
+        - code: on_hold
+          label: "On Hold"
+          weight: 25
+          is_terminal: false
+        - code: completed
+          label: "Completed"
+          weight: 100
+          is_terminal: true
+        - code: cancelled
+          label: "Cancelled"
+          weight: 100
+          is_terminal: true
+
+    project_priority:
+      name: ProjectPriority
+      table: task_project_priority_registry
+
+  events:
+    - name: project.created
+      trigger: "Project creation"
+      payload: [project_id, correlation_id, code, name]
+    - name: project.updated
+      trigger: "Field modification"
+      payload: [project_id, correlation_id, changed_fields]
+    - name: project.status_changed
+      trigger: "Status transition"
+      payload: [project_id, from_status, to_status]
+    - name: project.completed
+      trigger: "Terminal status"
+      payload: [project_id, completed_at, task_count]
+    - name: project.task_added
+      trigger: "Task linked to project"
+      payload: [project_id, task_id, task_correlation_id]
+    - name: project.task_removed
+      trigger: "Task unlinked from project"
+      payload: [project_id, task_id]
+
+# Task Linking (§18)
+task_linking:
+  entity:
+    name: TaskLink
+    description: "Task relationship link per TASK-001 §18.2"
+    module: syn.task
+    table: task_link
+    inherits: [TenantScopedModel]
+
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+      - name: source_task
+        type: ForeignKey
+        to: Task
+        on_delete: CASCADE
+        related_name: outgoing_links
+      - name: target_task
+        type: ForeignKey
+        to: Task
+        on_delete: CASCADE
+        related_name: incoming_links
+      - name: link_type
+        type: ForeignKey
+        to: TaskLinkType
+        on_delete: PROTECT
+      - name: created_by
+        type: ForeignKey
+        to: auth.User
+        on_delete: PROTECT
+      - name: notes
+        type: TextField
+        blank: true
+
+    constraints:
+      - type: UniqueConstraint
+        fields: [source_task, target_task, link_type]
+        name: unique_task_link
+      - type: CheckConstraint
+        check: "source_task != target_task"
+        name: no_self_link
+
+  link_type_registry:
+    name: TaskLinkType
+    table: task_link_type_registry
+    fields:
+      - code
+      - label
+      - reverse_label
+      - is_blocking
+      - is_hierarchical
+      - is_active
+
+    default_entries:
+      - code: blocks
+        label: "Blocks"
+        reverse_label: "Blocked by"
+        is_blocking: true
+        is_hierarchical: false
+      - code: depends_on
+        label: "Depends on"
+        reverse_label: "Required by"
+        is_blocking: true
+        is_hierarchical: false
+      - code: parent_of
+        label: "Parent of"
+        reverse_label: "Child of"
+        is_blocking: false
+        is_hierarchical: true
+      - code: related_to
+        label: "Related to"
+        reverse_label: "Related to"
+        is_blocking: false
+        is_hierarchical: false
+      - code: duplicates
+        label: "Duplicates"
+        reverse_label: "Duplicated by"
+        is_blocking: false
+        is_hierarchical: false
+
+  link_semantics:
+    blocking:
+      description: "Source cannot complete while target is incomplete"
+      validation: "task_update_status reflex"
+      event: task.blocked
+
+    hierarchical:
+      description: "Creates parent-child CTG relationship"
+      propagation: "Child inherits parent's correlation_id as parent_correlation_id"
+
+  events:
+    - name: task.linked
+      trigger: "Link created"
+      payload: [source_task_id, target_task_id, link_type]
+    - name: task.unlinked
+      trigger: "Link removed"
+      payload: [source_task_id, target_task_id, link_type]
+    - name: task.blocked
+      trigger: "Blocking link prevents completion"
+      payload: [task_id, blocking_task_ids]
+
+# Task Type Event Binding (§19)
+task_type_event_binding:
+  entity:
+    name: TaskTypeEventBinding
+    description: "Task type event binding per TASK-001 §19.2"
+    module: syn.task
+    table: task_type_event_binding
+    inherits: [TenantScopedModel]
+
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: task_type
+        type: ForeignKey
+        to: TaskType
+        on_delete: CASCADE
+      - name: event_type
+        type: CharField
+        max_length: 128
+        description: "Event type code to emit"
+      - name: trigger_phase
+        type: CharField
+        max_length: 32
+        choices: [created, assigned, started, completed, overdue]
+      - name: payload_template
+        type: JSONField
+        default: {}
+        description: "Additional payload fields"
+      - name: is_active
+        type: BooleanField
+        default: true
+
+    constraints:
+      - type: UniqueConstraint
+        fields: [tenant_id, task_type, event_type, trigger_phase]
+        name: unique_task_type_event_binding
+
+  trigger_phases:
+    - phase: created
+      base_event: task.created
+      description: "Task creation"
+    - phase: assigned
+      base_event: task.assigned
+      description: "Task assignment"
+    - phase: started
+      base_event: task.status_changed
+      description: "Status → in_progress"
+    - phase: completed
+      base_event: task.completed
+      description: "Status → terminal"
+    - phase: overdue
+      base_event: task.overdue
+      description: "Due date passed"
+
+  emission_pattern:
+    description: "Bound events emitted in addition to base events"
+    correlation:
+      correlation_id: "Task's correlation_id"
+      parent_correlation_id: "Task's parent_correlation_id"
+      causation_id: "Base event's correlation_id"
+
+# Custom Task Events (§20)
+custom_task_events:
+  _section: "TASK-001 §20"
+  _cross_references:
+    - "EVT-001 §4.1: Event naming taxonomy"
+    - "REF-001 §5: Reflex trigger configuration"
+    - "SEC-001 §5.2: Tenant isolation"
+    - "DAT-001 §4: Field type definitions"
+    - "SBL-001 §4.2: Pipeline architecture"
+
+  naming_convention:
+    _section: "TASK-001 §20.2"
+    _standard: "EVT-001 §4.1"
+    pattern: "task.custom.<identifier>"
+    rules:
+      - rule: "Prefix must be 'task.custom.'"
+        standard: "EVT-001 §4.1"
+      - rule: "Identifier: lowercase alphanumeric with underscores"
+        standard: "EVT-001 §4.1"
+      - rule: "Max identifier length: 64 characters"
+        standard: "DAT-001 §4.3"
+      - rule: "Max segments: 4 total"
+        standard: "EVT-001 §4.1"
+    valid_examples:
+      - "task.custom.compliance_review_needed"
+      - "task.custom.equipment_inspection_due"
+      - "task.custom.audit.quarterly_review"
+      - "task.custom.capa.effectiveness_check"
+    invalid_examples:
+      - pattern: "task.custom.ComplianceReview"
+        reason: "camelCase violates EVT-001 §4.1"
+      - pattern: "task.custom.compliance-review"
+        reason: "dashes violate EVT-001 §4.1"
+      - pattern: "compliance.review.needed"
+        reason: "missing task.custom prefix"
+
+  entity:
+    name: CustomTaskEvent
+    description: "Tenant-scoped custom event name registry per TASK-001 §20.3"
+    module: syn.task
+    table: task_custom_event
+    inherits: [TenantScopedModel, AuditableMixin]
+
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+        standard: "DAT-001 §4.1"
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+        standard: "CTG-001 §4.1"
+        description: "CTG correlation identifier"
+      - name: tenant_id
+        type: UUIDField
+        db_index: true
+        standard: "SEC-001 §5.2"
+        description: "Tenant isolation"
+      - name: event_identifier
+        type: CharField
+        max_length: 64
+        standard: "EVT-001 §4.1"
+        description: "User-defined identifier without task.custom. prefix"
+        validation: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,2}$"
+      - name: display_name
+        type: CharField
+        max_length: 128
+        standard: "DAT-001 §4.3"
+        description: "Human-readable name"
+      - name: description
+        type: TextField
+        blank: true
+        standard: "DAT-001 §4.5"
+      - name: is_active
+        type: BooleanField
+        default: true
+        db_index: true
+        standard: "DAT-001 §9.2"
+        description: "Event enabled for selection"
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+        standard: "DAT-001 §9.1"
+      - name: created_by
+        type: CharField
+        max_length: 255
+        standard: "DAT-001 §9.1"
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+        standard: "DAT-001 §9.1"
+      - name: updated_by
+        type: CharField
+        max_length: 255
+        blank: true
+        standard: "DAT-001 §9.1"
+
+    constraints:
+      - type: UniqueConstraint
+        fields: [tenant_id, event_identifier]
+        name: unique_custom_event_per_tenant
+      - type: CheckConstraint
+        check: "event_identifier matches ^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,2}$"
+        name: valid_event_identifier_format
+
+    computed_properties:
+      - name: full_event_name
+        returns: "f'task.custom.{event_identifier}'"
+        standard: "EVT-001 §4.1"
+
+  template_integration:
+    _section: "TASK-001 §20.4"
+    _standard: "SBL-001 §4.2"
+    field:
+      name: emit_on_instantiate
+      type: ManyToManyField
+      to: CustomTaskEvent
+      related_name: task_templates
+      standard: "DAT-002 §4.3"
+      description: "Events to emit when template is instantiated"
+
+    emission_behavior:
+      - step: 1
+        action: "TaskTemplate.instantiate() creates task"
+      - step: 2
+        action: "For each event in emit_on_instantiate, build standard payload"
+        standard: "EVT-001 §5"
+      - step: 3
+        action: "Emit event via Cortex.publish()"
+        standard: "SBL-001 §4.1"
+      - step: 4
+        action: "Events emitted AFTER task creation, same transaction"
+        standard: "DAT-001 §8"
+
+  schema_invariance:
+    _section: "TASK-001 §20.7"
+    _standard: "EVT-001 §5"
+    description: "Custom events use fixed payload schema matching task.created"
+    payload_fields:
+      - name: task_id
+        type: UUID
+        required: true
+        standard: "DAT-001 §4.1"
+      - name: correlation_id
+        type: UUID
+        required: true
+        standard: "CTG-001 §4.1"
+      - name: parent_correlation_id
+        type: UUID
+        required: false
+        standard: "CTG-001 §4.1"
+      - name: title
+        type: string
+        required: true
+        standard: "TASK-001 §4.1"
+      - name: status
+        type: string
+        required: true
+        standard: "TASK-001 §5.1"
+      - name: priority
+        type: string
+        required: true
+        standard: "TASK-001 §5.2"
+      - name: task_type
+        type: string
+        required: true
+        standard: "TASK-001 §5.3"
+      - name: template_code
+        type: string
+        required: false
+        standard: "TASK-001 §20.4"
+      - name: tenant_id
+        type: UUID
+        required: true
+        standard: "SEC-001 §5.2"
+      - name: actor
+        type: string
+        required: true
+        standard: "DAT-001 §9.1"
+
+    constraints:
+      - "Users MAY NOT define custom payload schemas"
+      - "Users MAY NOT add additional fields"
+      - "Users MAY NOT modify base payload structure"
+
+  ui_requirements:
+    _section: "TASK-001 §20.5"
+    _standard: "UI-001 §6"
+
+    template_interface:
+      _section: "TASK-001 §20.5.1"
+      description: "Task Template creation/edit interface"
+      components:
+        - name: "Event Selection Section"
+          type: multi-select
+          description: "Choose registered custom events"
+        - name: "Event Registration Button"
+          type: button/link
+          description: "Create new custom event (modal or inline)"
+        - name: "Read-Only Event Name"
+          type: display
+          description: "Shows full event name (prefix cannot be edited)"
+        - name: "Validation Feedback"
+          type: real-time
+          standard: "EVT-001 §4.1"
+          description: "Validates identifier format"
+
+    direct_creation_interface:
+      _section: "TASK-001 §20.5.2"
+      description: "New Task modal/form for direct task creation"
+      components:
+        - name: "Custom Events Section"
+          type: collapsible
+          optional: true
+          description: "Collapsible section for optional custom event selection"
+        - name: "Multi-Select Field"
+          type: multi-select
+          description: "Dropdown showing registered custom events"
+        - name: "Event Registration Link"
+          type: link
+          description: "Access to register new custom events"
+      behavior_notes:
+        - "Custom events are SUPPLEMENTARY to standard task.created event"
+        - "Both task.created and selected task.custom.* events are emitted"
+
+    event_registration_modal:
+      _section: "TASK-001 §20.5.3"
+      fields:
+        - name: display_name
+          type: text
+          required: true
+          example: "Quarterly Audit Due"
+        - name: event_identifier
+          type: text
+          required: true
+          example: "audit.quarterly_due"
+          preview_format: "task.custom.{value}"
+        - name: description
+          type: textarea
+          required: false
+
+# Revision History
+revision_history:
+  - version: "1.0"
+    date: "2025-11-27"
+    author: Claude
+    changes: "Initial release"
+  - version: "1.1"
+    date: "2025-11-27"
+    author: Claude
+    changes: "Added Split Architecture (TASK Dyad) and TASK-002 reference"
+  - version: "1.2"
+    date: "2025-11-29"
+    author: Claude
+    changes: "Added Project Management (§17), Task Linking (§18), Task Type Event Binding (§19)"
+  - version: "1.3"
+    date: "2025-12-08"
+    author: Claude
+    changes: "Added source_module field to TaskType for module ownership tracking (§5.3)"
+  - version: "1.4"
+    date: "2025-12-16"
+    author: Claude
+    changes: "Added Custom Task Events (§20) for user-defined template events"
+  - version: "1.5"
+    date: "2025-12-16"
+    author: Claude
+    changes: "Extended §20.5 to include direct task creation custom events (not just templates)"

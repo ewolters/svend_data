@@ -1,0 +1,521 @@
+# SCONF-001: Schema Configuration Standard
+# Machine-Readable Specification
+# Version: 1.0.0
+# Status: Draft
+
+metadata:
+  id: SCONF-001
+  title: "Schema Configuration Standard"
+  version: "1.0.0"
+  status: draft
+  classification: internal
+  created_date: "2025-01-15"
+  authors:
+    - Synara Engineering
+  parent_standard: SCHEMA-001
+
+normative_references:
+  - id: SCHEMA-001
+    title: "Universal Cognitive Schema Framework"
+    relationship: conceptual_parent
+  - id: FORM-001
+    title: "User-Defined Forms Generator Framework"
+    relationship: forms_conceptual
+  - id: FORM-002
+    title: "User-Defined Forms Generator Implementation"
+    relationship: forms_implementation
+  - id: VAL-002
+    title: "Validation Implementation Standard"
+    relationship: validation_patterns
+  - id: EVT-002
+    title: "Event System Standard"
+    relationship: event_patterns
+  - id: ECONF-001
+    title: "Event Configuration Standard"
+    relationship: event_definitions
+  - id: MCONF-001
+    title: "Model Configuration Standard"
+    relationship: model_definitions
+  - id: SER-001
+    title: "Serialization Standard"
+    relationship: pydantic_patterns
+  - id: SBL-001
+    title: "System Blueprint"
+    relationship: architecture_foundation
+  - id: CGS-1001
+    title: "Cortex Governance Standard"
+    relationship: versioning_governance
+
+# =============================================================================
+# SCHEMA TYPES
+# =============================================================================
+
+schema_types:
+  _section: "SCONF-001 §4.2"
+  module: syn.schemas.types
+
+  categories:
+    - name: form
+      subtypes:
+        - form.qms
+        - form.common
+        - form.custom
+    - name: event
+      subtypes:
+        - event.security
+        - event.identity
+        - event.tenant
+        - event.forms
+        - event.binder
+        - event.governance
+    - name: validation
+      subtypes:
+        - validation.field
+        - validation.cross_field
+        - validation.ast
+
+  status_enum:
+    _note: "System lifecycle states - NOT user-customizable"
+    - draft
+    - active
+    - deprecated
+    - end_of_life
+    - retired
+
+# Taxonomy Scope (SCONF-001 §4.4, SYS-100 §8.7)
+taxonomy_scope:
+  _section: "SCONF-001 §4.4"
+  principle: "Schema configuration taxonomies are system infrastructure, not user-facing domain concepts"
+  polymorphic_taxonomy_reference: "SYS-100 §8.7"
+
+  system_level_constants:
+    _note: "Fixed infrastructure - NOT user-customizable"
+    - { taxonomy: schema_types, purpose: "Category classification", customizable: false }
+    - { taxonomy: schema_status, purpose: "Lifecycle states", customizable: false }
+    - { taxonomy: field_types, purpose: "Input type definitions", customizable: false }
+
+  user_extensions:
+    _note: "Users customize form field VALUES via registries, not schema types"
+    pattern: "Use options_source field to reference registries"
+    example: "options_source: TaskStatusRegistry"
+
+# =============================================================================
+# FIELD TYPES
+# =============================================================================
+
+field_types:
+  _section: "SCONF-001 §4.3"
+
+  text_inputs:
+    - name: text
+      json_type: string
+    - name: textarea
+      json_type: string
+    - name: rich_text
+      json_type: string
+
+  numeric_inputs:
+    - name: number
+      json_type: integer
+    - name: rating
+      json_type: integer
+      constraints: {minimum: 1, maximum: 5}
+    - name: score
+      json_type: integer
+      constraints: {minimum: 0, maximum: 100}
+
+  contact_inputs:
+    - name: email
+      json_type: string
+      format: email
+    - name: phone
+      json_type: string
+
+  date_inputs:
+    - name: date
+      json_type: string
+      format: date
+    - name: datetime
+      json_type: string
+      format: date-time
+
+  selection_inputs:
+    - name: select
+      json_type: string
+    - name: multiselect
+      json_type: array
+    - name: checkbox
+      json_type: boolean
+    - name: radio
+      json_type: string
+
+  file_inputs:
+    - name: file
+      json_type: string
+      format: uri
+    - name: signature
+      json_type: string
+      format: uri
+
+  relational_inputs:
+    - name: relation
+      json_type: string
+
+# =============================================================================
+# VERSIONING
+# =============================================================================
+
+versioning:
+  _section: "SCONF-001 §5"
+  pattern: semantic
+  format: "MAJOR.MINOR.PATCH"
+
+  change_types:
+    major:
+      description: "Breaking changes"
+      examples:
+        - "Field removal"
+        - "Type change"
+        - "Constraint tightening"
+    minor:
+      description: "Compatible additions"
+      examples:
+        - "Optional field added"
+        - "Constraint relaxed"
+    patch:
+      description: "Non-functional updates"
+      examples:
+        - "Description update"
+        - "Typo fix"
+
+  lifecycle:
+    deprecation_notice_days: 30
+    eol_grace_days: 90
+    max_versions_retained: 10
+
+# =============================================================================
+# QMS STARTER SCHEMAS
+# =============================================================================
+
+qms_schemas:
+  _section: "SCONF-001 §6, §11"
+
+  - id: qms.capa
+    uri: "sconf://qms/capa/1.0.0"
+    sconf_ref: "SCONF-001 §6.2"
+    title: "Corrective and Preventive Action"
+    type: form.qms
+    version: "1.0.0"
+    pattern: "CAPA-YYYY-NNNN"
+    field_count: 12
+    required_fields:
+      - issue_description
+      - issue_date
+      - severity
+      - source
+      - corrective_action
+      - target_completion_date
+      - responsible_party_id
+
+  - id: qms.ncr
+    uri: "sconf://qms/ncr/1.0.0"
+    sconf_ref: "SCONF-001 §6.3"
+    title: "Non-Conformance Report"
+    type: form.qms
+    version: "1.0.0"
+    pattern: "NCR-YYYY-NNNN"
+    field_count: 11
+    required_fields:
+      - product_name
+      - nonconformance_type
+      - specification_reference
+      - actual_value
+      - expected_value
+      - disposition
+
+  - id: qms.scr
+    uri: "sconf://qms/scr/1.0.0"
+    sconf_ref: "SCONF-001 §11.1"
+    title: "Supplier Corrective Request"
+    type: form.qms
+    version: "1.0.0"
+    pattern: "SCR-YYYY-NNNN"
+    field_count: 12
+    required_fields:
+      - supplier_name
+      - issue_category
+      - issue_description
+      - response_required_date
+
+  - id: qms.dcr
+    uri: "sconf://qms/dcr/1.0.0"
+    sconf_ref: "SCONF-001 §11.2"
+    title: "Document Change Request"
+    type: form.qms
+    version: "1.0.0"
+    pattern: "DCR-YYYY-NNNN"
+    field_count: 12
+    required_fields:
+      - document_number
+      - document_title
+      - change_type
+      - change_description
+      - reason_for_change
+
+  - id: qms.mrb
+    uri: "sconf://qms/mrb/1.0.0"
+    sconf_ref: "SCONF-001 §11.3"
+    title: "Material Review Board"
+    type: form.qms
+    version: "1.0.0"
+    pattern: "MRB-YYYY-NNNN"
+    field_count: 12
+    required_fields:
+      - ncr_reference
+      - material_description
+      - quantity
+      - disposition_decision
+      - disposition_justification
+      - mrb_members
+
+# =============================================================================
+# COMMON STARTER SCHEMAS
+# =============================================================================
+
+common_schemas:
+  _section: "SCONF-001 §7"
+
+  - id: common.feedback
+    uri: "sconf://common/feedback/1.0.0"
+    sconf_ref: "SCONF-001 §7.1"
+    title: "Customer Feedback"
+    type: form.common
+    version: "1.0.0"
+    field_count: 8
+    required_fields:
+      - feedback_type
+      - feedback_description
+
+  - id: common.audit
+    uri: "sconf://common/audit/1.0.0"
+    sconf_ref: "SCONF-001 §7.2"
+    title: "Audit Checklist"
+    type: form.common
+    version: "1.0.0"
+    pattern: "AUD-YYYY-NNN"
+    field_count: 10
+    required_fields:
+      - audit_type
+      - audit_scope
+      - audit_date
+      - auditor_id
+      - checklist_items
+
+# =============================================================================
+# EVENT SCHEMA REGISTRY
+# =============================================================================
+
+event_schemas:
+  _section: "SCONF-001 §8"
+  _reference: ECONF-001
+
+  base_schema:
+    uri: "sconf://events/base/1.0.0"
+    required_fields:
+      - event_name
+      - timestamp
+    optional_fields:
+      - correlation_id
+      - actor_id
+      - tenant_id
+      - domain_id
+
+  namespaces:
+    - namespace: security
+      econf_ref: "ECONF-001 §4"
+      schema_count: 12
+    - namespace: identity
+      econf_ref: "ECONF-001 §5"
+      schema_count: 8
+    - namespace: tenant
+      econf_ref: "ECONF-001 §5.4-5.7"
+      schema_count: 4
+    - namespace: forms
+      econf_ref: "ECONF-001 §8"
+      schema_count: 16
+    - namespace: binder
+      econf_ref: "ECONF-001 §7"
+      schema_count: 17
+    - namespace: governance
+      econf_ref: "ECONF-001 §9"
+      schema_count: 6
+
+# =============================================================================
+# VALIDATION SCHEMAS
+# =============================================================================
+
+validation_schemas:
+  _section: "SCONF-001 §9"
+
+  - id: validation.field_rule
+    uri: "sconf://validation/field_rule/1.0.0"
+    sconf_ref: "SCONF-001 §9.1"
+    title: "Field Validation Rule"
+    required_fields:
+      - rule_id
+      - field_path
+      - rule_type
+      - logic
+      - error_code
+    rule_types:
+      - required
+      - format
+      - range
+      - pattern
+      - enum
+      - custom
+
+  - id: validation.cross_field_rule
+    uri: "sconf://validation/cross_field_rule/1.0.0"
+    sconf_ref: "SCONF-001 §9.2"
+    title: "Cross-Field Validation Rule"
+    required_fields:
+      - rule_id
+      - dependent_fields
+      - condition
+      - error_code
+
+# =============================================================================
+# REGISTRY CONFIGURATION
+# =============================================================================
+
+registry_config:
+  _section: "SCONF-001 §10"
+
+  cache:
+    backend: redis
+    ttl_seconds: 300
+    prefix: "schema:"
+
+  performance_targets:
+    p95_cached_ms: 2
+    p95_uncached_ms: 10
+
+  bootstrap_schemas:
+    - "sconf://qms/capa/1.0.0"
+    - "sconf://qms/ncr/1.0.0"
+    - "sconf://qms/scr/1.0.0"
+    - "sconf://qms/dcr/1.0.0"
+    - "sconf://qms/mrb/1.0.0"
+    - "sconf://common/feedback/1.0.0"
+    - "sconf://common/audit/1.0.0"
+
+  version_retention:
+    max_versions_per_schema: 10
+    auto_retire_after_days: 365
+
+# =============================================================================
+# SCG COMPILATION
+# =============================================================================
+
+scg_compilation:
+  _section: "SCONF-001 §13"
+
+  outputs:
+    - source_section: "§4.2-4.3"
+      output: "syn/schemas/types.py"
+      contents: ["SchemaType", "SchemaStatus", "FieldType"]
+
+    - source_section: "§5.3"
+      output: "syn/schemas/lifecycle.py"
+      contents: ["SchemaLifecycle"]
+
+    - source_section: "§10.2"
+      output: "syn/schemas/registry_config.py"
+      contents: ["SchemaRegistryConfig"]
+
+    - source_section: "§10.3"
+      output: "syn/schemas/loader.py"
+      contents: ["SchemaLoader"]
+
+    - source_section: "§6, §11"
+      output: "syn/schemas/definitions/qms/"
+      contents: ["capa.json", "ncr.json", "scr.json", "dcr.json", "mrb.json"]
+
+    - source_section: "§7"
+      output: "syn/schemas/definitions/common/"
+      contents: ["feedback.json", "audit.json"]
+
+    - source_section: "§9"
+      output: "syn/schemas/definitions/validation/"
+      contents: ["field_rule.json", "cross_field_rule.json"]
+
+# =============================================================================
+# CONFORMANCE REQUIREMENTS
+# =============================================================================
+
+conformance:
+  _section: "SCONF-001 §14"
+
+  mandatory:
+    - id: SCONF-M01
+      section: "§4.2"
+      requirement: "Schema types MUST use SchemaType enumeration"
+    - id: SCONF-M02
+      section: "§5.1"
+      requirement: "Schema versions MUST follow semantic versioning"
+    - id: SCONF-M03
+      section: "§5.3"
+      requirement: "Deprecation MUST follow lifecycle states"
+    - id: SCONF-M04
+      section: "§6-7, §11"
+      requirement: "QMS schemas MUST include required fields"
+    - id: SCONF-M05
+      section: "§8.2"
+      requirement: "Event schemas MUST extend base structure"
+    - id: SCONF-M06
+      section: "§10.2"
+      requirement: "Registry MUST meet performance targets"
+
+  recommended:
+    - id: SCONF-R01
+      section: "§6"
+      requirement: "CAPA forms SHOULD link to root cause analysis"
+    - id: SCONF-R02
+      section: "§11.3"
+      requirement: "MRB SHOULD have minimum 2 board members"
+    - id: SCONF-R03
+      section: "§10.2"
+      requirement: "Cache TTL SHOULD be 300 seconds"
+    - id: SCONF-R04
+      section: "§12.1"
+      requirement: "Bootstrap SHOULD run during system init"
+
+# =============================================================================
+# CROSS-REFERENCES
+# =============================================================================
+
+cross_references:
+  _section: "SCONF-001 §12.2"
+
+  references_from_sconf:
+    - section: "§4"
+      references: ["SBL-001"]
+    - section: "§5"
+      references: ["CGS-1001 §6"]
+    - section: "§6-7, §11"
+      references: ["FORM-001"]
+    - section: "§8"
+      references: ["ECONF-001"]
+    - section: "§9"
+      references: ["VAL-002"]
+    - section: "§10"
+      references: ["VAL-002 §4.4"]
+
+  referenced_by:
+    - standard: FORM-002
+      sections: ["§3"]
+    - standard: VAL-002
+      sections: ["§4"]
+    - standard: EVT-002
+      sections: ["§6"]

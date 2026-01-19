@@ -1,0 +1,366 @@
+# SOP-002: Hierarchical Standards Engine Implementation
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-29
+
+metadata:
+  standard_id: SOP-002
+  title: "Hierarchical Standards Engine Implementation"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-11-29"
+  owner: "Standards Committee"
+  classification: "Internal"
+  machine_readable: SOP-002.yaml
+  conceptual_standard: SOP-001
+
+compliance:
+  internal:
+    - standard: SOP-001
+      version: "≥ 1.0"
+      section: "§4-13"
+      requirement: "Conceptual Specification"
+    - standard: COG-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Cognitive Layer Architecture"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§3-5"
+      requirement: "Data Model Design"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§5.1"
+      requirement: "Tenant Isolation"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event Emission Taxonomy"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4-6"
+      requirement: "Reflex Patterns"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4-6"
+      requirement: "Pure Function Patterns"
+
+related_standards:
+  - standard: SOP-001
+    relationship: "conceptual standard"
+  - standard: MCONF-001
+    version: "≥ 2.2"
+    relationship: "model configuration"
+  - standard: ECONF-001
+    version: "≥ 2.2"
+    relationship: "event configuration"
+  - standard: RCONF-001
+    version: "≥ 1.0"
+    relationship: "reflex configuration"
+  - standard: PCONF-001
+    version: "≥ 1.0"
+    relationship: "primitive configuration"
+  - standard: BIND-001
+    version: "≥ 1.0"
+    relationship: "binder integration"
+  - standard: FORM-001
+    version: "≥ 2.0"
+    relationship: "form management"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "organization reference"
+  - standard: CTG-001
+    version: "≥ 1.0"
+    relationship: "correlation ID architecture"
+
+# Split Architecture Reference
+split_architecture:
+  pattern: "SYS-100 §8.5"
+  conceptual: "SOP-001"
+  implementation: "SOP-002"
+
+# COG Layer Alignment
+cog_layer:
+  location: "COG Layer"
+  modules:
+    - path: "syn.sop.models"
+      purpose: "Django models per SOP-001"
+    - path: "syn.sop.managers"
+      purpose: "Tenant-scoped managers"
+    - path: "syn.sop.signals"
+      purpose: "Event emission handlers"
+    - path: "syn.sop.reflexes"
+      purpose: "Workflow automation"
+    - path: "syn.sop.primitives"
+      purpose: "Pure functions"
+    - path: "syn.cog.sop.services"
+      purpose: "Business logic layer"
+    - path: "syn.cog.sop.views"
+      purpose: "API views"
+    - path: "syn.cog.sop.serializers"
+      purpose: "DRF serializers"
+    - path: "syn.cog.sop.export"
+      purpose: "Export engine"
+
+# Model Implementations
+models:
+  - name: "DocumentType"
+    section: "§3.1"
+    sop_001_ref: "§4.1"
+    fields:
+      - name: "id"
+        type: "UUIDField"
+        primary_key: true
+      - name: "code"
+        type: "CharField"
+        max_length: 32
+        unique: true
+      - name: "label"
+        type: "CharField"
+        max_length: 128
+      - name: "template_schema"
+        type: "JSONField"
+      - name: "numbering_pattern"
+        type: "CharField"
+      - name: "requires_approval"
+        type: "BooleanField"
+        default: true
+      - name: "approval_levels"
+        type: "IntegerField"
+        default: 1
+
+  - name: "Document"
+    section: "§3.3"
+    sop_001_ref: "§5.2"
+    mixins:
+      - "TenantScopedModel"
+      - "AuditableMixin"
+    fields:
+      - name: "id"
+        type: "UUIDField"
+        primary_key: true
+      - name: "correlation_id"
+        type: "UUIDField"
+        indexed: true
+      - name: "document_id"
+        type: "CharField"
+        max_length: 32
+      - name: "title"
+        type: "CharField"
+        max_length: 255
+      - name: "status"
+        type: "ForeignKey"
+        to: "DocumentStatus"
+      - name: "owner"
+        type: "ForeignKey"
+        to: "AUTH_USER_MODEL"
+    constraints:
+      - type: "UniqueConstraint"
+        fields: ["tenant_id", "document_id"]
+
+  - name: "Section"
+    section: "§3.4"
+    sop_001_ref: "§6.1"
+    fields:
+      - name: "code"
+        type: "CharField"
+        max_length: 32
+      - name: "title"
+        type: "CharField"
+        max_length: 255
+      - name: "content"
+        type: "TextField"
+      - name: "version"
+        type: "IntegerField"
+        default: 1
+      - name: "is_required"
+        type: "BooleanField"
+      - name: "is_locked"
+        type: "BooleanField"
+
+  - name: "DocumentVersion"
+    section: "§3.5"
+    sop_001_ref: "§8.3"
+    immutable: true
+    fields:
+      - name: "version_number"
+        type: "CharField"
+        max_length: 16
+      - name: "content_snapshot"
+        type: "JSONField"
+      - name: "content_hash"
+        type: "CharField"
+        max_length: 64
+
+# Signal Handlers
+signals:
+  - event: "sop.document.created"
+    trigger: "post_save(Document)"
+    condition: "created=True"
+    section: "§5.1"
+  - event: "sop.document.updated"
+    trigger: "post_save(Document)"
+    condition: "created=False"
+    section: "§5.1"
+  - event: "sop.section.created"
+    trigger: "post_save(Section)"
+    condition: "version=1"
+    section: "§5.2"
+  - event: "sop.section.updated"
+    trigger: "post_save(Section)"
+    condition: "version>1"
+    section: "§5.2"
+  - event: "sop.approval.requested"
+    trigger: "post_save(DocumentApproval)"
+    condition: "created=True"
+    section: "§5.3"
+  - event: "sop.approval.approved"
+    trigger: "post_save(DocumentApproval)"
+    condition: "status=approved"
+    section: "§5.3"
+  - event: "sop.approval.rejected"
+    trigger: "post_save(DocumentApproval)"
+    condition: "status=rejected"
+    section: "§5.3"
+
+# Reflex Implementations
+reflexes:
+  - name: "ApprovalWorkflowReflex"
+    section: "§6.1"
+    trigger_events:
+      - "sop.document.submitted"
+    action: "Create approval assignments for submitted document"
+  - name: "DocumentStatusReflex"
+    section: "§6.2"
+    trigger_events:
+      - "sop.approval.approved"
+      - "sop.approval.rejected"
+    action: "Update document status based on approval outcomes"
+  - name: "BinderIntegrationReflex"
+    section: "§6.3"
+    trigger_events:
+      - "sop.document.approved"
+    action: "Create binder entry on document approval"
+
+# Primitive Implementations
+primitives:
+  - name: "compute_content_hash"
+    section: "§7.1"
+    input: "List[Dict] sections"
+    output: "str (SHA-256 hex)"
+    pure: true
+  - name: "increment_version"
+    section: "§7.2"
+    input: "str current, str change_type"
+    output: "str (incremented version)"
+    pure: true
+  - name: "generate_section_numbers"
+    section: "§7.3"
+    input: "List[Dict] sections"
+    output: "List[Dict] with section_number"
+    pure: true
+  - name: "format_approval_notification"
+    section: "§7.4"
+    input: "document_title, approver_name, stage, due_date"
+    output: "Dict[subject, body]"
+    pure: true
+  - name: "generate_export_filename"
+    section: "§7.5"
+    input: "document_id, version, format, timestamp"
+    output: "str filename"
+    pure: true
+
+# API Endpoints
+api_endpoints:
+  - path: "/api/sop/documents/"
+    method: "GET"
+    description: "List documents"
+    section: "§9.1"
+  - path: "/api/sop/documents/"
+    method: "POST"
+    description: "Create document"
+    section: "§9.1"
+  - path: "/api/sop/documents/{id}/"
+    method: "GET"
+    description: "Get document detail"
+    section: "§9.1"
+  - path: "/api/sop/documents/{id}/submit/"
+    method: "POST"
+    description: "Submit for approval"
+    section: "§9.1"
+  - path: "/api/sop/documents/{id}/sections/"
+    method: "GET"
+    description: "Get current sections"
+    section: "§9.1"
+  - path: "/api/sop/documents/{id}/versions/"
+    method: "GET"
+    description: "Get version history"
+    section: "§9.1"
+
+# Export Engine
+export_engine:
+  section: "§10"
+  formats:
+    - format: "markdown"
+      mime_type: "text/markdown"
+    - format: "html"
+      mime_type: "text/html"
+    - format: "pdf"
+      mime_type: "application/pdf"
+    - format: "docx"
+      mime_type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+# Management Commands
+management_commands:
+  - name: "seed_document_types"
+    section: "§12.1"
+    description: "Seed default document types and statuses"
+  - name: "export_document"
+    section: "§12.2"
+    description: "Export a document to specified format"
+    arguments:
+      - name: "document_id"
+        required: true
+      - name: "--format"
+        default: "markdown"
+        choices: ["markdown", "html", "pdf", "docx"]
+      - name: "--tenant"
+        required: true
+
+# Acceptance Criteria
+acceptance_criteria:
+  model_compliance:
+    - criterion: "Document correlation_id"
+      metric: "100% documents have correlation_id"
+      method: "Model inspection"
+    - criterion: "Section versioning"
+      metric: "All edits create new version"
+      method: "Unit test"
+    - criterion: "DocumentVersion immutability"
+      metric: "save() blocks updates"
+      method: "Unit test"
+    - criterion: "Export content_hash"
+      metric: "SHA-256 matches file content"
+      method: "Integration test"
+    - criterion: "Tenant isolation"
+      metric: "No cross-tenant document access"
+      method: "Security test"
+  workflow_compliance:
+    - criterion: "Required sections"
+      metric: "Cannot submit incomplete"
+      method: "Integration test"
+    - criterion: "Approval stages"
+      metric: "All stages complete before approval"
+      method: "Integration test"
+    - criterion: "Binder integration"
+      metric: "Approved docs create binder entry"
+      method: "Integration test"
+    - criterion: "Event emission"
+      metric: "All lifecycle changes emit events"
+      method: "Integration test"
+  cog_layer_compliance:
+    - criterion: "Service layer separation"
+      metric: "No direct model access from views"
+      method: "Code review"
+    - criterion: "Tenant scoping"
+      metric: "All queries tenant-filtered"
+      method: "Integration test"

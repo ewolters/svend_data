@@ -1,0 +1,323 @@
+# CACHE-001: Caching Patterns Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: CACHE-001
+  title: "Caching Patterns Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-18"
+  supersedes: "None (Foundation Document)"
+  author: "Claude (Systems Architect)"
+  machine_readable: CACHE-001.yaml
+
+compliance:
+  internal:
+    - standard: DB-001
+      version: "≥ 1.0"
+      requirement: "Database Patterns - Query Optimization"
+    - standard: API-001
+      version: "≥ 1.0"
+      section: "§15"
+      requirement: "REST API Design - Conditional Requests"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§12.3"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§7.2"
+      requirement: "Error Handling - Fallback Strategies"
+    - standard: LOG-001
+      version: "≥ 1.0"
+      section: "§7"
+      requirement: "General Logging - Performance Metrics"
+    - standard: DOC-001
+      version: "≥ 2.0"
+      requirement: "Canonical Documentation Structure"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§8.5"
+      requirement: "Production Process Control"
+
+related_standards:
+  - standard: DB-001
+    relationship: "Query optimization and cache vs database tradeoffs"
+  - standard: API-001
+    relationship: "HTTP caching (ETag, Cache-Control)"
+  - standard: SEC-001
+    relationship: "Tenant isolation in cache keys"
+  - standard: ERR-001
+    relationship: "Cache failure fallback strategies"
+  - standard: LOG-001
+    relationship: "Performance metrics logging"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is Caching?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Caching Terms"
+        type: normative
+
+  - number: 4
+    title: "CACHE LAYERS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Cache Layer Architecture"
+        type: normative
+      - number: "4.2"
+        title: "Cache Layer Selection"
+        type: normative
+
+  - number: 5
+    title: "CACHING STRATEGIES"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Cache-Aside (Lazy Loading)"
+        type: normative
+      - number: "5.2"
+        title: "Write-Through"
+        type: normative
+      - number: "5.3"
+        title: "Write-Behind (Write-Back)"
+        type: normative
+
+  - number: 6
+    title: "CACHE INVALIDATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "TTL-Based Invalidation"
+        type: normative
+      - number: "6.2"
+        title: "Event-Based Invalidation"
+        type: normative
+      - number: "6.3"
+        title: "Tag-Based Invalidation"
+        type: normative
+
+  - number: 7
+    title: "MULTI-TENANT CACHE ISOLATION"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Tenant-Scoped Cache Keys"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Cache Key Validation"
+        type: normative
+
+  - number: 8
+    title: "CACHE STAMPEDE PREVENTION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Probabilistic Early Expiration"
+        type: normative
+      - number: "8.2"
+        title: "Lock-Based Stampede Prevention"
+        type: normative
+
+  - number: 9
+    title: "PERFORMANCE AND MONITORING"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Cache Performance Metrics"
+        type: normative
+      - number: "9.2"
+        title: "Cache Size Monitoring"
+        type: normative
+
+  - number: 10
+    title: "INTEGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Django View Caching"
+        type: normative
+      - number: "10.2"
+        title: "QuerySet Caching"
+        type: normative
+      - number: "10.3"
+        title: "API Response Caching"
+        type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Caching Without TTL"
+        type: normative
+        rule: prohibited
+      - number: "11.2"
+        title: "Missing Tenant Isolation"
+        type: normative
+        rule: prohibited
+      - number: "11.3"
+        title: "Caching Mutable Objects"
+        type: normative
+        rule: prohibited
+
+  - number: 12
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Cache Testing Utilities"
+        type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "ISO 9001:2015 Integration"
+        type: normative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "14.2"
+        title: "Quality Gates"
+        type: normative
+
+# Cache layers
+cache_layers:
+  - layer: 1
+    name: "Local Memory Cache"
+    scope: "Single request"
+    ttl: "Request lifetime"
+    use_case: "Repeated computations in single request"
+
+  - layer: 2
+    name: "Distributed Cache (Redis)"
+    scope: "All servers"
+    ttl: "Seconds to hours"
+    use_case: "User sessions, API responses, computed results"
+
+  - layer: 3
+    name: "Database"
+    scope: "Persistent"
+    ttl: "Infinite"
+    use_case: "Source of truth, fallback when cache misses"
+
+# Caching strategies
+caching_strategies:
+  - strategy: "Cache-Aside"
+    description: "Application checks cache, fetches from DB on miss, caches result"
+    pros: ["Simple", "Only caches requested data", "Cache failures don't block"]
+    cons: ["Cache misses cause latency spikes", "Susceptible to stampede"]
+
+  - strategy: "Write-Through"
+    description: "Write to cache and database simultaneously"
+    pros: ["Cache always consistent", "No cache miss penalty after write"]
+    cons: ["Slower writes", "May cache data never read"]
+
+  - strategy: "Write-Behind"
+    description: "Write to cache immediately, persist to database asynchronously"
+    pros: ["Fastest writes", "Batching potential"]
+    cons: ["Risk of data loss", "Complex error handling"]
+
+# TTL guidelines
+ttl_guidelines:
+  - data_type: "User sessions"
+    ttl: "15 minutes"
+    rationale: "Balance UX and security"
+
+  - data_type: "API responses"
+    ttl: "5 minutes"
+    rationale: "Fresh data, tolerate staleness"
+
+  - data_type: "Configuration"
+    ttl: "1 hour"
+    rationale: "Infrequent changes"
+
+  - data_type: "Static content"
+    ttl: "24 hours"
+    rationale: "Rarely changes"
+
+  - data_type: "Computed reports"
+    ttl: "30 minutes"
+    rationale: "Expensive to compute, tolerate staleness"
+
+# Cache key pattern
+cache_key_pattern:
+  format: "{namespace}:{entity_type}:{tenant_id}:{entity_id}:{version}"
+  example: "synara:document:tenant-456:123:v1"
+  requirements:
+    - "MUST include tenant_id for isolation (SEC-001)"
+    - "MUST have consistent namespace"
+    - "SHOULD include version for cache busting"
+
+# Performance targets
+performance_targets:
+  hit_rate:
+    good: ">80%"
+    excellent: ">90%"
+  miss_rate: "<20%"
+  average_latency: "<5ms for cache hit"
+  p99_latency: "<20ms"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - "Redis configured as distributed cache backend"
+    - "All cache keys include tenant_id (SEC-001)"
+    - "TTL set for all cache entries"
+    - "Cache stampede prevention for high-traffic endpoints"
+    - "Cache invalidation on data changes"
+    - "Cache metrics tracked and monitored"
+
+  quality_gates:
+    - "Cache hit rate > 80%"
+    - "No cross-tenant cache leakage"
+    - "Cache latency P99 < 20ms"
+    - "100% test coverage for cache utilities"
+
+# Cross-references
+cross_references:
+  - source: "CACHE-001 §5"
+    target: "DB-001"
+    relationship: "Query optimization patterns"
+
+  - source: "CACHE-001 §7"
+    target: "SEC-001 §12.3"
+    relationship: "Tenant isolation in cache keys"
+
+  - source: "CACHE-001 §9"
+    target: "LOG-001 §7"
+    relationship: "Performance metrics logging"

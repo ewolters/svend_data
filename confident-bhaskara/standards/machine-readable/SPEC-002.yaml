@@ -1,0 +1,508 @@
+# SPEC-002: Domain Implementation Specification Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: SPEC-002
+  title: "Domain Implementation Specification Standard"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-11-17"
+  supersedes: "None (Foundation Document)"
+  author: "Eric Wilson (Founder & CTO) / Claude (Systems Architect)"
+  machine_readable: SPEC-002.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.0"
+      section: "§4, §6, §7"
+      requirement: "Canonical Documentation Structure"
+    - standard: SPEC-001
+      version: "≥ 1.0"
+      section: "§7, §8"
+      requirement: "Capability Specification - Primitive/Reflex Patterns"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "System Architecture - Application Layer"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Biological Layering - Layer Integration"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Reflex Orchestration - Workflow Patterns"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event Taxonomy - Domain Events"
+    - standard: COG-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Cognition Module - Reasoning Modes"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Systems Thinking - Process Decomposition"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04.4"
+      requirement: "Governance Architecture - Compliance Enforcement"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§4.4"
+      requirement: "Quality Management System - Process Approach"
+    - standard: "ISO 27001:2022"
+      section: "A.5.1"
+      requirement: "Information Security Policies"
+    - standard: "FDA 21 CFR Part 11"
+      requirement: "Electronic Records/Signatures"
+    - standard: "HIPAA"
+      requirement: "Healthcare Data Protection"
+    - standard: "SOX"
+      requirement: "Financial Controls"
+    - standard: "GDPR"
+      requirement: "European Data Protection"
+
+related_standards:
+  - standard: SPEC-001
+    relationship: "Core capability patterns, primitives, reflexes"
+  - standard: SYS-100
+    relationship: "Application layer positioning"
+  - standard: SBL-001
+    relationship: "Event processing pipeline integration"
+  - standard: SST-001
+    relationship: "Process decomposition methodology"
+  - standard: REF-001
+    relationship: "Workflow orchestration patterns"
+  - standard: EVT-001
+    relationship: "Domain-specific event naming"
+  - standard: COG-001
+    relationship: "Reasoning capabilities for business logic"
+  - standard: IO-001
+    relationship: "External system integration patterns"
+  - standard: CGS-1001
+    relationship: "Business rule enforcement"
+  - standard: SEC-001
+    relationship: "Data access controls, role-based permissions"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is a Domain Implementation?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Component Standards"
+        type: normative
+      - number: "2.3"
+        title: "Governance Standards"
+        type: normative
+      - number: "2.4"
+        title: "Regulatory Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Definitions"
+        type: normative
+      - number: "3.2"
+        title: "Domain-Specific Terms"
+        type: normative
+
+  - number: 4
+    title: "MANDATORY SPECIFICATION SECTIONS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Mandatory Section Checklist"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Strongly Recommended Sections"
+        type: normative
+      - number: "4.3"
+        title: "Optional Sections"
+        type: informative
+
+  - number: "4A"
+    title: "ARCHITECTURAL INVARIANTS"
+    type: normative
+    subsections:
+      - number: "4A.1"
+        title: "Core Invariants for Domain Implementations"
+        type: normative
+        rule: mandatory
+      - number: "4A.2"
+        title: "Invariant Validation"
+        type: normative
+
+  - number: 5
+    title: "DOMAIN OVERVIEW SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Industry Context Template"
+        type: normative
+
+  - number: 6
+    title: "DOMAIN MODEL ARCHITECTURE SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Business Entity Modeling"
+        type: normative
+      - number: "6.2"
+        title: "Domain Model Template"
+        type: normative
+      - number: "6.3"
+        title: "Entity Relationship Diagram"
+        type: normative
+
+  - number: 7
+    title: "BUSINESS WORKFLOW SPECIFICATIONS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Workflow Decomposition"
+        type: normative
+      - number: "7.2"
+        title: "Workflow Template"
+        type: normative
+
+  - number: 8
+    title: "COMPLIANCE FRAMEWORK"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Regulatory Mapping"
+        type: normative
+      - number: "8.2"
+        title: "Evidence Requirements"
+        type: normative
+
+  - number: 9
+    title: "INTEGRATION SPECIFICATIONS"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "External System Connections"
+        type: normative
+      - number: "9.2"
+        title: "API Contracts"
+        type: normative
+
+  - number: 10
+    title: "DATA MIGRATION STRATEGY"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Migration Planning"
+        type: normative
+      - number: "10.2"
+        title: "Validation and Reconciliation"
+        type: normative
+        rule: mandatory
+
+  - number: 11
+    title: "USER ROLES AND PERMISSIONS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "RBAC Definitions"
+        type: normative
+      - number: "11.2"
+        title: "Role-to-Workflow Mappings"
+        type: normative
+
+  - number: 12
+    title: "REPORTING AND ANALYTICS"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Business Intelligence Requirements"
+        type: normative
+
+  - number: 13
+    title: "TRAINING AND ADOPTION"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "User Training Curriculum"
+        type: normative
+      - number: "13.2"
+        title: "Change Management Plan"
+        type: normative
+
+  - number: 14
+    title: "TESTING STRATEGY"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "UAT Scenarios"
+        type: normative
+      - number: "14.2"
+        title: "Integration Tests"
+        type: normative
+      - number: "14.3"
+        title: "Performance Benchmarks"
+        type: normative
+
+  - number: 15
+    title: "IMPLEMENTATION ROADMAP"
+    type: normative
+    subsections:
+      - number: "15.1"
+        title: "Phased Delivery"
+        type: normative
+
+  - number: 16
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "16.1"
+        title: "Common Implementation Mistakes"
+        type: normative
+        rule: prohibited
+
+  - number: 17
+    title: "MIGRATION PATH"
+    type: informative
+    subsections:
+      - number: "17.1"
+        title: "Rollout Strategy"
+        type: informative
+
+  - number: 18
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "18.1"
+        title: "Business Success Metrics"
+        type: normative
+
+  - number: 19
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "19.1"
+        title: "Regulatory Controls"
+        type: normative
+
+# Mandatory specification sections
+mandatory_sections:
+  - section: "§1"
+    title: "DOMAIN OVERVIEW"
+    description: "Industry context, business problems solved, key workflows"
+
+  - section: "§2"
+    title: "STANDARDS INTEGRATION"
+    description: "SPEC-001 capabilities leveraged, domain-specific standards referenced"
+
+  - section: "§3"
+    title: "DOMAIN MODEL ARCHITECTURE"
+    description: "Business entities with fields, relationships, business rules"
+
+  - section: "§4"
+    title: "BUSINESS WORKFLOW SPECIFICATIONS"
+    description: "Process flows with steps, roles, decisions, exceptions"
+
+  - section: "§5"
+    title: "EVENT TAXONOMY"
+    description: "Domain-specific business events with EVT-001-compliant naming"
+
+  - section: "§6"
+    title: "BUSINESS LOGIC PRIMITIVES"
+    description: "Domain-specific calculations, validations, transformations"
+
+  - section: "§7"
+    title: "WORKFLOW REFLEXES"
+    description: "End-to-end business process orchestration via reflex families"
+
+  - section: "§8"
+    title: "COMPLIANCE FRAMEWORK"
+    description: "Regulatory requirements mapped to implementation controls"
+
+  - section: "§9"
+    title: "INTEGRATION SPECIFICATIONS"
+    description: "External system connections with API contracts and data mappings"
+
+  - section: "§10"
+    title: "DATA MIGRATION STRATEGY"
+    description: "Legacy data transfer with validation and reconciliation"
+
+  - section: "§11"
+    title: "USER ROLES AND PERMISSIONS"
+    description: "RBAC definitions with role-to-workflow mappings"
+
+  - section: "§12"
+    title: "REPORTING AND ANALYTICS"
+    description: "Business intelligence requirements with dashboard specifications"
+
+  - section: "§13"
+    title: "TRAINING AND ADOPTION"
+    description: "User training curriculum with change management plan"
+
+  - section: "§14"
+    title: "TESTING STRATEGY"
+    description: "UAT scenarios, integration tests, performance benchmarks"
+
+  - section: "§15"
+    title: "IMPLEMENTATION ROADMAP"
+    description: "Phased delivery with milestones and resource allocation"
+
+  - section: "§16"
+    title: "ANTI-PATTERNS"
+    description: "Common implementation mistakes with industry-specific examples"
+
+  - section: "§17"
+    title: "MIGRATION PATH"
+    description: "Rollout strategy for production deployment"
+
+  - section: "§18"
+    title: "ACCEPTANCE CRITERIA"
+    description: "Business success metrics and completion validation"
+
+  - section: "§19"
+    title: "COMPLIANCE MAPPING"
+    description: "Regulatory controls mapped to evidence artifacts"
+
+# Architectural invariants
+architectural_invariants:
+  - invariant: 1
+    name: "Business Workflows MUST Use Event-Driven Orchestration"
+    description: "Workflows via reflex chains, not procedural code"
+    safety_constraints:
+      - "Max cascade depth ≤10 hops"
+      - "Individual primitive timeout ≤30s"
+      - "Loop detection via correlation_id + event_type"
+      - "Workflow metadata (workflow_id, workflow_step)"
+    enforcement: "REF-001 §4, SPEC-001 §8, SBL-001 §6.10"
+
+  - invariant: 2
+    name: "Domain Models MUST Extend Synara Core Models"
+    description: "Include tenant_id, correlation_id, audit fields"
+    enforcement: "SPEC-001 §5, SEC-001 §4"
+
+  - invariant: 3
+    name: "Business Logic MUST Be Encapsulated in Primitives"
+    description: "Not scattered in views or templates"
+    enforcement: "PRM-001 §6, SPEC-001 §7"
+
+  - invariant: 4
+    name: "External Integrations MUST Use Async Patterns"
+    description: "Via reflex, not blocking calls in views"
+    enforcement: "IO-001 §7, SPEC-001 §11"
+
+  - invariant: 5
+    name: "Data Migration MUST Be Validated and Reconciled"
+    description: "Validation, error handling, reconciliation stats"
+    enforcement: "SPEC-002 §12"
+
+  - invariant: 6
+    name: "Compliance Controls MUST Map to Evidence Artifacts"
+    description: "Every control has evidence location"
+    enforcement: "SPEC-002 §8, §19"
+
+  - invariant: 7
+    name: "User Permissions MUST Follow RBAC Patterns"
+    description: "Django Permission model, not hardcoded roles"
+    enforcement: "SPEC-002 §13, SEC-001 §5.2"
+
+# Domain implementation types
+domain_types:
+  - type: "Manufacturing"
+    examples:
+      - "Order Processing"
+      - "Quality Control"
+      - "Production Tracking"
+    regulatory: ["ISO 9001", "AS9100", "IATF 16949"]
+
+  - type: "Healthcare"
+    examples:
+      - "Clinical Trials Management"
+      - "Patient Care Workflows"
+      - "Adverse Event Reporting"
+    regulatory: ["FDA 21 CFR Part 11", "HIPAA"]
+
+  - type: "Financial Services"
+    examples:
+      - "Financial Close Process"
+      - "Reconciliation"
+      - "Audit Trail"
+    regulatory: ["SOX", "GDPR"]
+
+  - type: "Logistics"
+    examples:
+      - "Supply Chain Optimization"
+      - "Inventory Management"
+      - "Supplier Integration"
+    regulatory: ["ISO 9001", "GDPR"]
+
+  - type: "Quality Management"
+    examples:
+      - "Document Control"
+      - "CAPA"
+      - "Non-Conformance"
+      - "Audit Management"
+    regulatory: ["ISO 9001", "FDA 21 CFR Part 11"]
+
+# Model design principles
+model_design_principles:
+  - principle: "Domain-Driven Design"
+    description: "Models reflect business language and concepts"
+
+  - principle: "Tenant Isolation"
+    description: "All models include tenant_id"
+
+  - principle: "Audit Trail"
+    description: "created_by, updated_by, created_at, updated_at"
+
+  - principle: "Status Workflows"
+    description: "status field with defined state transitions"
+
+  - principle: "CTG Integration"
+    description: "correlation_id for event lineage tracking"
+
+# Cross-references
+cross_references:
+  - source: "SPEC-002 §4A.1"
+    target: "REF-001 §4"
+    relationship: "Event-driven workflow orchestration"
+
+  - source: "SPEC-002 §4A.2"
+    target: "SEC-001 §4"
+    relationship: "Domain model tenant isolation"
+
+  - source: "SPEC-002 §4A.3"
+    target: "PRM-001 §6"
+    relationship: "Business logic in primitives"
+
+  - source: "SPEC-002 §8"
+    target: "CGS-1001 Clause 06"
+    relationship: "Compliance evidence automation"
+
+  - source: "SPEC-002 §9"
+    target: "IO-001"
+    relationship: "External system integration patterns"

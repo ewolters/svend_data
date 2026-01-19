@@ -1,0 +1,880 @@
+# MSG-001: Domain-Scoped Messaging Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-11
+
+metadata:
+  standard_id: MSG-001
+  title: "Domain-Scoped Messaging Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-11"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: MSG-001.yaml
+
+compliance:
+  internal:
+    - standard: ORG-001
+      version: "≥ 1.1"
+      section: "§4, §7"
+      requirement: "OrgDomain model, membership scoping"
+    - standard: ORG-004
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Collaboration Plane integration"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.7, §6.10"
+      requirement: "Layer 7 Primitives, Layer 10 Cascade"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Event taxonomy, correlation_id"
+    - standard: CTG-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Causal trace integration"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2"
+      requirement: "Tenant isolation"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Primitive execution model"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4"
+      requirement: "Documentation structure"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.13.2"
+      requirement: "Information transfer"
+    - standard: "SOC 2"
+      section: "CC6.6"
+      requirement: "Information transmission"
+
+related_standards:
+  - standard: ORG-004
+    version: "≥ 1.0"
+    relationship: "Collaboration Plane host"
+  - standard: SFS-001
+    version: "≥ 1.0"
+    relationship: "File attachments"
+  - standard: APR-001
+    version: "≥ 1.0"
+    relationship: "Approval workflows"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is Domain-Scoped Messaging?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Messaging Terms"
+        type: normative
+      - number: "3.2"
+        title: "Channel Terms"
+        type: normative
+      - number: "3.3"
+        title: "Thread Terms"
+        type: normative
+
+  - number: 4
+    title: "CHANNEL MODEL"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Channel Definition"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Channel-Domain Binding"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Channel Types"
+        type: normative
+      - number: "4.4"
+        title: "Channel Permissions"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "MESSAGE MODEL"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Message Definition"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Message Content Types"
+        type: normative
+      - number: "5.3"
+        title: "CTG Integration"
+        type: normative
+        rule: mandatory
+      - number: "5.4"
+        title: "Message Reactions"
+        type: normative
+
+  - number: 6
+    title: "THREAD MODEL"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Thread Definition"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Thread-Entity Binding"
+        type: normative
+      - number: "6.3"
+        title: "Thread Resolution States"
+        type: normative
+
+  - number: 7
+    title: "MENTION AND REFERENCE SYSTEM"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "User Mentions"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Domain Mentions"
+        type: normative
+      - number: "7.3"
+        title: "Entity References"
+        type: normative
+        rule: mandatory
+      - number: "7.4"
+        title: "CTG Event References"
+        type: normative
+
+  - number: 8
+    title: "REAL-TIME DELIVERY"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "WebSocket Protocol"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Presence System"
+        type: normative
+      - number: "8.3"
+        title: "Typing Indicators"
+        type: normative
+      - number: "8.4"
+        title: "Read Receipts"
+        type: normative
+
+  - number: 9
+    title: "PRIMITIVE PATTERNS"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "send_message Primitive"
+        type: normative
+        rule: mandatory
+      - number: "9.2"
+        title: "create_channel Primitive"
+        type: normative
+        rule: mandatory
+      - number: "9.3"
+        title: "create_thread Primitive"
+        type: normative
+        rule: mandatory
+      - number: "9.4"
+        title: "resolve_thread Primitive"
+        type: normative
+
+  - number: 10
+    title: "EVENT TAXONOMY"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Message Events"
+        type: normative
+        rule: mandatory
+      - number: "10.2"
+        title: "Channel Events"
+        type: normative
+      - number: "10.3"
+        title: "Thread Events"
+        type: normative
+      - number: "10.4"
+        title: "Presence Events"
+        type: normative
+
+  - number: 11
+    title: "LLM INTEGRATION"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Thread Summarization"
+        type: normative
+      - number: "11.2"
+        title: "Issue Detection"
+        type: normative
+      - number: "11.3"
+        title: "Suggested Actions"
+        type: normative
+
+  - number: 12
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Cross-Domain Message Leakage"
+        type: normative
+        rule: prohibited
+      - number: "12.2"
+        title: "Unscoped Channels"
+        type: normative
+        rule: prohibited
+      - number: "12.3"
+        title: "Missing CTG Correlation"
+        type: normative
+        rule: prohibited
+
+  - number: 13
+    title: "STARTER REFLEXES"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Mention Notification Reflex"
+        type: normative
+      - number: "13.2"
+        title: "Thread Auto-Resolver"
+        type: normative
+      - number: "13.3"
+        title: "Message Audit Logger"
+        type: normative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 15
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# Channel model specification
+channel_model:
+  name: Channel
+  table: msg_channel
+  description: "Domain-scoped communication channel"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+      constraints: ["primary_key"]
+    - name: tenant_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+      compliance: "SEC-001 §5.2"
+    - name: domain
+      type: ForeignKey
+      required: true
+      reference: OrgDomain
+      constraints: ["on_delete:CASCADE", "db_index"]
+      compliance: "ORG-001 §4, MSG-001 §4.2"
+    - name: name
+      type: CharField
+      max_length: 255
+      required: true
+    - name: slug
+      type: SlugField
+      max_length: 255
+      required: true
+      constraints: ["unique_together:tenant_id,domain"]
+    - name: description
+      type: TextField
+      required: false
+      default: ""
+    - name: channel_type
+      type: ForeignKey
+      required: true
+      reference: ChannelTypeRegistry
+      constraints: ["on_delete:PROTECT"]
+    - name: is_private
+      type: BooleanField
+      required: true
+      default: false
+      description: "Private channels require explicit membership"
+    - name: is_archived
+      type: BooleanField
+      required: true
+      default: false
+      constraints: ["db_index"]
+    - name: metadata
+      type: JSONField
+      required: false
+      default: {}
+    - name: created_by
+      type: ForeignKey
+      required: true
+      reference: User
+      constraints: ["on_delete:PROTECT"]
+    - name: created_at
+      type: DateTimeField
+      required: true
+      auto: true
+    - name: updated_at
+      type: DateTimeField
+      required: true
+      auto: true
+
+# Channel type registry (polymorphic taxonomy per MOD-001 §4)
+channel_type_registry:
+  name: ChannelTypeRegistry
+  table: msg_channel_type
+  purpose: "User-defined channel type classifications"
+  fields:
+    - { name: code, type: CharField, max_length: 50 }
+    - { name: label, type: CharField, max_length: 100 }
+    - { name: description, type: TextField }
+    - { name: icon, type: CharField, max_length: 50 }
+    - { name: display_order, type: PositiveIntegerField }
+    - { name: is_active, type: BooleanField, default: true }
+    - { name: tenant_id, type: UUIDField }
+  seed_data:
+    - { code: general, label: "General", description: "General discussion", icon: "hash" }
+    - { code: announcements, label: "Announcements", description: "Broadcast channel", icon: "megaphone" }
+    - { code: support, label: "Support", description: "Help and support", icon: "help-circle" }
+    - { code: incidents, label: "Incidents", description: "Incident response", icon: "alert-triangle" }
+    - { code: reflexes, label: "Reflexes", description: "Automation discussion", icon: "zap" }
+    - { code: audit, label: "Audit", description: "Compliance and audit", icon: "shield" }
+
+# Message model specification
+message_model:
+  name: Message
+  table: msg_message
+  description: "Individual message within a channel"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+      constraints: ["primary_key"]
+    - name: tenant_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+      compliance: "SEC-001 §5.2"
+    - name: channel
+      type: ForeignKey
+      required: true
+      reference: Channel
+      constraints: ["on_delete:CASCADE", "db_index"]
+    - name: thread
+      type: ForeignKey
+      required: false
+      reference: Thread
+      constraints: ["on_delete:SET_NULL", "db_index"]
+      description: "If part of a thread conversation"
+    - name: author
+      type: ForeignKey
+      required: true
+      reference: User
+      constraints: ["on_delete:PROTECT"]
+    - name: content
+      type: TextField
+      required: true
+      description: "Message content (Markdown supported)"
+    - name: content_type
+      type: CharField
+      max_length: 20
+      required: true
+      default: "text"
+      choices: ["text", "system", "reflex", "ctg_link", "file", "approval"]
+    - name: correlation_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+      compliance: "EVT-001 §5, CTG-001 §3"
+    - name: referenced_entities
+      type: JSONField
+      required: false
+      default: []
+      description: "Array of {type, id} for linked entities"
+    - name: ctg_event_ids
+      type: JSONField
+      required: false
+      default: []
+      description: "Array of CTG event IDs this message references"
+    - name: attachments
+      type: JSONField
+      required: false
+      default: []
+      description: "Array of SFS file references"
+    - name: metadata
+      type: JSONField
+      required: false
+      default: {}
+    - name: is_edited
+      type: BooleanField
+      required: true
+      default: false
+    - name: edited_at
+      type: DateTimeField
+      required: false
+    - name: is_deleted
+      type: BooleanField
+      required: true
+      default: false
+      constraints: ["db_index"]
+    - name: deleted_at
+      type: DateTimeField
+      required: false
+    - name: created_at
+      type: DateTimeField
+      required: true
+      auto: true
+      constraints: ["db_index"]
+
+# Thread model specification
+thread_model:
+  name: Thread
+  table: msg_thread
+  description: "Threaded conversation, optionally bound to an entity"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+      constraints: ["primary_key"]
+    - name: tenant_id
+      type: UUIDField
+      required: true
+      constraints: ["db_index"]
+    - name: channel
+      type: ForeignKey
+      required: true
+      reference: Channel
+      constraints: ["on_delete:CASCADE", "db_index"]
+    - name: parent_message
+      type: ForeignKey
+      required: true
+      reference: Message
+      constraints: ["on_delete:CASCADE"]
+      description: "The message that started the thread"
+    - name: title
+      type: CharField
+      max_length: 255
+      required: false
+      description: "Optional thread title"
+    - name: bound_entity_type
+      type: ForeignKey
+      required: false
+      reference: ContentType
+      constraints: ["on_delete:SET_NULL"]
+    - name: bound_entity_id
+      type: UUIDField
+      required: false
+      constraints: ["db_index"]
+      description: "Links thread to Task, Audit, CAPA, etc."
+    - name: status
+      type: CharField
+      max_length: 20
+      required: true
+      default: "open"
+      choices: ["open", "resolved", "archived"]
+      constraints: ["db_index"]
+    - name: resolved_at
+      type: DateTimeField
+      required: false
+    - name: resolved_by
+      type: ForeignKey
+      required: false
+      reference: User
+      constraints: ["on_delete:SET_NULL"]
+    - name: resolution_note
+      type: TextField
+      required: false
+    - name: message_count
+      type: PositiveIntegerField
+      required: true
+      default: 0
+    - name: participant_count
+      type: PositiveIntegerField
+      required: true
+      default: 0
+    - name: last_message_at
+      type: DateTimeField
+      required: false
+    - name: created_at
+      type: DateTimeField
+      required: true
+      auto: true
+
+# Mention model specification
+mention_model:
+  name: Mention
+  table: msg_mention
+  description: "User and entity mentions within messages"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+    - name: message
+      type: ForeignKey
+      required: true
+      reference: Message
+      constraints: ["on_delete:CASCADE", "db_index"]
+    - name: mention_type
+      type: CharField
+      max_length: 20
+      choices: ["user", "domain", "channel", "entity", "ctg_event"]
+    - name: mentioned_user
+      type: ForeignKey
+      required: false
+      reference: User
+      constraints: ["on_delete:CASCADE"]
+    - name: mentioned_domain
+      type: ForeignKey
+      required: false
+      reference: OrgDomain
+      constraints: ["on_delete:CASCADE"]
+    - name: mentioned_entity_type
+      type: ForeignKey
+      required: false
+      reference: ContentType
+    - name: mentioned_entity_id
+      type: UUIDField
+      required: false
+    - name: ctg_event_id
+      type: UUIDField
+      required: false
+      description: "Reference to CTG event"
+    - name: created_at
+      type: DateTimeField
+      auto: true
+
+# Primitives
+primitives:
+  - name: send_message
+    description: "Send a message to a channel"
+    compliance: "MSG-001 §9.1, PRM-001 §4"
+    params:
+      - { name: channel_id, type: uuid, required: true }
+      - { name: content, type: string, required: true }
+      - { name: thread_id, type: uuid, required: false }
+      - { name: content_type, type: string, required: false, default: "text" }
+      - { name: attachments, type: array, required: false }
+      - { name: referenced_entities, type: array, required: false }
+    validations:
+      - "User has channel access"
+      - "Channel is not archived"
+      - "Content is not empty"
+      - "Attachments exist in SFS"
+    returns: "Intent (create Message)"
+
+  - name: create_channel
+    description: "Create a new channel in a domain"
+    compliance: "MSG-001 §9.2, ORG-001 §4"
+    params:
+      - { name: domain_id, type: uuid, required: true }
+      - { name: name, type: string, required: true }
+      - { name: slug, type: string, required: true }
+      - { name: channel_type, type: string, required: false, default: "general" }
+      - { name: is_private, type: boolean, required: false, default: false }
+      - { name: description, type: string, required: false }
+    validations:
+      - "User has domain channel.create permission"
+      - "Slug unique within domain"
+      - "Domain exists and is active"
+    returns: "Intent (create Channel)"
+
+  - name: create_thread
+    description: "Create a threaded conversation from a message"
+    compliance: "MSG-001 §9.3"
+    params:
+      - { name: message_id, type: uuid, required: true }
+      - { name: title, type: string, required: false }
+      - { name: bound_entity_type, type: string, required: false }
+      - { name: bound_entity_id, type: uuid, required: false }
+    validations:
+      - "Message exists"
+      - "Message is not already in a thread"
+      - "Bound entity exists if specified"
+    returns: "Intent (create Thread)"
+
+  - name: resolve_thread
+    description: "Mark a thread as resolved"
+    compliance: "MSG-001 §9.4"
+    params:
+      - { name: thread_id, type: uuid, required: true }
+      - { name: resolution_note, type: string, required: false }
+    validations:
+      - "Thread exists"
+      - "Thread is open"
+      - "User has permission to resolve"
+    returns: "Intent (update Thread)"
+
+# Events
+events:
+  - name: msg.message.sent
+    category: messaging
+    compliance: "EVT-001 §4"
+    payload:
+      - { field: message_id, type: uuid, required: true }
+      - { field: channel_id, type: uuid, required: true }
+      - { field: domain_id, type: uuid, required: true }
+      - { field: author_id, type: uuid, required: true }
+      - { field: thread_id, type: uuid, required: false }
+      - { field: content_type, type: string, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+      - { field: tenant_id, type: uuid, required: true }
+
+  - name: msg.message.edited
+    category: messaging
+    payload:
+      - { field: message_id, type: uuid, required: true }
+      - { field: channel_id, type: uuid, required: true }
+      - { field: editor_id, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: msg.message.deleted
+    category: messaging
+    payload:
+      - { field: message_id, type: uuid, required: true }
+      - { field: channel_id, type: uuid, required: true }
+      - { field: deleted_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: msg.channel.created
+    category: messaging
+    payload:
+      - { field: channel_id, type: uuid, required: true }
+      - { field: domain_id, type: uuid, required: true }
+      - { field: name, type: string, required: true }
+      - { field: channel_type, type: string, required: true }
+      - { field: created_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: msg.channel.archived
+    category: messaging
+    payload:
+      - { field: channel_id, type: uuid, required: true }
+      - { field: archived_by, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: msg.thread.created
+    category: messaging
+    payload:
+      - { field: thread_id, type: uuid, required: true }
+      - { field: channel_id, type: uuid, required: true }
+      - { field: parent_message_id, type: uuid, required: true }
+      - { field: bound_entity_type, type: string, required: false }
+      - { field: bound_entity_id, type: uuid, required: false }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: msg.thread.resolved
+    category: messaging
+    payload:
+      - { field: thread_id, type: uuid, required: true }
+      - { field: resolved_by, type: uuid, required: true }
+      - { field: resolution_note, type: string, required: false }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: msg.mention.created
+    category: messaging
+    payload:
+      - { field: mention_id, type: uuid, required: true }
+      - { field: message_id, type: uuid, required: true }
+      - { field: mention_type, type: string, required: true }
+      - { field: mentioned_id, type: uuid, required: true }
+      - { field: correlation_id, type: uuid, required: true }
+
+  - name: msg.presence.updated
+    category: messaging
+    payload:
+      - { field: user_id, type: uuid, required: true }
+      - { field: channel_id, type: uuid, required: true }
+      - { field: status, type: string, required: true }
+      - { field: last_seen, type: datetime, required: true }
+
+# Anti-patterns
+anti_patterns:
+  - id: "MSG-001-AP-001"
+    name: "Cross-Domain Message Leakage"
+    description: "Messages visible to users outside the channel's domain scope"
+    section: "§12.1"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "Channel domain FK enforced"
+      - "Query scoping by domain membership"
+
+  - id: "MSG-001-AP-002"
+    name: "Unscoped Channels"
+    description: "Creating channels without OrgDomain binding"
+    section: "§12.2"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "Domain FK NOT NULL"
+      - "create_channel primitive validates"
+
+  - id: "MSG-001-AP-003"
+    name: "Missing CTG Correlation"
+    description: "Messages without correlation_id for CTG tracing"
+    section: "§12.3"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "correlation_id NOT NULL"
+      - "send_message primitive generates UUIDv7"
+
+  - id: "MSG-001-AP-004"
+    name: "Hard Delete Messages"
+    description: "Permanently deleting messages instead of soft delete"
+    section: "§12.4"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "is_deleted flag pattern"
+      - "No .delete() in message operations"
+
+  - id: "MSG-001-AP-005"
+    name: "Bypassing WebSocket for Real-Time"
+    description: "Polling instead of WebSocket for message delivery"
+    section: "§12.5"
+    rule: prohibited
+    severity: medium
+    enforcement:
+      - "WebSocket consumers for all channels"
+
+# Starter reflexes
+starter_reflexes:
+  - id: "MSG-001-RF-001"
+    name: "Mention Notification Reflex"
+    section: "§13.1"
+    trigger: "msg.mention.created"
+    purpose: "Send notification to mentioned user"
+    action: "send_notification"
+    confidence: 0.95
+    governance_category: operational
+    requires_approval: false
+
+  - id: "MSG-001-RF-002"
+    name: "Thread Auto-Resolver"
+    section: "§13.2"
+    trigger: "system.scheduler.daily"
+    purpose: "Auto-resolve inactive threads after 7 days"
+    action: "resolve_stale_threads"
+    confidence: 0.85
+    governance_category: maintenance
+    requires_approval: false
+
+  - id: "MSG-001-RF-003"
+    name: "Message Audit Logger"
+    section: "§13.3"
+    trigger:
+      - "msg.message.sent"
+      - "msg.message.edited"
+      - "msg.message.deleted"
+    purpose: "Log all message events to audit trail"
+    action: "log_audit_event"
+    confidence: 0.99
+    governance_category: compliance
+    requires_approval: false
+    compliance:
+      - "SOC 2 CC6.6"
+      - "ISO 27001 A.13.2"
+
+  - id: "MSG-001-RF-004"
+    name: "LLM Thread Summarizer"
+    section: "§13.4"
+    trigger: "msg.thread.resolved"
+    purpose: "Generate AI summary of resolved threads"
+    action: "generate_thread_summary"
+    confidence: 0.80
+    governance_category: operational
+    requires_approval: false
+
+  - id: "MSG-001-RF-005"
+    name: "Domain Channel Auto-Creator"
+    section: "§13.5"
+    trigger: "org.domain.created"
+    purpose: "Create default #general channel for new domains"
+    action: "create_default_channel"
+    confidence: 0.95
+    governance_category: operational
+    requires_approval: false
+
+# API endpoints
+api_endpoints:
+  - { path: "/msg/channels/", method: GET, purpose: "List channels", auth: required }
+  - { path: "/msg/channels/", method: POST, purpose: "Create channel", auth: required }
+  - { path: "/msg/channels/{id}/", method: GET, purpose: "Get channel", auth: required }
+  - { path: "/msg/channels/{id}/messages/", method: GET, purpose: "List messages", auth: required }
+  - { path: "/msg/channels/{id}/messages/", method: POST, purpose: "Send message", auth: required }
+  - { path: "/msg/messages/{id}/", method: PATCH, purpose: "Edit message", auth: required }
+  - { path: "/msg/messages/{id}/", method: DELETE, purpose: "Delete message", auth: required }
+  - { path: "/msg/threads/", method: POST, purpose: "Create thread", auth: required }
+  - { path: "/msg/threads/{id}/", method: GET, purpose: "Get thread", auth: required }
+  - { path: "/msg/threads/{id}/resolve/", method: POST, purpose: "Resolve thread", auth: required }
+
+# WebSocket channels
+websocket_channels:
+  - name: "channel.{channel_id}"
+    purpose: "Real-time messages for a channel"
+    events: ["message.new", "message.edit", "message.delete", "typing", "presence"]
+  - name: "user.{user_id}"
+    purpose: "Personal notifications"
+    events: ["mention", "thread.update", "dm"]
+  - name: "domain.{domain_id}"
+    purpose: "Domain-wide broadcasts"
+    events: ["announcement", "alert"]
+
+# Performance benchmarks
+performance_benchmarks:
+  - operation: "Send message"
+    target_latency_ms: 50
+  - operation: "Load 100 messages"
+    target_latency_ms: 100
+  - operation: "WebSocket broadcast"
+    target_latency_ms: 10
+  - operation: "Thread resolution"
+    target_latency_ms: 30
+
+# Revision history
+revision_history:
+  - version: "1.0"
+    date: "2025-12-11"
+    author: "Claude (Systems Architect)"
+    changes: "Initial release: Domain-scoped messaging with CTG integration"
+    status: APPROVED

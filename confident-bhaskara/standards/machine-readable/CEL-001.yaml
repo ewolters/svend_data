@@ -1,0 +1,533 @@
+# CEL-001: Celery Task Patterns and Distributed Execution Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: CEL-001
+  title: "Celery Task Patterns and Distributed Execution Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-17"
+  supersedes: "None (Foundation Document)"
+  author: "Claude (Systems Architect)"
+  machine_readable: CEL-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.10"
+      requirement: "Biological Layering - Layer 10 Cascade"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Primitive Architecture - Pure Functions"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§5.1.1"
+      requirement: "System of Systems - Event Bus"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§5.2"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: MOD-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Django Model Patterns - Correlation ID"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§8.5"
+      requirement: "Production Process Control"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2"
+      requirement: "Monitoring"
+
+related_standards:
+  - standard: SBL-001
+    relationship: "Layer 10 cascade triggers Celery tasks"
+  - standard: PRM-001
+    relationship: "Primitives may delegate to Celery tasks"
+  - standard: SYS-100
+    relationship: "Event Bus subscription for async processing"
+  - standard: MOD-001
+    relationship: "Correlation ID propagation"
+  - standard: SEC-001
+    relationship: "Tenant isolation in worker context"
+  - standard: EVT-001
+    relationship: "Event payloads include correlation_id"
+  - standard: AUD-001
+    relationship: "Audit trails include task_id"
+  - standard: MGR-001
+    relationship: "Manual tenant context in workers"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What are Celery Task Patterns?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+      - number: "1.4"
+        title: "Celery vs. Primitives vs. Reflexes"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Component Standards"
+        type: normative
+      - number: "2.3"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "NAMED SHARED TASKS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Pattern Overview"
+        type: normative
+      - number: "4.2"
+        title: "Task Naming Convention"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Task Registration"
+        type: normative
+      - number: "4.4"
+        title: "Task Invocation"
+        type: normative
+      - number: "4.5"
+        title: "Task Metadata"
+        type: normative
+        rule: mandatory
+      - number: "4.6"
+        title: "Task Routing"
+        type: normative
+
+  - number: 5
+    title: "TRANSACTION WRAPPING"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Pattern Overview"
+        type: normative
+      - number: "5.2"
+        title: "Transaction-Wrapped Task"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "Transaction Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "5.4"
+        title: "Nested Transactions with Savepoints"
+        type: normative
+
+  - number: 6
+    title: "ERROR CATEGORIZATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Pattern Overview"
+        type: normative
+      - number: "6.2"
+        title: "Error Categories"
+        type: normative
+      - number: "6.3"
+        title: "Transient Error Handling"
+        type: normative
+      - number: "6.4"
+        title: "Permanent Error Handling"
+        type: normative
+      - number: "6.5"
+        title: "Custom Retry Logic"
+        type: normative
+      - number: "6.6"
+        title: "Dead Letter Queue (DLQ)"
+        type: normative
+      - number: "6.7"
+        title: "Error Monitoring and Alerting"
+        type: normative
+
+  - number: 7
+    title: "TESTING"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Test Scope"
+        type: normative
+      - number: "7.2"
+        title: "Eager Mode Testing"
+        type: normative
+      - number: "7.3"
+        title: "Transaction Rollback Testing"
+        type: normative
+      - number: "7.4"
+        title: "Retry Logic Testing"
+        type: normative
+      - number: "7.5"
+        title: "Tenant Isolation Testing"
+        type: normative
+      - number: "7.6"
+        title: "Test Coverage Requirements"
+        type: normative
+
+  - number: 8
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Overview"
+        type: normative
+      - number: "8.2"
+        title: "Missing @transaction.atomic Wrapper"
+        type: normative
+        rule: prohibited
+      - number: "8.3"
+        title: "Transaction Decorator in Wrong Order"
+        type: normative
+        rule: prohibited
+      - number: "8.4"
+        title: "Missing Tenant Context Cleanup"
+        type: normative
+        rule: prohibited
+      - number: "8.5"
+        title: "Auto-Generated Task Names"
+        type: normative
+        rule: prohibited
+      - number: "8.6"
+        title: "Blocking on Task Results in Primitives"
+        type: normative
+        rule: prohibited
+      - number: "8.7"
+        title: "Missing Retry Configuration for Transient Errors"
+        type: normative
+        rule: prohibited
+      - number: "8.8"
+        title: "Emitting Events Before Transaction Commit"
+        type: normative
+        rule: prohibited
+      - number: "8.9"
+        title: "Anti-Pattern Detection Checklist"
+        type: normative
+
+  - number: 9
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Compliance Matrix"
+        type: normative
+      - number: "9.2"
+        title: "Mandatory Task Attributes"
+        type: normative
+      - number: "9.3"
+        title: "Code Review Checklist"
+        type: normative
+      - number: "9.4"
+        title: "Operational Compliance"
+        type: normative
+      - number: "9.5"
+        title: "Monitoring and Observability"
+        type: normative
+      - number: "9.6"
+        title: "Audit Trail Requirements"
+        type: normative
+      - number: "9.7"
+        title: "Security Compliance"
+        type: normative
+      - number: "9.8"
+        title: "Compliance Validation"
+        type: normative
+
+  - number: 10
+    title: "MIGRATION PATH"
+    type: informative
+    subsections:
+      - number: "10.1"
+        title: "Overview"
+        type: informative
+      - number: "10.2"
+        title: "Phase 1: Audit and Planning"
+        type: informative
+      - number: "10.3"
+        title: "Phase 2: Infrastructure and Pilot Tasks"
+        type: informative
+      - number: "10.4"
+        title: "Phase 3: Critical Task Migration"
+        type: informative
+      - number: "10.5"
+        title: "Phase 4: Full Migration and Optimization"
+        type: informative
+      - number: "10.6"
+        title: "Phase 5: Compliance Validation and Handoff"
+        type: informative
+      - number: "10.7"
+        title: "Rollback Strategy"
+        type: informative
+      - number: "10.8"
+        title: "Post-Migration Monitoring"
+        type: normative
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "11.2"
+        title: "Quality Gates"
+        type: normative
+      - number: "11.3"
+        title: "Validation Evidence"
+        type: normative
+      - number: "11.4"
+        title: "Operational Readiness"
+        type: normative
+      - number: "11.5"
+        title: "Success Metrics (30 Days Post-Deployment)"
+        type: normative
+      - number: "11.6"
+        title: "Sign-Off Criteria"
+        type: normative
+
+# Task patterns
+task_patterns:
+  - pattern: "Named Shared Task"
+    problem: "Task discovery across modules"
+    solution: "@shared_task(name='qms.document.export_pdf')"
+
+  - pattern: "Transaction Wrapper"
+    problem: "Partial commit on failure"
+    solution: "Wrap task in @transaction.atomic() for rollback"
+
+  - pattern: "Idempotency Key"
+    problem: "Duplicate execution on retry"
+    solution: "Store execution hash, skip if already processed"
+
+  - pattern: "Exponential Backoff"
+    problem: "Thundering herd on transient errors"
+    solution: "Retry with delays: 1s, 2s, 4s, 8s, 16s"
+
+  - pattern: "Error Categorization"
+    problem: "Retry transient, DLQ permanent"
+    solution: "Retry on network error, DLQ on validation error"
+
+  - pattern: "Tenant Context Injection"
+    problem: "Cross-tenant data leakage in workers"
+    solution: "Pass tenant_id as task arg, inject into thread-local"
+
+  - pattern: "Dead Letter Queue"
+    problem: "Lost failed tasks"
+    solution: "Route max-retry failures to DLQ for manual review"
+
+  - pattern: "Task Chaining"
+    problem: "Sequential async workflows"
+    solution: "task_a.apply_async() | task_b.s() | task_c.s()"
+
+# Task naming convention
+task_naming_convention:
+  format: "domain.entity.action[.qualifier]"
+  examples:
+    - "qms.document.export_pdf"
+    - "qms.audit.generate_report"
+    - "qms.notification.send_email"
+    - "core.system.cleanup_temp_files"
+    - "integration.sfdc.sync_account"
+
+# Error categories
+error_categories:
+  - category: "Transient"
+    description: "Network timeout, DB connection lost, rate limit"
+    retry: "Exponential backoff, max 3-5 retries"
+    dlq: false
+    alert: false
+
+  - category: "Permanent"
+    description: "Validation error, NotFound, invalid state"
+    retry: "No retry, route to DLQ immediately"
+    dlq: true
+    alert: false
+
+  - category: "Fatal"
+    description: "Code bug, unhandled exception, resource exhausted"
+    retry: "No retry, route to DLQ, raise alert"
+    dlq: true
+    alert: true
+
+  - category: "Retriable"
+    description: "External API 5xx, temporary file lock"
+    retry: "Linear backoff, max 10 retries"
+    dlq: "After max retries"
+    alert: false
+
+# Mandatory task attributes
+mandatory_task_attributes:
+  - attribute: "name"
+    requirement: "Explicit name with domain.entity.action convention"
+    section: "§4.2"
+
+  - attribute: "bind"
+    requirement: "True - access to task instance for retries"
+    section: "§4.3"
+
+  - attribute: "max_retries"
+    requirement: "Retry limit"
+    section: "§6"
+
+  - attribute: "autoretry_for"
+    requirement: "Tuple of transient error types"
+    section: "§6.3"
+
+  - attribute: "time_limit"
+    requirement: "Hard timeout in seconds"
+    section: "§4.3"
+
+  - attribute: "soft_time_limit"
+    requirement: "Grace period for cleanup"
+    section: "§4.3"
+
+# Monitoring metrics
+monitoring_metrics:
+  - metric: "celery_task_success_total"
+    description: "Successful task completions"
+    alert_threshold: null
+
+  - metric: "celery_task_failure_total"
+    description: "Failed tasks (after max retries)"
+    alert_threshold: ">10/min for critical tasks"
+
+  - metric: "celery_task_retry_total"
+    description: "Task retries by error type"
+    alert_threshold: ">100/min (potential incident)"
+
+  - metric: "celery_task_duration_seconds"
+    description: "Task execution time (p50, p95, p99)"
+    alert_threshold: "p95 > 5min (review timeout)"
+
+  - metric: "celery_worker_pool_utilization"
+    description: "Worker concurrency usage"
+    alert_threshold: ">80% (scale workers)"
+
+  - metric: "celery_queue_length"
+    description: "Tasks waiting in queue"
+    alert_threshold: ">1000 (backlog alert)"
+
+  - metric: "celery_dlq_length"
+    description: "Tasks in dead letter queue"
+    alert_threshold: ">0 (manual review needed)"
+
+# Migration phases
+migration_phases:
+  - phase: 1
+    name: "Audit and Planning"
+    duration: "Week 1"
+    activities:
+      - "Inventory async processing"
+      - "Gap analysis"
+      - "Prioritization"
+      - "Risk assessment"
+
+  - phase: 2
+    name: "Infrastructure and Pilot Tasks"
+    duration: "Weeks 2-3"
+    activities:
+      - "Deploy Celery infrastructure"
+      - "Migrate 3-5 pilot tasks"
+      - "Validation"
+
+  - phase: 3
+    name: "Critical Task Migration"
+    duration: "Weeks 4-5"
+    activities:
+      - "Migrate critical tasks"
+      - "Migrate high-priority tasks"
+      - "Testing and validation"
+
+  - phase: 4
+    name: "Full Migration and Optimization"
+    duration: "Weeks 6-7"
+    activities:
+      - "Medium/low-priority migration"
+      - "Decommission legacy patterns"
+      - "Worker pool optimization"
+
+  - phase: 5
+    name: "Compliance Validation and Handoff"
+    duration: "Week 8"
+    activities:
+      - "Compliance audit"
+      - "Documentation review"
+      - "Training"
+      - "Handoff to operations"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - "Celery infrastructure deployed"
+    - "≥95% async processing uses CEL-001-compliant tasks"
+    - "All tasks have explicit names (§4.2)"
+    - "All DB-modifying tasks use @transaction.atomic (§5.2)"
+    - "All tasks include tenant_id and correlation_id (§4.5)"
+    - "All tasks set/clear tenant context with try/finally"
+    - "All external API tasks have retry configuration (§6.3)"
+    - "Dead Letter Queue operational with alerting (§6.6)"
+    - "Task monitoring dashboards deployed"
+    - "Anti-pattern detection scripts operational (≥8 checks)"
+
+  quality_gates:
+    security:
+      - "Zero cross-tenant data leakage vulnerabilities"
+      - "All tasks validate tenant context"
+      - "No sensitive data in result backend"
+
+    performance:
+      - "P95 task latency ≤500ms for fast tasks"
+      - "P95 task latency ≤5min for long-running tasks"
+      - "Queue backlog ≤100 tasks during peak"
+      - "Worker utilization 60-80%"
+      - "Task success rate ≥99%"
+      - "DLQ volume ≤1%"
+
+    code_quality:
+      - "Test coverage ≥95%"
+      - "100% transaction rollback tests"
+      - "100% retry logic tests"
+      - "100% tenant isolation tests"
+      - "Zero anti-pattern violations"
+
+# Cross-references
+cross_references:
+  - source: "CEL-001 §4.2"
+    target: "EVT-001 §4"
+    relationship: "Task naming aligned with event naming"
+
+  - source: "CEL-001 §5.2"
+    target: "SBL-001 §6.10"
+    relationship: "Event emission after transaction commit"
+
+  - source: "CEL-001 §6"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation in worker context"
+
+  - source: "CEL-001 §9.6"
+    target: "AUD-001"
+    relationship: "Audit trail with task_id and correlation_id"

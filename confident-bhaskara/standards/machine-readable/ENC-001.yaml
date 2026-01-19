@@ -1,0 +1,806 @@
+# ENC-001: Encryption & Cryptographic Controls Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-26
+
+metadata:
+  standard_id: ENC-001
+  title: Encryption & Cryptographic Controls Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: ENC-001.yaml
+
+compliance:
+  internal:
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Standards hierarchy"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5"
+      requirement: "Cryptography reference"
+    - standard: SEC-002
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Encryption controls"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§7"
+      requirement: "Data classification encryption"
+    - standard: SYS-200
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Security invariants"
+    - standard: AUD-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Key operation audit"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§8"
+      requirement: "I/O security"
+    - standard: DRF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Serializer security"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.8.24"
+      requirement: "Use of cryptography"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "SC-8, SC-12, SC-13, SC-28"
+      requirement: "Cryptographic controls"
+    - standard: "FIPS 140-3"
+      section: "All"
+      requirement: "Cryptographic module validation"
+    - standard: "21 CFR Part 11"
+      section: "§11.10"
+      requirement: "Electronic records"
+    - standard: "HIPAA"
+      section: "§164.312(a)(2)(iv), §164.312(e)(2)(ii)"
+      requirement: "Encryption requirements"
+    - standard: "PCI-DSS v4.0"
+      section: "Req. 3, Req. 4"
+      requirement: "Storage and transit encryption"
+    - standard: "DoD IL4/IL5"
+      section: "SRG"
+      requirement: "Impact level security"
+    - standard: "NIST SP 800-57"
+      section: "All"
+      requirement: "Key management"
+
+related_standards:
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security architecture reference"
+  - standard: SEC-002
+    version: "≥ 1.0"
+    relationship: "security controls implementation"
+  - standard: DAT-001
+    version: "≥ 1.0"
+    relationship: "data classification"
+  - standard: SYS-200
+    version: "≥ 1.0"
+    relationship: "infrastructure invariants"
+  - standard: AUD-001
+    version: "≥ 1.0"
+    relationship: "audit logging"
+  - standard: DRF-001
+    version: "≥ 1.0"
+    relationship: "serializer encryption"
+  - standard: IO-001
+    version: "≥ 1.0"
+    relationship: "I/O encryption"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Regulatory Alignment"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Cryptographic Terms"
+        type: normative
+      - number: "3.2"
+        title: "Encryption Code Terms"
+        type: normative
+
+  - number: 4
+    title: "CRYPTOGRAPHIC ALGORITHM REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Approved Algorithms"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Prohibited Algorithms"
+        type: normative
+        rule: prohibited
+      - number: "4.3"
+        title: "Algorithm Agility"
+        type: normative
+
+  - number: 5
+    title: "DATA AT REST ENCRYPTION"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Storage Encryption Requirements"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Tenant Data Isolation"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "Searchable Encryption"
+        type: normative
+
+  - number: 6
+    title: "DATA IN TRANSIT ENCRYPTION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "TLS Requirements"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Certificate Management"
+        type: normative
+      - number: "6.3"
+        title: "mTLS for Service-to-Service"
+        type: normative
+        rule: mandatory
+
+  - number: 7
+    title: "KEY MANAGEMENT LIFECYCLE"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Key Hierarchy"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Key Generation"
+        type: normative
+        rule: mandatory
+      - number: "7.3"
+        title: "Key Storage"
+        type: normative
+        rule: mandatory
+      - number: "7.4"
+        title: "Key Rotation"
+        type: normative
+        rule: mandatory
+      - number: "7.5"
+        title: "Key Destruction"
+        type: normative
+        rule: mandatory
+
+  - number: 8
+    title: "HARDWARE SECURITY MODULE (HSM) INTEGRATION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "HSM Requirements"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "HSM Operations"
+        type: normative
+
+  - number: 9
+    title: "ENCRYPTION CODE TAXONOMY"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Encryption Validation Codes"
+        type: normative
+      - number: "9.2"
+        title: "Code Detection Patterns"
+        type: normative
+
+  - number: 10
+    title: "AUDIT & COMPLIANCE"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Cryptographic Audit Requirements"
+        type: normative
+        rule: mandatory
+      - number: "10.2"
+        title: "Compliance Evidence Generation"
+        type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Hardcoded Encryption Keys"
+        type: normative
+        rule: prohibited
+      - number: "11.2"
+        title: "Encryption Without Authentication"
+        type: normative
+        rule: prohibited
+      - number: "11.3"
+        title: "IV/Nonce Reuse"
+        type: normative
+        rule: prohibited
+      - number: "11.4"
+        title: "Logging Sensitive Key Material"
+        type: normative
+        rule: prohibited
+
+  - number: 12
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "12.2"
+        title: "Quality Gates"
+        type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "13.2"
+        title: "DoD/Federal"
+        type: normative
+      - number: "13.3"
+        title: "Healthcare/Pharma"
+        type: normative
+      - number: "13.4"
+        title: "Financial/PCI"
+        type: normative
+
+# Approved cryptographic algorithms
+approved_algorithms:
+  symmetric:
+    - algorithm: "AES"
+      key_size: 256
+      mode: "GCM"
+      standard: "FIPS 197, SP 800-38D"
+      purpose: "Symmetric encryption"
+
+  asymmetric:
+    - algorithm: "RSA"
+      min_key_size: 3072
+      recommended_key_size: 4096
+      mode: "OAEP-SHA256"
+      standard: "FIPS 186-5"
+      purpose: "Asymmetric encryption"
+
+    - algorithm: "ECDH"
+      curves: ["P-384", "P-521"]
+      standard: "FIPS 186-5"
+      purpose: "Key agreement"
+
+  signatures:
+    - algorithm: "RSA"
+      min_key_size: 3072
+      mode: "PSS-SHA256"
+      standard: "FIPS 186-5"
+
+    - algorithm: "ECDSA"
+      curves: ["P-384", "P-521"]
+      hash: ["SHA-384", "SHA-512"]
+      standard: "FIPS 186-5"
+
+  hashing:
+    - algorithm: "SHA-2"
+      sizes: [256, 384, 512]
+      standard: "FIPS 180-4"
+
+    - algorithm: "SHA-3"
+      sizes: [256, 384, 512]
+      standard: "FIPS 202"
+
+  key_derivation:
+    - algorithm: "HKDF"
+      hash: "SHA-256"
+      standard: "RFC 5869"
+
+  password_hashing:
+    - algorithm: "Argon2id"
+      standard: "RFC 9106"
+
+  mac:
+    - algorithm: "HMAC"
+      hash: "SHA-256"
+      standard: "FIPS 198-1"
+
+# Prohibited algorithms
+prohibited_algorithms:
+  - algorithm: "DES"
+    reason: "Inadequate key size"
+    replacement: "AES-256"
+
+  - algorithm: "3DES"
+    reason: "Inadequate key size"
+    replacement: "AES-256"
+
+  - algorithm: "RC4"
+    reason: "Cryptographic weaknesses"
+    replacement: "AES-256-GCM"
+
+  - algorithm: "MD5"
+    reason: "Collision attacks"
+    replacement: "SHA-256"
+
+  - algorithm: "SHA-1"
+    reason: "Collision attacks"
+    replacement: "SHA-256"
+
+  - algorithm: "RSA <2048"
+    reason: "Insufficient security"
+    replacement: "RSA-3072+"
+
+  - algorithm: "ECB mode"
+    reason: "Pattern leakage"
+    replacement: "GCM mode"
+
+  - algorithm: "CBC without MAC"
+    reason: "Padding oracle"
+    replacement: "GCM mode"
+
+  - algorithm: "Blowfish"
+    reason: "Deprecated"
+    replacement: "AES-256"
+
+# Encryption validation codes (ENC-XXX)
+encryption_codes:
+  - code: "ENC-001"
+    name: "Prohibited Algorithm"
+    description: "Use of forbidden crypto algorithm"
+    severity: critical
+    detection: "static_analysis"
+
+  - code: "ENC-002"
+    name: "Weak Key Size"
+    description: "Key size below minimum"
+    severity: critical
+    detection: "static_analysis"
+
+  - code: "ENC-003"
+    name: "Missing Encryption"
+    description: "Sensitive data stored unencrypted"
+    severity: critical
+    detection: "data_audit"
+
+  - code: "ENC-004"
+    name: "Missing Transit Encryption"
+    description: "Network communication without TLS"
+    severity: critical
+    detection: "network_scan"
+
+  - code: "ENC-005"
+    name: "Hardcoded Key"
+    description: "Encryption key in source code"
+    severity: critical
+    detection: "static_analysis"
+
+  - code: "ENC-006"
+    name: "Key Logging"
+    description: "Key material in logs"
+    severity: critical
+    detection: "log_audit"
+
+  - code: "ENC-007"
+    name: "IV Reuse"
+    description: "Same IV used multiple times"
+    severity: high
+    detection: "static_analysis"
+
+  - code: "ENC-008"
+    name: "Missing Key Rotation"
+    description: "Key exceeds crypto-period"
+    severity: high
+    detection: "kms_audit"
+
+  - code: "ENC-009"
+    name: "Weak RNG"
+    description: "Non-cryptographic random source"
+    severity: critical
+    detection: "static_analysis"
+
+  - code: "ENC-010"
+    name: "Missing MAC"
+    description: "Encryption without authentication"
+    severity: high
+    detection: "static_analysis"
+
+  - code: "ENC-011"
+    name: "Tenant Key Isolation"
+    description: "Cross-tenant key access"
+    severity: critical
+    detection: "access_audit"
+
+  - code: "ENC-012"
+    name: "Certificate Expiry"
+    description: "Certificate near/past expiry"
+    severity: high
+    detection: "cert_scan"
+
+  - code: "ENC-013"
+    name: "TLS Version"
+    description: "TLS version below 1.2"
+    severity: high
+    detection: "network_scan"
+
+  - code: "ENC-014"
+    name: "Missing HSM"
+    description: "Root key not in HSM"
+    severity: critical
+    detection: "config_audit"
+
+# Key management configuration
+key_management:
+  hierarchy:
+    - tier: 1
+      name: "Root Key"
+      storage: "HSM only"
+      access_control: "Quorum (M of N)"
+      backup: "HSM cluster"
+      exportable: false
+
+    - tier: 2
+      name: "Key Encryption Key (KEK)"
+      storage: "KMS (HSM-backed)"
+      access_control: "IAM policy"
+      backup: "KMS replication"
+      exportable: false
+
+    - tier: 3
+      name: "Data Encryption Key (DEK)"
+      storage: "Database/S3 (encrypted)"
+      access_control: "Tenant-scoped"
+      backup: "Standard backup"
+      exportable: true  # Encrypted by KEK
+
+  rotation_schedule:
+    - key_type: "Root Key"
+      crypto_period: "5 years"
+      rotation_trigger: "Scheduled + compromise"
+      process: "HSM ceremony"
+
+    - key_type: "KEK"
+      crypto_period: "1 year"
+      rotation_trigger: "Automatic"
+      process: "KMS rotation"
+
+    - key_type: "DEK"
+      crypto_period: "90 days"
+      rotation_trigger: "Automatic"
+      process: "Re-wrap"
+
+    - key_type: "TLS Certificate"
+      crypto_period: "398 days"
+      rotation_trigger: "Auto-renewal"
+      process: "Zero-downtime"
+
+    - key_type: "API Key"
+      crypto_period: "90 days"
+      rotation_trigger: "User-initiated"
+      process: "Regenerate"
+
+# TLS configuration
+tls_config:
+  min_version: "TLSv1.3"
+  fallback_version: "TLSv1.2"  # Internal only
+  cipher_suites:
+    - "TLS_AES_256_GCM_SHA384"
+    - "TLS_CHACHA20_POLY1305_SHA256"
+    - "TLS_AES_128_GCM_SHA256"  # Fallback only
+  certificate:
+    min_key_size_rsa: 3072
+    min_key_size_ecc: "P-384"
+    max_validity_days: 398
+    signature_algorithm: "SHA-384"
+    ocsp_stapling: true
+    ct_logs: true
+  hsts:
+    enabled: true
+    max_age: 31536000
+    include_subdomains: true
+    preload: true
+
+# HSM requirements
+hsm_requirements:
+  validation: "FIPS 140-3 Level 3"
+  tamper_response: "Active zeroization"
+  key_storage: "Non-exportable root keys"
+  audit: "Tamper-evident logging"
+  availability: "Clustered HA (99.99%)"
+  approved_providers:
+    - "AWS CloudHSM"
+    - "Azure Dedicated HSM"
+    - "Thales Luna Network HSM"
+    - "nCipher nShield"
+
+# Storage encryption requirements
+storage_encryption:
+  - layer: "Database (PostgreSQL)"
+    method: "TDE + Column"
+    key_management: "AWS KMS / Vault"
+    algorithm: "AES-256"
+
+  - layer: "Object Storage (S3)"
+    method: "SSE-KMS"
+    key_management: "AWS KMS"
+    algorithm: "AES-256-GCM"
+
+  - layer: "File Systems (EBS)"
+    method: "Volume encryption"
+    key_management: "AWS KMS"
+    algorithm: "AES-256"
+
+  - layer: "Backups"
+    method: "Encrypted archives"
+    key_management: "Dedicated KEK"
+    algorithm: "AES-256-GCM"
+
+  - layer: "Cache (Redis)"
+    method: "TLS + at-rest"
+    key_management: "Redis encryption"
+    algorithm: "AES-256"
+
+  - layer: "Search (Elastic)"
+    method: "Node encryption"
+    key_management: "Elastic keystore"
+    algorithm: "AES-256"
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "ENC-001-AP-001"
+    name: "Hardcoded Encryption Keys"
+    section: "§11.1"
+    description: "Keys embedded in source code"
+    rule: prohibited
+    severity: critical
+    enc_code: "ENC-005"
+
+  - id: "ENC-001-AP-002"
+    name: "Encryption Without Authentication"
+    section: "§11.2"
+    description: "Using ECB or CBC without MAC"
+    rule: prohibited
+    severity: critical
+    enc_code: "ENC-010"
+
+  - id: "ENC-001-AP-003"
+    name: "IV/Nonce Reuse"
+    section: "§11.3"
+    description: "Static or reused initialization vectors"
+    rule: prohibited
+    severity: critical
+    enc_code: "ENC-007"
+
+  - id: "ENC-001-AP-004"
+    name: "Logging Key Material"
+    section: "§11.4"
+    description: "Keys, secrets, or DEKs in logs"
+    rule: prohibited
+    severity: critical
+    enc_code: "ENC-006"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Algorithm Compliance"
+      metric: "100% FIPS 140-3 algorithms"
+      validation: "Static analysis"
+
+    - criterion: "At-Rest Encryption"
+      metric: "100% Confidential data encrypted"
+      validation: "Storage audit"
+
+    - criterion: "In-Transit Encryption"
+      metric: "100% TLS 1.3 for external"
+      validation: "Network scan"
+
+    - criterion: "Key Management"
+      metric: "All keys in KMS/HSM"
+      validation: "Key inventory"
+
+    - criterion: "Rotation Compliance"
+      metric: "No keys exceeding crypto-period"
+      validation: "KMS audit"
+
+    - criterion: "Audit Coverage"
+      metric: "100% key operations logged"
+      validation: "Audit review"
+
+    - criterion: "ENC Violations"
+      metric: "Zero CRITICAL violations"
+      validation: "LST-001 scan"
+
+  quality_gates:
+    - gate: "No Prohibited Algorithms"
+      requirement: "ENC-001 violations = 0"
+      evidence: "Static analysis"
+
+    - gate: "Full Encryption Coverage"
+      requirement: "Confidential data = 100%"
+      evidence: "Data inventory"
+
+    - gate: "HSM Integration"
+      requirement: "Root keys in HSM"
+      evidence: "HSM audit"
+
+    - gate: "Certificate Validity"
+      requirement: "No expired certs"
+      evidence: "Certificate scan"
+
+    - gate: "Key Rotation"
+      requirement: "Automated rotation enabled"
+      evidence: "KMS config"
+
+# Cross-references
+cross_references:
+  - source: "ENC-001 §4.1"
+    target: "FIPS 140-3"
+    relationship: "Algorithm validation"
+
+  - source: "ENC-001 §5.1"
+    target: "SEC-002 §5.1"
+    relationship: "Storage encryption implementation"
+
+  - source: "ENC-001 §5.2"
+    target: "SYS-200 INV-001"
+    relationship: "Tenant isolation extension"
+
+  - source: "ENC-001 §6.1"
+    target: "NIST SP 800-52"
+    relationship: "TLS guidelines"
+
+  - source: "ENC-001 §7"
+    target: "NIST SP 800-57"
+    relationship: "Key management recommendations"
+
+  - source: "ENC-001 §8.1"
+    target: "FIPS 140-3 Level 3"
+    relationship: "HSM validation"
+
+  - source: "ENC-001 §9.1"
+    target: "DRF-001 §4"
+    relationship: "Drift detection codes"
+
+  - source: "ENC-001 §10.1"
+    target: "AUD-001 §5"
+    relationship: "Audit requirements"
+
+  - source: "ENC-001 §10.1"
+    target: "21 CFR Part 11 §11.10"
+    relationship: "Electronic record integrity"
+
+# Compliance mapping
+compliance_mapping:
+  internal:
+    - standard: "SEC-001 §5"
+      requirement: "Cryptography reference"
+      implementation: "§4-8 detailed implementation"
+      evidence: "Algorithm audit"
+
+    - standard: "SEC-002 §5"
+      requirement: "Encryption controls"
+      implementation: "§5-6 storage and transit"
+      evidence: "Config verification"
+
+    - standard: "DAT-001 §7"
+      requirement: "Data classification encryption"
+      implementation: "§5.1 classification-based"
+      evidence: "Coverage report"
+
+    - standard: "SYS-200 §4"
+      requirement: "Security invariants"
+      implementation: "§5.2 tenant isolation"
+      evidence: "Invariant test"
+
+  dod_federal:
+    - framework: "NIST SC-8"
+      requirement: "Transmission confidentiality"
+      implementation: "§6 TLS 1.3"
+      evidence: "Network config"
+
+    - framework: "NIST SC-12"
+      requirement: "Key establishment"
+      implementation: "§7 KMS/HSM"
+      evidence: "Key inventory"
+
+    - framework: "NIST SC-13"
+      requirement: "Cryptographic protection"
+      implementation: "§4 algorithms"
+      evidence: "Algorithm audit"
+
+    - framework: "NIST SC-28"
+      requirement: "Protection at rest"
+      implementation: "§5 storage encryption"
+      evidence: "Storage config"
+
+    - framework: "DoD IL4/IL5"
+      requirement: "FIPS 140-2/3"
+      implementation: "§4, §8 HSM"
+      evidence: "FIPS validation"
+
+    - framework: "FedRAMP High"
+      requirement: "Crypto controls"
+      implementation: "§4-8 all sections"
+      evidence: "FedRAMP audit"
+
+  healthcare_pharma:
+    - framework: "HIPAA §164.312(a)(2)(iv)"
+      requirement: "Encryption at rest"
+      implementation: "§5 storage"
+      evidence: "Encryption config"
+
+    - framework: "HIPAA §164.312(e)(2)(ii)"
+      requirement: "Encryption in transit"
+      implementation: "§6 TLS"
+      evidence: "Network scan"
+
+    - framework: "21 CFR Part 11 §11.10"
+      requirement: "Electronic records"
+      implementation: "§10 audit"
+      evidence: "Audit trail"
+
+    - framework: "EU Annex 11"
+      requirement: "Data integrity"
+      implementation: "§4-7 crypto controls"
+      evidence: "Validation report"
+
+  financial_pci:
+    - framework: "PCI-DSS 3.5"
+      requirement: "Key management"
+      implementation: "§7 lifecycle"
+      evidence: "KMS audit"
+
+    - framework: "PCI-DSS 3.6"
+      requirement: "Key procedures"
+      implementation: "§7.2-7.5"
+      evidence: "Process docs"
+
+    - framework: "PCI-DSS 4.1"
+      requirement: "Strong cryptography"
+      implementation: "§6 TLS 1.3"
+      evidence: "Config scan"
+
+    - framework: "PCI-DSS 4.2"
+      requirement: "Network encryption"
+      implementation: "§6 all transit"
+      evidence: "Network audit"

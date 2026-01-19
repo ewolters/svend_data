@@ -1,0 +1,407 @@
+# PRF-002: Load Testing Standard
+# Machine-readable specification per DOC-001 §8 and XRF-001 §3
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: PRF-002
+  title: Load Testing Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  author: Claude (Systems Architect)
+  machine_readable: PRF-002.yaml
+
+compliance:
+  required:
+    - standard: PRF-001
+      version: ">=1.0"
+      sections: ["§3", "§4", "§5"]
+      purpose: Metrics, SLOs, test execution
+    - standard: TST-001
+      version: ">=1.0"
+      sections: ["§3"]
+      purpose: Test organization
+    - standard: TST-004
+      version: ">=1.0"
+      sections: ["§3"]
+      purpose: CI/CD stages
+    - standard: TST-005
+      version: ">=1.0"
+      sections: ["§7"]
+      purpose: Data seeding
+    - standard: SEC-001
+      version: ">=2.0"
+      sections: ["§5.2"]
+      purpose: Tenant isolation under load
+    - standard: DOC-001
+      version: ">=3.0"
+      sections: ["§4"]
+      purpose: Documentation structure
+    - standard: XRF-001
+      version: ">=1.0"
+      sections: ["§3"]
+      purpose: Cross-reference compliance
+
+  related:
+    - standard: EVT-002
+      version: ">=1.0"
+      sections: ["§6"]
+      purpose: Event pipeline load testing
+    - standard: REF-002
+      version: ">=1.0"
+      sections: ["§8"]
+      purpose: Reflex registry load testing
+    - standard: SBL-002
+      version: ">=1.0"
+      sections: ["§9"]
+      purpose: Layer pipeline throughput
+
+test_types:
+  - type: baseline
+    purpose: Establish normal performance metrics
+    duration_minutes: 5
+    virtual_users: 10
+    pattern: constant
+    timing: pre_release
+
+  - type: load
+    purpose: Validate under expected production load
+    duration_minutes: 30
+    virtual_users: 100
+    pattern: ramped
+    timing: pre_release
+
+  - type: stress
+    purpose: Find breaking point
+    duration_minutes: 15
+    virtual_users: 250
+    pattern: stepped
+    timing: quarterly
+
+  - type: soak
+    purpose: Detect memory leaks and degradation
+    duration_minutes: 480
+    virtual_users: 50
+    pattern: constant
+    timing: monthly
+
+  - type: spike
+    purpose: Validate auto-scaling behavior
+    duration_minutes: 10
+    virtual_users: 200
+    pattern: spike
+    timing: quarterly
+
+load_profiles:
+  constant:
+    description: Fixed VU count throughout test
+    parameters:
+      - virtual_users
+      - duration
+    use_case: Baseline, soak tests
+
+  ramped:
+    description: Gradual increase and decrease
+    parameters:
+      - start_vus
+      - peak_vus
+      - ramp_up_minutes
+      - hold_minutes
+      - ramp_down_minutes
+    use_case: Load tests
+
+  stepped:
+    description: Increase in defined steps
+    parameters:
+      - start_vus
+      - step_size
+      - step_duration_minutes
+      - max_steps
+    use_case: Stress tests
+
+  spike:
+    description: Sudden traffic burst
+    parameters:
+      - baseline_vus
+      - spike_vus
+      - spike_duration_seconds
+      - recovery_duration_minutes
+    use_case: Spike tests
+
+test_scenarios:
+  event_pipeline:
+    name: Event Pipeline Throughput
+    purpose: Validate event processing at scale
+    endpoints:
+      - path: /api/v1/events/
+        method: POST
+        weight: 70
+      - path: /api/v1/events/{id}/
+        method: GET
+        weight: 25
+      - path: /api/v1/events/batch/
+        method: POST
+        weight: 5
+    data_requirements:
+      - EventSchemaFactory with validation
+      - Correlation ID propagation
+    compliance: EVT-002 §6
+
+  reflex_registry:
+    name: Reflex Registry Performance
+    purpose: Validate reflexes under load
+    endpoints:
+      - path: /api/v1/reflexes/
+        method: GET
+        weight: 60
+      - path: /api/v1/reflexes/{id}/evaluate/
+        method: POST
+        weight: 30
+      - path: /api/v1/reflexes/
+        method: POST
+        weight: 10
+    data_requirements:
+      - Pre-seeded reflexes (100+ per tenant)
+      - Cache warming period
+    compliance: REF-002 §8
+
+  multi_tenant:
+    name: Multi-Tenant Isolation
+    purpose: Verify tenant isolation under load
+    concurrent_tenants: 10
+    assertions:
+      - No cross-tenant data access
+      - Fair resource distribution
+      - Tenant-specific latency tracking
+    compliance: SEC-001 §5.2
+
+thresholds:
+  global:
+    p95_latency_ms: 50
+    p99_latency_ms: 150
+    error_rate_percent: 0.1
+    min_throughput_rps: 100
+
+  by_test_type:
+    baseline:
+      p95_ms: 30
+      p99_ms: 100
+      error_rate_percent: 0.01
+      min_rps: 100
+
+    load:
+      p95_ms: 50
+      p99_ms: 150
+      error_rate_percent: 0.1
+      min_rps: 500
+
+    stress:
+      p95_ms: 100
+      p99_ms: 500
+      error_rate_percent: 1.0
+      min_rps: null  # No minimum during stress
+
+    soak:
+      p95_ms: 50
+      p99_ms: 150
+      error_rate_percent: 0.1
+      min_rps: 300
+      memory_growth_percent: 10
+
+  component:
+    event_emit:
+      p95_ms: 20
+      p99_ms: 50
+    reflex_evaluate:
+      p95_ms: 30
+      p99_ms: 100
+    layer_execute:
+      p95_ms: 50
+      p99_ms: 150
+    db_query:
+      p95_ms: 10
+      p99_ms: 25
+
+infrastructure:
+  framework: locust
+  version: ">=2.15"
+
+  docker_services:
+    - service: synara-api
+      replicas: 2
+      cpus: 2
+      memory: 4g
+    - service: postgres
+      replicas: 1
+      cpus: 2
+      memory: 4g
+    - service: redis
+      replicas: 1
+      cpus: 1
+      memory: 2g
+
+  monitoring:
+    - prometheus
+    - grafana
+    - locust-exporter
+
+  metrics_retention_days: 30
+
+ci_cd_integration:
+  triggers:
+    - event: merge_to_main
+      test_type: baseline
+    - event: release_candidate
+      test_type: load
+    - event: scheduled_weekly
+      test_type: stress
+    - event: scheduled_monthly
+      test_type: soak
+
+  pipeline_stage: performance
+  timeout_minutes: 60
+
+  gates:
+    - name: baseline_pass
+      required: true
+      blocks: merge
+    - name: load_pass
+      required: true
+      blocks: release
+    - name: stress_pass
+      required: false
+      advisory: true
+    - name: soak_pass
+      required: false
+      advisory: true
+
+  artifacts:
+    - name: load_test_report
+      format: html
+      retention_days: 90
+    - name: metrics_export
+      format: json
+      retention_days: 30
+    - name: grafana_snapshot
+      format: url
+      retention_days: 90
+
+reporting:
+  format: json
+  required_fields:
+    - test_type
+    - start_time
+    - end_time
+    - duration_seconds
+    - total_requests
+    - requests_per_second
+    - p50_latency_ms
+    - p95_latency_ms
+    - p99_latency_ms
+    - max_latency_ms
+    - error_count
+    - error_rate_percent
+    - virtual_users_peak
+    - threshold_violations
+
+  comparison:
+    baseline_source: previous_release
+    alert_degradation_percent: 20
+
+data_management:
+  seeding:
+    module: syn.tests.load.seeders
+    batch_size: 1000
+    cleanup_after: true
+
+  isolation:
+    strategy: dedicated_tenant
+    tenant_prefix: "load_test_"
+    cleanup_on_complete: true
+
+  pii_handling:
+    use_factories: true
+    compliance: POL-002
+
+anti_patterns:
+  - pattern: Shared test database
+    issue: Unreliable metrics
+    correct: Dedicated load test environment
+
+  - pattern: Missing warm-up
+    issue: Cold start skews results
+    correct: Include warm-up period
+
+  - pattern: Ignoring variance
+    issue: Flaky threshold failures
+    correct: Use percentiles, not averages
+
+  - pattern: Testing in production
+    issue: Risk to real users
+    correct: Dedicated load test environment
+
+  - pattern: No baseline comparison
+    issue: Cannot detect regressions
+    correct: Compare against previous release
+
+  - pattern: Single metric focus
+    issue: Missing degradation
+    correct: Track latency, throughput, errors together
+
+  - pattern: Unrealistic data
+    issue: Invalid results
+    correct: Use production-like data volumes
+
+acceptance_criteria:
+  test_execution:
+    - id: AC-LOAD-001
+      requirement: Baseline tests complete in under 10 minutes
+      verification: CI/CD timing
+    - id: AC-LOAD-002
+      requirement: Load tests achieve 500+ RPS sustained
+      verification: Load test report
+    - id: AC-LOAD-003
+      requirement: P95 latency under 50ms at load
+      verification: Load test report
+    - id: AC-LOAD-004
+      requirement: Error rate under 0.1% at load
+      verification: Load test report
+
+  tenant_isolation:
+    - id: AC-ISO-001
+      requirement: No cross-tenant data in results
+      verification: Assertion in test
+    - id: AC-ISO-002
+      requirement: Per-tenant metrics tracked separately
+      verification: Report structure
+    - id: AC-ISO-003
+      requirement: Load distribution fair across tenants
+      verification: Statistical analysis
+
+  infrastructure:
+    - id: AC-INFRA-001
+      requirement: Load test environment matches production config
+      verification: Configuration audit
+    - id: AC-INFRA-002
+      requirement: Monitoring captures all metrics
+      verification: Dashboard review
+    - id: AC-INFRA-003
+      requirement: Results stored for 90 days minimum
+      verification: Artifact retention
+
+  regression:
+    - id: AC-REG-001
+      requirement: Automated baseline comparison
+      verification: CI/CD pipeline
+    - id: AC-REG-002
+      requirement: Alert on >20% degradation
+      verification: Alert configuration
+    - id: AC-REG-003
+      requirement: Trend analysis available
+      verification: Grafana dashboards
+
+revision_history:
+  - version: "1.0"
+    date: "2025-11-28"
+    author: Claude
+    changes: Initial release

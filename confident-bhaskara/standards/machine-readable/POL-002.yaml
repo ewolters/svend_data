@@ -1,0 +1,687 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: POL-002
+  title: GLOBAL COMPLIANCE AND REDACTION POLICY STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: null
+  author:
+    name: Synara Governance Council
+    role: Compliance & Data Protection Maintainer
+  category: governance
+  machine_readable_source: standards/POL-002.md
+  generated_at: 2025-11-23T00:00:00Z
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+    - standard: POL-001
+      min_version: "1.0"
+      description: Cognitive decision policies
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Data classification & tenant isolation
+    - standard: DAT-001
+      min_version: "1.0"
+      description: Field-level classification, sensitive data patterns
+    - standard: SRX-001
+      min_version: "1.0"
+      description: Serializer Reflex Boundary enforcement
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/output contract enforcement
+    - standard: AUD-001
+      min_version: "1.0"
+      description: Audit and lineage requirements
+    - standard: CTG-001
+      min_version: "1.0"
+      description: Redaction of lineage and causal graph nodes
+    - standard: CGS-1001
+      min_version: 2025-RC3
+      description: Governance & change management
+    - standard: FMT-002
+      min_version: "1.0"
+      description: Envelope and normalization rules
+    - standard: ERR-002
+      min_version: "1.0"
+      description: Error envelope compliance
+
+sections:
+
+# ---------------------------------------------------------------------------
+# 1. SCOPE AND PURPOSE
+# ---------------------------------------------------------------------------
+- title: SCOPE AND PURPOSE
+  content: >
+    POL-002 defines global, mandatory compliance and redaction policies for all
+    Synara services. Unlike POL-001 (which governs decision policies), POL-002
+    governs **automatic, system-wide**, **non-optional** data protection rules
+    applied at I/O boundaries, event emission, logging, lineage storage, and
+    outbound responses.
+
+    POL-002 ensures consistent enforcement of:
+      - PII/PHI redaction
+      - minimum-necessary data rules
+      - data classification controls
+      - masking of sensitive values before storage
+      - global logging/event scrubbing
+      - CTG-node redaction & classification
+      - retention & deletion requirements
+      - outbound content scrubbing via SRX-001
+
+  subsections:
+    - title: Purpose
+      content: >
+        To provide a universal redaction and compliance enforcement layer across
+        Synara, ensuring privacy, safety, and regulatory alignment by default —
+        regardless of application logic or policy authoring quality.
+
+        POL-002 is a **mandatory enforcement system**, not a “policy language.”
+        It applies *before* POL-001 and *outside* application-specific policies.
+
+    - title: Scope
+      content: |
+        applies_to:
+          - all inbound API data
+          - all outbound API responses
+          - event payloads (EVT-001)
+          - audit logs (AUD-001)
+          - CTG nodes (CTG-001)
+          - reflex emissions (REF-001)
+          - internal logs and error messages
+          - schema-defined sensitive fields (DAT-001)
+          - attachments, uploads, files
+        excludes:
+          - encrypted blobs without introspection support
+          - hashed values designated as irreversible
+
+# ---------------------------------------------------------------------------
+# 2. TERMINOLOGY
+# ---------------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Definitions for redaction, masking, classification, and compliance context.
+
+  subsections:
+    - title: Redaction
+      content: >
+        Removal or replacement of sensitive content with placeholder tokens
+        (e.g., "***REDACTED***"). Redaction is destructive and irreversible.
+
+    - title: Masking
+      content: >
+        Partial obfuscation of data (e.g., 4111 **** **** 1111). Masking MUST
+        preserve enough structure for debugging but MUST NOT expose secrets.
+
+    - title: Classification
+      content: >
+        Security labels applied at field-level per DAT-001:
+          - PUBLIC
+          - INTERNAL
+          - CONFIDENTIAL
+          - RESTRICTED
+          - PII
+          - PHI
+          - FINANCIAL
+          - SAFETY
+          - PROPRIETARY
+
+    - title: Minimum Necessary Rule
+      content: >
+        The regulatory requirement to only expose the minimum fields required
+        for a stated purpose (HIPAA §164.502(b), GDPR Art. 5).
+
+# ---------------------------------------------------------------------------
+# 3. GLOBAL REDACTION POLICY ENGINE
+# ---------------------------------------------------------------------------
+- title: GLOBAL REDACTION ENGINE
+  content: >
+    Defines the mandatory enforcement layer applied before persistence,
+    logging, event emission, and outbound response generation.
+
+  subsections:
+    - title: Enforcement Points
+      content:
+        inbound:
+          - SRX-001 serializer boundary
+          - IO-001 contract validation
+        outbound:
+          - response renderer (FMT-002)
+          - event emission (EVT-001)
+          - audit logging (AUD-001)
+        persistence:
+          - CTG node creation (CTG-001)
+          - model.save() hooks for sensitive fields
+
+    - title: Invariants
+      content:
+        - All sensitive fields MUST be redacted or masked before appearing in logs.
+        - No PII/PHI MAY appear in event payloads unless explicitly whitelisted.
+        - CTG nodes MUST store redacted versions of sensitive inputs.
+        - Error envelopes MUST scrub sensitive values.
+        - Audit logs MUST include “redaction_applied: true/false.”
+
+# ---------------------------------------------------------------------------
+# 4. CLASSIFICATION RULES (DAT-001 Integration)
+# ---------------------------------------------------------------------------
+- title: CLASSIFICATION ENFORCEMENT
+  content: >
+    Mandatory mapping of DAT-001 classification metadata to redaction behavior.
+
+  subsections:
+    - title: Classification to Enforcement Actions
+      content:
+        PUBLIC:
+          redaction: none
+          masking: none
+        INTERNAL:
+          redaction: none
+          masking: optional
+        CONFIDENTIAL:
+          redaction: none
+          masking: required_on_logs
+        RESTRICTED:
+          redaction: required_on_logs
+          masking: required_on_events
+        PII:
+          redaction: required_on_logs_and_events
+          masking: required_on_responses
+        PHI:
+          redaction: strict_all_channels
+          masking: required_all_channels
+        FINANCIAL:
+          redaction: required_on_logs
+          masking: Luhn-safe masking required
+        SAFETY:
+          redaction: context_sensitive
+          masking: optional_but_recommended
+        PROPRIETARY:
+          redaction: required_on_logs
+          masking: required_on_events
+
+# ---------------------------------------------------------------------------
+# 5. MINIMUM NECESSARY ENGINE
+# ---------------------------------------------------------------------------
+- title: MINIMUM NECESSARY POLICY
+  content: >
+    Defines enforcement of minimum-necessary data rules globally, regardless of
+    POL-001 decision logic.
+
+  subsections:
+    - title: Mechanism
+      content:
+        - SRX-001 boundary checks requested fields
+        - Compares to allowed field set per purpose
+        - Excess fields MUST be removed
+        - Excess field attempt MUST be logged to CTG and AUD-001
+
+    - title: Required Fields Schema
+      content:
+        schema_source: SCHEMA-001
+        pattern:
+          - purpose: string
+          - allowed_fields: list
+          - classification_constraints: list
+
+# ---------------------------------------------------------------------------
+# 6. REDACTION RULES
+# ---------------------------------------------------------------------------
+- title: REDACTION RULES
+  content: >
+    Redaction logic applied globally.
+
+  subsections:
+    - title: Field Redaction
+      content:
+        patterns:
+          email: "***@***"
+          phone: "***-***-****"
+          ssn: "***-**-****"
+          credit_card: "**** **** **** ****"
+          api_key: "***API_KEY***"
+          token: "***TOKEN***"
+          password: "***PASSWORD***"
+          default: "***REDACTED***"
+
+    - title: Structural Redaction
+      content:
+        - dict keys MUST remain intact
+        - list lengths MUST be preserved
+        - type fidelity MUST be preserved (string stays string)
+
+    - title: Reversible vs Irreversible
+      content:
+        reversible:
+          technique: AES-256 encryption
+          key_scope: tenant-specific
+        irreversible:
+          technique: one-way hash (SHA-256 + salt)
+
+# ---------------------------------------------------------------------------
+# 7. EVENT, LOG, AND CTG REDACTION
+# ---------------------------------------------------------------------------
+- title: EVENT & LOG REDACTION
+  content: >
+    POL-002 mandates redaction of events, logs, and CTG nodes.
+
+  subsections:
+    - title: Event Redaction
+      content:
+        - event payloads MUST redact sensitive fields
+        - event metadata MUST include redaction_count
+        - redacted events MUST include “sensitivity_tags”
+
+    - title: Log Redaction
+      content:
+        - logger MUST scrub sensitive patterns before emission
+        - structured logs MUST include “scrubbed: true”
+
+    - title: CTG Node Redaction
+      content:
+        - payload MUST be stored in redacted form
+        - original MUST NOT be persisted
+        - metadata MUST include “redaction_hash”
+
+# ---------------------------------------------------------------------------
+# 8. ERROR RESPONSE REDACTION
+# ---------------------------------------------------------------------------
+- title: ERROR RESPONSE REDACTION
+  content: >
+    Defines mandatory scrubbing rules for errors.
+
+  subsections:
+    - title: Error Fields
+      content:
+        must_scrub:
+          - stacktraces
+          - environment_variables
+          - internal_object_repr
+          - sensitive_field_values
+        optional_scrub:
+          - non-sensitive debug info
+
+# ---------------------------------------------------------------------------
+# 9. AUDIT REQUIREMENTS
+# ---------------------------------------------------------------------------
+- title: AUDIT REQUIREMENTS
+  content: >
+    POL-002 integrates with AUD-001 to provide evidence of redaction and
+    compliance enforcement. All redaction operations MUST be logged with
+    traceable artifacts.
+
+  requirements:
+    - id: REQ-9-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All redaction operations MUST generate audit records with redaction_applied flag.
+      normative: true
+    - id: REQ-9-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit records MUST include redacted field list and classification tags.
+      normative: true
+    - id: REQ-9-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Minimum necessary violations MUST be logged with excess field list.
+      normative: true
+
+  subsections:
+    - title: Audit Fields
+      content: >
+        Required fields in audit records for POL-002 compliance.
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Audit records MUST include redaction_applied boolean field.
+          normative: true
+        - id: REQ-9.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Audit records MUST include redaction_list with redacted field names.
+          normative: true
+        - id: REQ-9.1-3
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Audit records MUST include classification_tags for data sensitivity.
+          normative: true
+      tables: []
+      subsections: []
+      cross_references:
+        - target: AUD-001 §3
+          type: internal
+
+# ---------------------------------------------------------------------------
+# 10. ANTI-PATTERNS
+# ---------------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Identifies forbidden practices in redaction and compliance enforcement
+    that compromise data protection.
+
+  subsections:
+    - title: AP-POL2-001 - Logging Unredacted PII
+      content: >
+        Emitting logs or events containing unredacted PII/PHI violates privacy
+        requirements and regulatory mandates.
+      requirements:
+        - id: REQ-AP-10.1-1
+          rule_type: forbidden
+          rfc2119_keyword: MUST NOT
+          content: Logs MUST NOT contain unredacted PII/PHI fields.
+          normative: true
+        - id: REQ-AP-10.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All logging frameworks MUST apply redaction filters before emission.
+          normative: true
+      enforcement:
+        mechanism: Pre-commit hooks and CI/CD scanners
+        automated_detection: true
+      cross_references:
+        - target: DAT-001 §4
+          type: internal
+        - target: AUD-001 §3
+          type: internal
+
+    - title: AP-POL2-002 - Conditional Redaction Logic
+      content: >
+        Applying redaction conditionally based on environment or configuration
+        creates compliance gaps.
+      requirements:
+        - id: REQ-AP-10.2-1
+          rule_type: forbidden
+          rfc2119_keyword: MUST NOT
+          content: Redaction MUST NOT be conditionally disabled based on environment variables.
+          normative: true
+        - id: REQ-AP-10.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Redaction policies MUST be enforced uniformly across all environments.
+          normative: true
+      enforcement:
+        mechanism: Configuration validation on deployment
+        automated_detection: true
+      cross_references:
+        - target: SEC-001 §4
+          type: internal
+
+    - title: AP-POL2-003 - Inadequate Masking Patterns
+      content: >
+        Masking patterns that expose too much data (e.g., showing first 8 digits
+        of SSN) violate minimum-necessary principle.
+      requirements:
+        - id: REQ-AP-10.3-1
+          rule_type: forbidden
+          rfc2119_keyword: MUST NOT
+          content: Masking patterns MUST NOT expose more than minimum required digits.
+          normative: true
+        - id: REQ-AP-10.3-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: SSN masking MUST show at most last 4 digits (***-**-1234).
+          normative: true
+      enforcement:
+        mechanism: Pattern validation tests
+        automated_detection: true
+      cross_references:
+        - target: DAT-001 §5
+          type: internal
+
+    - title: AP-POL2-004 - Storing Unencrypted Reversible Redactions
+      content: >
+        Storing reversibly redacted data without encryption allows unauthorized
+        access to original values.
+      requirements:
+        - id: REQ-AP-10.4-1
+          rule_type: forbidden
+          rfc2119_keyword: MUST NOT
+          content: Reversibly redacted data MUST NOT be stored without AES-256 encryption.
+          normative: true
+        - id: REQ-AP-10.4-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Encryption keys MUST be tenant-scoped and managed via SEC-001 KMS.
+          normative: true
+      enforcement:
+        mechanism: Database encryption validation
+        automated_detection: true
+      cross_references:
+        - target: SEC-001 §7
+          type: internal
+        - target: DAT-001 §8
+          type: internal
+
+    - title: AP-POL2-005 - Missing Redaction for Error Messages
+      content: >
+        Error messages and stack traces that include sensitive field values
+        create data leakage vectors.
+      requirements:
+        - id: REQ-AP-10.5-1
+          rule_type: forbidden
+          rfc2119_keyword: MUST NOT
+          content: Error messages MUST NOT include sensitive field values in plain text.
+          normative: true
+        - id: REQ-AP-10.5-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Error envelopes MUST apply redaction per ERR-002 scrubbing rules.
+          normative: true
+      enforcement:
+        mechanism: Error envelope validation
+        automated_detection: true
+      cross_references:
+        - target: ERR-002 §4
+          type: internal
+
+    - title: AP-POL2-006 - Classification Mismatch
+      content: >
+        Field-level classification tags that don't match actual data sensitivity
+        cause under-redaction or over-redaction.
+      requirements:
+        - id: REQ-AP-10.6-1
+          rule_type: forbidden
+          rfc2119_keyword: MUST NOT
+          content: Classification tags MUST NOT be manually overridden without governance approval.
+          normative: true
+        - id: REQ-AP-10.6-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Classification drift MUST be detected and corrected within 24 hours.
+          normative: true
+      enforcement:
+        mechanism: Periodic classification audits
+        automated_detection: true
+      cross_references:
+        - target: DAT-001 §3
+          type: internal
+        - target: CGS-1001 §6
+          type: internal
+
+# ---------------------------------------------------------------------------
+# 11. TESTING REQUIREMENTS
+# ---------------------------------------------------------------------------
+- title: TESTING
+  content: >
+    Validation of redaction and compliance enforcement through automated
+    and manual testing procedures.
+
+  requirements:
+    - id: REQ-11-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All redaction patterns MUST have automated unit tests with positive and negative cases.
+      normative: true
+    - id: REQ-11-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Integration tests MUST validate end-to-end redaction across SRX-001, EVT-001, and CTG-001 boundaries.
+      normative: true
+    - id: REQ-11-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Compliance tests MUST scan for unredacted sensitive data in logs, events, and CTG nodes.
+      normative: true
+
+  subsections:
+    - title: Unit Tests
+      content: >
+        Isolated testing of redaction patterns and classification mappings.
+      requirements:
+        - id: REQ-11.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Redaction pattern tests MUST cover all supported data types (email, phone, SSN, credit card, API keys).
+          normative: true
+        - id: REQ-11.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Classification mapping tests MUST validate all DAT-001 classification levels.
+          normative: true
+        - id: REQ-11.1-3
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Reversible encryption tests MUST verify AES-256 round-trip integrity.
+          normative: true
+      cross_references:
+        - target: TST-001 §2
+          type: internal
+
+    - title: Integration Tests
+      content: >
+        End-to-end validation of redaction across system boundaries.
+      requirements:
+        - id: REQ-11.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: SRX-001 boundary tests MUST verify response scrubbing before outbound emission.
+          normative: true
+        - id: REQ-11.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CTG node tests MUST validate redacted payload storage and retrieval.
+          normative: true
+        - id: REQ-11.2-3
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Event emission tests MUST confirm no PII/PHI in EVT-001 payloads.
+          normative: true
+      cross_references:
+        - target: SRX-001 §5
+          type: internal
+        - target: CTG-001 §4
+          type: internal
+        - target: EVT-001 §3
+          type: internal
+
+    - title: Compliance Scans
+      content: >
+        Automated scanning for sensitive data leakage.
+      requirements:
+        - id: REQ-11.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI/CD pipelines MUST scan logs for SSN, credit card, and API key patterns.
+          normative: true
+        - id: REQ-11.3-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Production monitoring MUST detect and alert on unredacted PII/PHI within 5 minutes.
+          normative: true
+      cross_references:
+        - target: AUD-001 §5
+          type: internal
+
+# ---------------------------------------------------------------------------
+# 12. ACCEPTANCE CRITERIA
+# ---------------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    Objective exit criteria for POL-002 compliance validation. All criteria
+    MUST be met before production deployment.
+
+  requirements:
+    - id: REQ-12-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Zero unredacted sensitive data detected in automated scans of events and logs.
+      normative: true
+    - id: REQ-12-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 100% of CTG nodes pass redaction validation checks.
+      normative: true
+    - id: REQ-12-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Minimum necessary tests pass with zero excess field violations.
+      normative: true
+    - id: REQ-12-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit redaction evidence present for 100% of test cases.
+      normative: true
+    - id: REQ-12-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All anti-patterns (AP-POL2-001 through AP-POL2-006) verified absent in codebase.
+      normative: true
+
+  tables:
+    - title: Compliance Validation Matrix
+      headers:
+        - Criterion
+        - Test Method
+        - Pass Threshold
+        - Responsible Party
+      rows:
+        - - No sensitive data in events
+          - Automated scan (regex + ML)
+          - 0 violations
+          - CI/CD Pipeline
+        - - No sensitive data in logs
+          - Log aggregation scan
+          - 0 violations
+          - SRE Team
+        - - CTG redaction validation
+          - Database query validation
+          - 100% pass rate
+          - Data Engineering
+        - - Minimum necessary compliance
+          - Field projection tests
+          - 0 excess fields
+          - API Team
+        - - Audit evidence completeness
+          - AUD-001 integration tests
+          - 100% coverage
+          - Compliance Team
+        - - Anti-pattern detection
+          - Static analysis + pre-commit hooks
+          - 0 detections
+          - Engineering Team
+
+# ---------------------------------------------------------------------------
+# XREFS
+# ---------------------------------------------------------------------------
+xrefs:
+  - target: POL-001
+    type: internal
+  - target: SEC-001
+    type: internal
+  - target: DAT-001
+    type: internal
+  - target: SRX-001
+    type: internal
+  - target: IO-001
+    type: internal
+  - target: AUD-001
+    type: internal
+  - target: CTG-001
+    type: internal
+  - target: FMT-002
+    type: internal
+  - target: ERR-002
+    type: internal

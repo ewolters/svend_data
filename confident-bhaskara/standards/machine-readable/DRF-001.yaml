@@ -1,0 +1,623 @@
+metadata:
+  code: DRF-001
+  title: DRIFT DETECTION AND REMEDIATION FRAMEWORK
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-19
+  supersedes: None (Foundation Document)
+  author:
+    name: Claude
+    role: Systems Architect
+  compliance:
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering - Drift Detection in Layer 6
+    section: §5, §7
+  - standard: PRM-001
+    min_version: '1.0'
+    description: Primitive Patterns - Enforcement Targets
+    section: §7
+  - standard: SEC-001
+    min_version: '1.0'
+    description: Security Architecture - Pattern Compliance
+    section: §4
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy - Drift Event Standards
+    section: §7, §12
+  - standard: TST-001
+    min_version: '1.0'
+    description: Testing Standard - Coverage Enforcement
+    section: §7
+  - standard: REF-001
+    min_version: '1.0'
+    description: Reflex Orchestration - Remediation Workflows
+    section: §10, §11, §12
+  - standard: SYS-100
+    min_version: '1.0'
+    description: System of Systems - Architectural Governance
+    section: §5
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Cognitive Governance - Escalation Framework
+    section: §4
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Documentation Structure - Machine Readability
+    section: §5.3, §7.8
+  machine_readable_source: DRF-001.md
+  generated_at: 2025-11-19 15:00:00+00:00
+sections:
+- title: SCOPE AND PURPOSE
+  content: ''
+  subsections:
+  - title: Purpose
+    content: 'DRF-001 defines the Drift Detection and Remediation Framework for Synara—
+
+      a systematic approach to identifying, classifying, and correcting deviations
+
+      from canonical architectural standards over time.
+
+      '
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Drift detection mechanisms MUST be embedded in SBL-001 Layer 6 (Learning/Mapping)
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Severity classification MUST be tied to enforcement check violations
+      normative: true
+    - id: REQ-1.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Automated remediation MUST be implemented via reflex-driven workflows
+      normative: true
+    - id: REQ-1.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance escalation MUST be triggered for critical drift patterns
+      normative: true
+    - id: REQ-1.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Continuous monitoring MUST be performed through temporal reflexes
+      normative: true
+    - id: REQ-1.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Evidence generation MUST support compliance auditing
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - Standard
+      - Canonical Pattern
+      - Drift Pattern
+      - Severity
+      rows:
+      - - PRM-001 §4.1.1
+        - PrimitiveExecution class
+        - Plain function with (params, context)
+        - CRITICAL
+      - - PRM-001 §5.2.1
+        - '@field_validator (V2)'
+        - '@validator (V1)'
+        - HIGH
+      - - PRM-001 §6.2.1
+        - Intent return pattern
+        - Direct .objects.create()
+        - CRITICAL
+      - - SEC-001 §5.2.1
+        - UUIDField for tenant_id
+        - CharField(max_length=255)
+        - HIGH
+      - - TST-001 §4.1
+        - '>90% test coverage'
+        - <80% coverage
+        - MEDIUM
+    cross_references:
+    - target: SBL-001 Layer 6
+      type: external
+    - target: PRM-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: Patterns that cause or ignore drift violations
+  requirements:
+  - id: REQ-AP-1
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Configuration or data MUST NOT be defined in multiple places (multi-source truth)
+    normative: true
+  - id: REQ-AP-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: All constants MUST be imported from canonical source files
+    normative: true
+  subsections:
+  - title: Multi-Source Truth (Duplicated Config/Data)
+    content: Same configuration or data defined in multiple places
+    requirements:
+    - id: REQ-17.5-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Constants MUST NOT be duplicated across files (use single canonical source)
+      normative: true
+    - id: REQ-17.5-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Event names MUST NOT be string literals in code (use EventNames registry)
+      normative: true
+    - id: REQ-17.5-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All configuration values MUST be imported from canonical source modules
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DRY Principle
+      type: external
+  - title: Alert Fatigue / Ignored Drift Notifications
+    content: Ignoring or dismissing drift alerts without structured management and escalation
+    requirements:
+    - id: REQ-17.6-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Drift notifications MUST NOT be disabled without documented remediation plan
+      normative: true
+    - id: REQ-17.6-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Drift alerts MUST NOT be dismissed without recorded reason and ticket reference
+      normative: true
+    - id: REQ-17.6-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Drift violations exceeding SLA MUST trigger automatic escalation
+      normative: true
+    - id: REQ-17.6-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Drift acknowledgments MUST include target remediation date and tracking ticket
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DRF-001 §4.2
+      type: internal
+      relationship: SLA requirements for drift remediation
+  tables: []
+  cross_references: []
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "DRF-001-AP-001"
+    name: "Ignoring Drift Violations"
+    description: "Committing code with known drift by bypassing pre-commit hooks or ignoring CI failures"
+    section: "§17.2"
+    rule: prohibited
+    severity: critical
+
+  - id: "DRF-001-AP-002"
+    name: "Manual Remediation Without Automation"
+    description: "Manual fixes for every violation without auto-fix scripts"
+    section: "§17.3"
+    rule: prohibited
+    severity: high
+
+  - id: "DRF-001-AP-003"
+    name: "No Drift Monitoring"
+    description: "One-time drift scans instead of continuous automated detection"
+    section: "§17.4"
+    rule: prohibited
+    severity: high
+
+  - id: "DRF-001-AP-004"
+    name: "Multi-Source Truth"
+    description: "Same configuration or data defined in multiple places"
+    section: "§17.5"
+    rule: prohibited
+    severity: critical
+
+  - id: "DRF-001-AP-005"
+    name: "Alert Fatigue / Ignored Drift Notifications"
+    description: "Ignoring, dismissing, or disabling drift alerts without structured management and escalation"
+    section: "§17.6"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "Severity-based notification tiers (PagerDuty → Slack → Email)"
+      - "Dismissals require documented reason and ticket"
+      - "Automatic escalation at SLA breach"
+      - "Dashboard tracking drift debt burndown"
+
+# Alert management configuration
+alert_management:
+  notification_tiers:
+    CRITICAL:
+      channels: ["pagerduty", "slack_critical", "email"]
+      frequency: "immediate"
+      escalation_hours: 24
+    HIGH:
+      channels: ["slack_high", "email"]
+      frequency: "hourly_digest"
+      escalation_hours: 48
+    MEDIUM:
+      channels: ["slack_medium"]
+      frequency: "daily_digest"
+      escalation_hours: 168
+    LOW:
+      channels: ["weekly_report"]
+      frequency: "weekly_digest"
+      escalation_hours: 720
+
+  escalation_matrix:
+    CRITICAL:
+      sla: "48 hours"
+      level_1: "Immediately"
+      level_2: "24h: Tech Lead"
+      level_3: "48h: Director"
+    HIGH:
+      sla: "2 weeks"
+      level_1: "1 week"
+      level_2: "2 weeks: Tech Lead"
+      level_3: "3 weeks: Director"
+    MEDIUM:
+      sla: "1 quarter"
+      level_1: "1 month"
+      level_2: "2 months: Tech Lead"
+      level_3: "3 months: Director"
+    LOW:
+      sla: "6 months"
+      level_1: "3 months"
+      level_2: "5 months: Tech Lead"
+      level_3: "6 months: Director"
+
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: DRIFT CLASSIFICATION
+  content: Severity-based classification system for drift patterns
+  subsections:
+  - title: Drift Severity Matrix
+    content: ''
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CRITICAL drift (0 violations threshold) MUST block deployment
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CRITICAL drift MUST be remediated within 48 hours SLA
+      normative: true
+    - id: REQ-4.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: HIGH drift (5 violations threshold) MUST be reviewed weekly
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: compliance-mapping
+      columns:
+      - Severity
+      - Threshold
+      - SLA
+      - Escalation
+      - Blocks Deploy
+      - Auto-Fix
+      rows:
+      - - CRITICAL
+        - 0 violations
+        - 48 hours
+        - Immediate
+        - 'Yes'
+        - If safe
+      - - HIGH
+        - 5 violations
+        - 2 weeks
+        - Weekly review
+        - 'No'
+        - If safe
+      - - MEDIUM
+        - 20 violations
+        - 1 quarter
+        - Monthly review
+        - 'No'
+        - Recommended
+      - - LOW
+        - 50 violations
+        - Best effort
+        - None
+        - 'No'
+        - Optional
+    cross_references:
+    - target: CGS-1001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ARCHITECTURAL INTEGRATION
+  content: Integration with SBL-001 biological layering
+  subsections: []
+  requirements:
+  - id: REQ-5-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Layer 6 MUST execute enforcement checks on primitive registration
+    normative: true
+  - id: REQ-5-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Layer 6 MUST execute checks on reflex pattern matching
+    normative: true
+  - id: REQ-5-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Layer 9 MUST record all drift detections for trend analysis
+    normative: true
+  tables: []
+  cross_references:
+  - target: SBL-001
+    type: external
+- title: REVISION HISTORY
+  content: ''
+  subsections: []
+  requirements: []
+  tables:
+  - schema_type: version-history
+    columns:
+    - Version
+    - Date
+    - Author
+    - Changes
+    - Status
+    rows:
+    - - '0.1'
+      - '2025-11-16'
+      - Claude (Systems Architect)
+      - 'Phase 1/4: Initial draft'
+      - Draft
+    - - '0.2'
+      - '2025-11-16'
+      - Claude (Systems Architect)
+      - 'Phase 2/4: Detection mechanisms, enforcement checks'
+      - Draft
+    - - '0.3'
+      - '2025-11-16'
+      - Claude (Systems Architect)
+      - 'Phase 3/4: Remediation workflows, reflex chains'
+      - Draft
+    - - '1.0'
+      - '2025-11-19'
+      - Claude (Systems Architect)
+      - 'Phase 4/4 COMPLETE: Governance integration, DOC-001 v2.2 compliance'
+      - APPROVED
+  cross_references: []
+- title: DRIFT DETECTION MECHANISMS
+  content: Enforcement check integration and detection patterns
+  subsections: []
+  requirements:
+  - id: REQ-7-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: All enforcement checks MUST be idempotent and deterministic
+    normative: true
+  - id: REQ-7-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Checks MUST complete in <2 seconds for pre-commit execution
+    normative: true
+  tables: []
+  cross_references:
+  - target: §10
+    type: internal
+- title: DRIFT METRICS
+  content: Quantitative measurement of drift patterns
+  subsections: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: EVIDENCE COLLECTION
+  content: Automated evidence generation for compliance
+  subsections: []
+  requirements: []
+  tables: []
+  cross_references:
+  - target: ISO 9001:2015 §8.5
+    type: external
+- title: REMEDIATION TAXONOMY
+  content: Classification of remediation strategies
+  subsections: []
+  requirements:
+  - id: REQ-10-1
+    rule_type: recommended
+    rfc2119_keyword: SHOULD
+    content: Auto-fix scripts SHOULD be provided for all CRITICAL and HIGH severity
+      patterns
+    normative: true
+  tables: []
+  cross_references:
+  - target: §11
+    type: internal
+- title: AUTO-FIX SCRIPTS
+  content: Automated remediation patterns
+  subsections: []
+  requirements:
+  - id: REQ-11-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Auto-fix scripts MUST be tested against representative codebases
+    normative: true
+  - id: REQ-11-2
+    rule_type: prohibited
+    rfc2119_keyword: MUST NOT
+    content: Auto-fix scripts MUST NOT execute without explicit approval for CRITICAL
+      changes
+    normative: true
+  tables: []
+  cross_references:
+  - target: §12
+    type: internal
+- title: REFLEX CHAINS
+  content: Drift remediation via reflex orchestration
+  subsections: []
+  requirements:
+  - id: REQ-12-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Remediation reflexes MUST emit drift.remediation.started and drift.remediation.completed
+      events
+    normative: true
+  tables: []
+  cross_references:
+  - target: REF-001
+    type: external
+  - target: EVT-001
+    type: external
+- title: HUMAN-REVIEW WORKFLOWS
+  content: Escalation paths for complex drift patterns
+  subsections: []
+  requirements: []
+  tables: []
+  cross_references:
+  - target: CGS-1001
+    type: external
+- title: NEXT PHASES (Planned)
+  content: Future enhancements and roadmap
+  subsections: []
+  requirements: []
+  tables: []
+  cross_references: []
+# ORG-001 Integration
+org_integration:
+  description: "Domain isolation drift detection per ORG-001 §4.1-4.2"
+
+  domain_drift_patterns:
+    - id: "DRF-001-ORG-001"
+      name: "Missing org_domain_id"
+      description: "Models with tenant_id but missing org_domain_id where required"
+      severity: HIGH
+      reference: "ORG-001 §4.1"
+
+    - id: "DRF-001-ORG-002"
+      name: "Cross-domain access drift"
+      description: "Unauthorized domain boundary crossing without federation"
+      severity: CRITICAL
+      reference: "ORG-001 §12"
+
+    - id: "DRF-001-ORG-003"
+      name: "Domain membership drift"
+      description: "Orphaned or invalid domain assignments"
+      severity: HIGH
+      reference: "ORG-001 §5"
+
+    - id: "DRF-001-ORG-004"
+      name: "Domain path inconsistency"
+      description: "Materialized path out of sync with domain hierarchy"
+      severity: CRITICAL
+      reference: "ORG-001 §4.2"
+
+  detection_rules:
+    - rule: "All domain-scoped models must include org_domain_id"
+      check: "SELECT COUNT(*) FROM models WHERE has_tenant_id AND NOT has_org_domain_id"
+      severity: HIGH
+
+    - rule: "Domain paths must match actual hierarchy"
+      check: "Validate org_domain_path matches parent chain"
+      severity: CRITICAL
+
+cross_references:
+  - source: "DRF-001 §4"
+    target: "ORG-001 §4.1"
+    relationship: "Domain isolation drift detection"
+
+  - source: "DRF-001 §4"
+    target: "ORG-001 §12"
+    relationship: "Cross-domain access drift"
+
+schema_version: '1.0'
+xrefs: []

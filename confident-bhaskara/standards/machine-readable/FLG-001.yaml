@@ -1,0 +1,731 @@
+# FLG-001: Feature Flags and Toggles Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: FLG-001
+  title: "Feature Flags and Toggles Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: configuration
+  machine_readable_source: standards/FLG-001.md
+  generated_at: "2025-12-12T00:00:00Z"
+
+compliance:
+  internal:
+    - standard: SBL-001
+      min_version: "2.0"
+      section: "§3.3"
+      description: "Biological Layering - Layer 2 Governance Integration"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§5"
+      description: "Security Architecture - Tenant Isolation"
+    - standard: CTG-001
+      min_version: "2.0"
+      section: "§4-7"
+      description: "Causal Trace Graph - Feature Toggle Lineage"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Audit Logging - Feature State Changes"
+    - standard: ORG-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Organization Hierarchy - Domain-Scoped Flags"
+    - standard: GOV-001
+      min_version: "1.0"
+      section: "§5"
+      description: "Governance Rule Architecture"
+  external:
+    - framework: "ISO 27001:2022"
+      clause: "A.8.9"
+      description: "Configuration Management"
+    - framework: "ISO 27001:2022"
+      clause: "A.8.32"
+      description: "Change Management"
+    - framework: "SOC 2 (2023 TSC)"
+      clause: "CC6.1"
+      description: "Logical Access Controls"
+    - framework: "SOC 2 (2023 TSC)"
+      clause: "CC8.1"
+      description: "Change Management"
+    - framework: "NIST SP 800-53 Rev. 5"
+      clause: "CM-2"
+      description: "Baseline Configuration"
+    - framework: "NIST SP 800-53 Rev. 5"
+      clause: "CM-3"
+      description: "Configuration Change Control"
+
+related_standards:
+  - standard: FLG-002
+    min_version: "1.0"
+    relationship: "implementation patterns (future)"
+  - standard: GOV-001
+    min_version: "1.0"
+    relationship: "governance rule architecture"
+  - standard: EVT-001
+    min_version: "1.0"
+    relationship: "event taxonomy"
+  - standard: SDK-001
+    min_version: "1.0"
+    relationship: "SDK integration patterns"
+  - standard: AUD-001
+    min_version: "1.1"
+    relationship: "audit logging requirements"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is a Feature Flag?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+      - number: "1.4"
+        title: "Flag Lifecycle"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Definitions"
+        type: normative
+
+  - number: 4
+    title: "DATA MODELS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "FeatureFlag Model"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "FeatureAllocation Model"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "FeatureOverride Model"
+        type: normative
+        rule: mandatory
+      - number: "4.4"
+        title: "FeatureEvaluationLog Model"
+        type: normative
+
+  - number: 5
+    title: "EVALUATION STRATEGIES"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Evaluation Order"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Targeting Rules"
+        type: normative
+      - number: "5.3"
+        title: "Percentage Rollout"
+        type: normative
+
+  - number: 6
+    title: "TENANT AND DOMAIN SCOPING"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Multi-Tenant Isolation"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Domain Hierarchy Scoping"
+        type: normative
+
+  - number: 7
+    title: "AUDIT AND LINEAGE TRACKING"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Required Audit Events"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "CTG Integration"
+        type: normative
+
+  - number: 8
+    title: "SDK INTEGRATION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Feature Access API"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Evaluation Context"
+        type: normative
+      - number: "8.3"
+        title: "Caching Strategy"
+        type: normative
+
+  - number: 9
+    title: "GOVERNANCE INTEGRATION"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Flag Change Governance"
+        type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+    subsections:
+      - number: "10.1"
+        title: "Long-Lived Feature Flags"
+        type: normative
+        rule: prohibited
+      - number: "10.2"
+        title: "Unscoped Flag Queries"
+        type: normative
+        rule: prohibited
+      - number: "10.3"
+        title: "Overrides Without Expiration"
+        type: normative
+        rule: prohibited
+      - number: "10.4"
+        title: "Business Logic in Flag Evaluation"
+        type: normative
+        rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Implementation Completeness"
+        type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "12.2"
+        title: "ISO 27001:2022"
+        type: normative
+      - number: "12.3"
+        title: "SOC 2 (2023 TSC)"
+        type: normative
+      - number: "12.4"
+        title: "NIST SP 800-53 Rev. 5"
+        type: normative
+
+# Flag Lifecycle States
+flag_lifecycle:
+  - state: DRAFT
+    meaning: "Under development"
+    evaluation_behavior: "Always returns default_value"
+    transitions_to:
+      - TESTING
+      - REJECTED
+
+  - state: TESTING
+    meaning: "A/B testing active"
+    evaluation_behavior: "Evaluates targeting rules"
+    transitions_to:
+      - ACTIVE
+      - PAUSED
+      - REJECTED
+
+  - state: ACTIVE
+    meaning: "Production ready"
+    evaluation_behavior: "Full evaluation with caching"
+    transitions_to:
+      - KILLED
+      - DEPRECATED
+      - PAUSED
+
+  - state: PAUSED
+    meaning: "Temporarily disabled"
+    evaluation_behavior: "Returns default_value"
+    transitions_to:
+      - ACTIVE
+      - TESTING
+      - DEPRECATED
+
+  - state: KILLED
+    meaning: "Emergency disabled"
+    evaluation_behavior: "Returns false (kill-switch)"
+    transitions_to:
+      - ACTIVE
+      - DEPRECATED
+
+  - state: DEPRECATED
+    meaning: "Being phased out"
+    evaluation_behavior: "Logs deprecation warning"
+    transitions_to:
+      - ARCHIVED
+
+  - state: ARCHIVED
+    meaning: "No longer in use"
+    evaluation_behavior: "Evaluation throws error"
+    transitions_to: []
+
+# Flag Types
+flag_types:
+  - type: boolean
+    value_format: "true/false"
+    use_case: "Simple on/off toggles"
+
+  - type: string
+    value_format: "variant_a"
+    use_case: "A/B testing with named variants"
+
+  - type: number
+    value_format: "42 or 3.14"
+    use_case: "Numeric configuration"
+
+  - type: json
+    value_format: "{\"limit\": 100}"
+    use_case: "Complex configuration objects"
+
+# Data Models
+data_models:
+  FeatureFlag:
+    description: "Feature flag definition"
+    base_class: SynaraEntity
+    standard_section: "§4.1"
+    fields:
+      - name: key
+        type: CharField
+        max_length: 100
+        unique: true
+        indexed: true
+      - name: name
+        type: CharField
+        max_length: 255
+      - name: description
+        type: TextField
+        blank: true
+      - name: flag_type
+        type: CharField
+        max_length: 20
+        choices: FLAG_TYPE_CHOICES
+      - name: default_value
+        type: JSONField
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: FLAG_STATUS_CHOICES
+      - name: targeting_rules
+        type: JSONField
+        default: list
+      - name: rollout_percentage
+        type: IntegerField
+        default: 0
+      - name: owner
+        type: CharField
+        max_length: 255
+      - name: team
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: activated_at
+        type: DateTimeField
+        nullable: true
+      - name: deprecated_at
+        type: DateTimeField
+        nullable: true
+    synara_meta:
+      event_domain: "features.flag"
+      emit_events:
+        - created
+        - updated
+        - activated
+        - killed
+
+  FeatureAllocation:
+    description: "Feature flag allocation to specific entity"
+    base_class: SynaraEntity
+    standard_section: "§4.2"
+    fields:
+      - name: flag
+        type: ForeignKey
+        to: FeatureFlag
+        on_delete: CASCADE
+      - name: allocated_tenant_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+      - name: allocated_user_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+      - name: allocated_org_domain_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+      - name: value
+        type: JSONField
+      - name: priority
+        type: IntegerField
+        default: 0
+      - name: valid_from
+        type: DateTimeField
+        nullable: true
+      - name: valid_until
+        type: DateTimeField
+        nullable: true
+
+  FeatureOverride:
+    description: "Temporary feature flag override"
+    base_class: SynaraEntity
+    standard_section: "§4.3"
+    fields:
+      - name: flag
+        type: ForeignKey
+        to: FeatureFlag
+        on_delete: CASCADE
+      - name: override_tenant_id
+        type: UUIDField
+        indexed: true
+      - name: override_user_id
+        type: UUIDField
+        nullable: true
+      - name: value
+        type: JSONField
+      - name: reason
+        type: TextField
+      - name: expires_at
+        type: DateTimeField
+        required: true
+      - name: governance_approval_id
+        type: UUIDField
+        nullable: true
+
+  FeatureEvaluationLog:
+    description: "Immutable log of feature flag evaluations"
+    base_class: SynaraImmutableLog
+    standard_section: "§4.4"
+    fields:
+      - name: flag_key
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: evaluated_value
+        type: JSONField
+      - name: reason
+        type: CharField
+        max_length: 50
+      - name: context_snapshot
+        type: JSONField
+      - name: evaluation_time_ms
+        type: FloatField
+
+# Evaluation Order
+evaluation_order:
+  - step: 1
+    name: "Check Flag Status"
+    actions:
+      - condition: "KILLED"
+        action: "return false"
+      - condition: "ARCHIVED"
+        action: "throw error"
+      - condition: "PAUSED/DRAFT"
+        action: "return default"
+
+  - step: 2
+    name: "Check Active Overrides"
+    action: "Unexpired override → return"
+
+  - step: 3
+    name: "Check User Allocation"
+    action: "Direct user allocation → return"
+
+  - step: 4
+    name: "Check Domain Allocation"
+    action: "Domain hierarchy lookup"
+
+  - step: 5
+    name: "Check Tenant Allocation"
+    action: "Tenant-level allocation"
+
+  - step: 6
+    name: "Evaluate Targeting Rules"
+    action: "Rule conditions in order"
+
+  - step: 7
+    name: "Apply Rollout Percentage"
+    action: "Deterministic hash bucketing"
+
+  - step: 8
+    name: "Return Default Value"
+    action: "Final fallback"
+
+# Targeting Rule Operators
+targeting_operators:
+  - operator: eq
+    description: "Equals"
+    example: "{\"operator\": \"eq\", \"value\": \"premium\"}"
+
+  - operator: neq
+    description: "Not equals"
+    example: "{\"operator\": \"neq\", \"value\": \"free\"}"
+
+  - operator: in
+    description: "In list"
+    example: "{\"operator\": \"in\", \"value\": [\"a\", \"b\"]}"
+
+  - operator: nin
+    description: "Not in list"
+    example: "{\"operator\": \"nin\", \"value\": [\"blocked\"]}"
+
+  - operator: gt
+    description: "Greater than"
+    example: "{\"operator\": \"gt\", \"value\": 100}"
+
+  - operator: gte
+    description: "Greater than or equal"
+    example: "{\"operator\": \"gte\", \"value\": 50}"
+
+  - operator: lt
+    description: "Less than"
+    example: "{\"operator\": \"lt\", \"value\": 10}"
+
+  - operator: lte
+    description: "Less than or equal"
+    example: "{\"operator\": \"lte\", \"value\": 5}"
+
+  - operator: contains
+    description: "String contains"
+    example: "{\"operator\": \"contains\", \"value\": \"@example.com\"}"
+
+  - operator: regex
+    description: "Regex match"
+    example: "{\"operator\": \"regex\", \"value\": \"^test_.*\"}"
+
+# Required Audit Events
+audit_events:
+  - event: "features.flag.created"
+    trigger: "New flag created"
+    payload: "Flag definition"
+
+  - event: "features.flag.updated"
+    trigger: "Flag modified"
+    payload: "Before/after diff"
+
+  - event: "features.flag.activated"
+    trigger: "Status → ACTIVE"
+    payload: "Activation metadata"
+
+  - event: "features.flag.killed"
+    trigger: "Status → KILLED"
+    payload: "Kill reason"
+
+  - event: "features.flag.deprecated"
+    trigger: "Status → DEPRECATED"
+    payload: "Deprecation metadata"
+
+  - event: "features.allocation.created"
+    trigger: "New allocation"
+    payload: "Allocation details"
+
+  - event: "features.allocation.removed"
+    trigger: "Allocation deleted"
+    payload: "Allocation reference"
+
+  - event: "features.override.created"
+    trigger: "Override created"
+    payload: "Override details, expiry"
+
+  - event: "features.override.expired"
+    trigger: "Override expired"
+    payload: "Override reference"
+
+  - event: "features.evaluated"
+    trigger: "Flag evaluated (sampled)"
+    payload: "Context, result, reason"
+
+# SDK Methods
+sdk_methods:
+  - method: is_enabled
+    signature: "is_enabled(flag_key: str, context: FeatureContext) -> bool"
+    description: "Boolean check for feature availability"
+
+  - method: get_variant
+    signature: "get_variant(flag_key: str, context: FeatureContext) -> str"
+    description: "Get variant value for A/B testing"
+
+  - method: get_value
+    signature: "get_value(flag_key: str, context: FeatureContext, default: T) -> T"
+    description: "Get typed value with default fallback"
+
+  - method: evaluate_all
+    signature: "evaluate_all(flag_keys: List[str], context: FeatureContext) -> Dict[str, Any]"
+    description: "Bulk evaluation for performance"
+
+# Caching Configuration
+caching:
+  layers:
+    - layer: "Process-local"
+      ttl_seconds: 60
+      invalidation: "Flag update event"
+
+    - layer: "Redis/shared"
+      ttl_seconds: 300
+      invalidation: "Flag update event"
+
+    - layer: "CDN (edge)"
+      ttl_seconds: 60
+      invalidation: "Manual purge only"
+
+  key_formats:
+    - pattern: "features:flag:{tenant_id}:{flag_key}"
+      description: "Flag definition cache"
+
+    - pattern: "features:allocations:{tenant_id}:{flag_key}"
+      description: "Allocations cache"
+
+    - pattern: "features:overrides:{tenant_id}:{user_id}:{flag_key}"
+      description: "Overrides cache"
+
+# Governance Requirements
+governance_requirements:
+  - change_type: "Create flag"
+    governance_required: false
+    approval_level: null
+
+  - change_type: "Activate flag"
+    governance_required: true
+    approval_level: "Team lead"
+
+  - change_type: "Kill flag"
+    governance_required: true
+    approval_level: "On-call + post-mortem"
+
+  - change_type: "Global flag change"
+    governance_required: true
+    approval_level: "Admin approval"
+
+  - change_type: "Override creation"
+    governance_required: true
+    approval_level: "Manager + expiry required"
+
+# Anti-patterns
+anti_patterns:
+  - id: "FLG-001-AP-001"
+    name: "Long-Lived Feature Flags"
+    description: "Feature flags that live indefinitely"
+    rule: prohibited
+    enforcement: "Quarterly flag audit, automated alerts for flags > 90 days"
+
+  - id: "FLG-001-AP-002"
+    name: "Unscoped Flag Queries"
+    description: "Flag queries without tenant scoping"
+    rule: prohibited
+    enforcement: "Pre-commit hook, runtime query audit"
+
+  - id: "FLG-001-AP-003"
+    name: "Overrides Without Expiration"
+    description: "Feature overrides without expiry"
+    rule: prohibited
+    enforcement: "Model validation, override sweep job"
+
+  - id: "FLG-001-AP-004"
+    name: "Business Logic in Flag Evaluation"
+    description: "Complex business logic during flag evaluation"
+    rule: prohibited
+    enforcement: "Code review, static analysis"
+
+# Acceptance Criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Data Models"
+      metric: "All 4 models implemented"
+      validation: "Model inspection"
+
+    - criterion: "Evaluation Order"
+      metric: "8-step precedence correct"
+      validation: "Unit tests"
+
+    - criterion: "Tenant Isolation"
+      metric: "100% scoped queries"
+      validation: "Query audit"
+
+    - criterion: "Audit Events"
+      metric: "All 10 events emitted"
+      validation: "Event log scan"
+
+    - criterion: "CTG Integration"
+      metric: "Edges created on change"
+      validation: "CTG query"
+
+    - criterion: "SDK Methods"
+      metric: "4 SDK methods available"
+      validation: "API test"
+
+    - criterion: "Caching"
+      metric: "TTLs configured"
+      validation: "Cache inspection"
+
+    - criterion: "Governance"
+      metric: "Critical changes gated"
+      validation: "Governance log"
+
+# Cross-references
+cross_references:
+  - source: "FLG-001 §4"
+    target: "SDK-001 §3"
+    relationship: "Model base classes"
+
+  - source: "FLG-001 §5"
+    target: "SBL-001 §3.3"
+    relationship: "Layer 2 evaluation"
+
+  - source: "FLG-001 §6.1"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation"
+
+  - source: "FLG-001 §6.2"
+    target: "ORG-001 §4"
+    relationship: "Domain hierarchy"
+
+  - source: "FLG-001 §7"
+    target: "AUD-001 §4-5"
+    relationship: "Audit events"
+
+  - source: "FLG-001 §7.2"
+    target: "CTG-001 §4-7"
+    relationship: "Causal lineage"
+
+  - source: "FLG-001 §9"
+    target: "GOV-001 §5"
+    relationship: "Governance integration"

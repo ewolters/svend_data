@@ -1,0 +1,790 @@
+# SOP-002: Hierarchical Standards Engine Implementation Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-29
+
+metadata:
+  standard_id: SOP-002
+  title: "Hierarchical Standards Engine Implementation Standard"
+  version: "1.0.0"
+  status: DRAFT
+  date: "2025-11-29"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: SOP-002.yaml
+  conceptual_standard: SOP-001
+
+compliance:
+  internal:
+    - standard: SOP-001
+      version: "1.0"
+      section: "§5-§11"
+      requirement: "Conceptual Standard - Hierarchical Standards Engine"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Data Model Design - Field Standards"
+    - standard: MOD-001
+      version: "≥ 1.0"
+      section: "§4, §7, §9"
+      requirement: "Django Model Patterns"
+    - standard: SYS-100
+      version: "≥ 2.0"
+      section: "§8.5"
+      requirement: "Split Architecture Pattern"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.1, §5.2"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Event Taxonomy and Correlation"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Reflex Orchestration"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§5, §6"
+      requirement: "Primitive Architecture"
+    - standard: BIND-001
+      version: "≥ 1.0"
+      section: "§3, §5"
+      requirement: "Binder Integration"
+    - standard: CTG-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Correlation Architecture"
+    - standard: COG-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Cognition Layer Architecture"
+    - standard: AUD-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Audit Trail Requirements"
+    - standard: FORM-001
+      version: "≥ 2.0"
+      section: "§11"
+      requirement: "Form Assignment Integration"
+  external:
+    - standard: "21 CFR Part 11"
+      section: "§11.10, §11.50"
+      requirement: "Electronic Records and Signatures"
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented Information"
+    - standard: "ISO 27001:2022"
+      section: "A.5.1"
+      requirement: "Information Security Policies"
+
+related_standards:
+  - standard: SOP-001
+    version: "1.0"
+    relationship: "conceptual specification"
+  - standard: MCONF-001
+    version: "≥ 2.2"
+    relationship: "model configuration"
+  - standard: ECONF-001
+    version: "≥ 2.2"
+    relationship: "event configuration"
+  - standard: RCONF-001
+    version: "≥ 2.2"
+    relationship: "reflex configuration"
+  - standard: PCONF-001
+    version: "≥ 2.2"
+    relationship: "primitive configuration"
+
+# Module structure
+modules:
+  domain:
+    name: syn.sop
+    description: "Domain layer - models, managers, signals, reflexes, primitives"
+    components:
+      - models.py
+      - managers.py
+      - signals.py
+      - reflexes.py
+      - primitives.py
+      - admin.py
+  cog:
+    name: syn.cog.sop
+    description: "Cognition layer - services, serializers, views, export"
+    components:
+      - services.py
+      - serializers.py
+      - views.py
+      - export.py
+      - urls.py
+
+# Model definitions
+models:
+  - name: DocumentType
+    module: syn.sop.models
+    description: "Document classification taxonomy"
+    reference: "SOP-001 §5.1"
+    fields:
+      - name: code
+        type: CharField
+        max_length: 32
+      - name: name
+        type: CharField
+        max_length: 128
+      - name: description
+        type: TextField
+      - name: prefix
+        type: CharField
+        max_length: 8
+      - name: review_interval_days
+        type: PositiveIntegerField
+        default: 365
+      - name: requires_approval
+        type: BooleanField
+        default: true
+      - name: approval_stages
+        type: JSONField
+        default: "[]"
+
+  - name: DocumentStatus
+    module: syn.sop.models
+    description: "Lifecycle state registry"
+    reference: "SOP-001 §5.1"
+    fields:
+      - name: code
+        type: CharField
+        max_length: 32
+      - name: name
+        type: CharField
+        max_length: 64
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: is_terminal
+        type: BooleanField
+        default: false
+      - name: allows_editing
+        type: BooleanField
+        default: true
+      - name: weight
+        type: PositiveIntegerField
+        default: 0
+
+  - name: Document
+    module: syn.sop.models
+    description: "Authored document entity"
+    reference: "SOP-001 §5.2"
+    mixins:
+      - TenantScopedModel
+      - AuditableMixin
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+      - name: document_id
+        type: CharField
+        max_length: 32
+        description: "Human-readable identifier (e.g., SOP-001)"
+      - name: document_type
+        type: ForeignKey
+        to: DocumentType
+        on_delete: PROTECT
+      - name: status
+        type: ForeignKey
+        to: DocumentStatus
+        on_delete: PROTECT
+      - name: title
+        type: CharField
+        max_length: 255
+      - name: owner
+        type: ForeignKey
+        to: AUTH_USER_MODEL
+        on_delete: PROTECT
+      - name: current_version
+        type: ForeignKey
+        to: DocumentVersion
+        null: true
+      - name: effective_date
+        type: DateField
+        null: true
+      - name: review_date
+        type: DateField
+        null: true
+      - name: classification
+        type: ForeignKey
+        to: ClassificationLevel
+        null: true
+
+  - name: Section
+    module: syn.sop.models
+    description: "Document section unit"
+    reference: "SOP-001 §6.2"
+    mixins:
+      - TenantScopedModel
+      - AuditableMixin
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: document
+        type: ForeignKey
+        to: Document
+        on_delete: CASCADE
+      - name: parent
+        type: ForeignKey
+        to: self
+        null: true
+      - name: code
+        type: CharField
+        max_length: 32
+      - name: title
+        type: CharField
+        max_length: 255
+      - name: content
+        type: TextField
+      - name: section_number
+        type: CharField
+        max_length: 32
+      - name: weight
+        type: PositiveIntegerField
+        default: 0
+      - name: current_version
+        type: PositiveIntegerField
+        default: 1
+
+  - name: DocumentVersion
+    module: syn.sop.models
+    description: "Immutable version snapshot"
+    reference: "SOP-001 §8.3"
+    immutable: true
+    fields:
+      - name: document
+        type: ForeignKey
+        to: Document
+      - name: version
+        type: CharField
+        max_length: 16
+      - name: content_snapshot
+        type: JSONField
+      - name: content_hash
+        type: CharField
+        max_length: 64
+      - name: change_summary
+        type: TextField
+      - name: approved_by
+        type: ForeignKey
+        to: AUTH_USER_MODEL
+        null: true
+      - name: approved_at
+        type: DateTimeField
+        null: true
+
+  - name: DocumentApproval
+    module: syn.sop.models
+    description: "Approval workflow step"
+    reference: "SOP-001 §10"
+    fields:
+      - name: document
+        type: ForeignKey
+        to: Document
+      - name: version
+        type: ForeignKey
+        to: DocumentVersion
+        null: true
+      - name: approver
+        type: ForeignKey
+        to: AUTH_USER_MODEL
+      - name: stage
+        type: PositiveIntegerField
+      - name: status
+        type: CharField
+        max_length: 32
+      - name: decision_at
+        type: DateTimeField
+        null: true
+      - name: comments
+        type: TextField
+        blank: true
+
+  - name: DocumentExport
+    module: syn.sop.models
+    description: "Export execution record"
+    reference: "SOP-001 §9"
+    fields:
+      - name: document
+        type: ForeignKey
+        to: Document
+      - name: version
+        type: ForeignKey
+        to: DocumentVersion
+      - name: format
+        type: CharField
+        max_length: 16
+      - name: file_path
+        type: CharField
+        max_length: 512
+      - name: file_size
+        type: PositiveIntegerField
+      - name: content_hash
+        type: CharField
+        max_length: 64
+      - name: exported_by
+        type: ForeignKey
+        to: AUTH_USER_MODEL
+
+  - name: DocumentAuditAssignment
+    module: syn.sop.models
+    description: "Periodic audit assignment"
+    reference: "SOP-001 §11"
+    fields:
+      - name: document
+        type: ForeignKey
+        to: Document
+      - name: audit_type
+        type: ForeignKey
+        to: AuditType
+      - name: assigned_to
+        type: ForeignKey
+        to: AUTH_USER_MODEL
+      - name: form_assignment
+        type: ForeignKey
+        to: FormAssignment
+        null: true
+      - name: due_date
+        type: DateField
+      - name: status
+        type: CharField
+        max_length: 32
+
+  - name: ClassificationLevel
+    module: syn.sop.models
+    description: "Document sensitivity classification"
+    reference: "SOP-001 §5.3"
+    fields:
+      - name: code
+        type: CharField
+        max_length: 32
+      - name: name
+        type: CharField
+        max_length: 64
+      - name: level
+        type: PositiveIntegerField
+      - name: handling_instructions
+        type: TextField
+
+  - name: AuditType
+    module: syn.sop.models
+    description: "Document audit classification"
+    reference: "SOP-001 §11.1"
+    fields:
+      - name: code
+        type: CharField
+        max_length: 32
+      - name: name
+        type: CharField
+        max_length: 64
+      - name: form_template
+        type: ForeignKey
+        to: FormTemplate
+        null: true
+      - name: frequency_days
+        type: PositiveIntegerField
+        default: 365
+
+# Manager definitions
+managers:
+  - name: DocumentManager
+    model: Document
+    methods:
+      - name: for_owner
+        signature: "(user) -> QuerySet"
+      - name: pending_review
+        signature: "() -> QuerySet"
+      - name: by_type
+        signature: "(type_code) -> QuerySet"
+
+  - name: SectionManager
+    model: Section
+    methods:
+      - name: root_sections
+        signature: "(document) -> QuerySet"
+      - name: with_hierarchy
+        signature: "(document) -> list"
+
+# Signal definitions
+signals:
+  - name: document_saved
+    trigger: "Document post_save"
+    receivers:
+      - DocumentStatusReflex.handle_document_saved
+    payload:
+      - document_id
+      - correlation_id
+      - tenant_id
+      - status_code
+
+  - name: section_saved
+    trigger: "Section post_save"
+    receivers:
+      - DocumentVersionReflex.handle_section_saved
+    payload:
+      - section_id
+      - document_id
+      - correlation_id
+
+  - name: approval_saved
+    trigger: "DocumentApproval post_save"
+    receivers:
+      - ApprovalWorkflowReflex.handle_approval_saved
+    payload:
+      - approval_id
+      - document_id
+      - status
+      - stage
+
+# Reflex definitions
+reflexes:
+  - name: ApprovalWorkflowReflex
+    trigger: "sop.approval.submitted"
+    description: "Orchestrate multi-stage approval"
+    reference: "SOP-001 §10.3"
+    actions:
+      - check_stage_complete
+      - advance_to_next_stage
+      - send_notification
+
+  - name: DocumentStatusReflex
+    trigger: "sop.approval.approved"
+    description: "Update document status on approval"
+    reference: "SOP-001 §10.4"
+    conditions:
+      - final_stage_complete
+    actions:
+      - update_status_to_approved
+      - set_effective_date
+      - create_version_snapshot
+
+  - name: DocumentStatusRejectedReflex
+    trigger: "sop.approval.rejected"
+    description: "Handle approval rejection"
+    reference: "SOP-001 §10.4"
+    actions:
+      - update_status_to_rejected
+      - notify_owner
+
+  - name: BinderIntegrationReflex
+    trigger: "sop.document.approved"
+    description: "Create binder entry on approval"
+    reference: "BIND-001 §5"
+    actions:
+      - create_binder_document
+
+  - name: ApprovalReminderReflex
+    trigger: "temporal:0 9 * * 1-5"
+    type: temporal
+    description: "Send reminder for pending approvals"
+    actions:
+      - query_pending_approvals
+      - send_reminder_notifications
+
+# Primitive definitions
+primitives:
+  - name: sop.compute_content_hash
+    namespace: catalog.sop
+    layer: 7
+    pure: true
+    slo_p95_ms: 5
+    input:
+      - sections (list of dicts with code, content, version)
+    output:
+      - hash (64-char hex SHA-256)
+
+  - name: sop.increment_version
+    namespace: catalog.sop
+    layer: 7
+    pure: true
+    slo_p95_ms: 1
+    input:
+      - current (version string)
+      - change_type (major|minor)
+    output:
+      - version (new version string)
+
+  - name: sop.generate_section_numbers
+    namespace: catalog.sop
+    layer: 7
+    pure: true
+    slo_p95_ms: 10
+    input:
+      - sections (list with id, parent_id, weight)
+    output:
+      - sections (with section_number populated)
+
+  - name: sop.format_approval_notification
+    namespace: catalog.sop
+    layer: 7
+    pure: true
+    slo_p95_ms: 1
+    input:
+      - document_title
+      - approver_name
+      - stage
+      - due_date
+    output:
+      - subject
+      - body
+
+  - name: sop.generate_export_filename
+    namespace: catalog.sop
+    layer: 7
+    pure: true
+    slo_p95_ms: 1
+    input:
+      - document_id
+      - version
+      - format
+    output:
+      - filename
+
+# Event definitions
+events:
+  document:
+    - name: sop.document.created
+      trigger: "Document creation"
+      payload: [document_id, document_type, owner_id, correlation_id]
+      priority: NORMAL
+
+    - name: sop.document.updated
+      trigger: "Document metadata update"
+      payload: [document_id, changed_fields, correlation_id]
+      priority: NORMAL
+
+    - name: sop.document.submitted
+      trigger: "Submit for approval"
+      payload: [document_id, version_id, submitted_by, correlation_id]
+      priority: HIGH
+
+    - name: sop.document.approved
+      trigger: "Final approval complete"
+      payload: [document_id, version_id, approved_by, effective_date]
+      priority: HIGH
+      requires_audit: true
+
+    - name: sop.document.rejected
+      trigger: "Approval rejected"
+      payload: [document_id, rejected_by, reason, correlation_id]
+      priority: HIGH
+
+    - name: sop.document.superseded
+      trigger: "Document superseded"
+      payload: [document_id, superseded_by_id, correlation_id]
+      priority: NORMAL
+
+    - name: sop.document.archived
+      trigger: "Document archived"
+      payload: [document_id, archived_by, correlation_id]
+      priority: LOW
+
+  section:
+    - name: sop.section.created
+      trigger: "Section creation"
+      payload: [section_id, document_id, parent_id, correlation_id]
+      priority: NORMAL
+
+    - name: sop.section.updated
+      trigger: "Section content update"
+      payload: [section_id, document_id, version, content_hash]
+      priority: NORMAL
+
+    - name: sop.section.deleted
+      trigger: "Section soft delete"
+      payload: [section_id, document_id, deleted_by, correlation_id]
+      priority: NORMAL
+
+  approval:
+    - name: sop.approval.requested
+      trigger: "Approval request created"
+      payload: [approval_id, document_id, approver_id, stage, due_date]
+      priority: HIGH
+
+    - name: sop.approval.submitted
+      trigger: "Approver submits decision"
+      payload: [approval_id, document_id, decision, comments]
+      priority: HIGH
+
+    - name: sop.approval.approved
+      trigger: "Stage approved"
+      payload: [approval_id, document_id, stage, approver_id]
+      priority: HIGH
+
+    - name: sop.approval.rejected
+      trigger: "Stage rejected"
+      payload: [approval_id, document_id, stage, reason]
+      priority: HIGH
+
+  export:
+    - name: sop.export.started
+      trigger: "Export initiated"
+      payload: [document_id, version_id, format, requested_by]
+      priority: LOW
+
+    - name: sop.export.completed
+      trigger: "Export finished"
+      payload: [export_id, document_id, file_path, file_size, content_hash]
+      priority: LOW
+
+    - name: sop.export.failed
+      trigger: "Export error"
+      payload: [document_id, format, error_code, error_message]
+      priority: HIGH
+
+# API endpoints
+api:
+  base_url: /api/v1/sop
+  viewsets:
+    - name: DocumentViewSet
+      path: /documents
+      actions: [list, retrieve, create, update, partial_update]
+      custom_actions:
+        - name: submit
+          method: POST
+          path: "{id}/submit/"
+        - name: sections
+          method: GET
+          path: "{id}/sections/"
+        - name: versions
+          method: GET
+          path: "{id}/versions/"
+
+    - name: SectionViewSet
+      path: /sections
+      actions: [list, retrieve, create, update, partial_update, destroy]
+
+    - name: DocumentVersionViewSet
+      path: /versions
+      actions: [list, retrieve]
+
+    - name: DocumentApprovalViewSet
+      path: /approvals
+      actions: [list, retrieve, update]
+      custom_actions:
+        - name: approve
+          method: POST
+          path: "{id}/approve/"
+        - name: reject
+          method: POST
+          path: "{id}/reject/"
+
+    - name: DocumentExportViewSet
+      path: /exports
+      actions: [list, retrieve, create]
+      custom_actions:
+        - name: download
+          method: GET
+          path: "{id}/download/"
+
+# Export engine
+export:
+  formats:
+    - name: markdown
+      extension: .md
+      mime_type: text/markdown
+      engine: MarkdownExporter
+
+    - name: pdf
+      extension: .pdf
+      mime_type: application/pdf
+      engine: PDFExporter
+      dependencies: [weasyprint]
+
+    - name: docx
+      extension: .docx
+      mime_type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+      engine: DocxExporter
+      dependencies: [python-docx]
+
+    - name: html
+      extension: .html
+      mime_type: text/html
+      engine: HTMLExporter
+
+  filename_pattern: "{document_id}_v{version}_{date}.{ext}"
+
+# Acceptance criteria
+acceptance_criteria:
+  - id: ACC-SOP-001
+    description: "Document creation requires valid document type"
+    test_method: unit_test
+    standard: "SOP-001 §5.2"
+
+  - id: ACC-SOP-002
+    description: "Section numbering auto-generated on save"
+    test_method: unit_test
+    standard: "SOP-001 §6.2"
+
+  - id: ACC-SOP-003
+    description: "Version snapshot immutable after creation"
+    test_method: unit_test
+    standard: "SOP-001 §8.3"
+
+  - id: ACC-SOP-004
+    description: "Approval workflow enforces stage order"
+    test_method: integration_test
+    standard: "SOP-001 §10.3"
+
+  - id: ACC-SOP-005
+    description: "Export generates valid files for all formats"
+    test_method: integration_test
+    standard: "SOP-001 §9"
+
+  - id: ACC-SOP-006
+    description: "Tenant isolation enforced on all queries"
+    test_method: security_test
+    standard: "SEC-001 §5.1"
+
+  - id: ACC-SOP-007
+    description: "Correlation ID tracked through all operations"
+    test_method: integration_test
+    standard: "CTG-001 §5"
+
+  - id: ACC-SOP-008
+    description: "Audit events emitted for document lifecycle"
+    test_method: integration_test
+    standard: "AUD-001 §4"
+
+  - id: ACC-SOP-009
+    description: "Binder integration on document approval"
+    test_method: integration_test
+    standard: "BIND-001 §5"
+
+  - id: ACC-SOP-010
+    description: "Content hash computed correctly"
+    test_method: unit_test
+    standard: "SOP-001 §8.3"
+
+# Performance requirements
+performance:
+  slo_targets:
+    - operation: document_create
+      p95_ms: 100
+    - operation: document_retrieve
+      p95_ms: 50
+    - operation: section_save
+      p95_ms: 75
+    - operation: version_create
+      p95_ms: 150
+    - operation: export_markdown
+      p95_ms: 500
+    - operation: export_pdf
+      p95_ms: 5000
+    - operation: approval_submit
+      p95_ms: 200
+
+# Version history
+version_history:
+  - version: "1.0.0"
+    date: "2025-11-29"
+    author: "Claude (Systems Architect)"
+    changes: "Initial implementation standard per SOP-001 v1.0"

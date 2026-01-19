@@ -1,0 +1,920 @@
+rule_set: DOC-001 alignment rules
+source_schema: DOC-001-schema.v1
+generated_at: '2025-11-23T01:02:40.853713Z'
+description: Rules mapping DOC-001-schema.yaml requirements to actionable validations
+  for machine-readable standards.
+rules:
+- id: DOC-001-R001
+  area: metadata.code
+  requirement: Metadata MUST include unique standard code
+  mapping: Aligns with metadata_structure.required entry for code
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R002
+  area: metadata.title
+  requirement: Metadata MUST include formal title
+  mapping: Aligns with metadata_structure.required entry for title
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R003
+  area: metadata.version
+  requirement: Metadata MUST include version identifier
+  mapping: Aligns with metadata_structure.required entry for version
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R004
+  area: metadata.status
+  requirement: Metadata MUST declare approval status
+  mapping: Aligns with metadata_structure.required entry for status
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R005
+  area: metadata.date
+  requirement: Metadata MUST include publication date
+  mapping: Aligns with metadata_structure.required entry for date
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R006
+  area: metadata.author
+  requirement: Metadata MUST record author or steward
+  mapping: Aligns with metadata_structure.required entry for author
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R007
+  area: metadata.compliance
+  requirement: Metadata MUST list compliance references
+  mapping: Aligns with metadata_structure.required entry for compliance
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R008
+  area: metadata.machine_readable_source
+  requirement: Metadata MUST record source document
+  mapping: Aligns with metadata_structure.required entry for machine_readable_source
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R009
+  area: metadata.generated_at
+  requirement: Metadata MUST record generation timestamp
+  mapping: Aligns with metadata_structure.required entry for generated_at
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R010
+  area: sections[].title
+  requirement: Every section must have a title
+  mapping: Maps to section_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R011
+  area: sections[].content
+  requirement: Every section must have descriptive content
+  mapping: Maps to section_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R012
+  area: sections[].subsections
+  requirement: Ensure optional element sections[].subsections uses schema conventions
+  mapping: Maps to section_structure definitions
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R013
+  area: sections[].requirements
+  requirement: Ensure optional element sections[].requirements uses schema conventions
+  mapping: Maps to section_structure definitions
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R014
+  area: sections[].tables
+  requirement: Ensure optional element sections[].tables uses schema conventions
+  mapping: Maps to section_structure definitions
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R015
+  area: sections[].attachments
+  requirement: Ensure optional element sections[].attachments uses schema conventions
+  mapping: Maps to section_structure definitions
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R016
+  area: sections[].cross_references
+  requirement: Ensure optional element sections[].cross_references uses schema conventions
+  mapping: Maps to section_structure definitions
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R017
+  area: requirements[].id
+  requirement: Requirement must have stable identifier
+  mapping: Maps to requirement_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R018
+  area: requirements[].rule_type
+  requirement: Requirement must declare rule_type
+  mapping: Maps to requirement_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R019
+  area: requirements[].content
+  requirement: Requirement must describe enforceable statement
+  mapping: Maps to requirement_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R020
+  area: requirements[].rfc2119_keyword
+  requirement: Requirement may carry RFC2119 keyword
+  mapping: Maps to requirement_structure definitions
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R021
+  area: requirements[].normative
+  requirement: Requirement may flag normative status
+  mapping: Maps to requirement_structure definitions
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R022
+  area: tables[].id
+  requirement: Tables must include unique identifier
+  mapping: Maps to table_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R023
+  area: tables[].title
+  requirement: Tables must include title
+  mapping: Maps to table_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R024
+  area: tables[].headers
+  requirement: Tables must define column headers
+  mapping: Maps to table_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R025
+  area: tables[].rows
+  requirement: Tables must supply rows
+  mapping: Maps to table_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R026
+  area: attachments[].id
+  requirement: Attachment must include id
+  mapping: Maps to attachment_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R027
+  area: attachments[].description
+  requirement: Attachment must include description
+  mapping: Maps to attachment_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R028
+  area: attachments[].type
+  requirement: Attachment must declare type
+  mapping: Maps to attachment_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R029
+  area: attachments[].format
+  requirement: Attachment must specify format
+  mapping: Maps to attachment_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R030
+  area: attachments[].content
+  requirement: Attachment must carry content
+  mapping: Maps to attachment_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R031
+  area: xrefs[].target
+  requirement: Cross reference must include target
+  mapping: Maps to xref_structure definitions
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R032
+  area: xrefs[].description
+  requirement: Cross reference may include description
+  mapping: Maps to xref_structure definitions
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R033
+  area: xrefs[].id
+  requirement: Cross reference may include id
+  mapping: Maps to xref_structure definitions
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R034
+  area: xrefs[].type
+  requirement: Cross reference may include type
+  mapping: Maps to xref_structure definitions
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R035
+  area: rules.forbid_section_numbers
+  requirement: Remove numeric section keys from YAML
+  mapping: Derived from rules.forbid_section_numbers
+  severity: error
+  auto_fix: manual review
+  notes: Section numbering allowed only inside prose
+- id: DOC-001-R036
+  area: rules.forbid_content_collapse
+  requirement: Do not merge adjacent content fields
+  mapping: Derived from rules.forbid_content_collapse
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R037
+  area: rules.cross_ref_section_format
+  requirement: "Allow \xA7 notation only inside strings"
+  mapping: Derived from rules.cross_ref_section_format
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R038
+  area: rules.non_destructive_merge
+  requirement: Preserve all legacy content during migration
+  mapping: Derived from rules.non_destructive_merge
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R039
+  area: rules.auto_add_missing_sections
+  requirement: Add missing schema-required sections
+  mapping: Derived from rules.auto_add_missing_sections
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R040
+  area: rules.preserve_order
+  requirement: Preserve existing section ordering
+  mapping: Derived from rules.preserve_order
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R041
+  area: rules.forbid_markdown_interpretation
+  requirement: Treat YAML strings literally
+  mapping: Derived from rules.forbid_markdown_interpretation
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R042
+  area: rules.generate_empty_sections
+  requirement: Generate empty sections when absent
+  mapping: Derived from rules.generate_empty_sections
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R043
+  area: metadata.code
+  requirement: Code must be uppercase and hyphenated
+  mapping: Apply uppercase pattern like SYS-100
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R044
+  area: metadata.version
+  requirement: Version must be semantic or quoted
+  mapping: Accept semantic versions or enumerated releases
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R045
+  area: metadata.status
+  requirement: Status must be APPROVED/DRAFT/DEPRECATED
+  mapping: Standardize lifecycle states
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R046
+  area: metadata.date
+  requirement: Date must use ISO format YYYY-MM-DD
+  mapping: Align with schema date expectations
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R047
+  area: metadata.generated_at
+  requirement: Timestamp must be ISO 8601 with Z
+  mapping: Use UTC Zulu timestamps
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R048
+  area: metadata.compliance[].standard
+  requirement: Compliance entries must name standard
+  mapping: Ensure clear traceability
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R049
+  area: metadata.compliance[].min_version
+  requirement: Compliance entries may specify min version
+  mapping: Optional per schema
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R050
+  area: metadata.compliance[].description
+  requirement: Compliance entries must describe scope
+  mapping: Clarify linkage
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R051
+  area: metadata.compliance[].section
+  requirement: Compliance entries may cite sections
+  mapping: "Allow \xA7 notation inside strings"
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R052
+  area: sections[].scope_and_purpose
+  requirement: Document should contain content for Scope and Purpose
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R053
+  area: sections[].normative_references
+  requirement: Document should contain content for Normative References
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R054
+  area: sections[].terminology
+  requirement: Document should contain content for Terminology
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R055
+  area: sections[].architectural_philosophy
+  requirement: Document should contain content for Architectural Philosophy
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R056
+  area: sections[].layer_0_infrastructure
+  requirement: Document should contain content for Layer 0 Infrastructure
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R057
+  area: sections[].layer_1_kernel
+  requirement: Document should contain content for Layer 1 Kernel
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R058
+  area: sections[].layer_2_supporting_systems
+  requirement: Document should contain content for Layer 2 Supporting Systems
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R059
+  area: sections[].layer_3_cognition
+  requirement: Document should contain content for Layer 3 Cognition
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R060
+  area: sections[].layer_4_applications
+  requirement: Document should contain content for Layer 4 Applications
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R061
+  area: sections[].security_controls
+  requirement: Document should contain content for Security Controls
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R062
+  area: sections[].quality_controls
+  requirement: Document should contain content for Quality Controls
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R063
+  area: sections[].auditability
+  requirement: Document should contain content for Auditability
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R064
+  area: sections[].deployment
+  requirement: Document should contain content for Deployment
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R065
+  area: sections[].scaling
+  requirement: Document should contain content for Scaling
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R066
+  area: sections[].observability
+  requirement: Document should contain content for Observability
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R067
+  area: sections[].data_models
+  requirement: Document should contain content for Data Models
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R068
+  area: sections[].governance
+  requirement: Document should contain content for Governance
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R069
+  area: sections[].trust_graph
+  requirement: Document should contain content for Trust Graph
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R070
+  area: sections[].eventing
+  requirement: Document should contain content for Eventing
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R071
+  area: sections[].reflexes
+  requirement: Document should contain content for Reflexes
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R072
+  area: sections[].primitives
+  requirement: Document should contain content for Primitives
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R073
+  area: sections[].apis
+  requirement: Document should contain content for APIs
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R074
+  area: sections[].integrations
+  requirement: Document should contain content for Integrations
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R075
+  area: sections[].testing
+  requirement: Document should contain content for Testing
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R076
+  area: sections[].validation
+  requirement: Document should contain content for Validation
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R077
+  area: sections[].change_control
+  requirement: Document should contain content for Change Control
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R078
+  area: sections[].backwards_compatibility
+  requirement: Document should contain content for Backwards Compatibility
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R079
+  area: sections[].attachments
+  requirement: Document should contain content for Attachments
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R080
+  area: sections[].tables
+  requirement: Document should contain content for Tables
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R081
+  area: sections[].cross_references
+  requirement: Document should contain content for Cross References
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R082
+  area: sections[].annexes
+  requirement: Document should contain content for Annexes
+  mapping: Trace to DOC-001 expected sections
+  severity: info
+  auto_fix: manual review
+  notes: Auto-add as empty if missing
+- id: DOC-001-R083
+  area: requirements[].rule_type
+  requirement: Rule type should be 'mandatory' where applicable
+  mapping: Ensure consistent rule typing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R084
+  area: requirements[].rule_type
+  requirement: Rule type should be 'recommended' where applicable
+  mapping: Ensure consistent rule typing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R085
+  area: requirements[].rule_type
+  requirement: Rule type should be 'informative' where applicable
+  mapping: Ensure consistent rule typing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R086
+  area: requirements[].rule_type
+  requirement: Rule type should be 'principle' where applicable
+  mapping: Ensure consistent rule typing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R087
+  area: requirements[].rfc2119_keyword
+  requirement: Prefer RFC2119 keyword MUST when expressing obligations
+  mapping: Encourage consistent modality
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R088
+  area: requirements[].rfc2119_keyword
+  requirement: Prefer RFC2119 keyword SHALL when expressing obligations
+  mapping: Encourage consistent modality
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R089
+  area: requirements[].rfc2119_keyword
+  requirement: Prefer RFC2119 keyword SHOULD when expressing obligations
+  mapping: Encourage consistent modality
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R090
+  area: requirements[].rfc2119_keyword
+  requirement: Prefer RFC2119 keyword MAY when expressing obligations
+  mapping: Encourage consistent modality
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R091
+  area: requirements[].rfc2119_keyword
+  requirement: Prefer RFC2119 keyword PRINCIPLE when expressing obligations
+  mapping: Encourage consistent modality
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R092
+  area: tables[].rows
+  requirement: Table row 1 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R093
+  area: tables[].rows
+  requirement: Table row 2 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R094
+  area: tables[].rows
+  requirement: Table row 3 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R095
+  area: tables[].rows
+  requirement: Table row 4 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R096
+  area: tables[].rows
+  requirement: Table row 5 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R097
+  area: tables[].rows
+  requirement: Table row 6 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R098
+  area: tables[].rows
+  requirement: Table row 7 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R099
+  area: tables[].rows
+  requirement: Table row 8 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R100
+  area: tables[].rows
+  requirement: Table row 9 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R101
+  area: tables[].rows
+  requirement: Table row 10 must align with headers
+  mapping: Maintain structural consistency
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R102
+  area: attachments[].type
+  requirement: Attachment type 'diagram' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R103
+  area: attachments[].type
+  requirement: Attachment type 'json-schema' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R104
+  area: attachments[].type
+  requirement: Attachment type 'csv' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R105
+  area: attachments[].type
+  requirement: Attachment type 'reference' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R106
+  area: attachments[].type
+  requirement: Attachment type 'policy' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R107
+  area: attachments[].type
+  requirement: Attachment type 'procedure' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R108
+  area: attachments[].type
+  requirement: Attachment type 'dataset' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R109
+  area: attachments[].type
+  requirement: Attachment type 'image' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R110
+  area: attachments[].type
+  requirement: Attachment type 'table' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R111
+  area: attachments[].type
+  requirement: Attachment type 'glossary' must be declared when used
+  mapping: Supports consumer routing
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R112
+  area: xrefs[].type
+  requirement: Cross reference type should indicate internal
+  mapping: Improves navigation
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R113
+  area: xrefs[].type
+  requirement: Cross reference type should indicate external
+  mapping: Improves navigation
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R114
+  area: xrefs[].type
+  requirement: Cross reference type should indicate annex
+  mapping: Improves navigation
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R115
+  area: xrefs[].type
+  requirement: Cross reference type should indicate appendix
+  mapping: Improves navigation
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R116
+  area: xrefs[].type
+  requirement: Cross reference type should indicate diagram
+  mapping: Improves navigation
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R117
+  area: xrefs[].type
+  requirement: Cross reference type should indicate table
+  mapping: Improves navigation
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R118
+  area: rules.non_destructive_merge
+  requirement: Preserve content retention from source documents
+  mapping: Protect authored intent
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R119
+  area: rules.non_destructive_merge
+  requirement: Preserve ordering from source documents
+  mapping: Protect authored intent
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R120
+  area: rules.non_destructive_merge
+  requirement: Preserve formatting from source documents
+  mapping: Protect authored intent
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R121
+  area: rules.non_destructive_merge
+  requirement: Preserve indentation from source documents
+  mapping: Protect authored intent
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R122
+  area: rules.non_destructive_merge
+  requirement: Preserve whitespace from source documents
+  mapping: Protect authored intent
+  severity: warning
+  auto_fix: manual review
+- id: DOC-001-R123
+  area: rules.auto_add_missing_sections
+  requirement: Auto-create metadata node when absent
+  mapping: Schema requires presence or empty list
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R124
+  area: rules.auto_add_missing_sections
+  requirement: Auto-create sections node when absent
+  mapping: Schema requires presence or empty list
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R125
+  area: rules.auto_add_missing_sections
+  requirement: Auto-create xrefs node when absent
+  mapping: Schema requires presence or empty list
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R126
+  area: rules.auto_add_missing_sections
+  requirement: Auto-create attachments node when absent
+  mapping: Schema requires presence or empty list
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R127
+  area: rules.auto_add_missing_sections
+  requirement: Auto-create tables node when absent
+  mapping: Schema requires presence or empty list
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R128
+  area: rules.auto_add_missing_sections
+  requirement: Auto-create requirements node when absent
+  mapping: Schema requires presence or empty list
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R129
+  area: rules.auto_add_missing_sections
+  requirement: Auto-create cross_references node when absent
+  mapping: Schema requires presence or empty list
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R130
+  area: rules.preserve_order
+  requirement: Maintain declared order for sections
+  mapping: Ordering carries meaning
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R131
+  area: rules.preserve_order
+  requirement: Maintain declared order for subsections
+  mapping: Ordering carries meaning
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R132
+  area: rules.preserve_order
+  requirement: Maintain declared order for requirements
+  mapping: Ordering carries meaning
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R133
+  area: rules.preserve_order
+  requirement: Maintain declared order for tables
+  mapping: Ordering carries meaning
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R134
+  area: rules.preserve_order
+  requirement: Maintain declared order for attachments
+  mapping: Ordering carries meaning
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R135
+  area: rules.preserve_order
+  requirement: Maintain declared order for cross_references
+  mapping: Ordering carries meaning
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R136
+  area: rules.generate_empty_sections
+  requirement: If sections missing, emit empty list rather than removing
+  mapping: Keeps schema alignment
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R137
+  area: rules.generate_empty_sections
+  requirement: If subsections missing, emit empty list rather than removing
+  mapping: Keeps schema alignment
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R138
+  area: rules.generate_empty_sections
+  requirement: If requirements missing, emit empty list rather than removing
+  mapping: Keeps schema alignment
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R139
+  area: rules.generate_empty_sections
+  requirement: If tables missing, emit empty list rather than removing
+  mapping: Keeps schema alignment
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R140
+  area: rules.generate_empty_sections
+  requirement: If attachments missing, emit empty list rather than removing
+  mapping: Keeps schema alignment
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R141
+  area: rules.generate_empty_sections
+  requirement: If cross_references missing, emit empty list rather than removing
+  mapping: Keeps schema alignment
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R142
+  area: rules.generate_empty_sections
+  requirement: If xrefs missing, emit empty list rather than removing
+  mapping: Keeps schema alignment
+  severity: info
+  auto_fix: manual review
+- id: DOC-001-R143
+  area: rules.forbid_section_numbers
+  requirement: Remove numeric prefix from section nodes keys
+  mapping: Section numbers belong in prose only
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R144
+  area: rules.forbid_section_numbers
+  requirement: Remove numeric prefix from subsection nodes keys
+  mapping: Section numbers belong in prose only
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R145
+  area: rules.forbid_section_numbers
+  requirement: Remove numeric prefix from requirement ids keys
+  mapping: Section numbers belong in prose only
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R146
+  area: rules.forbid_section_numbers
+  requirement: Remove numeric prefix from table ids keys
+  mapping: Section numbers belong in prose only
+  severity: error
+  auto_fix: manual review
+- id: DOC-001-R147
+  area: rules.forbid_section_numbers
+  requirement: Remove numeric prefix from attachment ids keys
+  mapping: Section numbers belong in prose only
+  severity: error
+  auto_fix: manual review

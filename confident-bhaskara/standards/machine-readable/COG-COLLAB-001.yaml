@@ -1,0 +1,769 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: COG-COLLAB-001
+  title: SYNARA HUMAN-AI COLLABORATIVE REASONING STANDARD
+  version: "1.1"
+  status: APPROVED
+  date: 2025-12-31
+  supersedes: "v1.0 (2025-12-31)"
+  author:
+    name: Claude (Opus 4.5) + Human (Systems Architect)
+    role: Cognition Systems Authors
+  category: cognition
+  machine_readable_source: COG-COLLAB-001.yaml
+  generated_at: "2025-12-31T18:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Canonical documentation structure
+      section: "All"
+    - standard: COG-ORCH-001
+      min_version: "1.0"
+      description: Reasoning orchestrator integration
+      section: "Session coordination"
+    - standard: COG-004
+      min_version: "1.2"
+      description: Bayesian belief learning
+      section: "Feedback integration"
+    - standard: COG-003
+      min_version: "1.0"
+      description: Latent rule discovery
+      section: "Hypothesis refinement"
+    - standard: GOV-001
+      min_version: "1.0"
+      description: Governance and escalation
+      section: "Escalation management"
+    - standard: PRM-001
+      min_version: "1.0"
+      description: Primitives specification
+      section: "Collaboration primitives"
+    - standard: REF-001
+      min_version: "1.0"
+      description: Reflex architecture
+      section: "Reflex integration"
+
+related_standards:
+  - standard: COG-ORCH-001
+    version: ">= 1.0"
+    relationship: "integrates - collaboration hooks into orchestrator"
+  - standard: COG-PATTERNS-001
+    version: ">= 1.0"
+    relationship: "uses - patterns for explanation generation"
+  - standard: COG-META-001
+    version: ">= 1.0"
+    relationship: "uses - meta-learner for calibration"
+  - standard: GOV-001
+    version: ">= 1.0"
+    relationship: "extends - adds confidence-based escalation"
+  - standard: REF-001
+    version: ">= 1.0"
+    relationship: "integrates - reflexes trigger on collaboration events"
+  - standard: COG-003
+    version: ">= 1.0"
+    relationship: "uses - alternative proposals from corrections"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    COG-COLLAB-001 defines the Human-AI Collaborative Reasoning system:
+    mechanisms for humans and AI to reason together, leveraging the
+    complementary strengths of each.
+
+  subsections:
+    - title: Purpose
+      content: >
+        The Human-AI Collaboration system provides:
+        - Escalation management for confidence-based human involvement
+        - Explanation generation for reasoning transparency
+        - Human feedback integration for learning
+        - Collaborative hypothesis refinement
+        - Socratic questioning for clarification
+        - Calibration tracking for AI-human alignment
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Collaboration MUST record all human input for learning.
+          normative: true
+        - id: REQ-1.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Explanations MUST trace the full reasoning chain.
+          normative: true
+
+    - title: Design Philosophy
+      content: |
+        Human-AI Complementarity Principle:
+        - AI excels at: Pattern recognition, exhaustive search, consistency, speed
+        - Humans excel at: Domain expertise, intuition, context, judgment, creativity
+        - Together: Calibrated confidence, guided exploration, validated conclusions
+
+        The collaboration system ensures neither party operates in isolation;
+        AI asks when uncertain, humans guide when needed, and both learn
+        from the interaction.
+
+      requirements:
+        - id: REQ-1.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: AI MUST proactively escalate when confidence is below threshold.
+          normative: true
+        - id: REQ-1.2-2
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Humans SHOULD be able to provide guidance at any reasoning checkpoint.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - Cognitive reasoning sessions
+          - Hypothesis generation and validation
+          - Evidence evaluation
+          - Conclusion formation
+        excludes:
+          - Fully autonomous reflexes (non-cognitive)
+          - System administration tasks
+          - Non-reasoning data processing
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    COG-COLLAB-001 references the following standards.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["COG-ORCH-001", ">=1.0", "Reasoning orchestrator"]
+            - ["COG-PATTERNS-001", ">=1.0", "Reasoning patterns"]
+            - ["COG-004", ">=1.0", "Bayesian belief learning"]
+            - ["GOV-001", ">=1.0", "Governance and escalation"]
+            - ["PRM-001", ">=1.0", "Primitives specification"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Key terms used in COG-COLLAB-001.
+
+  subsections:
+    - title: Collaboration Concepts
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Escalation", "Request for human input when AI confidence is low."]
+            - ["Explanation", "Human-readable trace of reasoning process."]
+            - ["Calibration", "Alignment between AI confidence and human judgment."]
+            - ["Blind Spot", "Area where AI consistently needs human correction."]
+            - ["Collaborative Hypothesis", "Hypothesis co-developed by human and AI."]
+            - ["Socratic Question", "AI-generated question to improve reasoning."]
+            - ["Sensitivity Analysis", "Analysis of what would change conclusion."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. ESCALATION SYSTEM
+# -------------------------------------------------------------------
+- title: ESCALATION SYSTEM
+  content: >
+    Manages escalation to humans when AI reasoning needs guidance.
+
+  subsections:
+    - title: Escalation Triggers
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Trigger, Threshold, Priority, Description]
+          rows:
+            - ["Low Confidence", "<0.4", "HIGH", "AI confidence below minimum threshold"]
+            - ["Very Low Confidence", "<0.3", "CRITICAL", "Extremely uncertain, must wait"]
+            - ["High Stakes", "<0.7", "HIGH", "Important decisions need higher confidence"]
+            - ["Conflicting Hypotheses", "N/A", "MEDIUM", "Multiple viable hypotheses conflict"]
+            - ["Novel Situation", "N/A", "LOW", "No similar past cases found"]
+            - ["Domain Expertise", "N/A", "MEDIUM", "Requires specialized knowledge"]
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Escalation MUST be triggered when confidence < 0.4.
+          normative: true
+        - id: REQ-4.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: High-stakes decisions MUST require confidence >= 0.7 to proceed autonomously.
+          normative: true
+
+    - title: Escalation Priority Levels
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Priority, Behavior, Timeout Handling]
+          rows:
+            - ["LOW", "Can proceed if no response", "Auto-proceed after timeout"]
+            - ["MEDIUM", "Should wait, timeout allowed", "Auto-proceed with flag"]
+            - ["HIGH", "Must wait for response", "Re-escalate or block"]
+            - ["CRITICAL", "Block until human responds", "No timeout, must resolve"]
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CRITICAL escalations MUST NOT auto-proceed on timeout.
+          normative: true
+
+    - title: Escalation Request
+      content: |
+        EscalationRequest includes:
+        - request_id: UUID for tracking
+        - session_id: Cognitive session link
+        - priority: Escalation priority level
+        - reason: Why escalating (enum)
+        - current_confidence: AI's current confidence
+        - question: What we're asking the human
+        - options: Choices if applicable
+        - timeout_seconds: How long to wait
+
+      requirements:
+        - id: REQ-4.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Escalation requests MUST link to cognitive session.
+          normative: true
+
+    - title: Escalation Response
+      content: |
+        EscalationResponse includes:
+        - request_id: Links to request
+        - responder_id: Who responded
+        - action_taken: approve/reject/modify/defer
+        - selected_option: If from options
+        - free_text_response: Human explanation
+        - constraints_added: New constraints
+        - human_confidence_override: Optional confidence
+
+      requirements:
+        - id: REQ-4.4-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Responses MUST be recorded for learning.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. EXPLANATION GENERATION
+# -------------------------------------------------------------------
+- title: EXPLANATION GENERATION
+  content: >
+    Generates human-readable explanations of AI reasoning.
+
+  subsections:
+    - title: Explanation Styles
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Style, Audience, Focus]
+          rows:
+            - ["TECHNICAL", "Developers/Engineers", "Patterns, steps, metrics"]
+            - ["EXECUTIVE", "Decision makers", "Summary, confidence, key factors"]
+            - ["DETAILED", "Analysts", "Step-by-step trace with rationale"]
+            - ["SOCRATIC", "Exploratory", "Questions to understand reasoning"]
+            - ["COMPARATIVE", "Reviewers", "Compare alternatives considered"]
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Explanations MUST trace complete reasoning chain.
+          normative: true
+
+    - title: Explanation Components
+      content: |
+        ReasoningExplanation includes:
+        - summary: Concise overview
+        - confidence: Final confidence score
+        - conclusion: What was concluded
+        - reasoning_steps: Ordered steps with rationale
+        - key_evidence: Most important evidence
+        - assumptions_made: Explicit assumptions
+        - uncertainty_sources: Sources of remaining uncertainty
+        - what_would_change_conclusion: Sensitivity analysis
+        - alternatives_rejected: Paths not taken and why
+
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Explanations MUST include uncertainty sources.
+          normative: true
+        - id: REQ-5.2-2
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Explanations SHOULD include sensitivity analysis.
+          normative: true
+
+    - title: Sensitivity Analysis
+      content: >
+        Answers "what would change the conclusion?" by analyzing:
+        - Key assumptions and their impact if wrong
+        - Rejected alternatives and what would revive them
+        - Evidence gaps and their potential influence
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 6. HUMAN FEEDBACK INTEGRATION
+# -------------------------------------------------------------------
+- title: HUMAN FEEDBACK INTEGRATION
+  content: >
+    Integrates human feedback into the learning system.
+
+  subsections:
+    - title: Feedback Types
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Type, Description, Learning Impact]
+          rows:
+            - ["CORRECTION", "Human corrects AI conclusion", "Aggressive learning (FN rate)"]
+            - ["VALIDATION", "Human confirms AI is right", "Moderate reinforcement (TP rate)"]
+            - ["REFINEMENT", "Human improves/refines", "Moderate learning"]
+            - ["REJECTION", "Human rejects entirely", "Aggressive unlearning"]
+            - ["GUIDANCE", "Human provides direction", "Context update"]
+            - ["DOMAIN_KNOWLEDGE", "Human adds expertise", "Knowledge integration"]
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All human feedback MUST be recorded for learning.
+          normative: true
+
+    - title: Asymmetric Learning Rates
+      content: |
+        Per COG-004, feedback applies asymmetric learning rates:
+        - TRUE_POSITIVE (AI right, human confirms): 0.20 (moderate reinforce)
+        - FALSE_POSITIVE (AI wrong, thought right): 0.08 (careful unlearn)
+        - FALSE_NEGATIVE (AI wrong, thought wrong): 0.25 (aggressive learn)
+        - TRUE_NEGATIVE (both agree negative): 0.05 (minimal adjust)
+
+        This ensures corrections have stronger impact than validations.
+
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Corrections MUST apply asymmetric learning rates.
+          normative: true
+
+    - title: Calibration Tracking
+      content: >
+        Track AI-human alignment over time:
+        - Agreement rate: How often AI and human agree
+        - Correction patterns: What types of errors AI makes
+        - Blind spots: Areas where AI consistently needs correction
+
+      requirements:
+        - id: REQ-6.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Calibration MUST be tracked and surfaced.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. COLLABORATIVE HYPOTHESIS REFINEMENT
+# -------------------------------------------------------------------
+- title: COLLABORATIVE HYPOTHESIS REFINEMENT
+  content: >
+    Enables co-development of hypotheses between human and AI.
+
+  subsections:
+    - title: Hypothesis Origins
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Origin, Description, Handling]
+          rows:
+            - ["AI", "Generated by reasoning patterns", "May escalate for review"]
+            - ["Human", "Proposed by domain expert", "AI evaluates and refines"]
+            - ["Collaborative", "Jointly developed", "Combines confidences"]
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Both AI and human MUST be able to propose hypotheses.
+          normative: true
+
+    - title: Confidence Synthesis
+      content: |
+        Combined confidence from AI and human:
+        - Default weights: human=0.55, ai=0.45
+        - Weights adjust based on domain calibration
+        - In domains where human consistently corrects, human weight increases
+        - Combined: (ai_weight * ai_conf) + (human_weight * human_conf)
+
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Combined confidence MUST weight human higher by default.
+          normative: true
+
+    - title: Refinement Tracking
+      content: >
+        Track hypothesis refinement history:
+        - Who refined (AI or human)
+        - Previous text vs new text
+        - Rationale for change
+        - Timestamp
+
+      requirements:
+        - id: REQ-7.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All refinements MUST be tracked with attribution.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. SOCRATIC QUESTIONING
+# -------------------------------------------------------------------
+- title: SOCRATIC QUESTIONING
+  content: >
+    AI proactively asks questions to improve reasoning quality.
+
+  subsections:
+    - title: Question Types
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Type, Purpose, Example]
+          rows:
+            - ["CLARIFICATION", "Understand ambiguity", "What do you mean by X?"]
+            - ["DOMAIN_KNOWLEDGE", "Get expertise", "How often does X occur?"]
+            - ["CONSTRAINT", "Learn boundaries", "Are there restrictions on X?"]
+            - ["PREFERENCE", "Understand priorities", "Which approach do you prefer?"]
+            - ["VALIDATION", "Check alignment", "Does this seem right?"]
+            - ["EXPLORATION", "Gauge interest", "Should I investigate X further?"]
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: AI SHOULD proactively ask questions when uncertain.
+          normative: true
+
+    - title: Question Effectiveness
+      content: >
+        Track which question types are most helpful:
+        - Record confidence improvement after answer
+        - Rank question types by effectiveness
+        - Prefer effective question types in future
+
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Question effectiveness SHOULD be tracked for learning.
+          normative: true
+
+    - title: Blocking Questions
+      content: >
+        Some questions block progress until answered:
+        - Set blocks_progress=True for critical questions
+        - Session enters AWAITING_INPUT state
+        - Cannot proceed until human responds
+
+      requirements:
+        - id: REQ-8.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Blocking questions MUST pause session progress.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. COGNITIVE SESSION INTEGRATION
+# -------------------------------------------------------------------
+- title: COGNITIVE SESSION INTEGRATION
+  content: >
+    Integration with the cognition module's session model.
+
+  subsections:
+    - title: Session Status Transitions
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Status, Trigger, Description]
+          rows:
+            - ["IN_PROGRESS", "Normal operation", "AI reasoning actively"]
+            - ["UNDER_REVIEW", "Escalation created", "Waiting for human review"]
+            - ["AWAITING_INPUT", "Blocking question", "Need human answer to proceed"]
+            - ["CLOSED", "Human approves", "Session complete with approval"]
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Session status MUST reflect collaboration state.
+          normative: true
+
+    - title: Cognitive Node Types
+      content: |
+        Collaboration creates cognitive nodes:
+        - escalation: Human escalation request
+        - feedback: Human feedback on reasoning
+        - question: AI question to human
+        - hypothesis: Collaborative hypothesis
+
+      requirements:
+        - id: REQ-9.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Collaboration artifacts MUST create cognitive nodes.
+          normative: true
+
+    - title: Session Metadata
+      content: >
+        Collaboration adds session metadata:
+        - collaborative: true/false
+        - human_participant: user ID
+        - constraints: human-added constraints
+        - confidence_history: track over time
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 10. REFLEX INTEGRATION (NEW in v1.1)
+# -------------------------------------------------------------------
+- title: REFLEX INTEGRATION
+  content: >
+    Integration between collaboration events and the reflex system.
+
+  subsections:
+    - title: Collaboration Event Reflexes
+      content: |
+        Reflexes that complete the feedback loop between human collaboration
+        and the cognition system.
+      tables:
+        - schema_type: section-structure
+          columns: [Event, Reflex, Action]
+          rows:
+            - ["collab.escalation.resolved", "Update Reflex Confidence", "Boost confidence if human validated"]
+            - ["collab.correction.applied", "Propose Reflex Alternative", "Generate alternative via COG-003"]
+            - ["collab.feedback.received", "Create Investigation Session", "Analyze correction patterns"]
+            - ["collab.blind_spot.detected", "Trigger Calibration Review", "Adjust escalation thresholds"]
+            - ["collab.hypothesis.human_proposed", "AI Evaluation", "Evaluate with deduction-evidence model"]
+            - ["collab.question.answered", "Update Reasoning", "Integrate answer into session"]
+            - ["cog.confidence.combined_low", "Dual Escalation", "Escalate when both parties uncertain"]
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Escalation resolution SHOULD trigger confidence updates.
+          normative: true
+        - id: REQ-10.1-2
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Corrections SHOULD trigger reflex alternative proposals.
+          normative: true
+
+    - title: Confidence Cascade
+      content: |
+        When human validates/corrects, confidence changes cascade:
+        1. Direct reflex confidence updated
+        2. Related reflexes (same trigger event) get proportional update (50%)
+        3. Pattern confidence in COG-003 updated
+        4. Escalation thresholds recalibrated
+      requirements:
+        - id: REQ-10.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Confidence updates SHOULD cascade to related beliefs.
+          normative: true
+
+    - title: Blind Spot Reflex
+      content: >
+        Periodic analysis of correction patterns to identify blind spots.
+        Trigger: scheduler.blind_spot_analysis (daily).
+        Output: Areas where AI consistently needs human correction.
+      requirements:
+        - id: REQ-10.3-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Blind spot analysis SHOULD run periodically.
+          normative: true
+
+# -------------------------------------------------------------------
+# 11. DEDUCTION-EVIDENCE LEARNING MODEL (NEW in v1.1)
+# -------------------------------------------------------------------
+- title: DEDUCTION-EVIDENCE LEARNING MODEL
+  content: >
+    Models human learning where deduction forms hypothesis and evidence gathered.
+
+  subsections:
+    - title: Human Learning Pattern
+      content: |
+        Modeling human learning where:
+        1. Deduction forms initial hypothesis
+        2. Evidence is gathered to test hypothesis
+        3. Refinement occurs based on evidence
+        4. Confidence updates asymmetrically
+
+        Key insights from SURVIVE/CIVIL-WAR trials:
+        - Discomfort triggers higher-confidence hypothesis generation (0.90 vs 0.85)
+        - Learning momentum: successful confirmation enables immediate next hypothesis
+        - Dual-trigger: both comfort and discomfort drive hypothesis formation
+      requirements: []
+
+    - title: Evidence Quality Scoring
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Quality, Weight, Description]
+          rows:
+            - ["HIGH", "1.0", "Direct, verified, recent evidence"]
+            - ["MEDIUM", "0.6", "Indirect or older evidence"]
+            - ["LOW", "0.3", "Inferred or unverified evidence"]
+            - ["CONTRADICTING", "-0.8", "Evidence against hypothesis"]
+      requirements: []
+
+    - title: Dual-Trigger Thresholds
+      content: |
+        - Comfort threshold: 0.85 (when stable and safe)
+        - Discomfort threshold: 0.90 (when stressed but not critical)
+        - Survival mode: No hypothesis generation (resource pressure > 0.8)
+      requirements: []
+
+# -------------------------------------------------------------------
+# 12. INVARIANTS
+# -------------------------------------------------------------------
+- title: INVARIANTS
+  content: >
+    System invariants that MUST be maintained.
+
+  subsections:
+    - title: Collaboration Invariants
+      content: ""
+      tables:
+        - schema_type: invariants
+          columns: [ID, Description, Enforcement]
+          rows:
+            - ["COLLAB-INV-001", "Human input MUST be recorded for learning", "All feedback persisted to belief store"]
+            - ["COLLAB-INV-002", "Explanations MUST trace reasoning chain", "reasoning_steps includes all steps"]
+            - ["COLLAB-INV-003", "Escalation MUST respect confidence thresholds", "should_escalate() checks thresholds"]
+            - ["COLLAB-INV-004", "Corrections MUST update beliefs asymmetrically", "Uses asymmetric learning rates"]
+            - ["COLLAB-INV-005", "Collaborative hypotheses MUST track origin", "originated_by field required"]
+            - ["COLLAB-INV-006", "Questions MUST link to session", "session_id required"]
+      requirements:
+        - id: REQ-12.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All invariants MUST be enforced at runtime.
+          normative: true
+
+# -------------------------------------------------------------------
+# 13. PRIMITIVES
+# -------------------------------------------------------------------
+- title: PRIMITIVES
+  content: >
+    Collaboration primitives available for reflexes.
+
+  subsections:
+    - title: Primitive Catalog
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Primitive, Category, Description]
+          rows:
+            - ["escalate_to_human", "Escalation", "Escalate decision to human"]
+            - ["check_escalation_status", "Escalation", "Check if escalation resolved"]
+            - ["explain_reasoning", "Explanation", "Generate explanation"]
+            - ["sensitivity_analysis", "Explanation", "Analyze what would change"]
+            - ["record_human_feedback", "Feedback", "Record human feedback"]
+            - ["get_calibration_status", "Feedback", "Get AI-human calibration"]
+            - ["identify_blind_spots", "Feedback", "Find areas needing human help"]
+            - ["ask_human_question", "Question", "Ask clarifying question"]
+            - ["answer_question", "Question", "Record human answer"]
+            - ["propose_hypothesis_for_review", "Hypothesis", "Propose for human review"]
+            - ["submit_human_hypothesis", "Hypothesis", "Submit human hypothesis"]
+            - ["refine_hypothesis", "Hypothesis", "Refine existing hypothesis"]
+            - ["start_collaborative_session", "Session", "Start collaboration"]
+            - ["get_collaboration_summary", "Session", "Get collaboration summary"]
+            - ["cascade_confidence_update", "Integration", "Cascade confidence to related beliefs"]
+            - ["propose_reflex_alternative", "Integration", "Propose alternative reflex from correction"]
+            - ["recalibrate_escalation_thresholds", "Integration", "Adjust thresholds based on blind spots"]
+            - ["evaluate_human_hypothesis", "Deduction", "Evaluate hypothesis with evidence"]
+            - ["integrate_human_answer", "Deduction", "Integrate answer into reasoning"]
+            - ["create_dual_escalation", "Escalation", "Escalate when both parties uncertain"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE CONFIG
+# -------------------------------------------------------------------
+
+collaboration_config_schema:
+  version: "1.0"
+  fields:
+    - name: enable_auto_escalation
+      type: boolean
+      default: true
+      description: Automatically escalate on low confidence.
+    - name: low_confidence_threshold
+      type: number
+      default: 0.4
+      min: 0.1
+      max: 0.8
+      description: Confidence below which to escalate.
+    - name: high_stakes_threshold
+      type: number
+      default: 0.7
+      min: 0.5
+      max: 0.95
+      description: Confidence required for high-stakes decisions.
+    - name: default_escalation_timeout
+      type: integer
+      default: 300
+      min: 60
+      max: 3600
+      description: Default timeout for escalations in seconds.
+    - name: human_weight
+      type: number
+      default: 0.55
+      min: 0.5
+      max: 0.8
+      description: Weight for human confidence in synthesis.
+    - name: ai_weight
+      type: number
+      default: 0.45
+      min: 0.2
+      max: 0.5
+      description: Weight for AI confidence in synthesis.
+    - name: track_question_effectiveness
+      type: boolean
+      default: true
+      description: Track which questions are most helpful.
+
+xrefs:
+  - target: COG-ORCH-001
+    type: internal
+    description: "Orchestrator - session coordination"
+  - target: COG-PATTERNS-001
+    type: internal
+    description: "Patterns - explanation tracing"
+  - target: COG-004
+    type: internal
+    description: "Beliefs - asymmetric learning"
+  - target: GOV-001
+    type: internal
+    description: "Governance - escalation patterns"
+  - target: PRM-001
+    type: internal
+    description: "Primitives - collaboration primitives"

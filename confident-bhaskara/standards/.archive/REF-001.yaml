@@ -1,0 +1,1442 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: REF-001
+  title: REFLEX ORCHESTRATION STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-15
+  supersedes: null
+  author:
+    name: Claude
+    role: Cortex Architecture Lead
+  category: reflex-orchestration
+  machine_readable_source: standards/REF-001.md
+  generated_at: 2025-11-17 00:00:00+00:00
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Canonical documentation structure
+    section: §1-§16
+  - standard: ISO 27001:2022
+    min_version: A.8, A.9, A.12, A.14
+    description: Asset
+    access: null
+    operations: null
+    and system acquisition controls: null
+    section: Annex A
+  - standard: SOC 2
+    min_version: CC6, CC7, CC8
+    description: Logical access
+    change management: null
+    and system operations: null
+    section: Trust Services Criteria
+  - standard: ISO/IEC 25010:2011
+    min_version: '4.2'
+    description: Functional suitability and reliability
+    section: §4.2
+  - standard: JSON Logic
+    min_version: '2.0'
+    description: Condition evaluation semantics
+    section: Core
+sections:
+- title: SCOPE AND PURPOSE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: Synara and external standards that define mandatory dependencies for reflex
+    orchestration.
+  subsections:
+  - title: Synara Standards
+    content: Reflex orchestration aligns with biological layering, event taxonomy,
+      primitive architecture, input/output contracts, governance, security, systems
+      thinking, field conventions, serializer patterns, API design, drift detection,
+      and testing.
+    requirements:
+    - id: REQ-3.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex trigger_event and next_emission values MUST adhere to EVT-001
+        naming patterns with wildcard support where permitted.
+      normative: true
+    - id: REQ-3.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex match-filter-execute pipeline MUST implement SBL-001 Layers
+        4 through 10, including governance and learning checks.
+      normative: true
+    - id: REQ-3.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex.action MUST reference a PRM-001 primitive validated against
+        IO-001 input/output schemas.
+      normative: true
+    - id: REQ-3.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex payload mapping MUST follow IO-001 contract registry validation
+        prior to execution.
+      normative: true
+    - id: REQ-3.1-5
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Reflex governance lifecycle SHOULD align with CGS-1001 state transitions
+        (Draft→Testing→Enabled→Disabled).
+      normative: true
+    - id: REQ-3.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Serializer implementations for reflex APIs MUST conform to SER-001
+        validation behaviors including read-only computed fields.
+      normative: true
+    tables:
+    - id: TBL-3.1-1
+      title: Synara Normative Dependencies
+      headers:
+      - Standard
+      - Topic
+      - Binding
+      rows:
+      - - SBL-001
+        - Biological Layering
+        - Layers 4-10 execution path
+      - - EVT-001
+        - Event Taxonomy
+        - trigger_event and next_emission naming
+      - - PRM-001
+        - Primitive Architecture
+        - action references and lifecycle
+      - - IO-001
+        - I/O Contracts
+        - payload_schema and next_payload_schema validation
+      - - CGS-1001
+        - Governance
+        - state transitions and evidence capture
+      - - SEC-001
+        - Security
+        - tenant isolation and audit logging
+      - - API-001
+        - API Design
+        - reflex endpoints and webhook triggers
+      - - DRF-001
+        - Drift Detection
+        - reflex compliance monitoring
+      - - SER-001
+        - Serializer Patterns
+        - validation and error messaging
+      - - SST-001
+        - Systems Thinking
+        - composition and emergent behavior
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.4-§6.10
+      type: internal
+    - target: EVT-001 §4.1
+      type: internal
+    - target: PRM-001 §8
+      type: internal
+    - target: IO-001 §6
+      type: internal
+    - target: CGS-1001 Clause 05
+      type: internal
+    - target: SEC-001 §5.2
+      type: internal
+    - target: API-001 §16-§17
+      type: internal
+    - target: DRF-001 §4-§6
+      type: internal
+  - title: External Standards
+    content: Industry frameworks governing quality, security, and condition semantics.
+    requirements:
+    - id: REQ-3.2-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Implementations SHOULD map reflex controls to ISO 27001 Annex A controls
+        for evidence generation.
+      normative: true
+    - id: REQ-3.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Reflex reliability metrics SHOULD align with ISO/IEC 25010 reliability
+        characteristics.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: ISO 27001:2022 A.12
+      type: external
+    - target: ISO/IEC 25010:2011 §4.2
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: Canonical definitions covering reflex structure, Bayesian confidence, execution
+    telemetry, pattern matching, and orchestration constructs.
+  subsections:
+  - title: Core Reflex Terms
+    content: Definitions for reflex, trigger_event, condition, action, payload_schema,
+      next_emission, and next_payload_schema.
+    requirements:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex definitions MUST treat trigger_event as EVT-001 compliant patterns
+        supporting exact and wildcard forms.
+      normative: true
+    - id: REQ-4.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex payload_schema and next_payload_schema MUST support template
+        substitution for nested event/result fields with null-safe fallback.
+      normative: true
+    - id: REQ-4.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Reflex descriptions SHOULD capture human-readable purpose to aid governance
+        review.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: EVT-001 §4.1
+      type: internal
+  - title: Bayesian Confidence Terms
+    content: Definitions for confidence, alpha, beta, confidence_floor, and Bayesian
+      EMA.
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence MUST be bounded to [0.1, 0.95] and updated via EMA with
+        α=0.1 unless overridden by governance policy.
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Alpha and beta MUST increment on success/failure respectively and persist
+        for auditability.
+      normative: true
+    - id: REQ-4.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflexes MUST auto-disable when confidence drops below confidence_floor
+        and emit governance alerts.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.8
+      type: internal
+    - target: CGS-1001 Clause 06
+      type: internal
+  - title: Execution and Audit Terms
+    content: Definitions for ReflexExecution, execution_state, correlation_id, parent_correlation_id,
+      and audit semantics.
+    requirements:
+    - id: REQ-4.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Every reflex attempt MUST create a ReflexExecution record capturing
+        status, correlation identifiers, timing, and payload snapshots.
+      normative: true
+    - id: REQ-4.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG causality graphs MUST persist edges between parent and child events
+        for cascades.
+      normative: true
+    - id: REQ-4.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Execution states SHOULD include pending, running, success, failed,
+        blocked, and condition_failed values for observability.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: CTG-001 §4
+      type: internal
+    - target: SEC-001 §6
+      type: internal
+  - title: Pattern Matching Terms
+    content: Definitions for wildcard patterns, pattern priority, and tenant isolation
+      semantics.
+    requirements:
+    - id: REQ-4.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Matching engines MUST prioritize exact matches over wildcard patterns
+        and order by confidence descending for execution selection.
+      normative: true
+    - id: REQ-4.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tenant isolation filters MUST include tenant_id equality or NULL (global)
+        reflex inclusion per SEC-001 multi-tenant policy.
+      normative: true
+    - id: REQ-4.4-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Wildcard patterns SHOULD be constrained to domain-level scopes (e.g.,
+        qms.*) to reduce drift detection noise.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §5.2
+      type: internal
+  - title: Orchestration Terms
+    content: Definitions for reflex chains, parallel execution, convergent workflows,
+      and loop prevention.
+    requirements:
+    - id: REQ-4.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex cascades MUST track parent_correlation_id to prevent cycles
+        and enable lineage reconstruction.
+      normative: true
+    - id: REQ-4.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Loop detection MUST block cascades forming cycles and emit SEC-001
+        security events for analysis.
+      normative: true
+    - id: REQ-4.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Parallel reflex execution SHOULD use idempotent primitives or deduplication
+        safeguards to prevent double effects.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DRF-001 §4.2
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: Practices that violate REF-001 and lead to drift or security risk.
+  subsections:
+  - title: Configuration Anti-Patterns
+    content: Improper trigger patterns, missing governance, and unbounded cascades.
+    requirements:
+    - id: REQ-11.1-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Reflexes MUST NOT use catch-all patterns (*.*) in production without
+        governance-approved scopes.
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Reflexes MUST NOT omit condition validation when condition JSON is
+        non-empty.
+      normative: true
+    - id: REQ-11.1-3
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Cascades MUST NOT emit events without parent_correlation_id, preventing
+        lineage loss.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DRF-001 §4.2
+      type: internal
+  - title: Execution Anti-Patterns
+    content: Bypassing governance, suppressing audit logs, and ignoring confidence
+      bounds.
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Primitive executions MUST NOT be invoked directly in production code
+        paths when a reflex exists for the event.
+      normative: true
+    - id: REQ-11.2-2
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: ReflexExecution persistence MUST NOT be skipped even on failures or
+        governance blocks.
+      normative: true
+    - id: REQ-11.2-3
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Confidence values MUST NOT exceed defined bounds or bypass auto-disable
+        behavior.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: Steps to transition from hardcoded subscriptions to REF-001 compliant reflex
+    orchestration.
+  subsections:
+  - title: Discovery
+    content: Identify existing Cortex.publish() and subscribe() patterns, catalog
+      primitive usages, and map to EVT-001 events.
+    requirements:
+    - id: REQ-13.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Teams MUST inventory all event-action pairs and classify them as candidates
+        for reflex conversion.
+      normative: true
+    tables: []
+    subsections: []
+  - title: Refactoring
+    content: Create Reflex definitions, bind primitives, add payload mappings, and
+      configure governance states.
+    requirements:
+    - id: REQ-13.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Legacy subscription code MUST be removed or disabled after equivalent
+        reflexes are enabled and tested.
+      normative: true
+    - id: REQ-13.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Refactoring SHOULD include observability instrumentation aligned to
+        REF-001 telemetry requirements.
+      normative: true
+    tables: []
+    subsections: []
+  - title: Validation
+    content: Execute regression tests, drift detection checks, and governance approvals.
+    requirements:
+    - id: REQ-13.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Migration validation MUST demonstrate zero production drift using DRF-001
+        detectors after cutover.
+      normative: true
+    - id: REQ-13.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance approval MUST confirm ISO/SOC evidence mapping before production
+        enablement.
+      normative: true
+    tables: []
+    subsections: []
+  - title: Rollout
+    content: Deploy reflexes gradually with feature flags and monitor confidence trajectories.
+    requirements:
+    - id: REQ-13.4-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Rollouts SHOULD use phased enablement by tenant or event domain to
+        reduce risk.
+      normative: true
+    - id: REQ-13.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence floors MUST be tuned during rollout to auto-disable unstable
+        reflexes.
+      normative: true
+    tables: []
+    subsections: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: Conditions required before a reflex configuration is approved for production.
+  subsections:
+  - title: Functional Criteria
+    content: Functional validations of matching, condition evaluation, payload mapping,
+      and cascade behavior.
+    requirements:
+    - id: REQ-12.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Automated tests MUST demonstrate correct matching for exact and wildcard
+        trigger_event cases.
+      normative: true
+    - id: REQ-12.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Condition evaluations MUST pass positive/negative test vectors using
+        JSONLogic fixtures.
+      normative: true
+    - id: REQ-12.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Payload mappings MUST validate against IO-001 schemas with null-safe
+        fallback cases.
+      normative: true
+    - id: REQ-12.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cascade flows MUST include loop-prevention tests up to configured depth
+        limits.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: TST-001 §6.2
+      type: internal
+  - title: Non-Functional Criteria
+    content: Performance, reliability, and security acceptance thresholds.
+    requirements:
+    - id: REQ-12.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex matching MUST respond within latency budgets defined in SYS-100
+        for target throughput.
+      normative: true
+    - id: REQ-12.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitive execution via reflexes MUST meet reliability SLOs with retry
+        policies when permitted by PRM-001.
+      normative: true
+    - id: REQ-12.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Security controls MUST verify tenant isolation and governance authentication
+        before enabling.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SYS-100 §8.2
+      type: internal
+    - target: SEC-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: PURPOSE
+  content: REF-001 defines mandatory rules for reflex configuration, matching, execution,
+    learning, and orchestration across Synara subsystems, replacing hardcoded subscription
+    code with governed, database-driven reflex automation.
+  subsections:
+  - title: Objectives
+    content: Ensure deterministic event-action mapping, governed execution, auditable
+      cascades, Bayesian confidence evolution, and federation compatibility.
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex orchestration MUST replace ad-hoc subscribe() patterns with
+        database-driven reflex definitions managed via CGS-1001 lifecycle gates.
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Each reflex MUST declare trigger_event, action, payload_schema, and
+        confidence metadata before activation.
+      normative: true
+    - id: REQ-1.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Reflex orchestration SHOULD leverage next_emission to chain governed
+        workflows instead of imperative controllers.
+      normative: true
+    - id: REQ-1.1-4
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Production workflows MUST NOT bypass Layer 2 governance when executing
+        reflexes.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6
+      type: internal
+    - target: CGS-1001 Clause 05.3
+      type: internal
+  - title: Core Principle
+    content: Reflexes provide deterministic, self-optimizing automation validated
+      by governance and auditable through ReflexExecution records.
+    requirements:
+    - id: REQ-1.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex definitions MUST be persisted and versioned to ensure deterministic
+        behavior and reproducibility of event-action mapping.
+      normative: true
+    - id: REQ-1.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ReflexExecution telemetry MUST capture correlation_id, parent_correlation_id,
+        timing, and confidence deltas for every attempt.
+      normative: true
+    - id: REQ-1.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Event cascades SHOULD propagate causality through CTG edges to enable
+        lineage analysis.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: EVT-001 §4
+      type: internal
+    - target: CTG-001 §3
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: SCOPE
+  content: Defines applicability of reflex orchestration across models, executions,
+    primitive invocations, cascades, and confidence learning; excludes manual or ad-hoc
+    invocations.
+  subsections:
+  - title: In-Scope
+    content: Reflex model definitions, ReflexExecution audit records, primitive bindings,
+      next_emission cascades, and confidence updates across all tenants.
+    requirements:
+    - id: REQ-2.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All Reflex and ReflexExecution entities within Synara platforms MUST
+        comply with this standard.
+      normative: true
+    - id: REQ-2.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All primitives invoked by reflexes MUST be registered per PRM-001 before
+        binding.
+      normative: true
+    - id: REQ-2.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All cascaded emissions MUST follow EVT-001 taxonomy and CTG causality
+        propagation.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: PRM-001 §8
+      type: internal
+    - target: EVT-001 §4.1
+      type: internal
+  - title: Out-of-Scope
+    content: Direct primitive calls without reflex mediation, manual Cortex.publish()
+      invocations bypassing governance, administrative interface operations, and testing
+      shortcuts.
+    requirements:
+    - id: REQ-2.2-1
+      rule_type: forbidden
+      rfc2119_keyword: MUST NOT
+      content: Direct primitive execution in production MUST NOT bypass Layer 2 governance
+        or ReflexExecution audit capture.
+      normative: true
+    - id: REQ-2.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Administrative overrides SHOULD be confined to non-production sandboxes
+        and flagged in audit logs.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: REFLEX ANATOMY
+  content: Canonical schema, field specifications, and lifecycle controls for the
+    Reflex model.
+  subsections:
+  - title: Canonical Reflex Schema
+    content: Reflex models encapsulate identity, matching, condition evaluation, action
+      binding, cascade orchestration, Bayesian learning, lifecycle controls, tenant
+      isolation, and audit timestamps.
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex model fields MUST include id, name, description, trigger_event,
+        condition, action, payload_schema, next_emission, next_payload_schema, confidence,
+        alpha, beta, enabled, confidence_floor, tenant_id, created_at, and updated_at.
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All reflex fields MUST follow FLD-001 naming conventions and data types
+        including UUID primary keys and JSONField usage for schemas.
+      normative: true
+    - id: REQ-5.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: trigger_event and enabled fields MUST be indexed to support high-volume
+        matching.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: FLD-001 §3.1
+      type: internal
+    - target: IO-001 §6.1
+      type: internal
+    attachments:
+    - id: ATT-5.1-1
+      description: Canonical Reflex model structure
+      type: code
+      format: python
+      content: "class Reflex(models.Model):\n    id = models.UUIDField(primary_key=True)\n\
+        \    name = models.CharField(max_length=255, unique=True)\n    description\
+        \ = models.TextField()\n    trigger_event = models.CharField(max_length=255,\
+        \ db_index=True)\n    condition = models.JSONField(default=dict)\n    action\
+        \ = models.ForeignKey(\"LimbicPrimitive\", on_delete=models.PROTECT)\n   \
+        \ payload_schema = models.JSONField(default=dict)\n    next_emission = models.CharField(max_length=255,\
+        \ null=True)\n    next_payload_schema = models.JSONField(default=dict)\n \
+        \   confidence = models.FloatField(default=0.75)\n    alpha = models.FloatField(default=1.0)\n\
+        \    beta = models.FloatField(default=1.0)\n    enabled = models.BooleanField(default=True,\
+        \ db_index=True)\n    confidence_floor = models.FloatField(default=0.3)\n\
+        \    tenant_id = models.UUIDField(null=True, db_index=True)\n    created_at\
+        \ = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)"
+  - title: Field Specifications
+    content: Detailed constraints for each Reflex field including naming, validation,
+      and operational behavior.
+    requirements:
+    - id: REQ-5.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: name values MUST be unique, descriptive, and MAY include domain prefixes
+        to support governance approvals.
+      normative: true
+    - id: REQ-5.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: trigger_event MUST follow EVT-001 taxonomy and MUST NOT be empty; wildcard
+        patterns MUST be indexed for efficient matching.
+      normative: true
+    - id: REQ-5.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: condition MUST be valid JSONLogic 2.0 and MAY be {} to represent unconditional
+        execution; invalid expressions MUST block activation.
+      normative: true
+    - id: REQ-5.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: action MUST reference an enabled LimbicPrimitive in the security whitelist;
+        null references MUST NOT be allowed.
+      normative: true
+    - id: REQ-5.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: payload_schema MUST render templates using event fields and MUST validate
+        against IO-001 InputSchema prior to execution.
+      normative: true
+    - id: REQ-5.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: next_emission MUST follow EVT-001 taxonomy when set and next_payload_schema
+        MUST map primitive outputs using template semantics.
+      normative: true
+    - id: REQ-5.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: confidence, alpha, beta, and confidence_floor MUST be persisted and
+        bounded; auto-disable MUST trigger governance alerts when floor breached.
+      normative: true
+    - id: REQ-5.2-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: tenant_id MUST enforce SEC-001 multi-tenant isolation; NULL denotes
+        global reflex applicability.
+      normative: true
+    tables:
+    - id: TBL-5.2-1
+      title: Reflex Field Validation Rules
+      headers:
+      - Field
+      - Rule
+      - Reference
+      rows:
+      - - name
+        - Unique, descriptive, optional domain prefix
+        - FLD-001 §3
+      - - trigger_event
+        - EVT-001 taxonomy, wildcard allowed
+        - EVT-001 §4.1
+      - - condition
+        - JSONLogic 2.0 expression
+        - JSON Logic §Core
+      - - action
+        - FK to enabled LimbicPrimitive
+        - PRM-001 §8
+      - - payload_schema
+        - Template mapping to InputSchema
+        - IO-001 §6.1
+      - - next_emission
+        - EVT-001 taxonomy
+        - EVT-001 §4.1
+      - - next_payload_schema
+        - Template mapping to next emission
+        - IO-001 §7
+      - - confidence
+        - Float 0.1-0.95
+        - SBL-001 §6.8
+      - - alpha/beta
+        - Beta distribution parameters
+        - SBL-001 §6.8
+      - - enabled
+        - Lifecycle toggle
+        - CGS-1001 Clause 05.3
+      - - tenant_id
+        - UUID, nullable for global
+        - SEC-001 §5.2
+    subsections: []
+    cross_references:
+    - target: IO-001 §6.1
+      type: internal
+    - target: PRM-001 §8
+      type: internal
+    - target: SEC-001 §5.2
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: REFLEX EXECUTION LIFECYCLE
+  content: Ten-layer execution pipeline aligning with SBL-001 biological metaphor
+    and Cortex publish/subscribe mechanics.
+  subsections:
+  - title: Ten-Layer Pipeline
+    content: Events traverse Hypothalamus, Governance, Sensory, Reflex Matcher, Condition
+      Evaluator, Payload Mapper, Primitive Executor, Learning, Memory, and Cascade
+      layers.
+    requirements:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 1 MUST create correlation_id and CTG node for every Cortex.publish()
+        invocation.
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 2 governance MUST return ALLOW/BLOCK/ESCALATE decisions and block
+        execution on denial.
+      normative: true
+    - id: REQ-6.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 3 MUST validate EVT-001 schema and normalize payloads before
+        matching.
+      normative: true
+    - id: REQ-6.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 4 MUST filter reflexes by pattern, tenant_id, enabled flag, and
+        confidence ordering.
+      normative: true
+    - id: REQ-6.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 5 MUST evaluate JSONLogic condition and respect Bayesian prior
+        for selection when multiple reflexes qualify.
+      normative: true
+    - id: REQ-6.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 6 MUST map event payload to primitive InputSchema and reject
+        invalid mappings.
+      normative: true
+    - id: REQ-6.1-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 7 MUST execute primitives as pure functions capturing result
+        and timing with retry semantics defined by PRM-001.
+      normative: true
+    - id: REQ-6.1-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 8 MUST update confidence via EMA and adjust alpha/beta values.
+      normative: true
+    - id: REQ-6.1-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 9 MUST persist ReflexExecution records and CTG edges linking
+        parent and child events.
+      normative: true
+    - id: REQ-6.1-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 10 MUST emit next_emission events with mapped payloads when configured
+        and respect cascade depth limits.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.4-§6.10
+      type: internal
+    - target: CTG-001 §4.1
+      type: internal
+    attachments:
+    - id: ATT-6.1-1
+      description: Ten-layer pipeline diagram (ASCII)
+      type: code
+      format: text
+      content: "1. Hypothalamus -> 2. Governance -> 3. Sensory -> 4. Reflex Matcher\n\
+        \   -> 5. Condition Evaluator -> 6. Payload Mapper -> 7. Primitive Executor\n\
+        \   -> 8. Learning -> 9. Memory -> 10. Cascade"
+  - title: Reflex Matching Algorithm
+    content: Exact and wildcard pattern matching with tenant filtering and confidence
+      ordering.
+    requirements:
+    - id: REQ-6.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Matching queries MUST include exact equality and wildcard suffix/prefix
+        patterns using indexed lookups.
+      normative: true
+    - id: REQ-6.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tenant-specific reflexes MUST only match events from the same tenant_id;
+        global reflexes MUST include tenant_id=NULL.
+      normative: true
+    - id: REQ-6.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: When multiple reflexes match, execution order MUST prioritize highest
+        confidence then deterministic tie-breakers (e.g., name).
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §5.2
+      type: internal
+    - target: DAT-001 §8
+      type: internal
+    attachments:
+    - id: ATT-6.2-1
+      description: Matching pseudocode
+      type: code
+      format: python
+      content: 'reflexes = Reflex.objects.filter(enabled=True)
+
+        reflexes = reflexes.filter(Q(trigger_event=event_name) | Q(trigger_event__endswith=''.*'')
+        | Q(trigger_event__startswith=''*.''))
+
+        reflexes = reflexes.filter(Q(tenant_id=tenant) | Q(tenant_id__isnull=True))
+
+        reflexes = reflexes.order_by(''-confidence'', ''name'')'
+  - title: Payload Mapping
+    content: Template-driven mapping from event payload to primitive input with null-safe
+      nested access.
+    requirements:
+    - id: REQ-6.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Template rendering MUST support nested event paths and return null
+        for missing values rather than raising exceptions.
+      normative: true
+    - id: REQ-6.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Mapped payloads MUST be validated against IO-001 InputSchema before
+        primitive execution.
+      normative: true
+    - id: REQ-6.3-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Mapping engines SHOULD support static values and template mixing to
+        enable enrichment.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: IO-001 §6
+      type: internal
+    - target: API-001 §5.2
+      type: internal
+    attachments:
+    - id: ATT-6.3-1
+      description: Payload mapping helper
+      type: code
+      format: python
+      content: "def get_nested_value(data, path):\n    current = data\n    for part\
+        \ in path.split('.'):\n        if isinstance(current, dict):\n           \
+        \ current = current.get(part)\n        else:\n            return None\n  \
+        \  return current"
+  - title: Bayesian Learning
+    content: EMA-based confidence updates with beta parameter tracking and auto-disable
+      behavior.
+    requirements:
+    - id: REQ-6.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Learning rate α MUST default to 0.1 and be configurable via governance
+        policies with audit trails for overrides.
+      normative: true
+    - id: REQ-6.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence updates MUST clamp to [0.1, 0.95] and update alpha/beta
+        on each outcome.
+      normative: true
+    - id: REQ-6.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Auto-disable logic MUST trigger when confidence < confidence_floor
+        and emit governance.reflex.auto_disabled event with context.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.8
+      type: internal
+    - target: DRF-001 §5.1
+      type: internal
+    attachments:
+    - id: ATT-6.4-1
+      description: Confidence update implementation
+      type: code
+      format: python
+      content: "def update_confidence(reflex, success):\n    learning_rate = 0.1\n\
+        \    target = 0.95 if success else 0.1\n    new_confidence = reflex.confidence\
+        \ + learning_rate * (target - reflex.confidence)\n    reflex.confidence =\
+        \ max(0.1, min(0.95, new_confidence))\n    if success:\n        reflex.alpha\
+        \ += 1.0\n    else:\n        reflex.beta += 1.0\n    if reflex.confidence\
+        \ < reflex.confidence_floor:\n        reflex.enabled = False\n    reflex.save(update_fields=['confidence',\
+        \ 'alpha', 'beta', 'enabled'])"
+  - title: Event Cascading
+    content: Cascade emission of next events with payload mapping and CTG lineage
+      preservation.
+    requirements:
+    - id: REQ-6.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cascade handlers MUST map primitive results using next_payload_schema
+        when provided; otherwise default to primitive result passthrough.
+      normative: true
+    - id: REQ-6.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cascaded events MUST include parent_correlation_id to preserve lineage
+        and enable loop detection.
+      normative: true
+    - id: REQ-6.5-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Cascade depth SHOULD be limited and configurable to prevent runaway
+        event storms.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: EVT-001 §4.1
+      type: internal
+    - target: CTG-001 §4.2
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: IMPLEMENTATION PATTERNS
+  content: Reference patterns for terminal reflexes, conditional execution, cascades,
+    parallel broadcast, and convergent workflows.
+  subsections:
+  - title: Terminal Reflex
+    content: Reflex that emits no cascade and ends workflow.
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Terminal reflexes MUST set next_emission to null and document completion
+        semantics in description.
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Terminal reflex results SHOULD be persisted in ReflexExecution outputs
+        for downstream analytics.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: API-001 §5.2
+      type: internal
+  - title: Conditional Execution
+    content: Reflex triggered only when JSONLogic conditions evaluate TRUE.
+    requirements:
+    - id: REQ-7.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Condition evaluation MUST occur after matching but before payload mapping
+        to avoid unnecessary primitive loading.
+      normative: true
+    - id: REQ-7.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Condition failures MUST record condition_failed status in ReflexExecution
+        without invoking primitives.
+      normative: true
+    - id: REQ-7.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Conditions SHOULD reference EVT-001 payload fields and avoid brittle
+        string parsing.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SER-001 §2.4
+      type: internal
+  - title: Event Cascade Workflow
+    content: Multi-step cascades chaining reflexes across events with CTG lineage.
+    requirements:
+    - id: REQ-7.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Each cascade step MUST verify prior ReflexExecution success before
+        emitting next event.
+      normative: true
+    - id: REQ-7.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cascade chains MUST propagate correlation_id or parent_correlation_id
+        for each emission.
+      normative: true
+    - id: REQ-7.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cascades MUST stop when enabled flag is False or governance blocks
+        downstream steps.
+      normative: true
+    - id: REQ-7.3-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Cascades SHOULD be modeled as DAGs with deterministic ordering to avoid
+        cycles.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: CTG-001 §4.2
+      type: internal
+  - title: Parallel Execution
+    content: Broadcast pattern where multiple reflexes respond to the same event.
+    requirements:
+    - id: REQ-7.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Parallel reflexes MUST execute independently and record individual
+        ReflexExecution entries.
+      normative: true
+    - id: REQ-7.4-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Shared resources SHOULD be guarded with idempotency keys or locks to
+        prevent conflicts.
+      normative: true
+    - id: REQ-7.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Ordering MUST rely on confidence ranking; ties MUST be resolved deterministically.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: DRF-001 §5.1
+      type: internal
+  - title: Convergent Workflows
+    content: Multiple chains converge on common events, requiring correlation tracking
+      and merge semantics.
+    requirements:
+    - id: REQ-7.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Convergent workflows MUST merge context using CTG to avoid duplicate
+        primitive execution.
+      normative: true
+    - id: REQ-7.5-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Merge logic SHOULD reconcile payload conflicts deterministically (e.g.,
+        precedence ordering).
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SST-001 §3
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+- title: GOVERNANCE AND SECURITY
+  content: Controls for lifecycle management, tenant isolation, authentication, audit,
+    and policy enforcement.
+  subsections:
+  - title: Governance Lifecycle
+    content: Reflex lifecycle aligned to CGS-1001 states with evidence checkpoints.
+    requirements:
+    - id: REQ-8.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflexes MUST progress through Draft, Testing, Enabled, and Disabled
+        states governed by CGS-1001 rules.
+      normative: true
+    - id: REQ-8.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: State transitions MUST require evidence artifacts such as test results
+        and security reviews before enabling.
+      normative: true
+    - id: REQ-8.1-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Governance evaluations SHOULD include drift signals from DRF-001 to
+        detect bypasses or misconfigurations.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: CGS-1001 Clause 05
+      type: internal
+    - target: DRF-001 §4
+      type: internal
+  - title: Tenant Isolation and Security
+    content: Security enforcement of tenant-specific reflexes and audit telemetry.
+    requirements:
+    - id: REQ-8.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex execution MUST authenticate via Layer 2 governance checks and
+        respect tenant_id scoping per SEC-001.
+      normative: true
+    - id: REQ-8.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ReflexExecution records MUST include tenant_id for all attempts and
+        be exportable for SOC 2 evidence.
+      normative: true
+    - id: REQ-8.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Security monitoring SHOULD subscribe to governance.reflex.auto_disabled
+        events for anomaly detection.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §5.2
+      type: internal
+    - target: SOC 2 CC6.2
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: OBSERVABILITY AND AUDIT
+  content: Requirements for telemetry, metrics, logging, and evidence generation.
+  subsections:
+  - title: Telemetry
+    content: Capture execution metrics, timing, and confidence evolution.
+    requirements:
+    - id: REQ-9.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ReflexExecution MUST log start/end timestamps, primitive latency, confidence
+        before/after, and status.
+      normative: true
+    - id: REQ-9.1-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Metrics SHOULD expose success rates, failure rates, and confidence
+        trends to observability platforms.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SCG-001 §7
+      type: internal
+  - title: Audit Trail
+    content: Evidence requirements for regulatory and internal audits.
+    requirements:
+    - id: REQ-9.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit logs MUST include correlation_id, parent_correlation_id, tenant_id,
+        governance decision, and payload hashes.
+      normative: true
+    - id: REQ-9.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit evidence MUST map to ISO 27001 A.12, A.14 and SOC 2 CC7 change
+        management controls.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: ISO 27001:2022 A.12
+      type: external
+    - target: SOC 2 CC7.2
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPINGS
+  content: Mappings between REF-001 controls and external frameworks.
+  subsections: []
+  cross_references:
+  - target: ISO 27001:2022 Annex A
+    type: external
+  - target: SOC 2 CC Series
+    type: external
+  requirements: []
+  tables: []
+- title: ATTACHMENTS
+  content: Supplemental code and schema artifacts for REF-001.
+  subsections: []
+  requirements: []
+  tables: []
+  attachments:
+  - id: ATT-14-1
+    description: Cascade handling function
+    type: code
+    format: python
+    content: "def handle_cascade(reflex, primitive_result, event_correlation_id):\n\
+      \    if not reflex.next_emission:\n        return\n    next_payload = map_next_payload(reflex,\
+      \ primitive_result)\n    Cortex.publish(\n        event_name=reflex.next_emission,\n\
+      \        payload=next_payload,\n        parent_id=event_correlation_id,\n  \
+      \      correlation_id=None,\n    )"
+  - id: ATT-14-2
+    description: Cascade map helper
+    type: code
+    format: python
+    content: "def map_next_payload(reflex, primitive_result):\n    if not reflex.next_payload_schema:\n\
+      \        return primitive_result\n    mapped = {}\n    for key, value in reflex.next_payload_schema.items():\n\
+      \        if isinstance(value, str) and value.startswith(\"{{\") and value.endswith(\"\
+      }}\"):\n            path = value[2:-2].strip()\n            if path.startswith(\"\
+      result.\"):\n                path = path[7:]\n            mapped[key] = get_nested_value(primitive_result,\
+      \ path)\n        else:\n            mapped[key] = value\n    return mapped"
+  cross_references: []
+- title: CROSS REFERENCES
+  content: Cross-standard references used throughout REF-001.
+  subsections: []
+  requirements: []
+  tables: []
+  attachments: []
+  xrefs:
+  - id: XREF-15-1
+    target: SBL-001
+    description: Biological layers governing reflex execution
+  - id: XREF-15-2
+    target: DAT-001
+    description: Audit fields and indexing guidance
+  - id: XREF-15-3
+    target: SEC-001
+    description: Tenant isolation and security logging
+  - id: XREF-15-4
+    target: API-001
+    description: API-triggered reflex endpoints
+  - id: XREF-15-5
+    target: DRF-001
+    description: Drift detection for reflex compliance
+  - id: XREF-15-6
+    target: EVT-001
+    description: Event taxonomy and payload schema
+  - id: XREF-15-7
+    target: SCG-001
+    description: Observability and service governance
+  cross_references: []
+- title: VALIDATION CHECKLIST
+  content: Second-pass audit ensuring DOC-001 v2.2 compliance, YAML parsability, cross-reference
+    consistency, and reference integrity.
+  subsections:
+  - title: Structure Validation
+    content: Ensure metadata, sections, subsections, requirements, tables, attachments,
+      and xrefs conform to schema.
+    requirements:
+    - id: REQ-16.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: YAML MUST parse successfully and conform to DOC-001 v2.2 structure.
+      normative: true
+    - id: REQ-16.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All cross-references MUST use consistent target notation matching MOD-001/API-001
+        patterns.
+      normative: true
+    tables: []
+    subsections: []
+  - title: Content Validation
+    content: Verify citations, references, and rule phrasing align with RFC 2119 requirements.
+    requirements:
+    - id: REQ-16.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Requirements MUST employ RFC 2119 keywords (MUST, MUST NOT, SHOULD,
+        SHOULD NOT, MAY).
+      normative: true
+    - id: REQ-16.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Broken references MUST be corrected or removed before publication.
+      normative: true
+    tables: []
+    subsections: []
+  requirements: []
+  tables: []
+  cross_references: []
+xrefs: []

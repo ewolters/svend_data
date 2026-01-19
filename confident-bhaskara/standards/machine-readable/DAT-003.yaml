@@ -1,0 +1,332 @@
+# DAT-003: Data Model Constraints and Performance Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: DAT-003
+  title: "Data Model Constraints and Performance Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: "Split from DAT-001 v1.0 §8, §10-17"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: data-model-performance
+  module_location: syn/models/
+  machine_readable_source: DAT-003.md
+  generated_at: "2025-11-27T12:00:00Z"
+
+# DAT Triad Split Architecture
+split_architecture:
+  dat_001:
+    focus: Core
+    content:
+      - Field type definitions
+      - Mandatory audit fields
+      - Soft delete patterns
+      - Canonical triplet alignment
+    key_sections: "§4-5, §9, §18"
+
+  dat_002:
+    focus: Relationships
+    content:
+      - ForeignKey patterns
+      - ManyToMany with through tables
+      - Cascade behavior
+      - Polymorphic patterns
+    key_sections: "§4-7"
+
+  dat_003:
+    focus: Constraints
+    content:
+      - UniqueConstraint
+      - CheckConstraint
+      - Database indexing (single, compound, partial, GIN)
+      - Query optimization (select_related, prefetch_related)
+      - N+1 prevention
+      - Bulk operations
+      - Temporal data patterns
+      - Denormalization
+      - Migration safety
+    key_sections: "§4-10"
+    applies_to:
+      - UniqueConstraint definitions
+      - CheckConstraint definitions
+      - Database indexing strategy
+      - Query optimization
+      - N+1 prevention
+      - Migration safety patterns
+    does_not_apply_to:
+      - Field type definitions (DAT-001)
+      - Relationship patterns (DAT-002)
+      - Cascade behavior (DAT-002)
+      - Soft delete logic (DAT-001)
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation Structure - Mandatory Sections
+      sections: ["§4"]
+    - standard: DAT-001
+      min_version: "2.0"
+      description: Data Model Core - Field Types, Audit Fields
+      sections: ["§4"]
+    - standard: DAT-002
+      min_version: "1.0"
+      description: Data Model Relationships - Cascade Behavior
+      sections: ["§5"]
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security Architecture - Tenant Isolation
+      sections: ["§5.2"]
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: Documented Information
+    - framework: "ISO 27001:2022"
+      clause: "A.8.1"
+      description: Asset Management
+
+related_standards:
+  - standard: DAT-001
+    min_version: "2.0"
+    relationship: "core field types"
+  - standard: DAT-002
+    min_version: "1.0"
+    relationship: "relationship patterns"
+  - standard: DRF-001
+    min_version: "1.0"
+    relationship: "drift detection"
+
+# Constraint Patterns
+constraint_patterns:
+  unique_constraint:
+    description: Database-enforced uniqueness
+    requirements:
+      - ALWAYS include tenant_id for tenant-scoped uniqueness
+      - Use condition for soft delete compatibility
+      - Provide descriptive names
+    examples:
+      - fields: ["tenant_id", "rule_name"]
+        condition: "is_deleted=False"
+        name: "unique_rule_name_per_tenant"
+
+  check_constraint:
+    description: Database-enforced validation
+    use_cases:
+      - Confidence bounds (0.0 to 1.0)
+      - Status validation
+      - Temporal logic (processed_at > occurred_at)
+      - Soft delete consistency
+
+# Indexing Strategy
+indexing_strategy:
+  index_types:
+    single_field:
+      description: High-cardinality lookups
+      pattern: "db_index=True"
+    compound:
+      description: Multi-column queries
+      pattern: "Index(fields=['a', 'b'])"
+      note: "Field order matters - leftmost must be in query"
+    partial:
+      description: Subset filtering
+      pattern: "Index(condition=Q(is_deleted=False))"
+      database: PostgreSQL
+    gin:
+      description: JSONB/Array containment
+      pattern: "GinIndex(fields=['data'])"
+      database: PostgreSQL
+    covering:
+      description: Include non-key columns
+      pattern: "Index(include=['col'])"
+      min_django_version: "4.2"
+
+  index_decision_matrix:
+    - field_type: "Primary key"
+      index: AUTO
+      rationale: "Django creates automatically"
+    - field_type: "Foreign key"
+      index: YES
+      rationale: "Join performance"
+    - field_type: "Filter field (is_deleted, status)"
+      index: YES
+      rationale: "WHERE clause"
+    - field_type: "Sort field (created_at)"
+      index: YES
+      rationale: "ORDER BY performance"
+    - field_type: "Search field (event_name)"
+      index: YES
+      rationale: "String lookups"
+    - field_type: "Large text (description)"
+      index: NO
+      rationale: "Index bloat"
+    - field_type: "JSONField"
+      index: GIN
+      rationale: "Containment queries"
+
+# Query Optimization
+query_optimization:
+  select_related:
+    description: ForeignKey/OneToOne prefetching via JOIN
+    use_when: "Single related object (FK, O2O)"
+    pattern: "Model.objects.select_related('field')"
+
+  prefetch_related:
+    description: ManyToMany/Reverse FK prefetching via separate query
+    use_when: "Multiple related objects (M2M, reverse FK)"
+    pattern: "Model.objects.prefetch_related('field')"
+
+  only_defer:
+    description: Field subsetting
+    only: "Load only specific fields"
+    defer: "Exclude large fields"
+
+  bulk_operations:
+    bulk_create:
+      description: "Insert multiple records in one query"
+      pattern: "Model.objects.bulk_create([...], batch_size=1000)"
+    bulk_update:
+      description: "Update multiple records in one query"
+      pattern: "Model.objects.filter(...).update(field=value)"
+
+# Migration Safety
+migration_safety:
+  safe_operations:
+    - "Add nullable column"
+    - "Add index CONCURRENTLY"
+    - "Add constraint NOT VALID"
+
+  unsafe_operations:
+    - operation: "Drop column"
+      mitigation: "Ensure no reads first"
+    - operation: "Rename column"
+      mitigation: "Two-phase: add new, migrate, drop old"
+    - operation: "Add NOT NULL"
+      mitigation: "Backfill first"
+
+  concurrent_index:
+    pattern: "AddIndexConcurrently"
+    requirement: "atomic = False"
+    database: PostgreSQL
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: normative
+      - number: "1.3"
+        title: "Split Architecture"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "CONSTRAINTS"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "INDEXING STRATEGY"
+    type: normative
+    rule: mandatory
+
+  - number: 6
+    title: "QUERY OPTIMIZATION"
+    type: normative
+    rule: mandatory
+
+  - number: 7
+    title: "N+1 PREVENTION"
+    type: normative
+    rule: mandatory
+
+  - number: 8
+    title: "TEMPORAL DATA PATTERNS"
+    type: normative
+
+  - number: 9
+    title: "MIGRATION SAFETY"
+    type: normative
+    rule: mandatory
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# Anti-patterns
+anti_patterns:
+  - name: "Missing index on filter fields"
+    severity: WARNING
+    description: "Filter field without db_index=True"
+    correct_pattern: "tenant_id = models.UUIDField(db_index=True)"
+
+  - name: "N+1 queries in views"
+    severity: CRITICAL
+    description: "Accessing related objects without prefetching"
+    correct_pattern: "select_related() or prefetch_related()"
+
+  - name: "Blocking migrations"
+    severity: CRITICAL
+    description: "Index creation without CONCURRENTLY"
+    correct_pattern: "AddIndexConcurrently with atomic=False"
+
+  - name: "Missing tenant_id in UniqueConstraint"
+    severity: CRITICAL
+    description: "Uniqueness without tenant isolation"
+    correct_pattern: "fields=['tenant_id', 'code']"
+
+acceptance_criteria:
+  - criterion: "Filter field indexing"
+    metric: "100% filter fields have db_index=True"
+    method: "Model inspection"
+  - criterion: "Compound indexes"
+    metric: "All compound indexes match query patterns"
+    method: "Query analysis"
+  - criterion: "JSONField indexing"
+    metric: "100% JSONField have GIN indexes"
+    method: "Model inspection"
+  - criterion: "UniqueConstraint tenant isolation"
+    metric: "100% include tenant_id"
+    method: "Model inspection"
+  - criterion: "N+1 prevention"
+    metric: "CI query count tests pass"
+    method: "Automated testing"
+  - criterion: "Migration safety"
+    metric: "CONCURRENTLY for large tables"
+    method: "Migration review"
+
+performance_gates:
+  - metric: "P95 query latency"
+    threshold: "< 100ms"
+  - metric: "N+1 queries"
+    threshold: "0 in list endpoints"
+  - metric: "Index usage"
+    threshold: "> 90% for common queries"
+  - metric: "Migration downtime"
+    threshold: "0 for production"

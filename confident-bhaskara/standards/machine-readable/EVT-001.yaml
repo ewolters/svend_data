@@ -1,0 +1,910 @@
+# EVT-001: Event Taxonomy & Semantic Versioning Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: EVT-001
+  title: "Event Taxonomy & Semantic Versioning Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-12-16"
+  supersedes: "1.0"
+  author: "Synara Architecture Guild"
+  machine_readable: EVT-001.yaml
+  changelog:
+    - version: "1.1"
+      date: "2025-12-16"
+      changes:
+        - "Added §13 Governed Event Families"
+        - "Renumbered subsequent sections (14→15, etc.)"
+        - "Added event_families specification block"
+        - "Added cross-references for REF-001, SBL-001 integration"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§4, §8"
+      requirement: "Documentation structure"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§3, §5, §6"
+      requirement: "Event flow through biological layers"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 5.2, 6.3"
+      requirement: "Governance integration"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Systems thinking methodology"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§3.2, §4.1, §7.2"
+      requirement: "Reflex trigger patterns"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§6.2, §6.3"
+      requirement: "Primitive output contracts"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§3.5, §4.1, §4.3"
+      requirement: "I/O contracts and traceability"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§5.2, §6.1"
+      requirement: "Tenant isolation, auth context"
+    - standard: API-001
+      version: "≥ 1.0"
+      section: "§5.2, §14, §17"
+      requirement: "API event emission"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§18"
+      requirement: "Canonical triplet alignment"
+  external:
+    - standard: "CloudEvents 1.0"
+      section: "Specification"
+      requirement: "Event structure alignment"
+
+related_standards:
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "pipeline flow"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "trigger patterns"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "event persistence"
+  - standard: DAT-001
+    version: "≥ 1.0"
+    relationship: "canonical triplet"
+  - standard: FED-001
+    version: "≥ 1.0"
+    relationship: "federation events"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Event Concepts"
+        type: normative
+      - number: "3.2"
+        title: "Schema Alignment Terms"
+        type: normative
+      - number: "3.3"
+        title: "Governance Terms"
+        type: normative
+
+  - number: 4
+    title: "EVENT NAMING TAXONOMY"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Canonical Format"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Segment Definitions"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Namespace Isolation"
+        type: normative
+
+  - number: 5
+    title: "EVENT STRUCTURE"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Canonical Payload Schema"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Required Payload Fields"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "Forbidden Payload Patterns"
+        type: normative
+        rule: prohibited
+
+  - number: 6
+    title: "SEMANTIC VERSIONING"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Version Format"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Breaking Changes (MAJOR)"
+        type: normative
+      - number: "6.3"
+        title: "Non-Breaking Changes (MINOR)"
+        type: normative
+      - number: "6.4"
+        title: "Patch Changes (PATCH)"
+        type: normative
+      - number: "6.5"
+        title: "Version Compatibility Matrix"
+        type: normative
+
+  - number: 7
+    title: "EVENT LIFECYCLE"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Event States"
+        type: normative
+      - number: "7.2"
+        title: "Event Registry"
+        type: normative
+      - number: "7.3"
+        title: "Deprecation Process"
+        type: normative
+
+  - number: 8
+    title: "EVENT PATTERNS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Request-Response Pattern"
+        type: normative
+      - number: "8.2"
+        title: "Saga Pattern"
+        type: normative
+      - number: "8.3"
+        title: "Event Sourcing Pattern"
+        type: normative
+
+  - number: 9
+    title: "GOVERNANCE INTEGRATION"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Event Confidence"
+        type: normative
+      - number: "9.2"
+        title: "Bayesian Updates"
+        type: normative
+
+  - number: 10
+    title: "CTG INTEGRATION"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "EventTrace Persistence"
+        type: normative
+      - number: "10.2"
+        title: "Lineage Tracking"
+        type: normative
+
+  - number: 11
+    title: "FEDERATION MESH INTEGRATION"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Cross-Instance Events"
+        type: normative
+      - number: "11.2"
+        title: "Event Translation"
+        type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 13
+    title: "GOVERNED EVENT FAMILIES"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Family Definition"
+        type: normative
+        rule: mandatory
+      - number: "13.2"
+        title: "Governance Controls"
+        type: normative
+        rule: mandatory
+      - number: "13.3"
+        title: "Family Member Registration"
+        type: normative
+      - number: "13.4"
+        title: "Emission Behavior"
+        type: normative
+      - number: "13.5"
+        title: "CTG Lineage Integration"
+        type: normative
+
+  - number: 14
+    title: "IMPLEMENTATION GUIDELINES"
+    type: informative
+
+  - number: 15
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "15.1"
+        title: "Invalid Event Names"
+        type: normative
+        rule: prohibited
+      - number: "15.2"
+        title: "Missing Required Fields"
+        type: normative
+        rule: prohibited
+      - number: "15.3"
+        title: "Version in Event Name"
+        type: normative
+        rule: prohibited
+
+  - number: 16
+    title: "MIGRATION FROM EXISTING EVENTS"
+    type: informative
+
+  - number: 17
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 18
+    title: "DIRECTORY STRUCTURE"
+    type: informative
+
+  - number: 19
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 20
+    title: "DATA MODEL ALIGNMENT"
+    type: normative
+
+  - number: 21
+    title: "COGNITION DOMAIN EVENT REGISTRY"
+    type: informative
+
+# Event naming taxonomy
+event_naming:
+  pattern: "<domain>.<entity>.<action>[.<qualifier>]"
+  rules:
+    - "ALL lowercase"
+    - "Dot-separated segments"
+    - "Maximum 5 segments"
+    - "ASCII alphanumeric + underscore only"
+    - "NO spaces, dashes, or special characters"
+    - "NO camelCase or PascalCase"
+    - "NO version numbers in event name"
+
+  valid_examples:
+    - "forms.schema.created"
+    - "cognition.session.started"
+    - "math.regression.completed"
+    - "qms.capa.effectiveness_verified"
+    - "governance.rule.confidence_updated"
+
+  invalid_examples:
+    - pattern: "Forms.Schema.Created"
+      reason: "Wrong case"
+    - pattern: "form-schema-created"
+      reason: "Dashes instead of dots"
+    - pattern: "formSchemaCreated"
+      reason: "camelCase"
+    - pattern: "forms.schema.created.v2"
+      reason: "Version in name"
+
+# Core domains
+core_domains:
+  - domain: cortex
+    description: "Event bus operations (idempotency, routing)"
+  - domain: governance
+    description: "Policy evaluation and decisions"
+  - domain: cognition
+    description: "Cognitive reasoning sessions"
+  - domain: forms
+    description: "Form submission and validation"
+  - domain: binder
+    description: "Document control operations"
+  - domain: org
+    description: "Organizational hierarchy"
+  - domain: math
+    description: "Mathematical/statistical primitives"
+  - domain: file
+    description: "File I/O operations"
+  - domain: analytics
+    description: "Advanced analytics and reporting"
+  - domain: qms
+    description: "Quality management workflows"
+  - domain: reflex
+    description: "Reflex system operations"
+  - domain: primitive
+    description: "Primitive execution lifecycle"
+  - domain: federation
+    description: "Federation mesh operations"
+
+# Standard actions by category
+standard_actions:
+  lifecycle:
+    - action: created
+      description: "Resource instantiated"
+    - action: updated
+      description: "Resource modified (partial)"
+    - action: deleted
+      description: "Resource removed"
+    - action: archived
+      description: "Resource moved to archive"
+    - action: restored
+      description: "Resource recovered"
+
+  workflow:
+    - action: submitted
+      description: "User submitted for processing"
+    - action: approved
+      description: "Authorized approval granted"
+    - action: rejected
+      description: "Denied or failed validation"
+    - action: escalated
+      description: "Sent to higher authority"
+    - action: reviewed
+      description: "Human review completed"
+    - action: validated
+      description: "Automated validation passed"
+    - action: invalidated
+      description: "Validation failed"
+
+  processing:
+    - action: started
+      description: "Asynchronous operation began"
+    - action: completed
+      description: "Operation finished successfully"
+    - action: failed
+      description: "Operation encountered error"
+    - action: retried
+      description: "Retry attempt initiated"
+    - action: canceled
+      description: "User or system canceled operation"
+    - action: timeout
+      description: "Operation exceeded time limit"
+
+  data_flow:
+    - action: read_requested
+      description: "File/data read initiated"
+    - action: read_completed
+      description: "File/data read finished"
+    - action: write_requested
+      description: "File/data write initiated"
+    - action: write_completed
+      description: "File/data write finished"
+    - action: transformed
+      description: "Data transformation applied"
+    - action: imported
+      description: "External data ingested"
+    - action: exported
+      description: "Data sent to external system"
+
+  governance:
+    - action: allowed
+      description: "Governance permitted operation"
+    - action: blocked
+      description: "Governance denied operation"
+    - action: evaluated
+      description: "Governance rule evaluated"
+    - action: confidence_updated
+      description: "Bayesian update applied"
+
+# Reserved namespaces
+reserved_namespaces:
+  - namespace: "test.*"
+    purpose: "Automated testing only"
+  - namespace: "dev.*"
+    purpose: "Development/debugging only"
+  - namespace: "internal.*"
+    purpose: "Internal system events (not user-facing)"
+  - namespace: "deprecated.*"
+    purpose: "Deprecated events (emit warnings)"
+  - namespace: "experimental.*"
+    purpose: "Alpha/beta features (no stability guarantees)"
+
+# Required event payload fields
+required_payload_fields:
+  - field: event_id
+    type: "UUID4"
+    description: "Unique event identifier"
+    required: true
+
+  - field: event_name
+    type: "string"
+    description: "Canonical event name per §4.1"
+    required: true
+
+  - field: event_version
+    type: "string"
+    description: "Semantic version (MAJOR.MINOR.PATCH)"
+    required: true
+
+  - field: timestamp
+    type: "ISO 8601"
+    description: "Event occurrence time"
+    required: true
+
+  - field: correlation_id
+    type: "UUID4"
+    description: "Lineage tracking ID"
+    required: true
+
+  - field: tenant_id
+    type: "UUID4"
+    description: "Multi-tenant isolation"
+    required: true
+
+  - field: actor
+    type: "object"
+    description: "Who triggered the event"
+    required: true
+
+  - field: payload
+    type: "object"
+    description: "Event-specific data"
+    required: true
+
+  - field: metadata
+    type: "object"
+    description: "Non-business context"
+    required: false
+
+# Event states
+event_states:
+  - state: DRAFT
+    description: "Schema defined, not deployed"
+    can_produce: false
+    can_consume: false
+
+  - state: EXPERIMENTAL
+    description: "Deployed to test/staging only"
+    can_produce: true
+    can_consume: true
+    environment: "test/staging"
+
+  - state: STABLE
+    description: "Production-ready"
+    can_produce: true
+    can_consume: true
+    environment: "all"
+
+  - state: DEPRECATED
+    description: "Scheduled for removal"
+    can_produce: true
+    can_consume: true
+    warning: true
+
+  - state: REMOVED
+    description: "No longer supported"
+    can_produce: false
+    can_consume: false
+
+# Semantic versioning rules
+semantic_versioning:
+  major_bump:
+    - "Removing required field"
+    - "Changing field type"
+    - "Renaming event"
+    - "Changing event semantics"
+
+  minor_bump:
+    - "Adding optional field"
+    - "Adding new event in domain"
+    - "Extending enum values"
+
+  patch_bump:
+    - "Documentation update"
+    - "Validation rule clarification"
+    - "Non-functional metadata change"
+
+# Anti-patterns
+anti_patterns:
+  - id: "EVT-001-AP-001"
+    name: "Invalid Event Names"
+    description: "Using camelCase, dashes, or wrong case"
+    rule: prohibited
+
+  - id: "EVT-001-AP-002"
+    name: "Missing Required Fields"
+    description: "Omitting correlation_id, tenant_id, or event_version"
+    rule: prohibited
+
+  - id: "EVT-001-AP-003"
+    name: "Version in Event Name"
+    description: "Including version suffix like .v2"
+    rule: prohibited
+
+  - id: "EVT-001-AP-004"
+    name: "Generic Actions"
+    description: "Using processed, handled, triggered as actions"
+    rule: prohibited
+
+  - id: "EVT-001-AP-005"
+    name: "Plural Entities"
+    description: "Using documents instead of document"
+    rule: prohibited
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Event Naming"
+      metric: "100% events follow §4.1 taxonomy"
+      validation: "Regex validation"
+
+    - criterion: "Required Fields"
+      metric: "All §5.1 fields present"
+      validation: "Schema validation"
+
+    - criterion: "Correlation ID"
+      metric: "100% events have correlation_id"
+      validation: "Field presence check"
+
+    - criterion: "Tenant Isolation"
+      metric: "100% events have tenant_id"
+      validation: "Field presence check"
+
+    - criterion: "Version Format"
+      metric: "Semantic versioning per §6"
+      validation: "Version regex"
+
+    - criterion: "CTG Integration"
+      metric: "Events persisted to EventTrace"
+      validation: "CTG queries"
+
+# ORG-001 Integration
+org_integration:
+  description: "Domain-scoped event fields per ORG-001 §4.1-4.2"
+
+  event_payload_fields:
+    - field: org_domain_id
+      type: UUID
+      description: "Domain scope for event (ORG-001 §4.1)"
+      position: "After tenant_id"
+      optional: true
+
+    - field: org_domain_path
+      type: string
+      description: "Materialized path for hierarchy filtering (ORG-001 §4.2)"
+      position: "After org_domain_id"
+      optional: true
+
+  domain_events:
+    - event: "org.domain.created"
+      domain: "org"
+      entity: "domain"
+      action: "created"
+      reference: "ORG-001 §6.1"
+
+    - event: "org.domain.updated"
+      domain: "org"
+      entity: "domain"
+      action: "updated"
+      reference: "ORG-001 §6.1"
+
+    - event: "org.domain.reparented"
+      domain: "org"
+      entity: "domain"
+      action: "reparented"
+      reference: "ORG-001 §6.3"
+
+    - event: "org.domain.delete_requested"
+      domain: "org"
+      entity: "domain"
+      action: "delete_requested"
+      reference: "ORG-001 §6.2"
+
+# Cross-references
+cross_references:
+  - source: "EVT-001 §4"
+    target: "REF-001 §3.2"
+    relationship: "Reflex trigger patterns use EVT-001 naming"
+
+  - source: "EVT-001 §5"
+    target: "DAT-001 §18.1"
+    relationship: "Canonical triplet alignment"
+
+  - source: "EVT-001 §7"
+    target: "CTG-001 §4"
+    relationship: "EventTrace persistence"
+
+  - source: "EVT-001 §9"
+    target: "CGS-1001 Clause 5.2"
+    relationship: "Governance rule triggers"
+
+  - source: "EVT-001 §11"
+    target: "FED-001 §6"
+    relationship: "Federation event exchange"
+
+  - source: "EVT-001 §5"
+    target: "ORG-001 §4.1"
+    relationship: "Domain-scoped event fields"
+
+  - source: "EVT-001 §22"
+    target: "ORG-001 §6"
+    relationship: "Org domain events"
+
+  - source: "EVT-001 §13"
+    target: "REF-001 §3.2"
+    relationship: "Event family trigger patterns"
+
+  - source: "EVT-001 §13"
+    target: "SBL-001 §3.3"
+    relationship: "Event cortex family emission"
+
+# Governed Event Families (§13)
+event_families:
+  description: |
+    Event families are governed bundles of semantically related events that emit together.
+    They allow objects to emit multiple events from a single state change while enforcing
+    governance rules to prevent cascade storms, infinite loops, and fan-out explosions.
+
+  philosophy: |
+    > "An event is justified only when a materially relevant fact has changed."
+    > Objects SHOULD emit multiple events when their lifecycle requires distinct semantic signals.
+    > Multi-emission MUST be governed to prevent cascade storms.
+
+  family_naming:
+    pattern: "<domain>.<category>"
+    alternate_pattern: "<domain>.<entity>.<category>"
+    rules:
+      - "ALL lowercase"
+      - "Dot-separated segments"
+      - "2-3 segments maximum"
+      - "Must align with event domain taxonomy (§4.2)"
+    valid_examples:
+      - "task.lifecycle"
+      - "risk.assessment"
+      - "form.submission"
+      - "document.version.lifecycle"
+    invalid_examples:
+      - pattern: "TaskLifecycle"
+        reason: "Wrong case, missing dots"
+      - pattern: "task-lifecycle"
+        reason: "Dashes instead of dots"
+
+  categories:
+    - category: lifecycle
+      description: "Object lifecycle events (created → updated → archived)"
+      example_events:
+        - "task.created"
+        - "task.status.changed"
+        - "task.completed"
+        - "task.archived"
+
+    - category: state_change
+      description: "State transitions within an object"
+      example_events:
+        - "document.status.changed"
+        - "document.substatus.changed"
+        - "document.workflow_state.changed"
+
+    - category: threshold
+      description: "Threshold crossing events"
+      example_events:
+        - "risk.rpn.changed"
+        - "risk.level.changed"
+        - "risk.threshold.exceeded"
+
+    - category: creation
+      description: "Entity creation with related setup"
+      example_events:
+        - "form.instance.created"
+        - "form.instance.validated"
+        - "form.signature.required"
+
+    - category: workflow
+      description: "Workflow-triggered event bundles"
+      example_events:
+        - "workflow.step.completed"
+        - "workflow.notification.sent"
+        - "workflow.assignment.created"
+
+    - category: audit
+      description: "Audit and compliance event bundles"
+      example_events:
+        - "audit.record.created"
+        - "audit.signature.captured"
+        - "audit.attestation.completed"
+
+    - category: custom
+      description: "User-defined event groupings"
+      example_events: []
+
+  governance_controls:
+    max_events_per_emission:
+      description: "Maximum events that can be emitted per family invocation"
+      default: 5
+      min: 1
+      max: 20
+      rule: mandatory
+
+    require_schema_compatibility:
+      description: "All member events must have compatible payload schemas"
+      default: true
+      rule: recommended
+
+    allow_partial_emission:
+      description: "If true, emit available events even if some fail validation"
+      default: false
+      rule: optional
+
+    emission_order:
+      description: "How member events are emitted"
+      values:
+        - value: "sequential"
+          description: "Events emit in defined order"
+        - value: "parallel"
+          description: "Events emit without ordering guarantee"
+      default: "sequential"
+
+    rate_limiting:
+      per_minute:
+        description: "Max family emissions per tenant per minute"
+        default: 100
+      per_hour:
+        description: "Max family emissions per tenant per hour"
+        default: 1000
+
+  member_registration:
+    description: "How events join a family"
+    reference_types:
+      - type: "system_event"
+        description: "Reference to SystemEventType model"
+      - type: "custom_event"
+        description: "Reference to CustomEventDefinition model"
+      - type: "event_name_override"
+        description: "Direct event name for catalog events"
+
+    member_fields:
+      - field: emission_order
+        type: integer
+        description: "Order in which this event emits (lower = first)"
+        default: 0
+
+      - field: is_required
+        type: boolean
+        description: "If true, family emission fails if this event fails"
+        default: true
+
+      - field: payload_template
+        type: object
+        description: "Template for transforming family payload to event schema"
+        default: {}
+
+      - field: condition
+        type: object
+        description: "JSONLogic condition - only emit if condition is true"
+        default: {}
+
+  emission_behavior:
+    description: "How family emission works"
+    steps:
+      - step: 1
+        action: "Validate family exists and is active"
+        on_failure: "Return error, no events emitted"
+
+      - step: 2
+        action: "Check governance rules (max_events, rate limits)"
+        on_failure: "Return error, no events emitted"
+
+      - step: 3
+        action: "Generate shared correlation_id for CTG lineage"
+
+      - step: 4
+        action: "Evaluate member conditions (JSONLogic)"
+        on_failure: "Skip member if allow_partial_emission, else fail"
+
+      - step: 5
+        action: "Transform payloads using member templates"
+        on_failure: "Skip member if allow_partial_emission, else fail"
+
+      - step: 6
+        action: "Emit events in configured order"
+        on_failure: "Record failure, continue if allow_partial_emission"
+
+      - step: 7
+        action: "Return emission result"
+        result:
+          - "correlation_id: Shared lineage ID"
+          - "family_key: Family that was emitted"
+          - "events_emitted: List of successfully emitted events"
+          - "events_skipped: List of conditionally skipped events"
+          - "events_failed: List of failed events with reasons"
+          - "status: success | partial | failed"
+
+  ctg_integration:
+    description: "How families integrate with CTG lineage tracking"
+    requirements:
+      - "All events in a family emission share the same correlation_id"
+      - "Family emission creates a parent CTG node"
+      - "Member events create child CTG nodes linked to parent"
+      - "Family metadata recorded in EventTrace"
+
+  reflex_integration:
+    description: "How families integrate with reflex triggers"
+    behavior:
+      - "Reflexes can trigger on individual events OR event families (mutually exclusive)"
+      - "Family trigger matches ANY member event in the family"
+      - "Family-triggered reflexes receive full family context in payload"
+
+  example_families:
+    - family_key: "task.lifecycle"
+      name: "Task Lifecycle"
+      category: "lifecycle"
+      domain: "task"
+      member_events:
+        - "task.created"
+        - "task.status.changed"
+        - "task.assigned"
+        - "task.completed"
+      governance:
+        max_events_per_emission: 4
+        emission_order: "sequential"
+
+    - family_key: "risk.assessment"
+      name: "Risk Assessment"
+      category: "threshold"
+      domain: "risk"
+      member_events:
+        - "risk.rpn.calculated"
+        - "risk.level.changed"
+        - "risk.threshold.checked"
+      governance:
+        max_events_per_emission: 3
+        emission_order: "sequential"
+
+    - family_key: "form.submission"
+      name: "Form Submission"
+      category: "creation"
+      domain: "form"
+      member_events:
+        - "form.instance.created"
+        - "form.instance.validated"
+        - "form.signature.required"
+        - "form.workflow.triggered"
+      governance:
+        max_events_per_emission: 5
+        emission_order: "sequential"

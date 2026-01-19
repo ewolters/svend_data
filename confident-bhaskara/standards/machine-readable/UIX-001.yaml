@@ -1,0 +1,546 @@
+# UIX-001: Synara User Interface & Experience Specification
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-12-10
+
+metadata:
+  standard_id: UIX-001
+  title: "Synara User Interface & Experience Specification"
+  version: "2.0"
+  status: APPROVED
+  date: "2025-12-10"
+  supersedes: "UIX-001 v1.1 (Added Nexus Desktop & App Integration per SYS-500)"
+  owner: "Eric Wolters"
+  theme: "The Life Aquatic"
+  machine_readable: UIX-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Biological Layering - UI Layer Integration"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4.1"
+      requirement: "Event Taxonomy - UI Events"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Reflex Orchestration"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Primitive Architecture"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Input/Output Contract"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§3.1.2"
+      requirement: "Tenant Isolation"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04-06"
+      requirement: "Governance"
+    - standard: SYS-100
+      version: "≥ 2.1"
+      section: "§6, §8"
+      requirement: "System of Systems - App Paradigm"
+    - standard: SYS-500
+      version: "≥ 1.0"
+      section: "§10"
+      requirement: "App Package & Registry - Entry Points"
+    - standard: SYS-501
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "App Marketplace - Discovery & Installation"
+    - standard: SST-001
+      version: "≥ 1.0"
+      requirement: "Systems Thinking"
+  external:
+    - standard: "WCAG 2.1"
+      section: "AA"
+      requirement: "Web Content Accessibility Guidelines Level AA"
+
+related_standards:
+  - standard: UIX-002
+    version: "≥ 1.0"
+    relationship: "component library implementation"
+  - standard: UCONF-001
+    version: "≥ 1.0"
+    relationship: "runtime configuration"
+  - standard: SYS-500
+    version: "≥ 1.0"
+    relationship: "App packaging and manifest structure"
+  - standard: SYS-501
+    version: "≥ 1.0"
+    relationship: "Marketplace UI integration"
+
+# Core UX Principles
+ux_principles:
+  - id: P001
+    name: "One Brain, Many Contexts"
+    description: "Synara must always feel like one product, regardless of module"
+  - id: P002
+    name: "Learn Once, Use Everywhere"
+    description: "Layout, controls, entity views, and actions remain consistent across modules"
+  - id: P003
+    name: "Cognition First"
+    description: "All UI elements serve the cognition cycle: SEE → UNDERSTAND → DECIDE → ACT"
+  - id: P004
+    name: "Standards → Processes → Systems → Doctrine"
+    description: "UI reinforces SST-001 hierarchy"
+  - id: P005
+    name: "Governed Interaction"
+    description: "User actions visibly bounded by Governance Layer 2"
+
+# Application Structure
+application_structure:
+  shell:
+    global_top_bar:
+      elements:
+        - name: "Notifications"
+          keyboard_shortcut: "Alt+N"
+        - name: "Global Search"
+          keyboard_shortcut: "Ctrl+K"
+        - name: "CTG Quick View"
+          keyboard_shortcut: "Alt+G"
+        - name: "Event Stream Indicator"
+        - name: "Profile / Tenant Selector"
+
+    module_navigation:
+      width: 240
+      collapsed_width: 80
+      modules:
+        - Dashboard
+        - Strategy Deployment
+        - QMS
+        - CAPA
+        - Kaizen
+        - RCA / Cognition
+        - Tasks
+        - Evidence & CTG
+        - Governance
+        - Admin
+
+    module_canvas:
+      layout: "3-panel"
+      panels:
+        - name: "Panel 1 - Navigation"
+          width: 280
+          collapsible: true
+          purpose: "Lists, queues, tabs, categories"
+        - name: "Panel 2 - Workspace"
+          width: "flex"
+          min_width: 600
+          purpose: "Primary focus area - tables, boards, charts, CTG, forms"
+        - name: "Panel 3 - Inspector"
+          width: 360
+          collapsible: true
+          purpose: "Context-aware details, metadata, evidence, actions"
+
+# Design System - Life Aquatic Palette
+design_system:
+  colors:
+    primary:
+      zissou_blue: "#1E4D6B"
+      belafonte_blue: "#2C5F7C"
+      aquatic_blue: "#5B9BD5"
+      deep_ocean: "#0D3B4C"
+    neutral:
+      slate: "#2C2F33"
+      storm_gray: "#6B7280"
+      fog: "#9CA3AF"
+      sand: "#C9A879"
+      bone_white: "#FAFAF7"
+      paper: "#F3F4F6"
+    indicator:
+      red: "#C1392B"
+      yellow: "#E9C46A"
+      green: "#2A9D8F"
+      orange: "#E76F51"
+    cognitive_context:
+      see: "#5B9BD5"
+      understand: "#2C5F7C"
+      decide: "#C9A879"
+      act: "#1E4D6B"
+
+  typography:
+    ui_font: "Inter"
+    mono_font: "Roboto Mono"
+    weights: [400, 500, 700]
+    sizes:
+      xs: "12px"
+      sm: "14px"
+      md: "16px"
+      lg: "20px"
+      xl: "24px"
+
+  spacing:
+    xs: "4px"
+    sm: "8px"
+    md: "12px"
+    lg: "16px"
+    xl: "24px"
+    xxl: "32px"
+
+# Responsive Behavior
+responsive:
+  breakpoints:
+    desktop:
+      min_width: 1200
+      layout: "3-panel"
+      navigation: "full-rail"
+    tablet:
+      min_width: 768
+      max_width: 1199
+      layout: "2-panel"
+      navigation: "collapsed-rail"
+      inspector: "modal"
+    mobile:
+      max_width: 767
+      layout: "single-panel"
+      navigation: "hamburger"
+
+# Accessibility Requirements
+accessibility:
+  standard: "WCAG 2.1 AA"
+  requirements:
+    - perceivable:
+        text_alternatives: "All icons have aria-label"
+        contrast_ratio: "4.5:1 minimum"
+        high_contrast_mode: "7:1 available"
+    - operable:
+        keyboard_accessible: "All functionality via keyboard"
+        focus_indicators: "2px blue outline"
+        skip_link: "Skip to main content"
+    - understandable:
+        language: "html lang='en'"
+        consistent_navigation: true
+        form_assistance: true
+    - robust:
+        valid_html5: true
+        aria_landmarks: true
+
+# Performance Requirements
+performance:
+  load_time_targets:
+    initial_page_load: "<2s"
+    module_transition: "<500ms"
+    search_results: "<500ms"
+    ctg_100_nodes: "<1s"
+    ctg_1000_nodes: "<3s"
+  budget:
+    total_js: "<500KB gzipped"
+    total_css: "<50KB gzipped"
+    module_js: "<200KB lazy-loaded"
+
+# Acceptance Criteria
+acceptance_criteria:
+  - "All annexes completed (accessibility, responsive, performance, error states)"
+  - "Component library (UIX-002) created"
+  - "Visual reference library (wireframes) generated"
+  - "Clickable prototype built"
+  - "User testing completed (n≥5 users)"
+  - "Lighthouse audit pass (score >90)"
+  - "Accessibility audit pass (WCAG 2.1 AA)"
+
+# Nexus Desktop Interface (§25)
+nexus:
+  purpose: "Unified desktop/home interface for SynaraOS"
+  core_functions:
+    - "App launcher and discovery"
+    - "System status and control center"
+    - "Personal workspace customization"
+
+  layout:
+    structure: "3-panel"
+    panels:
+      panel_1:
+        name: "Nexus Navigation"
+        content:
+          - Home
+          - All Apps
+          - Recent
+          - Favorites
+          - "---"
+          - Marketplace
+          - Developer
+          - "---"
+          - "Pinned Apps (user-defined)"
+      panel_2:
+        name: "Nexus Canvas"
+        content:
+          - "App Grid / Widgets"
+          - "Quick Actions"
+          - "Recent Activity"
+      panel_3:
+        name: "Inspector"
+        content:
+          - "App details"
+          - "System status"
+
+  app_grid:
+    columns:
+      desktop: 6
+      tablet: 4
+      mobile: 2
+    card_size: "120x120px"
+    icon_size: "64x64px"
+    spacing: "16px"
+
+  app_card:
+    elements:
+      - name: "Icon"
+        source: "synapp.yaml → icon"
+        size: "64x64px"
+      - name: "App Name"
+        source: "synapp.yaml → display_name"
+      - name: "Publisher"
+        source: "synapp.yaml → publisher_display"
+        optional: true
+      - name: "Badge"
+        source: "App events"
+        optional: true
+    states:
+      - default: "Subtle shadow, white background"
+      - hover: "Elevated shadow, scale 1.02"
+      - active: "Reduced shadow, scale 0.98"
+      - disabled: "50% opacity, no hover"
+      - loading: "Skeleton with pulse animation"
+
+  badge_indicators:
+    - type: "red_dot"
+      meaning: "Action required"
+      color: "--color-error"
+    - type: "blue_dot"
+      meaning: "New notifications"
+      color: "--color-primary"
+    - type: "yellow_dot"
+      meaning: "Pending approval"
+      color: "--color-warning"
+    - type: "green_check"
+      meaning: "Completed item"
+      color: "--color-success"
+    - type: "number"
+      meaning: "Count of items"
+      color: "--color-primary"
+
+  app_launch:
+    flow:
+      - step: 1
+        action: "User clicks App card"
+      - step: 2
+        action: "System emits app.launched event"
+        payload: ["app_id", "tenant_id", "user_id"]
+      - step: 3
+        action: "Governance Layer 2 evaluates"
+      - step: 4
+        action: "If ALLOW: Load entry point"
+      - step: 5
+        action: "If BLOCK: Show governance modal"
+    entry_point_types:
+      - type: view
+        behavior: "Load Django template"
+        target: "Panel 2 (Workspace)"
+      - type: modal
+        behavior: "Open overlay modal"
+        target: "Center overlay"
+      - type: panel
+        behavior: "Load into inspector"
+        target: "Panel 3"
+      - type: external
+        behavior: "Open new tab"
+        target: "Browser tab"
+
+  categories:
+    - id: productivity
+      icon: briefcase
+      description: "Task and project management"
+    - id: quality
+      icon: shield-check
+      description: "QMS, CAPA, audits"
+    - id: analytics
+      icon: chart-bar
+      description: "Dashboards and reporting"
+    - id: operations
+      icon: cog
+      description: "Process automation"
+    - id: collaboration
+      icon: users
+      description: "Team communication"
+    - id: integration
+      icon: plug
+      description: "External system connectors"
+    - id: governance
+      icon: scale
+      description: "Compliance and rules"
+    - id: developer
+      icon: code
+      description: "Developer tools"
+    - id: system
+      icon: cpu
+      description: "System Apps"
+
+  quick_actions:
+    max_displayed: 8
+    default_actions:
+      - id: new_task
+        icon: plus-circle
+        description: "Create task (opens modal)"
+      - id: new_document
+        icon: file-plus
+        description: "Create document (opens modal)"
+      - id: search
+        icon: search
+        description: "Global search overlay"
+      - id: recent
+        icon: clock
+        description: "Recently viewed entities"
+      - id: approvals
+        icon: check-circle
+        description: "Governance queue"
+
+  keyboard_shortcuts:
+    global:
+      - shortcut: "Ctrl+K / Cmd+K"
+        action: "Global search"
+      - shortcut: "Ctrl+N / Cmd+N"
+        action: "New item (context-aware)"
+      - shortcut: "Ctrl+, / Cmd+,"
+        action: "Settings"
+      - shortcut: "Alt+H"
+        action: "Go to Nexus Home"
+      - shortcut: "Alt+1-9"
+        action: "Launch pinned App 1-9"
+    grid:
+      - shortcut: "Arrow keys"
+        action: "Move between App cards"
+      - shortcut: "Enter"
+        action: "Launch selected App"
+      - shortcut: "Space"
+        action: "Show App details (inspector)"
+      - shortcut: "P"
+        action: "Pin/unpin selected App"
+      - shortcut: "/"
+        action: "Focus search"
+
+  events:
+    emitted:
+      - event: "nexus.home.viewed"
+        trigger: "User opens Nexus"
+        payload: ["user_id", "tenant_id"]
+      - event: "nexus.app.clicked"
+        trigger: "User clicks App"
+        payload: ["app_id", "entry_point"]
+      - event: "nexus.app.pinned"
+        trigger: "User pins App"
+        payload: ["app_id", "position"]
+      - event: "nexus.app.unpinned"
+        trigger: "User unpins App"
+        payload: ["app_id"]
+      - event: "nexus.search.executed"
+        trigger: "User searches"
+        payload: ["query", "result_count"]
+      - event: "nexus.quick_action.clicked"
+        trigger: "Quick action used"
+        payload: ["action_id"]
+    consumed:
+      - event: "app.installed"
+        action: "Add App to grid"
+      - event: "app.uninstalled"
+        action: "Remove App from grid"
+      - event: "app.badge.updated"
+        action: "Update badge indicator"
+      - event: "governance.decision.made"
+        action: "Update pending approvals"
+
+  performance:
+    initial_render: "<500ms"
+    app_grid_load_50: "<200ms"
+    search_results: "<100ms"
+    app_launch_view: "<300ms"
+    activity_feed_update: "<100ms"
+
+# App Module Canvas Integration (§26)
+app_canvas:
+  header:
+    elements:
+      - name: "Icon"
+        source: "synapp.yaml → icon"
+        size: "32x32px"
+      - name: "App Name"
+        source: "synapp.yaml → display_name"
+      - name: "Publisher"
+        source: "synapp.yaml → publisher_display"
+      - name: "Version"
+        source: "synapp.yaml → version"
+      - name: "Category"
+        source: "synapp.yaml → category"
+        display: "Badge pill"
+      - name: "Actions"
+        source: "synapp.yaml → entry_points"
+        display: "Dropdown menu"
+
+  navigation_panel:
+    source: "synapp.yaml → navigation"
+    schema:
+      - id: "string (required)"
+      - label: "string (required)"
+      - icon: "string (required)"
+      - entry_point: "string (required)"
+      - admin_only: "boolean (optional)"
+
+  content_panel:
+    loading_flow:
+      - step: 1
+        action: "Resolve App entry point URL"
+      - step: 2
+        action: "Load Django template via HTMX"
+      - step: 3
+        action: "Render within Panel 2 container"
+      - step: 4
+        action: "Load App CSS/JS from bundle"
+
+  inspector_panel:
+    types:
+      - type: entity_details
+        content: "Selected entity metadata"
+      - type: related_items
+        content: "Linked entities"
+      - type: activity
+        content: "Entity activity feed"
+      - type: help
+        content: "Contextual help content"
+      - type: custom
+        content: "App-defined custom panel"
+
+# Revision History
+revision_history:
+  - version: "1.0"
+    date: "2025-11-15"
+    changes: "Initial specification"
+  - version: "1.1"
+    date: "2025-11-29"
+    changes: "Added CTG Explorer, performance requirements, module development guide"
+  - version: "2.0"
+    date: "2025-12-10"
+    changes: "Added Nexus Desktop Interface (§25), App Module Canvas Integration (§26), SYS-500/SYS-501 compliance"
+  - version: "2.1"
+    date: "2025-12-25"
+    changes: "Added VIS-ARC-001 reference for canvas-based Arc Editor pattern"
+
+# Implementation References
+implementation_references:
+  - feature_id: "VIS-ARC-001"
+    name: "Visual Reflex Arc Editor"
+    added: "2025-12-25"
+    pattern: "Canvas-based 3-panel layout"
+    notes: |
+      Example of canvas-based center panel usage:
+      - Left panel: Reflex palette (draggable items)
+      - Center panel: SVG canvas with nodes and connections
+      - Right panel: Selected item details
+      - Canvas implements drag-drop, connection drawing, zoom/pan
+      Template: syn/ui/templates/ui/modules/visual_arc_editor.html

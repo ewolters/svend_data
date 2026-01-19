@@ -1,0 +1,565 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: COG-ORCH-001
+  title: SYNARA REASONING ORCHESTRATOR STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-12-31
+  supersedes: None (New Standard)
+  author:
+    name: Synara Architecture Guild
+    role: Cognition Systems Authors
+  category: cognition
+  machine_readable_source: COG-ORCH-001.yaml
+  generated_at: "2025-12-31T11:45:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "All"
+    - standard: COG-002
+      min_version: "1.0"
+      description: Cognition Engine integration
+      section: "All"
+    - standard: COG-004
+      min_version: "1.0"
+      description: Bayesian belief learning
+      section: "Feedback loops"
+    - standard: COG-META-001
+      min_version: "1.0"
+      description: Meta-learning system
+      section: "Strategy selection"
+    - standard: COG-PATTERNS-001
+      min_version: "1.0"
+      description: Reasoning patterns
+      section: "Pattern coordination"
+
+related_standards:
+  - standard: COG-002
+    version: ">= 1.0"
+    relationship: "integrates - orchestrator hooks into engine lifecycle"
+  - standard: COG-004
+    version: ">= 1.0"
+    relationship: "depends - uses Welford, Thompson sampling"
+  - standard: COG-META-001
+    version: ">= 1.0"
+    relationship: "depends - uses meta-learner for strategy selection"
+  - standard: COG-PATTERNS-001
+    version: ">= 1.0"
+    relationship: "coordinates - manages pattern selection and application"
+  - standard: COG-ENGINE-INT-001
+    version: ">= 1.0"
+    relationship: "complements - engine integration uses orchestrator"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    COG-ORCH-001 defines the Reasoning Orchestrator: a unified coordination
+    layer that manages reasoning sessions, selects strategies, coordinates
+    pattern application, and maintains feedback loops for continuous learning.
+
+  subsections:
+    - title: Purpose
+      content: >
+        The Reasoning Orchestrator provides:
+        - Session management for multi-step reasoning
+        - Strategy selection using Thompson sampling (COG-META-001)
+        - Pattern coordination via registry (COG-PATTERNS-001)
+        - Event-driven feedback loops for learning
+        - L3 emergence detection for system maturation
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Orchestrator MUST use Thompson sampling for strategy selection.
+          normative: true
+        - id: REQ-1.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Orchestrator MUST emit events for downstream systems.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - Multi-step reasoning sessions
+          - Cognition Engine integration
+          - Cross-pattern coordination
+          - Learning feedback collection
+        excludes:
+          - Single primitive invocations
+          - Pattern implementation details
+          - Engine state machine logic
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    COG-ORCH-001 references the following standards.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["COG-002", ">=1.0", "Cognition Engine runtime"]
+            - ["COG-004", ">=1.0", "Bayesian belief learning"]
+            - ["COG-META-001", ">=1.0", "Meta-learning system"]
+            - ["COG-PATTERNS-001", ">=1.0", "Reasoning patterns"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Key terms used in COG-ORCH-001.
+
+  subsections:
+    - title: Orchestrator Concepts
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["OrchestratorSession", "Tracks active reasoning with strategy, patterns, and feedback."]
+            - ["LearningFeedback", "Captures operation outcomes for learning updates."]
+            - ["OrchestratorEvent", "Event types emitted for downstream systems."]
+            - ["Strategy", "Reasoning approach selected via Thompson sampling."]
+            - ["Skill Chain", "Sequence of pattern applications in a session."]
+            - ["L3 Emergence", "Transition to strategic, proactive behavior (COG-004 sec17.8)."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. SESSION MANAGEMENT
+# -------------------------------------------------------------------
+- title: SESSION MANAGEMENT
+  content: >
+    The orchestrator manages reasoning sessions from start to completion.
+
+  subsections:
+    - title: OrchestratorSession
+      content: |
+        Session state includes:
+        - session_id: Unique identifier (UUID)
+        - started_at: Session start timestamp
+        - strategy: Selected reasoning strategy
+        - context_type: Environmental classification
+        - patterns_applied: List of pattern applications
+        - feedback: List of LearningFeedback entries
+        - skill_chain: Ordered list of skills used
+
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Each session MUST have a unique session_id.
+          normative: true
+        - id: REQ-4.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Session start time MUST be recorded for duration tracking.
+          normative: true
+
+    - title: Session Lifecycle
+      content: |
+        1. start_session(context_type, domain):
+           - Generate session_id
+           - Select strategy via Thompson sampling
+           - Initialize session state
+           - Emit STRATEGY_SELECTED event
+
+        2. During session:
+           - apply_pattern(pattern, context)
+           - record_feedback(operation, outcome, metrics)
+           - update_beliefs(key, value, outcome_type)
+
+        3. end_session(success):
+           - Calculate session duration
+           - Process feedback batch to meta-learner
+           - Check L3 emergence indicators
+           - Queue for dream consolidation
+           - Clear session state
+
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: start_session() MUST be called before any pattern application.
+          normative: true
+        - id: REQ-4.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: end_session() MUST process all recorded feedback.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. STRATEGY SELECTION
+# -------------------------------------------------------------------
+- title: STRATEGY SELECTION
+  content: >
+    Strategy selection uses Thompson sampling for exploration/exploitation balance.
+
+  subsections:
+    - title: Selection Algorithm
+      content: |
+        Uses meta-learner's strategy_learner.get_best_strategy(explore=True):
+        1. For each strategy, sample from Beta(alpha, beta)
+        2. Select strategy with highest sampled value
+        3. Apply context-based filtering if applicable
+        4. Record selection for learning
+
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Strategy selection MUST use Thompson sampling (not greedy argmax).
+          normative: true
+        - id: REQ-5.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Strategy selection MUST be recorded with session for learning.
+          normative: true
+
+    - title: Strategy-Pattern Mapping
+      content: |
+        Each strategy has preferred patterns:
+        - EXHAUSTIVE: [causal, abductive, counterfactual, dialectical]
+        - GREEDY: [abductive]
+        - FALSIFICATION_FIRST: [dialectical, counterfactual]
+        - COMPOSITIONAL: [analogical, abductive]
+        - ANALOGICAL: [analogical]
+        - MONTE_CARLO: [abductive, causal]
+        - BEAM_SEARCH: [abductive, causal]
+
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Pattern selection SHOULD prefer patterns aligned with strategy.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. PATTERN COORDINATION
+# -------------------------------------------------------------------
+- title: PATTERN COORDINATION
+  content: >
+    The orchestrator coordinates pattern selection and application.
+
+  subsections:
+    - title: Pattern Selection
+      content: |
+        select_pattern(context) algorithm:
+        1. Get applicable patterns from registry
+        2. Filter by strategy preference
+        3. Rank by pattern performance (via Welford stats)
+        4. Return best pattern for context
+
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Pattern selection MUST verify is_applicable() before returning.
+          normative: true
+
+    - title: Pattern Application
+      content: |
+        apply_pattern(pattern, context) algorithm:
+        1. Verify pattern is applicable
+        2. Execute pattern.apply(context)
+        3. Record feedback (success, duration, metrics)
+        4. Update pattern performance stats
+        5. Add to session skill chain
+        6. Emit PATTERN_APPLIED event
+
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Pattern application MUST record feedback for learning.
+          normative: true
+        - id: REQ-6.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Pattern application MUST update skill chain.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. FEEDBACK LOOPS
+# -------------------------------------------------------------------
+- title: FEEDBACK LOOPS
+  content: >
+    Event-driven feedback loops enable continuous learning improvement.
+
+  subsections:
+    - title: LearningFeedback
+      content: |
+        Captures operation outcomes:
+        - operation: str - what was performed
+        - success: bool - outcome
+        - duration_ms: float - execution time
+        - metrics: Dict - operation-specific metrics
+        - timestamp: datetime - when recorded
+
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All pattern applications MUST generate LearningFeedback.
+          normative: true
+
+    - title: Feedback Processing
+      content: |
+        On session end:
+        1. Batch all feedback entries
+        2. Update strategy beliefs in meta-learner
+        3. Update pattern performance trackers
+        4. Update hypothesis complexity beliefs
+        5. Check L3 emergence indicators
+        6. Emit L3_EMERGED event if threshold crossed
+
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Feedback processing MUST update all relevant learners.
+          normative: true
+        - id: REQ-7.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: L3 emergence MUST be checked on every session end.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. EVENT EMISSION
+# -------------------------------------------------------------------
+- title: EVENT EMISSION
+  content: >
+    The orchestrator emits events for downstream systems.
+
+  subsections:
+    - title: Event Types
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Event, Trigger, Payload]
+          rows:
+            - ["STRATEGY_SELECTED", "start_session()", "session_id, strategy, context_type"]
+            - ["PATTERN_APPLIED", "apply_pattern()", "session_id, pattern_type, success, duration"]
+            - ["BELIEF_UPDATED", "update_beliefs()", "session_id, belief_key, old_value, new_value"]
+            - ["L3_EMERGED", "check_emergence()", "session_id, indicators, thresholds"]
+            - ["DOMAIN_TRANSFERRED", "transfer_domain()", "source_domain, target_domain, similarity"]
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Events MUST include session_id for correlation.
+          normative: true
+        - id: REQ-8.1-2
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Event handlers SHOULD be non-blocking.
+          normative: true
+
+    - title: Event Subscription
+      content: >
+        Downstream systems can subscribe to orchestrator events:
+        - Dream layer: PATTERN_APPLIED for consolidation
+        - Reflex system: L3_EMERGED for behavior changes
+        - Audit: All events for logging
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 9. L3 EMERGENCE DETECTION
+# -------------------------------------------------------------------
+- title: L3 EMERGENCE DETECTION
+  content: >
+    Detects transition from reactive (L1/L2) to strategic (L3) behavior.
+
+  subsections:
+    - title: Emergence Indicators
+      content: |
+        Per COG-004 sec17.8, L3 emergence requires 3/4 indicators:
+        1. anticipation_rate >= 0.4 (anticipates before events)
+        2. learning_rate >= 0.2 (sustained learning rate)
+        3. abstraction_depth >= 2 (can abstract 2+ levels)
+        4. energy_efficiency >= 0.7 (efficient resource use)
+
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: L3 emergence MUST require at least 3 of 4 indicators above threshold.
+          normative: true
+        - id: REQ-9.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: L3 emergence MUST emit L3_EMERGED event when detected.
+          normative: true
+
+    - title: Indicator Tracking
+      content: >
+        Indicators are updated from session metrics:
+        - anticipation_rate: From pattern predictions vs actual
+        - learning_rate: From belief update magnitude
+        - abstraction_depth: From compositional pattern depth
+        - energy_efficiency: From action/thinking ratio
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 10. INVARIANTS
+# -------------------------------------------------------------------
+- title: INVARIANTS
+  content: >
+    System invariants that MUST be maintained for orchestrator correctness.
+
+  subsections:
+    - title: Orchestrator Invariants
+      content: ""
+      tables:
+        - schema_type: invariants
+          columns: [ID, Description, Enforcement]
+          rows:
+            - ["ORCH-INV-001", "Orchestrator MUST use Thompson sampling for strategy selection", "meta_learner.strategy_learner.get_best_strategy(explore=True)"]
+            - ["ORCH-INV-002", "All pattern applications MUST record feedback", "_record_feedback() called in apply_pattern()"]
+            - ["ORCH-INV-003", "Session start MUST precede any pattern application", "active_session check in apply_pattern()"]
+            - ["ORCH-INV-004", "Session end MUST process all feedback", "feedback batch processed in end_session()"]
+            - ["ORCH-INV-005", "L3 emergence requires 3/4 indicators", "check_l3_emergence() validates threshold"]
+            - ["ORCH-INV-006", "Events MUST include session_id", "session_id included in all event payloads"]
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All invariants MUST be enforced at runtime.
+          normative: true
+
+# -------------------------------------------------------------------
+# 11. ARCHITECTURE
+# -------------------------------------------------------------------
+- title: ARCHITECTURE
+  content: >
+    Orchestrator architecture and data flow.
+
+  subsections:
+    - title: Component Dependencies
+      content: |
+        ReasoningOrchestrator
+        ├── MetaLearningCoordinator (COG-META-001)
+        │   ├── ReasoningStrategyLearner
+        │   ├── CrossDomainTransfer
+        │   └── PerformanceIntrospector
+        ├── ReasoningPatternRegistry (COG-PATTERNS-001)
+        │   ├── AbductiveReasoning
+        │   ├── CounterfactualReasoning
+        │   ├── AnalogicalReasoning
+        │   ├── DialecticalReasoning
+        │   └── CausalChainReasoning
+        └── EventEmitter
+            └── OrchestratorEvent handlers
+
+      requirements: []
+
+    - title: Data Flow
+      content: |
+        1. Session Start
+           └─> Orchestrator.start_session()
+               └─> Strategy selection (Thompson sampling)
+               └─> Context type inference
+               └─> Event: STRATEGY_SELECTED
+
+        2. Pattern Application
+           └─> Orchestrator.select_pattern()
+           └─> Pattern.apply(ReasoningContext)
+           └─> Orchestrator._record_feedback()
+           └─> Event: PATTERN_APPLIED
+
+        3. Belief Update
+           └─> Orchestrator.update_beliefs()
+           └─> WelfordTracker.update()
+           └─> Event: BELIEF_UPDATED
+
+        4. Session End
+           └─> Orchestrator.end_session()
+           └─> Process feedback batch
+           └─> Check L3 emergence
+           └─> Queue dream consolidation
+           └─> Event: L3_EMERGED (if applicable)
+
+      requirements: []
+
+    - title: Closed Loop
+      content: |
+        Event → Reflex → Session → Engine → Orchestrator
+                                      ↓
+        Feedback ← Patterns ← Strategy ← Meta-Learner
+            ↓
+        Dream Consolidation → Reinforcement → Beliefs
+            ↓
+        Next Event → Improved Strategy Selection
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE CONFIG
+# -------------------------------------------------------------------
+
+orchestrator_config_schema:
+  version: "1.0"
+  fields:
+    - name: enable_thompson_sampling
+      type: boolean
+      default: true
+      description: Use Thompson sampling for strategy selection.
+    - name: enable_event_emission
+      type: boolean
+      default: true
+      description: Emit events for downstream systems.
+    - name: l3_indicator_threshold
+      type: integer
+      default: 3
+      min: 1
+      max: 4
+      description: Number of L3 indicators required for emergence.
+    - name: max_patterns_per_session
+      type: integer
+      default: 50
+      min: 1
+      description: Maximum pattern applications per session.
+    - name: feedback_batch_size
+      type: integer
+      default: 100
+      min: 10
+      description: Batch size for feedback processing.
+    - name: enable_dream_consolidation
+      type: boolean
+      default: true
+      description: Queue sessions for dream consolidation.
+
+xrefs:
+  - target: COG-002
+    type: internal
+    description: "Cognition Engine - orchestrator integration"
+  - target: COG-004
+    type: internal
+    description: "Bayesian Beliefs - Welford, Thompson sampling"
+  - target: COG-META-001
+    type: internal
+    description: "Meta-Learning - strategy selection"
+  - target: COG-PATTERNS-001
+    type: internal
+    description: "Patterns - coordination and application"
+  - target: COG-ENGINE-INT-001
+    type: internal
+    description: "Engine Integration - lifecycle hooks"

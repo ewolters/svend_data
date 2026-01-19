@@ -1,0 +1,524 @@
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: DOC-002
+  title: CROSS-REFERENCE & INTEGRATION PATTERNS STANDARD
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: DOC-002 v1.0, DOC-001 v2.2 §8 (Cross-Reference Syntax)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: documentation
+  machine_readable_source: DOC-002.md
+  generated_at: "2025-11-27T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation Structure - Core standard dependency
+      section: "§4, §7"
+    - standard: XRF-001
+      min_version: "1.0"
+      description: Cross-Reference Engine - Validates all cross-references
+      section: "§4, §5"
+    - standard: DAT-001
+      min_version: "1.0"
+      description: Canonical Triplet - Documentation alignment
+      section: "§18"
+  external:
+    - framework: ISO 9001:2015
+      clause: "§7.5.3"
+      description: Control of Documented Information
+
+related_standards:
+  - standard: DOC-001
+    min_version: "3.0"
+    relationship: "structure foundation"
+  - standard: DOC-003
+    min_version: "1.1"
+    relationship: "compliance validation"
+  - standard: XRF-001
+    min_version: "1.0"
+    relationship: "automated validation"
+
+# DOC Triad Split Architecture
+split_architecture:
+  doc_001:
+    focus: Structure & Format
+    content:
+      - Mandatory section structure
+      - Metadata requirements
+      - Section templates
+      - Formatting guidelines
+    key_sections: "§4-7"
+
+  doc_002:
+    focus: Cross-References
+    content:
+      - § syntax and notation
+      - Machine-readable markers
+      - XRF-001 integration
+      - Canonical triplet alignment
+    key_sections: "§4-7"
+    applies_to:
+      - Internal cross-references
+      - External standard references
+      - Machine-readable markers
+      - Integration patterns
+    does_not_apply_to:
+      - Document structure (DOC-001)
+      - Compliance scoring (DOC-003)
+      - Informal documentation links
+
+  doc_003:
+    focus: Compliance
+    content:
+      - Testing procedures
+      - Compliance scoring
+      - Migration paths
+      - External framework mapping
+      - Audit requirements
+    key_sections: "§4-8"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. SCOPE AND PURPOSE
+# -------------------------------------------------------------------
+- title: SCOPE AND PURPOSE
+  content: >
+    DOC-002 defines the Cross-Reference & Integration Patterns Standard for
+    Synara—establishing mandatory syntax, validation rules, and machine-readable
+    markers for linking standards, sections, and external frameworks.
+
+  subsections:
+    - title: Purpose
+      content: >
+        This standard establishes cross-reference syntax for internal and external
+        references, machine-readable markers for automated parsing and validation,
+        canonical triplet documentation patterns aligned to DAT-001 §18, and XRF-001
+        integration requirements for automated validation.
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Cross-references MUST be machine-parseable, automatically validated, and topologically sound.
+          normative: true
+
+    - title: Scope
+      content: >
+        Applies to all cross-references between Synara standards, all references
+        to external standards (ISO, SOC 2, NIST), all machine-readable markers in
+        documentation, and all integration patterns between standards.
+        Does NOT apply to informal documentation links (README, comments),
+        external URLs (use WebFetch for validation), or code-level imports (covered by LST-001).
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    DOC-002 references the following standards for structure and integration.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Standard, Section, Requirement, DOC-002 Implementation]
+          rows:
+            - ["DOC-001", "§4", "Mandatory section structure", "DOC-002 follows DOC-001 §4 structure"]
+            - ["DOC-001", "§7", "Formatting guidelines", "Cross-reference formatting per §4"]
+            - ["XRF-001", "§4", "Reference scanning", "Machine-readable markers enable scanning"]
+            - ["XRF-001", "§5", "Dependency graph", "Cross-refs form edges in DAG"]
+            - ["DAT-001", "§18.1", "Canonical triplet", "Documentation alignment per §6"]
+      requirements: []
+
+    - title: External Standards
+      content: >
+        ISO 9001:2015 §7.5.3 - Control of Documented Information.
+        Cross-references enable document traceability. Version requirements ensure compatibility.
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    DOC-002 defines the following terms for cross-references and integration patterns.
+
+  subsections:
+    - title: Cross-Reference Terms
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Cross-Reference", "A machine-parseable link from one document location to another. Format: [STANDARD-CODE] §[SECTION] or §[SECTION] (internal)"]
+            - ["Section Reference", "A pointer to a specific section within a standard using § symbol followed by hierarchical numbering (§1, §1.2, §1.2.3)"]
+            - ["Standard Code", "A unique identifier for a Synara standard. Format: [A-Z]{2,4}-[0-9]{3} (e.g., DOC-001, API-001, SBL-001)"]
+            - ["Machine-Readable Marker", "An HTML comment or annotation enabling automated parsing. Format: <!-- [marker-type]: [value] -->"]
+      requirements: []
+
+    - title: Integration Terms
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Topological Dependency", "A directed edge in the standards dependency graph. Source standard depends on target standard."]
+            - ["Circular Dependency", "A cycle in the dependency graph (A → B → A). MUST be avoided or explicitly documented (XRF-001 §4.3)."]
+            - ["Canonical Triplet", "Aligned documentation across Model (DAT-001), Schema (FMT-001), Event (EVT-001). Reference: DAT-001 §18.1"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. CROSS-REFERENCE SYNTAX
+# -------------------------------------------------------------------
+- title: CROSS-REFERENCE SYNTAX
+  content: >
+    Mandatory syntax patterns for internal and external cross-references.
+
+  subsections:
+    - title: Internal Section References
+      content: >
+        Format: §[SECTION-NUMBER]. Examples: §1 (Section 1), §1.2 (Section 1.2),
+        §3.4.1 (Section 3.4.1). Usage: See §7.2 for implementation details.
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Internal section references MUST use the format §[SECTION-NUMBER] with hierarchical numbering.
+          normative: true
+
+    - title: External Standard References
+      content: >
+        Format: [STANDARD-CODE] §[SECTION-NUMBER]. Examples: API-001 §5.3,
+        SBL-001 §6.7, EVT-001 §4.1. With version requirements: SEC-001 ≥ 1.0 §7.
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: External standard references MUST use the format [STANDARD-CODE] §[SECTION-NUMBER].
+          normative: true
+        - id: REQ-4.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Compliance references MUST include version requirements in the format [CODE] ≥ [VERSION].
+          normative: true
+
+    - title: ISO and External Framework References
+      content: >
+        ISO Standards: ISO 9001:2015 §7.5, ISO 27001:2022 A.9.2.
+        SOC 2 Controls: SOC 2 CC6.1, SOC 2 CC7.2.
+        NIST Framework: NIST CSF PR.AC-1, NIST 800-53 AC-2.
+      requirements:
+        - id: REQ-4.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: ISO references MUST use the format ISO [NUMBER]:[YEAR] §[CLAUSE] or ISO [NUMBER]:[YEAR] A.[CONTROL].
+          normative: true
+
+    - title: Reference Validation Rules
+      content: ""
+      tables:
+        - schema_type: type-enumeration
+          columns: [Reference Type, Pattern, Validation, XRF-001 Check]
+          rows:
+            - ["Internal Section", "§[0-9]+(\\.[0-9]+)*", "Section exists in document", "xrf validate --internal"]
+            - ["External Standard", "[A-Z]{2,4}-[0-9]{3} §[0-9]+", "Standard and section exist", "xrf validate --external"]
+            - ["Versioned Reference", "[CODE] ≥ [0-9]+\\.[0-9]+ §[0-9]+", "Version satisfies requirement", "xrf validate --versions"]
+            - ["ISO Reference", "ISO [0-9]+:[0-9]+ §?[A-Z0-9.]+", "Format valid", "xrf validate --iso"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 5. MACHINE-READABLE MARKERS
+# -------------------------------------------------------------------
+- title: MACHINE-READABLE MARKERS
+  content: >
+    HTML comment markers that enable automated parsing and validation.
+
+  subsections:
+    - title: Table Schema Markers
+      content: >
+        Purpose: Enable automated table parsing and schema validation.
+        Format: <!-- table: [schema-type] -->
+      tables:
+        - schema_type: type-enumeration
+          columns: [Schema Type, Purpose, Required Columns]
+          rows:
+            - ["compliance-mapping", "Map to external frameworks", "Control, Section, Implementation, Evidence"]
+            - ["feature-matrix", "Compare options/features", "Feature, Option columns"]
+            - ["type-enumeration", "Define valid types/values", "Type, Description"]
+            - ["integration-mapping", "Cross-standard integration", "Standard, Section, Requirement"]
+            - ["acceptance-criteria", "Completion criteria", "Criterion, Metric, Validation"]
+            - ["implementation-schedule", "Timeline/roadmap", "Phase, Task, Owner, Deliverable"]
+            - ["migration-schedule", "Deprecation timeline", "Item, Date, Replacement"]
+            - ["performance-benchmarks", "Performance metrics", "Metric, Baseline, Target, Status"]
+            - ["metadata-fields", "Field definitions", "Field, Type, Required, Description"]
+            - ["section-structure", "Document structure", "Section, Title, Purpose"]
+            - ["severity-levels", "Error/warning classification", "Level, Meaning, Action"]
+            - ["anti-pattern-examples", "Forbidden patterns", "Pattern, Why Wrong, Correct Alternative"]
+            - ["rate-limiting", "API/system limits", "Endpoint, Limit, Window"]
+            - ["directory-structure", "File/folder layout", "Path, Purpose"]
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All tables in standards MUST include a <!-- table: [schema-type] --> marker.
+          normative: true
+
+    - title: Diagram Markers
+      content: >
+        Format: <!-- diagram: [diagram-type] | standards: [CODES] -->
+        Diagram types: state-transition, architecture, flow, dependency, sequence.
+      requirements: []
+
+    - title: Normative/Informative Markers
+      content: >
+        Purpose: Distinguish mandatory requirements from explanatory content.
+        Format: <!-- begin: normative --> and <!-- end: normative --> for requirements.
+        Format: <!-- begin: informative --> and <!-- end: informative --> for explanations.
+      requirements:
+        - id: REQ-5.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All requirements MUST be within <!-- begin: normative --> blocks.
+          normative: true
+        - id: REQ-5.3-2
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Examples and explanations SHOULD be within <!-- begin: informative --> blocks.
+          normative: true
+
+    - title: Rule Markers
+      content: >
+        Format: <!-- rule: [rule-type] -->
+        Rule types: mandatory (MUST comply), recommended (SHOULD comply),
+        optional (MAY comply), prohibited (MUST NOT do), deprecated (phase out).
+      tables:
+        - schema_type: type-enumeration
+          columns: [Rule Type, Meaning, Enforcement]
+          rows:
+            - ["mandatory", "MUST comply", "Blocks approval"]
+            - ["recommended", "SHOULD comply", "Warning only"]
+            - ["optional", "MAY comply", "No enforcement"]
+            - ["prohibited", "MUST NOT do", "Blocks approval"]
+            - ["deprecated", "Phase out", "Warning with deadline"]
+      requirements: []
+
+    - title: Checklist Markers
+      content: >
+        Format: <!-- checklist: [name] | status: [percentage] -->
+        Used to track acceptance criteria completion within documents.
+      requirements: []
+
+# -------------------------------------------------------------------
+# 6. CANONICAL TRIPLET DOCUMENTATION
+# -------------------------------------------------------------------
+- title: CANONICAL TRIPLET DOCUMENTATION
+  content: >
+    Documentation alignment patterns for the canonical triplet (Model → Schema → Event)
+    per DAT-001 §18.1.
+
+  subsections:
+    - title: DAT-001 §18 Alignment
+      content: >
+        Documentation MUST align across the canonical triplet (Model → Schema → Event).
+      tables:
+        - schema_type: integration-mapping
+          columns: [Layer, Standard, Documentation Requirement, Marker]
+          rows:
+            - ["Model", "DAT-001", "Model docstrings reference compliance", "Compliance: DAT-001 §X"]
+            - ["Schema", "FMT-001", "Schema fields document alignment", "# Aligned to DAT-001 model"]
+            - ["Event", "EVT-001", "Event payloads reference schema", "schema_version field"]
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Documentation MUST align across the canonical triplet (Model → Schema → Event) per DAT-001 §18.1.
+          normative: true
+
+    - title: Cross-Reference Requirements
+      content: >
+        When documenting aligned components, MUST include Model documentation with
+        Compliance block, Schema documentation with Canonical Triplet reference,
+        and Event documentation with alignment mapping.
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Model docstrings MUST include Compliance references to DAT-001, FMT-001, and EVT-001 sections.
+          normative: true
+        - id: REQ-6.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Schema docstrings MUST reference the aligned DAT-001 model and EVT-001 event taxonomy.
+          normative: true
+        - id: REQ-6.2-3
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Event definitions MUST include alignment mapping to model and schema.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. XRF-001 INTEGRATION
+# -------------------------------------------------------------------
+- title: XRF-001 INTEGRATION
+  content: >
+    Automated validation requirements and dependency graph rules.
+
+  subsections:
+    - title: Automated Validation
+      content: >
+        All cross-references are validated by XRF-001.
+      tables:
+        - schema_type: integration-mapping
+          columns: [Validation, Command, Trigger, Failure Action]
+          rows:
+            - ["Reference existence", "xrf validate", "Pre-commit", "Block commit"]
+            - ["Circular dependencies", "xrf cycles", "CI/CD", "Block merge"]
+            - ["Version compatibility", "xrf versions", "Release", "Block release"]
+            - ["Section drift", "xrf drift", "Weekly", "Create issue"]
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All cross-references MUST be validated by XRF-001 before merge.
+          normative: true
+
+    - title: Dependency Graph Rules
+      content: >
+        Allowed: Foundation → Foundation, Mid-tier → Foundation, Consumer → Mid-tier/Foundation.
+        Prohibited: Foundation → Mid-tier/Consumer, Circular dependencies.
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: Foundation standards MUST NOT depend on Mid-tier or Consumer standards.
+          normative: true
+        - id: REQ-7.2-2
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: Standards MUST NOT create circular dependencies without Architecture Review Board exception.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Forbidden patterns in cross-reference usage.
+
+  subsections:
+    - title: Ambiguous References
+      content: >
+        FORBIDDEN: Relative references like "see the section above" or "as mentioned below".
+        CORRECT: Explicit section references like "See §4.2 for implementation details".
+        Documents may be reformatted, breaking relative references. Explicit § references are stable.
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: Standards MUST NOT use relative references like "above", "below", "previous section".
+          normative: true
+
+    - title: Missing Version Requirements
+      content: >
+        FORBIDDEN: Unversioned compliance references like "SEC-001 (Security Architecture)".
+        CORRECT: Versioned compliance references like "SEC-001 ≥ 1.0 (Security Architecture)".
+        Standards evolve. Version requirements ensure compatibility and enable automated validation.
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: Compliance references MUST NOT omit version requirements.
+          normative: true
+
+    - title: Broken Cross-References
+      content: >
+        FORBIDDEN: References to non-existent sections like "API-001 §99.9".
+        Enforcement: XRF-001 validates all references in CI/CD. Broken references block merge.
+      requirements:
+        - id: REQ-8.3-1
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: Standards MUST NOT contain broken cross-references to non-existent sections.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    DOC-002 compliance is complete when all criteria are met.
+
+  subsections:
+    - title: Implementation Completeness
+      content: ""
+      tables:
+        - schema_type: acceptance-criteria
+          columns: [Criterion, Metric, Validation Method]
+          rows:
+            - ["Cross-Reference Syntax", "100% of refs use §X.Y format", "XRF-001 scan"]
+            - ["Machine-Readable Markers", "All tables have <!-- table: type --> marker", "Grep audit"]
+            - ["Version Requirements", "100% of compliance refs versioned", "Regex validation"]
+            - ["XRF-001 Integration", "Zero broken references", "xrf validate passes"]
+            - ["Normative Markers", "All requirements in normative blocks", "Parser validation"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 10. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    Mapping to internal standards and ISO 9001:2015.
+
+  subsections:
+    - title: Internal Standards
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Standard, Requirement, DOC-002 Section, Evidence]
+          rows:
+            - ["DOC-001 §4", "Mandatory sections", "All sections present", "Structure validation"]
+            - ["DOC-001 §7", "Formatting guidelines", "§4, §5 formatting", "Visual inspection"]
+            - ["XRF-001 §4", "Reference scanning", "§5 markers enable scanning", "xrf validate"]
+            - ["DAT-001 §18", "Canonical triplet", "§6 documentation alignment", "Cross-reference audit"]
+      requirements: []
+
+    - title: ISO 9001:2015
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Control, Requirement, DOC-002 Implementation, Evidence]
+          rows:
+            - ["§7.5.2", "Creating documented information", "§4-§5 syntax and markers", "Document structure"]
+            - ["§7.5.3", "Control of documented information", "§7 XRF-001 validation", "Automated checks"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# CROSS-REFERENCES
+# -------------------------------------------------------------------
+xrefs:
+  - target: DOC-001
+    type: dependency
+    description: Documentation Structure - Core standard dependency
+  - target: DOC-003
+    type: sibling
+    description: Compliance & Validation Standard
+  - target: XRF-001
+    type: dependency
+    description: Cross-Reference Engine
+  - target: DAT-001
+    type: dependency
+    description: Canonical Triplet alignment
+  - target: FMT-001
+    type: reference
+    description: Schema layer of canonical triplet
+  - target: EVT-001
+    type: reference
+    description: Event layer of canonical triplet

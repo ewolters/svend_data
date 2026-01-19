@@ -1,0 +1,633 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: COG-PATTERNS-001
+  title: SYNARA REASONING PATTERNS STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-12-31
+  supersedes: None (New Standard)
+  author:
+    name: Synara Architecture Guild
+    role: Cognition Systems Authors
+  category: cognition
+  machine_readable_source: COG-PATTERNS-001.yaml
+  generated_at: "2025-12-31T11:45:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "All"
+    - standard: COG-002
+      min_version: "1.0"
+      description: Cognition Engine integration
+      section: "All"
+    - standard: COG-004
+      min_version: "1.0"
+      description: Bayesian belief learning (Welford tracking)
+      section: "All"
+    - standard: COG-META-001
+      min_version: "1.0"
+      description: Meta-learning system integration
+      section: "Pattern selection, feedback"
+
+related_standards:
+  - standard: COG-002
+    version: ">= 1.0"
+    relationship: "integrates - patterns run within cognition engine"
+  - standard: COG-004
+    version: ">= 1.0"
+    relationship: "depends - uses Welford tracking for pattern performance"
+  - standard: COG-META-001
+    version: ">= 1.0"
+    relationship: "integrates - meta-learner selects patterns"
+  - standard: COG-ORCH-001
+    version: ">= 1.0"
+    relationship: "complements - orchestrator coordinates patterns"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    COG-PATTERNS-001 defines the Reasoning Patterns subsystem: an extensible
+    library of reasoning strategies that can be applied to different problem
+    contexts. Each pattern encapsulates a distinct reasoning approach with
+    well-defined applicability criteria and performance tracking.
+
+  subsections:
+    - title: Purpose
+      content: >
+        The Reasoning Patterns system provides:
+        - Abstract ReasoningPattern base with apply() and is_applicable()
+        - Five built-in patterns: Abductive, Counterfactual, Analogical, Dialectical, Causal
+        - ReasoningPatternRegistry for discovery and composition
+        - Performance tracking via Welford (COG-004)
+        - Pattern composition for complex reasoning chains
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All reasoning patterns MUST inherit from ReasoningPattern base class.
+          normative: true
+        - id: REQ-1.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Patterns MUST implement is_applicable() to indicate when they can be used.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - Multi-step reasoning sessions
+          - Root cause analysis
+          - Hypothesis generation and validation
+          - Cross-domain knowledge transfer
+          - Conflict resolution between hypotheses
+        excludes:
+          - Single primitive invocations
+          - Stateless query operations
+          - Non-cognitive system logic
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    COG-PATTERNS-001 references the following standards.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["COG-002", ">=1.0", "Cognition Engine runtime"]
+            - ["COG-004", ">=1.0", "Bayesian belief learning"]
+            - ["COG-META-001", ">=1.0", "Meta-learning system"]
+      requirements: []
+
+    - title: External References
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Reference, Description]
+          rows:
+            - ["Peirce (1903)", "Abductive logic - inference to best explanation"]
+            - ["Lipton (2004)", "Inference to the Best Explanation (IBE)"]
+            - ["Pearl (2000)", "Causality: Models, Reasoning, and Inference"]
+            - ["Gentner (1983)", "Structure-mapping: A theoretical framework for analogy"]
+            - ["Lewis (1973)", "Counterfactuals"]
+            - ["Hegel (1807)", "Phenomenology of Spirit (dialectical method)"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Key terms used in COG-PATTERNS-001.
+
+  subsections:
+    - title: Pattern Concepts
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["ReasoningPattern", "Abstract base class for all reasoning approaches."]
+            - ["ReasoningContext", "Captures all state needed for pattern execution."]
+            - ["ReasoningResult", "Return type with conclusions, hypotheses, and metrics."]
+            - ["PatternType", "Enum identifying pattern category (abductive, causal, etc.)."]
+            - ["PatternComplexity", "Enum for complexity level (atomic, composite, meta)."]
+            - ["PatternRegistry", "Discovery mechanism for available patterns."]
+      requirements: []
+
+    - title: Reasoning Approaches
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Approach, Description]
+          rows:
+            - ["Abductive", "Inference to Best Explanation (IBE): generate candidates, score, select."]
+            - ["Counterfactual", "What-if analysis: vary factors, trace consequences."]
+            - ["Analogical", "Transfer from similar cases via structural mapping."]
+            - ["Dialectical", "Thesis-antithesis-synthesis conflict resolution."]
+            - ["Causal", "Causal chain construction and traversal."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. PATTERN ABSTRACTION
+# -------------------------------------------------------------------
+- title: PATTERN ABSTRACTION
+  content: >
+    The ReasoningPattern abstract base class defines the contract for all patterns.
+
+  subsections:
+    - title: ReasoningContext
+      content: >
+        Captures all state needed for pattern execution:
+        - observations: List[Dict] - raw observations to reason about
+        - hypotheses: List[Dict] - current hypothesis set
+        - beliefs: Dict[str, WelfordTracker] - current belief state
+        - context_type: ContextType - classification (HIGH_UNCERTAINTY, etc.)
+        - domain: str - current domain identifier
+        - metadata: Dict - arbitrary additional context
+
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: ReasoningContext MUST be immutable during pattern execution.
+          normative: true
+
+    - title: ReasoningResult
+      content: >
+        Return type from pattern application:
+        - conclusions: List[Dict] - derived conclusions
+        - hypotheses: List[Dict] - generated/refined hypotheses
+        - confidence: float - overall confidence (0.0-1.0)
+        - explanation: str - human-readable reasoning trace
+        - metrics: Dict - pattern-specific metrics
+
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: ReasoningResult.confidence MUST be calibrated per COG-004 asymmetric learning.
+          normative: true
+
+    - title: ReasoningPattern Interface
+      content: |
+        Abstract methods:
+        - apply(context: ReasoningContext) -> ReasoningResult
+        - is_applicable(context: ReasoningContext) -> bool
+        - estimate_cost(context: ReasoningContext) -> float
+
+        Concrete methods (inherited):
+        - update_performance(success: bool, execution_time: float)
+        - get_performance_stats() -> Dict
+
+      requirements:
+        - id: REQ-4.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Patterns MUST call is_applicable() before apply().
+          normative: true
+        - id: REQ-4.3-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Patterns MUST track performance via update_performance().
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. ABDUCTIVE REASONING (IBE)
+# -------------------------------------------------------------------
+- title: ABDUCTIVE REASONING
+  content: >
+    Inference to Best Explanation (IBE): given observations, generate candidate
+    explanations and select the best one using multi-criteria scoring.
+
+  subsections:
+    - title: Algorithm
+      content: |
+        1. Generate candidate explanations from observations
+        2. Score each candidate on:
+           - Coverage: What fraction of observations does it explain?
+           - Simplicity: Fewer assumptions = better (Occam's razor)
+           - Coherence: Consistency with existing beliefs
+           - Plausibility: Prior probability based on domain
+        3. Compute weighted score: (coverage * 0.35) + (simplicity * 0.20) +
+           (coherence * 0.25) + (plausibility * 0.20)
+        4. Return best candidate(s) above threshold
+
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Abductive reasoning MUST score candidates on all four criteria.
+          normative: true
+        - id: REQ-5.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Coverage score MUST reflect fraction of observations explained.
+          normative: true
+
+    - title: Applicability
+      content: >
+        AbductiveReasoning.is_applicable() returns True when:
+        - observations is non-empty
+        - No complete explanation exists yet
+        - Context is HIGH_UNCERTAINTY or EXPLORATION
+
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Abductive reasoning MUST NOT be applied when observations are empty.
+          normative: true
+
+    - title: Reference
+      content: >
+        Based on Peirce's abductive logic and Lipton's Inference to Best Explanation.
+        See: Lipton (2004) "Inference to the Best Explanation" 2nd ed.
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 6. COUNTERFACTUAL REASONING
+# -------------------------------------------------------------------
+- title: COUNTERFACTUAL REASONING
+  content: >
+    What-if scenario analysis: systematically vary key factors and trace
+    consequences to understand causal structure and sensitivity.
+
+  subsections:
+    - title: Algorithm
+      content: |
+        1. Identify key factors from context (variables with high influence)
+        2. For each factor:
+           a. Generate counterfactual variations (negate, increase, decrease)
+           b. Trace causal consequences through belief network
+           c. Compute sensitivity (delta in outcomes)
+        3. Aggregate sensitivities across factors
+        4. Return scenarios ordered by impact magnitude
+
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Counterfactual reasoning MUST trace consequences through causal links.
+          normative: true
+        - id: REQ-6.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Sensitivity analysis MUST quantify impact of each factor variation.
+          normative: true
+
+    - title: Applicability
+      content: >
+        CounterfactualReasoning.is_applicable() returns True when:
+        - Causal model exists (beliefs with causal links)
+        - Need to understand sensitivity or robustness
+        - Context is EXPLORATION or HIGH_STAKES
+
+      requirements: []
+
+    - title: Reference
+      content: >
+        Based on Lewis's counterfactual logic and Pearl's causal inference.
+        See: Pearl (2000) "Causality" Chapter 7 (Counterfactuals).
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 7. ANALOGICAL REASONING
+# -------------------------------------------------------------------
+- title: ANALOGICAL REASONING
+  content: >
+    Transfer knowledge from similar past cases using structural similarity
+    mapping, not surface feature similarity.
+
+  subsections:
+    - title: Algorithm
+      content: |
+        1. Extract structural features from current context:
+           - Entities and their properties
+           - Relations between entities
+           - Causal/logical structure
+        2. Find similar past cases in case memory:
+           - Compute structural similarity (relation alignment)
+           - Filter by minimum similarity threshold (0.4)
+        3. For each similar case:
+           a. Map relations from source to target
+           b. Transfer applicable conclusions with discount
+           c. Identify gaps requiring validation
+        4. Return transferred conclusions with confidence
+
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Analogical reasoning MUST use structural similarity, not surface features.
+          normative: true
+        - id: REQ-7.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Transferred conclusions MUST be discounted based on similarity (max 0.8).
+          normative: true
+
+    - title: Applicability
+      content: >
+        AnalogicalReasoning.is_applicable() returns True when:
+        - Case memory is non-empty
+        - Current context has extractable structure
+        - Context is EXPLORATION or HIGH_UNCERTAINTY
+
+      requirements: []
+
+    - title: Reference
+      content: >
+        Based on Gentner's structure-mapping theory.
+        See: Gentner (1983) "Structure-mapping: A theoretical framework for analogy"
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 8. DIALECTICAL REASONING
+# -------------------------------------------------------------------
+- title: DIALECTICAL REASONING
+  content: >
+    Thesis-antithesis-synthesis: resolve conflicts between competing hypotheses
+    by identifying their opposition and constructing a synthesis.
+
+  subsections:
+    - title: Algorithm
+      content: |
+        1. Select thesis: strongest current hypothesis
+        2. Generate antithesis: construct opposing position
+           - Negate key claims
+           - Find evidence against thesis
+           - Identify conditions where thesis fails
+        3. Analyze opposition:
+           - Identify shared presuppositions
+           - Find points of genuine conflict
+           - Determine scope limitations of each
+        4. Construct synthesis:
+           - Preserve valid aspects of thesis
+           - Incorporate valid corrections from antithesis
+           - Resolve contradictions via scope or context
+        5. Validate synthesis coherence
+
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Dialectical reasoning MUST generate genuine antithesis, not strawman.
+          normative: true
+        - id: REQ-8.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Synthesis MUST preserve valid aspects of both thesis and antithesis.
+          normative: true
+
+    - title: Applicability
+      content: >
+        DialecticalReasoning.is_applicable() returns True when:
+        - Multiple competing hypotheses exist
+        - Hypotheses are in genuine conflict
+        - Context is LOW_UNCERTAINTY or VALIDATION
+
+      requirements: []
+
+    - title: Reference
+      content: >
+        Based on Hegelian dialectic method.
+        See: Hegel (1807) "Phenomenology of Spirit"
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 9. CAUSAL CHAIN REASONING
+# -------------------------------------------------------------------
+- title: CAUSAL CHAIN REASONING
+  content: >
+    Construct and traverse causal chains to understand cause-effect relationships
+    and identify root causes or downstream consequences.
+
+  subsections:
+    - title: Algorithm
+      content: |
+        1. Identify causal nodes from context:
+           - Events, states, or conditions
+           - Temporal ordering constraints
+        2. Build causal links between nodes:
+           - Mechanism: how A causes B
+           - Strength: probability of B given A
+           - Temporal: A precedes B
+        3. Find causal chains via depth-first search:
+           - From effect back to root causes
+           - From cause forward to consequences
+        4. Validate chains:
+           - Temporal consistency
+           - Mechanism plausibility
+           - Chain strength (product of link strengths)
+
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Causal chains MUST respect temporal ordering (cause precedes effect).
+          normative: true
+        - id: REQ-9.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Chain strength MUST be computed as product of link strengths.
+          normative: true
+
+    - title: Applicability
+      content: >
+        CausalChainReasoning.is_applicable() returns True when:
+        - Temporal data is available
+        - Need to identify root cause or downstream effects
+        - Context is ANALYSIS or VALIDATION
+
+      requirements: []
+
+    - title: Reference
+      content: >
+        Based on Pearl's causal inference and Bradford Hill criteria.
+        See: Pearl (2000) "Causality" Chapter 1-3.
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 10. PATTERN REGISTRY
+# -------------------------------------------------------------------
+- title: PATTERN REGISTRY
+  content: >
+    Discovery mechanism for available patterns with filtering and composition.
+
+  subsections:
+    - title: Registry Operations
+      content: |
+        - register(pattern: ReasoningPattern): Add pattern to registry
+        - get(pattern_type: PatternType): Retrieve specific pattern
+        - get_applicable(context: ReasoningContext): Find all applicable patterns
+        - list_all(): List all registered patterns
+        - compose(patterns: List[PatternType]): Create composite pattern
+
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Registry MUST enforce unique pattern_type per registration.
+          normative: true
+        - id: REQ-10.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: get_applicable() MUST call is_applicable() on each pattern.
+          normative: true
+
+    - title: Pattern Composition
+      content: >
+        Patterns can be composed for complex reasoning:
+        - Sequential: Apply patterns in order
+        - Parallel: Apply patterns independently, merge results
+        - Conditional: Apply second pattern only if first succeeds
+
+      requirements:
+        - id: REQ-10.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Composite patterns SHOULD track component pattern performance.
+          normative: true
+
+# -------------------------------------------------------------------
+# 11. INVARIANTS
+# -------------------------------------------------------------------
+- title: INVARIANTS
+  content: >
+    System invariants that MUST be maintained for pattern correctness.
+
+  subsections:
+    - title: Pattern Invariants
+      content: ""
+      tables:
+        - schema_type: invariants
+          columns: [ID, Description, Enforcement]
+          rows:
+            - ["PATTERN-INV-001", "Patterns MUST be applicable before application", "is_applicable() check before apply()"]
+            - ["PATTERN-INV-002", "Pattern performance MUST be tracked via Welford", "update_performance() called after apply()"]
+            - ["PATTERN-INV-003", "ReasoningContext MUST be immutable during execution", "Context is frozen before apply()"]
+            - ["PATTERN-INV-004", "Conclusions MUST have confidence in [0.0, 1.0]", "Clamp in ReasoningResult constructor"]
+            - ["PATTERN-INV-005", "Analogical transfer MUST discount by similarity", "max 0.8 transfer confidence"]
+            - ["PATTERN-INV-006", "Causal chains MUST respect temporal ordering", "Temporal validation in chain construction"]
+      requirements:
+        - id: REQ-11.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All invariants MUST be enforced at runtime.
+          normative: true
+
+# -------------------------------------------------------------------
+# 12. PERFORMANCE CHARACTERISTICS
+# -------------------------------------------------------------------
+- title: PERFORMANCE CHARACTERISTICS
+  content: >
+    Computational complexity of each pattern.
+
+  subsections:
+    - title: Complexity Analysis
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Pattern, Complexity, Variables]
+          rows:
+            - ["AbductiveReasoning", "O(n*m)", "n=candidates, m=observations"]
+            - ["CounterfactualReasoning", "O(k*c)", "k=factors, c=chain_length"]
+            - ["AnalogicalReasoning", "O(n*f)", "n=cases, f=features"]
+            - ["DialecticalReasoning", "O(1)", "Fixed 5-step process"]
+            - ["CausalChainReasoning", "O(V+E)", "V=nodes, E=edges (graph traversal)"]
+      requirements:
+        - id: REQ-12.1-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Patterns SHOULD estimate cost via estimate_cost() before execution.
+          normative: true
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE CONFIG
+# -------------------------------------------------------------------
+
+pattern_config_schema:
+  version: "1.0"
+  fields:
+    - name: enabled_patterns
+      type: array
+      items: string
+      default: ["abductive", "counterfactual", "analogical", "dialectical", "causal"]
+      description: List of enabled pattern types.
+    - name: min_similarity_threshold
+      type: number
+      default: 0.4
+      min: 0.0
+      max: 1.0
+      description: Minimum similarity for analogical transfer.
+    - name: max_transfer_confidence
+      type: number
+      default: 0.8
+      min: 0.5
+      max: 1.0
+      description: Maximum confidence for transferred conclusions.
+    - name: abductive_weights
+      type: object
+      properties:
+        coverage: {type: number, default: 0.35}
+        simplicity: {type: number, default: 0.20}
+        coherence: {type: number, default: 0.25}
+        plausibility: {type: number, default: 0.20}
+      description: Weights for abductive scoring criteria.
+    - name: track_performance
+      type: boolean
+      default: true
+      description: Enable Welford performance tracking.
+
+xrefs:
+  - target: COG-002
+    type: internal
+    description: "Cognition Engine - pattern execution context"
+  - target: COG-004
+    type: internal
+    description: "Bayesian Beliefs - Welford tracking for patterns"
+  - target: COG-META-001
+    type: internal
+    description: "Meta-Learning - pattern selection optimization"
+  - target: COG-ORCH-001
+    type: internal
+    description: "Orchestrator - pattern coordination"

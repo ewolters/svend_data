@@ -1,0 +1,788 @@
+metadata:
+  code: ERR-002
+  title: CANONICAL ERROR ENVELOPE AND REGISTRY
+  version: "0.1.0"
+  status: DRAFT
+  date: 2025-11-22
+  owner: API Governance
+  custodians:
+    - Developer Experience
+    - Platform Engineering
+  approvers:
+    - Chief Architect
+    - Head of Platform
+  change_type: new
+  stability: beta
+  supersedes: []
+  superseded_by: []
+  tags:
+    - error
+    - envelope
+    - registry
+    - api
+    - resilience
+    - observability
+  related_standards:
+    - ERR-001
+    - API-001
+    - API-002
+    - IO-001
+    - IO-002
+    - FMT-001
+    - OBS-API-001
+    - CTG-001
+    - DOC-001
+    - SEC-001
+    - SEC-002
+    - AUD-001
+    - LOG-001
+  doc_rules:
+    template_source: standards/machine-readable/DOC-001-rules.yaml
+    lints_required: true
+    anchors_required: true
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Documentation structure and anchor requirements
+      section: Template alignment
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/output contract alignment for error payloads
+      section: All
+    - standard: IO-002
+      min_version: "1.0"
+      description: Retryability and idempotency guidance
+      section: All
+    - standard: API-001
+      min_version: "1.0"
+      description: API baseline for error responses
+      section: All
+    - standard: API-002
+      min_version: "1.0"
+      description: API surface conventions including errors
+      section: All
+    - standard: ERR-001
+      min_version: "1.0"
+      description: Canonical error schema source of truth
+      section: All
+    - standard: SEC-001
+      min_version: "2.0"
+      description: Security Architecture - information disclosure §9, security errors §6
+      section: §6, §9
+    - standard: SEC-002
+      min_version: "2.0"
+      description: Security Operations - incident response §7, SIEM integration §8
+      section: §7, §8
+    - standard: AUD-001
+      min_version: "1.1"
+      description: Audit Logging - error event tracking §5, SIEM §14
+      section: §5, §14
+    - standard: LOG-001
+      min_version: "1.1"
+      description: General Logging - error logging §4, correlation §6
+      section: §4, §6
+  machine_readable_source: ERR-002.md
+  generated_at: 2025-11-23T00:00:00Z
+
+sections:
+  - title: PURPOSE AND SCOPE
+    content: Establishes the canonical error envelope and central registry for Synara client-visible errors.
+    requirements: []
+    subsections:
+      - title: Purpose
+        content: |
+          Define a unified, machine-verifiable error envelope and an authoritative registry for all error codes used across Synara APIs and IO surfaces. Establish mapping to HTTP status codes, retryability semantics, localization rules, observability integration, and CI/CD verification so clients can handle failures predictably.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      - title: Scope
+        content: |
+          Included:
+          - All HTTP/HTTPS APIs (internal and external)
+          - Webhooks and event delivery errors surfaced over HTTP
+          - Gateway or proxy-generated errors visible to clients
+
+          Excluded:
+          - Non-HTTP transport-specific errors unless converted to the canonical envelope
+          - Internal-only logs or metrics that are not surfaced to clients
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  - title: NON-GOALS
+    content: Items intentionally out of scope for this standard.
+    requirements: []
+    subsections:
+      - title: Non-goals
+        content: |
+          - Define transport-level retry policy (see IO-002).
+          - Define authentication or authorization error specifics (see SEC-001); they must still follow the canonical envelope and registry taxonomy.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: IO-002
+            type: external
+          - target: SEC-001
+            type: external
+    tables: []
+    cross_references: []
+
+  - title: DEFINITIONS
+    content: Key terminology for the canonical error envelope and registry.
+    requirements: []
+    subsections:
+      - title: Canonical Error
+        content: A JSON object at top-level `error` adhering to the schema in ERR-001.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: ERR-001
+            type: external
+      - title: Retryable
+        content: An error state where client retry may succeed without changing request semantics.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      - title: Human Message
+        content: A human-readable, localized error message; not intended for programmatic parsing.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      - title: Error Code
+        content: A stable, dot-namespaced identifier (e.g., resource.not_found, auth.invalid_token).
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      - title: Doc Link
+        content: Stable URL pointing to developer documentation for the specific error code.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  - title: PRINCIPLES
+    content: Foundational principles guiding error envelope and registry design.
+    requirements: []
+    subsections:
+      - title: P1 - One Shape Everywhere
+        content: Every error returned to a client uses the same envelope and fields.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      - title: P2 - Predictable Handling
+        content: Codes, HTTP mapping, and retryability are stable and centrally registered.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      - title: P3 - Traceable by Default
+        content: All errors carry a request ID and correlate with distributed traces and logs.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+      - title: P4 - Respect Locale, Protect Secrets
+        content: Messages are localizable and never leak sensitive data; internal detail belongs in logs.
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  - title: CONFORMANCE
+    content: Conformance levels and measurement approach for this standard.
+    requirements: []
+    subsections:
+      - title: Levels
+        content: Conformance levels for adoption.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Conformance Levels
+            headers:
+              - Level
+              - Description
+            rows:
+              - - MUST
+                - Required for GA and Beta APIs.
+              - - SHOULD
+                - Recommended; exceptions with documented rationale.
+              - - MAY
+                - Optional behavior, when beneficial and documented.
+        cross_references: []
+      - title: Measurement
+        content: |
+          Conformance measurement mechanisms:
+          - openapi_lint: true
+          - contract_tests: true
+          - registry_diff_checks: true
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references:
+          - target: IO-001
+            type: external
+    tables: []
+    cross_references: []
+
+  - title: ENVELOPE
+    content: Canonical envelope schema and field semantics.
+    requirements: []
+    subsections:
+      - title: Schema Reference
+        content: |
+          Schema source of truth: standards/machine-readable/ERR-001.yaml
+          Schema reference pointer: #/components/schemas/Error
+        requirements: []
+        subsections: []
+        tables:
+          - name: Required Fields
+            headers:
+              - Field
+              - Notes
+            rows:
+              - - error.code
+                - Stable dot-namespace; lowercase a-z0-9 with dots or underscores.
+              - - error.message
+                - Localized human-readable message not intended for parsing.
+              - - error.retryable
+                - Indicates whether the operation MAY succeed on retry without semantic change.
+              - - error.requestId
+                - Correlates to distributed trace and log identifiers.
+          - name: Optional Fields
+            headers:
+              - Field
+              - Notes
+            rows:
+              - - error.details[]
+                - Structured hints to aid client correction.
+              - - error.doc
+                - Stable documentation link for the code.
+              - - error.correlation
+                - Additional correlation identifiers for observability systems.
+              - - error.locale
+                - Locale code for human_message localization.
+        cross_references:
+          - target: ERR-001
+            type: external
+    tables: []
+    cross_references: []
+
+  - title: VERIFICATION
+    content: Tooling required to validate envelope and registry adherence.
+    requirements: []
+    subsections:
+      - title: Linters
+        content: Spectral and schema linters enforce canonical references and registry usage.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Spectral Rules
+            headers:
+              - Rule
+              - Description
+              - Scope
+            rows:
+              - - err-canonical-schema
+                - All error responses reference canonical Error schema.
+                - "$.paths.*.*.responses[?(@property>=400)].content.application/json.schema.$ref"
+              - - err-registered-codes
+                - Returned error codes must exist in registry.
+                - "$.paths.*.*.responses[?(@property>=400)].x-synara-error.code"
+        cross_references: []
+      - title: Contract Tests
+        content: Contract tests verify HTTP mapping, retryability flags, and correlation IDs.
+        requirements: []
+        subsections:
+          - title: Scenarios
+            content: |
+              Enumerated contract test scenarios using tools such as dredd and schemathesis:
+              - Trigger resource.not_found → expect 404 and error.code=resource.not_found
+              - Trigger 503 → error.retryable=true
+              - Trigger 400 → error.retryable=false
+              - Send Syn-Request-Id=X → error.requestId=X in response
+            requirements: []
+            subsections: []
+            tables: []
+            cross_references: []
+        tables: []
+        cross_references: []
+      - title: Runtime Probes
+        content: Runtime probes ensure production drift detection and safety.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Runtime Probes
+            headers:
+              - Probe
+              - Description
+            rows:
+              - - registry_conformance
+                - Emit each common code and assert registry alignment.
+              - - leak_scan
+                - Ensure no secrets or PII in error.message or error.details.
+        cross_references: []
+      - title: Documentation Checks
+        content: Documentation checks ensure every code has published guidance.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Doc Checks
+            headers:
+              - Check
+              - Description
+            rows:
+              - - code_docs
+                - Every code has a doc page at doc_location_base + code.
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  - title: GOVERNANCE AND LIFECYCLE
+    content: Registry workflows, breaking-change policy, and audit cadence.
+    requirements: []
+    subsections:
+      - title: Registry Workflow
+        content: Workflow for proposing, validating, approving, and publishing registry entries.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Registry Workflow
+            headers:
+              - Phase
+              - Steps
+            rows:
+              - - propose
+                - |
+                  Add code entry to registry file;
+                  Provide rationale, HTTP status, and retryable flag.
+              - - validate
+                - Run registry lints and schema validation.
+              - - approve
+                - API Governance approval required.
+              - - publish
+                - Update docs; notify via developer portal.
+        cross_references: []
+      - title: Breaking Changes
+        content: Policy for breaking changes to error codes and mappings.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Breaking Change Policy
+            headers:
+              - Category
+              - Guidance
+            rows:
+              - - disallowed_for
+                - Changing HTTP status mapping for existing code; Changing retryable from false→true or true→false without major version.
+              - - allowed_with_notice
+                - Doc text improvements and log_hint updates.
+        cross_references: []
+      - title: Audits
+        content: Quarterly audits and output expectations.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Audit Cadence
+            headers:
+              - Cadence
+              - Reviewers
+              - Outputs
+            rows:
+              - - quarterly
+                - API Governance; SRE
+                - Drift report; Top error codes dashboard review
+        cross_references: []
+    tables: []
+    cross_references: []
+
+  - title: ANTI-PATTERNS
+    content: Prohibited patterns that violate canonical error envelope and registry requirements.
+    requirements: []
+    subsections:
+      - title: AP-ERR2-001 - Returning Different Error Schemas
+        content: |-
+          Error responses that deviate from the canonical schema defined in ERR-001, creating inconsistent client experiences.
+          Includes missing required fields, adding non-standard top-level keys, or wrapping errors differently.
+        requirements:
+          - id: REQ-AP-ERR2-001-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Error responses MUST NOT use different JSON structures than the canonical Error schema.
+            normative: true
+          - id: REQ-AP-ERR2-001-2
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Services MUST NOT add custom top-level error keys outside the canonical schema.
+            normative: true
+          - id: REQ-AP-ERR2-001-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: All 4xx/5xx HTTP responses MUST use the canonical error envelope from ERR-001.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: ERR-001
+            type: external
+          - target: API-001
+            type: external
+      - title: AP-ERR2-002 - Missing Request ID in Error Response
+        content: |-
+          Error responses that omit the requestId field, breaking distributed tracing and making debugging impossible.
+          Without correlation, errors cannot be traced back to originating requests or linked to logs.
+        requirements:
+          - id: REQ-AP-ERR2-002-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Error responses MUST NOT omit the error.requestId field.
+            normative: true
+          - id: REQ-AP-ERR2-002-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Request IDs MUST be propagated from request headers (Syn-Request-Id or X-Request-ID).
+            normative: true
+          - id: REQ-AP-ERR2-002-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: If no request ID provided, services MUST generate one and return it in error response.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: OBS-API-001
+            type: external
+          - target: AUD-001
+            type: external
+      - title: AP-ERR2-003 - Hard-Coded Error Messages
+        content: |-
+          Error messages hard-coded in business logic rather than using centralized registry, causing inconsistency,
+          difficult maintenance, and preventing proper localization and documentation linkage.
+        requirements:
+          - id: REQ-AP-ERR2-003-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Services MUST NOT hard-code error messages without corresponding registry entries.
+            normative: true
+          - id: REQ-AP-ERR2-003-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: All error codes returned MUST exist in the central error registry.
+            normative: true
+          - id: REQ-AP-ERR2-003-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Error messages MUST be retrieved from registry with proper locale support.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: CTG-001
+            type: external
+          - target: FMT-001
+            type: external
+      - title: AP-ERR2-004 - Exposing Internal Error Codes
+        content: |-
+          Error codes that expose internal implementation details (e.g., database error codes, stack signatures)
+          rather than using stable, abstracted codes from the registry. Creates tight coupling and security risks.
+        requirements:
+          - id: REQ-AP-ERR2-004-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Error responses MUST NOT expose database-specific error codes (e.g., PostgreSQL SQLSTATE).
+            normative: true
+          - id: REQ-AP-ERR2-004-2
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Error codes MUST NOT include internal class names or module paths.
+            normative: true
+          - id: REQ-AP-ERR2-004-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Error codes MUST use stable, dot-namespaced identifiers from registry (e.g., resource.not_found).
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: SEC-001
+            type: external
+          - target: ERR-001
+            type: external
+      - title: AP-ERR2-005 - Inconsistent HTTP Status Mappings
+        content: |-
+          Same error code returning different HTTP status codes across services, breaking client retry logic
+          and violating REST conventions. Causes client confusion and incorrect error handling.
+        requirements:
+          - id: REQ-AP-ERR2-005-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Services MUST NOT return different HTTP status codes for the same registered error code.
+            normative: true
+          - id: REQ-AP-ERR2-005-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: HTTP status code mappings in registry MUST be followed exactly by all services.
+            normative: true
+          - id: REQ-AP-ERR2-005-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Contract tests MUST validate HTTP status matches registry for each error code.
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: API-001
+            type: external
+          - target: IO-002
+            type: external
+      - title: AP-ERR2-006 - Missing Retryable Flag
+        content: |-
+          Error responses that omit the error.retryable field, forcing clients to guess whether retry is appropriate.
+          Leads to wasted retries on permanent errors or missing retries on transient failures.
+        requirements:
+          - id: REQ-AP-ERR2-006-1
+            rule_type: prohibited
+            rfc2119_keyword: MUST NOT
+            content: Error responses MUST NOT omit the error.retryable boolean field.
+            normative: true
+          - id: REQ-AP-ERR2-006-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: Retryable flag MUST accurately reflect whether client retry may succeed without changes.
+            normative: true
+          - id: REQ-AP-ERR2-006-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: 5xx errors MUST default to retryable=true unless explicitly marked otherwise in registry.
+            normative: true
+          - id: REQ-AP-ERR2-006-4
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: 4xx errors MUST default to retryable=false except 429 (rate limit).
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: IO-002
+            type: external
+          - target: ERR-001
+            type: external
+    tables: []
+    cross_references: []
+
+  - title: ACCEPTANCE CRITERIA
+    content: |-
+      Objective validation criteria for ERR-002 compliance. All criteria MUST be met before production deployment.
+      Criteria cover schema conformance, registry completeness, HTTP mapping correctness, and observability integration.
+    requirements:
+      - id: REQ-AC-ERR2-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: 100% of 4xx/5xx responses MUST conform to canonical Error schema validated by contract tests.
+        normative: true
+      - id: REQ-AC-ERR2-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Zero hard-coded error messages detected in code review and static analysis.
+        normative: true
+      - id: REQ-AC-ERR2-3
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: All error codes in OpenAPI specs MUST exist in central registry with documented HTTP mappings.
+        normative: true
+      - id: REQ-AC-ERR2-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Request ID propagation MUST achieve 99%+ coverage verified by distributed tracing.
+        normative: true
+    subsections:
+      - title: Validation Matrix
+        content: Comprehensive validation matrix for ERR-002 acceptance criteria and testing methods.
+        requirements: []
+        subsections: []
+        tables:
+          - name: Validation Matrix
+            headers:
+              - Criterion
+              - Test Method
+              - Pass Threshold
+              - Responsible Party
+            rows:
+              - - Schema conformance
+                - Contract tests (Dredd/Schemathesis)
+                - 100% pass rate
+                - CI/CD Pipeline
+              - - Registry completeness
+                - Registry diff checks + OpenAPI linting
+                - Zero unregistered codes
+                - API Governance
+              - - HTTP mapping correctness
+                - Integration tests per error code
+                - 100% match to registry
+                - QA + CI/CD
+              - - Request ID propagation
+                - Distributed trace sampling
+                - "≥99% coverage"
+                - SRE + Observability
+              - - No hard-coded messages
+                - Static analysis (AST parsing)
+                - Zero violations
+                - CI/CD Linter
+              - - Documentation linkage
+                - Doc availability checks
+                - 100% codes have doc pages
+                - Developer Experience
+              - - Retryable flag accuracy
+                - Retry behavior tests
+                - 100% correct per registry
+                - QA + Integration Tests
+        cross_references:
+          - target: IO-001
+            type: external
+          - target: API-001
+            type: external
+    tables: []
+    cross_references:
+      - target: ERR-001
+        type: external
+      - target: IO-001
+        type: external
+
+  - title: REFERENCES
+    content: Canonical references for this standard.
+    requirements: []
+    subsections: []
+    tables:
+      - name: Canonical References
+        headers:
+          - ID
+          - Path
+          - Note
+        rows:
+          - - ERR-001
+            - standards/machine-readable/ERR-001.yaml
+            - Canonical Error schema
+          - - API-001
+            - standards/machine-readable/API-001.yaml
+            - API baseline
+          - - API-002
+            - standards/machine-readable/API-002.yaml
+            - API surface conventions
+          - - IO-001
+            - standards/machine-readable/IO-001.yaml
+            - IO baseline
+          - - IO-002
+            - standards/machine-readable/IO-002.yaml
+            - Retries, idempotency, and rate limits
+          - - FMT-001
+            - standards/machine-readable/FMT-001.yaml
+            - Format consistency
+          - - OBS-API-001
+            - standards/machine-readable/OBS-API-001.yaml
+            - Observability and tracing
+          - - CTG-001
+            - standards/machine-readable/CTG-001.yaml
+            - Catalog and registry
+          - - SEC-001
+            - standards/machine-readable/SEC-001.yaml
+            - Security architecture for authentication and authorization flows
+          - - DOC-001
+            - standards/machine-readable/DOC-001-rules.yaml
+            - Documentation rules
+    cross_references: []
+
+  - title: GLOSSARY
+    content: Glossary terms supporting this standard.
+    requirements: []
+    subsections: []
+    tables:
+      - name: Glossary
+        headers:
+          - Term
+          - Definition
+        rows:
+          - - Canonical Error
+            - The single, uniform envelope for all surfaced errors.
+          - - Retryable
+            - A condition where client retry may succeed without change.
+          - - Error Code
+            - Stable identifier describing the error class and subtype.
+          - - Details
+            - Structured, optional hints to aid client correction.
+    cross_references: []
+
+  - title: CHANGELOG
+    content: Version history for ERR-002.
+    requirements: []
+    subsections: []
+    tables:
+      - name: Changelog
+        headers:
+          - Version
+          - Date
+          - Changes
+        rows:
+          - - 0.1.0
+            - 2025-11-22
+            - |
+              Initial draft referencing ERR-001 schema;
+              Added registry taxonomy and HTTP mapping;
+              Defined retryability alignment with IO-002;
+              Localization, observability, and verification suites.
+    cross_references: []
+
+schema_version: "1.0"
+
+xrefs:
+  - id: ERR-001
+    type: standard
+    target: standards/machine-readable/ERR-001.yaml
+  - id: API-001
+    type: standard
+    target: standards/machine-readable/API-001.yaml
+  - id: API-002
+    type: standard
+    target: standards/machine-readable/API-002.yaml
+  - id: IO-001
+    type: standard
+    target: standards/machine-readable/IO-001.yaml
+  - id: IO-002
+    type: standard
+    target: standards/machine-readable/IO-002.yaml
+  - id: FMT-001
+    type: standard
+    target: standards/machine-readable/FMT-001.yaml
+  - id: OBS-API-001
+    type: standard
+    target: standards/machine-readable/OBS-API-001.yaml
+  - id: CTG-001
+    type: standard
+    target: standards/machine-readable/CTG-001.yaml
+  - id: SEC-001
+    type: standard
+    target: standards/machine-readable/SEC-001.yaml
+  - id: SEC-002
+    type: standard
+    target: standards/machine-readable/SEC-002.yaml
+  - id: AUD-001
+    type: standard
+    target: standards/machine-readable/AUD-001.yaml
+  - id: LOG-001
+    type: standard
+    target: standards/machine-readable/LOG-001.yaml
+  - id: DOC-001
+    type: standard
+    target: standards/machine-readable/DOC-001-rules.yaml

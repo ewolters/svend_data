@@ -1,0 +1,372 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: SML-001
+  title: SYNARA MARKDOWN LANGUAGE STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-11-18
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: documentation
+  machine_readable_source: standards/SML-001.md
+  generated_at: 2025-11-23T00:00:00Z
+  compliance:
+    - standard: DOC-001
+      min_version: "2.1"
+      description: Canonical Documentation Structure
+    - standard: XRF-001
+      min_version: "1.0"
+      description: Cross-Reference Engine
+    - standard: SCG-001
+      min_version: "1.0"
+      description: Schema Code Generator (YAML Blocks)
+    - standard: LST-001
+      min_version: "1.0"
+      description: Linting Standard
+    - framework: CommonMark Specification
+      version: "0.31"
+      description: Markdown Base Syntax
+    - framework: ISO 9001:2015
+      clause: "§7.5"
+      description: Documented Info Requirements
+
+sections:
+
+# ---------------------------------------------------------------------
+# 1. SCOPE AND PURPOSE
+# ---------------------------------------------------------------------
+- title: SCOPE AND PURPOSE
+  content: >
+    Defines Synara Markdown Language (SML), a formal, machine-readable
+    extension of CommonMark enabling validation, code generation, and
+    bidirectional traceability between documentation and implementation.
+
+  subsections:
+    - title: Purpose
+      content: >
+        SML provides semantic enrichment, mandatory metadata, structured
+        references, validation rules, and SCG/YAML extraction, enabling
+        documentation-as-code.
+
+    - title: What is SML?
+      content:
+        features:
+          headers: "Section-numbered DOC-001 compliant headers"
+          code_blocks: "Code fences with compliance markers"
+          links: "Structured cross-reference links"
+          metadata: "Formal header block with ⟡ sigil"
+          cross_refs: "Machine-validated § references"
+          yaml_blocks: "SCG-extractable YAML fences"
+          compliance_comments: "Inline code-level governance refs"
+          event_refs: "domain.entity.action taxonomy validation"
+
+    - title: Scope
+      content:
+        applies_to:
+          - standards/*.md
+          - SPEC-001 capability specs
+          - SPEC-002 domain specs
+          - SCG-generated code comments
+          - architecture docs
+          - API docs
+          - compliance evidence
+        excludes:
+          - plain markdown not in standards/
+          - external RFC/vendor docs
+          - temporary drafts
+          - non-markdown binary files
+
+# ---------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# ---------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    References to standards governing SML syntax, validation, and tooling.
+
+  subsections:
+    - title: Foundation Standards
+      content:
+        DOC-001:
+          - "§4.5 Section Titles"
+          - "§5 Metadata Requirements"
+          - "§8 Cross-Reference Syntax"
+        XRF-001:
+          - "§4 Reference Scanning"
+          - "§6 Validation Rules"
+        SCG-001:
+          - "§4A DSL Extraction"
+          - "§4.2 Validation Stage"
+        LST-001:
+          - "§4 Naming Conventions"
+          - "§9.3 SCG Integration"
+
+    - title: External Standards
+      content:
+        CommonMark: "0.31"
+        YAML: "1.2"
+        ISO-9001: "§7.5"
+
+# ---------------------------------------------------------------------
+# 3. TERMINOLOGY
+# ---------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Definitions of SML constructs, metadata, syntax components, and sigils.
+
+  subsections:
+    - title: Core Definitions
+      content:
+        sml_document: "Markdown file with SML syntax"
+        sml_header_block: "⟡ sigil metadata block at top of file"
+        section_reference: "STANDARD-ID §SECTION Description"
+        compliance_reference: "# Compliance: STANDARD-ID §SECTION"
+        sml_yaml_block: "YAML code fence with SML marker"
+        synara_sigil: "⟡ (U+27E1) marking SML documents"
+        event_reference: "domain.entity.action taxonomy ref"
+
+    - title: Syntax Definitions
+      content:
+        canonical_header_format: "## **N. SECTION TITLE**"
+        cross_ref_pattern: "[STANDARD-ID] §[SECTION] Description"
+        yaml_marker_types:
+          - spec
+          - domain
+          - config
+
+# ---------------------------------------------------------------------
+# 4. SML SYNTAX SPECIFICATION
+# ---------------------------------------------------------------------
+- title: SML SYNTAX SPECIFICATION
+
+  subsections:
+    - title: SML Header Block
+      content:
+        mandatory_fields:
+          - Version
+          - Status
+          - Date
+          - Supersedes
+          - Author
+          - Compliance
+        rules:
+          - must_start_with_sigil: true
+          - must_use_semver: true
+          - must_use_iso_date: true
+          - must_include_separator: "---"
+        grammar:
+          ebnf: |
+            sml_header = sigil_line metadata_block separator ;
+            sigil_line = "⟡ **" standard_id ": " title "**" ;
+            version_line = "**Version:** " major "." minor ;
+            ...
+
+    - title: Section Reference Syntax
+      content:
+        canonical_format: "STANDARD-ID §SECTION Description"
+        regex: '^([A-Z]+-\d{3})\\s+§(\\d+(?:\\.\\d+)*)\\s+(.+)$'
+        validation:
+          - standard_must_exist: true
+          - section_must_exist: true
+          - description_similarity_threshold: 0.8
+
+    - title: Compliance Reference Syntax
+      content:
+        example_correct:
+          - "# Compliance: PRM-001 §6.2"
+          - "# Compliance: PRM-001 §6.2, IO-001 §3.1"
+        grammar:
+          ebnf: |
+            compliance_ref = "# Compliance: " standard_list ;
+            standard_list = standard_ref ("," space standard_ref)* ;
+
+    - title: SML YAML Blocks
+      content:
+        markers:
+          - SML:spec
+          - SML:domain
+          - SML:config
+        grammar:
+          ebnf: |
+            sml_yaml_block = fence_open sml_marker yaml_content fence_close ;
+        extraction_trigger: "SCG-001 Stage 1"
+
+    - title: Event Taxonomy References
+      content:
+        format: "domain.entity.action"
+        grammar:
+          ebnf: |
+            event_ref = domain "." entity "." action ;
+
+    - title: Canonical Section Headers
+      content:
+        format: "## **N. TITLE**"
+        regex: '^## \\*\\*(\\d+(?:\\.\\d+)*|N(?:-\\d+)?)\\. [A-Z0-9 (),\\-]+\\*\\*$'
+
+# ---------------------------------------------------------------------
+# 5. SML VALIDATION PIPELINE
+# ---------------------------------------------------------------------
+- title: SML VALIDATION PIPELINE
+  content: >
+    Four-stage validation pipeline covering syntax, semantics, schema compliance,
+    and full standard conformance.
+
+  subsections:
+    - title: Validation Stages
+      content:
+        stage1: "Syntax validation (headers, YAML extraction)"
+        stage2: "Semantic validation (§ refs, compliance refs)"
+        stage3: "Schema validation for YAML blocks"
+        stage4: "Compliance validation across standards"
+
+    - title: CLI Command
+      content:
+        name: "synara sml validate"
+        options:
+          - --stage
+          - --fix
+          - --strict
+          - --format
+          - --quiet
+
+    - title: Pre-Commit Integration
+      content:
+        example_hook:
+          id: sml-validate
+          entry: "synara sml validate --strict"
+          files: "\\.md$"
+
+# ---------------------------------------------------------------------
+# 6. ANTI-PATTERNS
+# ---------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    List of patterns forbidden by SML-001 for safety, correctness, and tooling
+    compatibility.
+
+  subsections:
+    - title: Header Block Anti-Patterns
+      content:
+        - missing_sigil
+        - incomplete_metadata
+        - invalid_version_format
+
+    - title: Cross-Reference Anti-Patterns
+      content:
+        - missing_section_symbol
+        - wrong_standard_id_format
+        - mismatched_description
+
+    - title: Compliance Reference Anti-Patterns
+      content:
+        - prose_only_compliance
+        - inconsistent_styles
+        - orphaned_compliance_comments
+
+    - title: YAML Block Anti-Patterns
+      content:
+        - missing_sml_marker
+        - invalid_yaml
+        - schema_incompatible_yaml
+
+# ---------------------------------------------------------------------
+# 7. TESTING
+# ---------------------------------------------------------------------
+- title: TESTING
+  content: >
+    Defines testing requirements for SML parser, SCG integration, and XRF handling.
+
+  subsections:
+    - title: Parser Testing
+      content:
+        coverage_requirements:
+          syntax: ">=95%"
+          semantic: ">=90%"
+          error_recovery: ">=85%"
+
+    - title: XRF Integration Testing
+      content:
+        checks:
+          - broken_reference_detection
+          - similarity_validation
+          - section_existence
+
+    - title: SCG Integration Testing
+      content:
+        checks:
+          - yaml_block_extraction
+          - schema_validation
+
+# ---------------------------------------------------------------------
+# 8. MIGRATION PATH
+# ---------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Migration of legacy markdown to SML format.
+
+  subsections:
+    - title: Phases
+      content:
+        phase1: "Add ⟡ sigils"
+        phase2: "Convert section references to § notation"
+        phase3: "Add compliance comments"
+        phase4: "Run SML validator"
+
+    - title: Automated Migration Tool
+      content:
+        commands:
+          - "synara sml migrate --mode full"
+          - "synara sml migrate --fix"
+          - "synara sml migrate --dry-run"
+
+# ---------------------------------------------------------------------
+# 9. ACCEPTANCE CRITERIA
+# ---------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content:
+    parser:
+      - sml_header_validated
+      - section_reference_validated
+      - yaml_blocks_extracted
+      - taxonomy_validated
+    pipeline:
+      - validation_pipeline_implemented
+      - cli_operational
+      - precommit_integrated
+    adoption:
+      - all_standards_migrated
+      - zero_validation_errors
+      - scg_success_rate_over_98
+
+# ---------------------------------------------------------------------
+# 10. COMPLIANCE MAPPING
+# ---------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content:
+    DOC-001:
+      4.5: "Validated via §4.6"
+      5.2: "Metadata enforced via §4.1"
+      8: "Cross-reference enforced via §4.2"
+    XRF-001:
+      4: "Scanning rules applied in validation pipeline"
+      6: "Semantic checking integrated"
+    SCG-001:
+      4.1: "YAML extraction"
+      4A: "SML YAML DSL support"
+    LST-001:
+      9.3: "Compliance comment validation"
+      9.4: "CLI commands"
+
+xrefs:
+  - target: DOC-001
+    type: internal
+  - target: XRF-001
+    type: internal
+  - target: SCG-001
+    type: internal
+  - target: LST-001
+    type: internal
+  - target: EVT-001
+    type: internal

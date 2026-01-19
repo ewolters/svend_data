@@ -1,0 +1,214 @@
+# R-BRIDGE-001: R Statistical Computing Bridge
+# Machine-readable specification
+
+metadata:
+  id: R-BRIDGE-001
+  title: "R Statistical Computing Bridge"
+  version: "1.0.0"
+  status: active
+  created: "2025-12-30"
+  author: "Synara Core Team"
+
+critical_invariant:
+  statement: "Synara NEVER executes an R script. Synara executes a NAMED R FUNCTION inside a script."
+  rationale:
+    - "Explicit contracts: Named function = explicit entrypoint"
+    - "Input/output validation: Function signature = contract"
+    - "Static introspection: Governance can reason about invocations"
+    - "Capability scoping: Only canonicalize_* in Transform primitives"
+
+design_principles:
+  function_centric:
+    description: "Execute named functions, not scripts"
+    enforcement: "RScriptConfig requires function_name parameter"
+
+  pure_functions:
+    description: "R functions are pure with no side effects"
+    constraints:
+      - "No file system access outside sandbox"
+      - "No network access"
+      - "No global state mutation"
+
+  schema_validation:
+    description: "R never decides admissibility"
+    enforcement: "Pydantic validation before and after R invocation"
+
+  sandboxed:
+    description: "R stays a witness, not an actor"
+    constraints:
+      - "Isolated execution environment"
+      - "Memory limits enforced"
+      - "Execution timeout"
+
+  observable:
+    description: "Full telemetry integration"
+    metrics:
+      - "execution_time_ms"
+      - "memory_used_mb"
+      - "lossy_conversions"
+      - "warnings"
+
+  tenant_isolated:
+    description: "Per SEC-001 §5.2"
+    enforcement: "Tenant ID in execution context"
+
+function_signature:
+  input:
+    type: "Named R list"
+    contract: "Pre-validated by Python, types converted"
+  output:
+    type: "Named R list"
+    contract: "Matches declared OutputSchema"
+  pattern: |
+    function_name <- function(input) {
+        # ... logic ...
+        return(list(field1 = value1, field2 = value2))
+    }
+
+capability_scopes:
+  canonicalize:
+    prefix: "canonicalize_*"
+    usage: "Transform primitives only"
+    capabilities: ["deterministic_transforms"]
+    phase: 1
+
+  propose:
+    prefix: "propose_*"
+    usage: "ProposalArtifact emission"
+    capabilities: ["suggestion_generation"]
+    phase: 2
+
+  analyze:
+    prefix: "analyze_*"
+    usage: "Read-only analysis"
+    capabilities: ["no_state_changes"]
+    phase: 2
+
+  simulate:
+    prefix: "simulate_*"
+    usage: "Counterfactual simulation"
+    capabilities: ["what_if_scenarios", "monte_carlo"]
+    phase: 3
+
+type_mappings:
+  json_to_r:
+    string: "character"
+    integer: "integer"
+    number: "numeric"
+    boolean: "logical"
+    null: "NULL"
+    array: "vector"
+    object: "list"
+
+  r_to_json:
+    character: "string"
+    integer: "integer"
+    numeric: "number"
+    logical: "boolean"
+    NULL: "null"
+    vector: "array"
+    list: "object"
+    data.frame: "object"
+
+lossiness_classifications:
+  lossless:
+    - source: "python:float"
+      target: "r:numeric"
+      reason: "IEEE 754 double in both"
+
+    - source: "python:str"
+      target: "r:character"
+      reason: "UTF-8 preserved"
+
+    - source: "python:bool"
+      target: "r:logical"
+      reason: "TRUE/FALSE bijection"
+
+    - source: "python:date"
+      target: "r:Date"
+      reason: "Date-only preserved"
+
+  potentially_lossy:
+    - source: "python:int"
+      target: "r:numeric"
+      reason: "Large int loses precision as double"
+
+    - source: "python:datetime"
+      target: "r:POSIXct"
+      reason: "Timezone handling"
+
+    - source: "python:Decimal"
+      target: "r:numeric"
+      reason: "Decimal precision > float64"
+
+    - source: "r:NA"
+      target: "python:None"
+      reason: "NA semantics lost"
+
+    - source: "r:factor"
+      target: "python:str"
+      reason: "Factor levels lost"
+
+execution_flow:
+  steps:
+    - step: 1
+      action: "Validate input"
+      tool: "Pydantic InputSchema"
+
+    - step: 2
+      action: "Convert Python → R"
+      tracking: "lossy_conversions"
+
+    - step: 3
+      action: "Invoke named R function"
+      constraint: "function_name must exist in script"
+
+    - step: 4
+      action: "Convert R → Python"
+      tracking: "lossy_conversions"
+
+    - step: 5
+      action: "Validate output"
+      tool: "Pydantic OutputSchema"
+
+security:
+  sandboxing:
+    - "Isolated environment"
+    - "No filesystem beyond scripts/"
+    - "No network access"
+    - "Memory limits via R memory.limit()"
+
+  timeout:
+    default_seconds: 300
+    max_seconds: 3600
+    enforcement: "subprocess timeout"
+
+  input_sanitization:
+    - "All inputs validated before R"
+    - "No user-supplied R code"
+    - "Function names must match patterns"
+
+file_structure:
+  root: "syn/primitives/stdlib/r_bridge/"
+  files:
+    - "__init__.py: Module exports"
+    - "executor.py: R execution engine"
+    - "types.py: Type system and conversions"
+    - "primitives.py: V2 primitives"
+    - "scripts/: R script files"
+
+compliance:
+  - standard: "PRM-001 §4.1"
+    requirement: "Pydantic V2 schema validation"
+
+  - standard: "PRM-001 §6.2.1"
+    requirement: "Pure functions (no event emission)"
+
+  - standard: "PRM-002 §9"
+    requirement: "Full telemetry integration"
+
+  - standard: "SEC-001 §5.2"
+    requirement: "Tenant isolation"
+
+  - standard: "TEL-001"
+    requirement: "Observability"

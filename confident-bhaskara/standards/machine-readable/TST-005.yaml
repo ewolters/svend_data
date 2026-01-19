@@ -1,0 +1,338 @@
+# TST-005: Test Data Management Standard
+# Machine-readable specification per DOC-001 §8 and XRF-001 §3
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: TST-005
+  title: Test Data Management Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  author: Claude (Systems Architect)
+  machine_readable: TST-005.yaml
+
+compliance:
+  required:
+    - standard: TST-001
+      version: ">=1.0"
+      sections: ["§3", "§6"]
+      purpose: Test organization, isolation
+    - standard: TST-002
+      version: ">=1.0"
+      sections: ["§4.3"]
+      purpose: Factory patterns
+    - standard: TST-003
+      version: ">=1.0"
+      sections: ["§4.2"]
+      purpose: DB-STRICT policy
+    - standard: TST-004
+      version: ">=1.0"
+      sections: ["§6"]
+      purpose: Coverage enforcement
+    - standard: SEC-001
+      version: ">=2.0"
+      sections: ["§5.2"]
+      purpose: Tenant isolation
+    - standard: POL-002
+      version: ">=1.0"
+      sections: ["§3"]
+      purpose: Data masking rules
+    - standard: DAT-001
+      version: ">=1.0"
+      sections: ["§6"]
+      purpose: Schema evolution
+    - standard: AUD-001
+      version: ">=1.1"
+      sections: ["§5"]
+      purpose: Audit immutability
+    - standard: DOC-001
+      version: ">=3.0"
+      sections: ["§4"]
+      purpose: Documentation structure
+    - standard: XRF-001
+      version: ">=1.0"
+      sections: ["§3"]
+      purpose: Cross-reference compliance
+
+  related:
+    - standard: EVT-002
+      version: ">=1.0"
+      sections: ["§11"]
+      purpose: Event test patterns
+    - standard: REF-002
+      version: ">=1.0"
+      sections: ["§10"]
+      purpose: Reflex test patterns
+    - standard: SBL-002
+      version: ">=1.0"
+      sections: ["§10"]
+      purpose: Layer test patterns
+
+lifecycle:
+  phases:
+    - name: PLAN
+      description: Define data needs and scope
+      activities:
+        - Identify required model types
+        - Determine data volume needs
+        - Map relationships and dependencies
+        - Assess tenant isolation requirements
+
+    - name: CREATE
+      description: Generate test data via factories
+      activities:
+        - Use factories (TST-002 §4.3)
+        - Generate deterministically
+        - Respect foreign key order
+        - Apply masking for PII (POL-002)
+
+    - name: USE
+      description: Execute tests with data
+      activities:
+        - Access via ORM only
+        - Maintain isolation
+        - Avoid mutations where possible
+        - Track for cleanup
+
+    - name: CLEANUP
+      description: Remove test data
+      activities:
+        - Rollback transactions (preferred)
+        - Truncate tables (integration)
+        - Reset sequences
+        - Verify clean state
+
+factories:
+  base_classes:
+    - name: TenantAwareFactory
+      module: syn.tests.factories.base
+      description: Base factory enforcing tenant isolation
+      required_fields:
+        - tenant_id
+      compliance: SEC-001 §5.2
+
+    - name: AuditableFactory
+      module: syn.tests.factories.base
+      parent: TenantAwareFactory
+      description: Factory for models with audit fields
+
+    - name: CorrelatedFactory
+      module: syn.tests.factories.base
+      parent: AuditableFactory
+      description: Factory for event-driven test scenarios
+      required_fields:
+        - correlation_id
+
+  domain_factories:
+    - name: ReflexFactory
+      module: syn.tests.factories.reflex
+      model: syn.reflex.models.Reflex
+      parent: TenantAwareFactory
+      traits:
+        - high_confidence
+        - disabled
+        - with_cascade
+
+    - name: ReflexExecutionRecordFactory
+      module: syn.tests.factories.reflex
+      model: syn.reflex.models.ReflexExecutionRecord
+      parent: CorrelatedFactory
+
+    - name: EventSchemaFactory
+      module: syn.tests.factories.events
+      model: syn.events.models.EventSchema
+      parent: TenantAwareFactory
+
+    - name: EventFactory
+      module: syn.tests.factories.events
+      model: syn.events.models.Event
+      parent: TenantAwareFactory
+      traits:
+        - processed
+        - failed
+
+isolation_strategies:
+  preferred:
+    name: transaction_rollback
+    description: Wrap test in transaction that rolls back
+    fixture: db_transaction
+    compliance: TST-003 §4.2
+
+  integration:
+    name: table_truncation
+    description: Truncate specified tables after test
+    fixture: truncate_tables
+    use_case: When committed data required
+
+  surgical:
+    name: tenant_cleanup
+    description: Delete all data for specific tenant
+    fixture: clean_test_tenant
+    use_case: More targeted than full truncation
+
+seeders:
+  base_class:
+    name: BaseSeeder
+    module: syn.tests.seeders.base
+    batch_size: 1000
+    methods:
+      - name: seed
+        signature: "(total_count: int) -> int"
+        description: Bulk create records
+      - name: cleanup
+        signature: "() -> int"
+        description: Remove all seeded data
+
+  implementations:
+    - name: ReflexSeeder
+      module: syn.tests.seeders.reflex
+      model: Reflex
+      batch_size: 500
+      use_case: Performance testing reflexes
+
+    - name: EventSeeder
+      module: syn.tests.seeders.events
+      model: Event
+      batch_size: 1000
+      use_case: Throughput testing events
+
+pii_handling:
+  masking_functions:
+    - name: mask_email
+      pattern: "local[:2]***@domain"
+      compliance: POL-002 §3
+
+    - name: mask_phone
+      pattern: "***-***-last4"
+      compliance: POL-002 §3
+
+    - name: mask_name
+      pattern: "initial***"
+      compliance: POL-002 §3
+
+  safe_domains:
+    email: test.synara.internal
+    phone_prefix: "+1-555-"
+
+  faker_seed: 42
+
+integration_fixtures:
+  sbl_002:
+    - name: pipeline_packet
+      creates: PipelinePacket
+      compliance: SBL-002 §5.1
+
+    - name: layer_context
+      creates: LayerContext
+      compliance: SBL-002 §5.2
+
+    - name: layer_test_suite
+      combines: [pipeline_packet, layer_context, db_transaction]
+
+  ref_002:
+    - name: reflex_with_condition
+      creates: Reflex with JSONLogic condition
+      use_case: Layer 5 testing
+
+    - name: reflex_cascade_chain
+      creates: 3 chained reflexes
+      use_case: Layer 10 cascade testing
+
+    - name: registry_cache_cleared
+      clears: ReflexRegistry cache
+      use_case: Prevent stale cache in tests
+
+  evt_002:
+    - name: event_with_schema
+      creates: Event with registered schema
+      use_case: Schema validation testing
+
+    - name: event_correlation_chain
+      creates: Chain of correlated events
+      use_case: Correlation propagation testing
+
+anti_patterns:
+  - pattern: Shared test data
+    issue: Cross-test contamination
+    correct: Use isolated tenant per test
+
+  - pattern: Production data copies
+    issue: PII exposure, compliance violation
+    correct: Use masked factories
+
+  - pattern: Manual SQL inserts
+    issue: Bypasses model validation
+    correct: Use factories/ORM
+
+  - pattern: Global database state
+    issue: Non-deterministic tests
+    correct: Transaction rollback
+
+  - pattern: Hardcoded IDs
+    issue: Brittle, order-dependent
+    correct: Use factory-generated UUIDs
+
+  - pattern: Missing cleanup
+    issue: Test pollution
+    correct: Explicit cleanup fixtures
+
+  - pattern: Random without seed
+    issue: Non-reproducible
+    correct: Use seeded Faker
+
+acceptance_criteria:
+  factory_implementation:
+    - id: AC-TDM-001
+      requirement: All factories inherit from TenantAwareFactory
+      verification: Code review
+    - id: AC-TDM-002
+      requirement: Factories enforce tenant_id presence
+      verification: Unit test
+    - id: AC-TDM-003
+      requirement: Factories produce valid model instances
+      verification: Unit test
+    - id: AC-TDM-004
+      requirement: Factory traits work correctly
+      verification: Unit test
+
+  isolation_requirements:
+    - id: AC-ISO-001
+      requirement: Transaction rollback isolates tests
+      verification: Integration test
+    - id: AC-ISO-002
+      requirement: No cross-test data leakage
+      verification: Parallel test run
+    - id: AC-ISO-003
+      requirement: Cleanup fixtures remove all tenant data
+      verification: Unit test
+    - id: AC-ISO-004
+      requirement: Sequence reset works correctly
+      verification: Unit test
+
+  seeder_requirements:
+    - id: AC-SEED-001
+      requirement: Seeders use bulk_create efficiently
+      verification: Performance test
+    - id: AC-SEED-002
+      requirement: Seeder cleanup removes all data
+      verification: Unit test
+    - id: AC-SEED-003
+      requirement: Seeders respect foreign key order
+      verification: Integration test
+
+  pii_handling:
+    - id: AC-PII-001
+      requirement: All PII fields use clearly fake data
+      verification: Code review
+    - id: AC-PII-002
+      requirement: Masking functions work correctly
+      verification: Unit test
+    - id: AC-PII-003
+      requirement: Test data cannot be confused with real
+      verification: Audit
+
+revision_history:
+  - version: "1.0"
+    date: "2025-11-28"
+    author: Claude
+    changes: Initial release

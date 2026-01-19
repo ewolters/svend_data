@@ -1,0 +1,706 @@
+# FED-002: Federation Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: FED-002
+  title: "Federation Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: FED-002.yaml
+
+compliance:
+  internal:
+    - standard: FED-001
+      version: "≥ 1.0"
+      section: "All"
+      requirement: "Federation Mesh Architecture - Policy Foundation"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Cross-Reference Syntax"
+    - standard: DOC-003
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Compliance Validation"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "All"
+      requirement: "Cross-Reference Engine"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4-7"
+      requirement: "Reflex Orchestration"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Primitive Architecture"
+    - standard: PRM-002
+      version: "≥ 1.0"
+      section: "§5.2"
+      requirement: "Primitive Performance - stdlib SLOs"
+    - standard: PCONF-001
+      version: "≥ 1.0"
+      section: "§8"
+      requirement: "Primitives Configuration - Federation Primitives"
+    - standard: DB-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Database Standards - Model Design"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Biological Layering - Pipeline Integration"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Event Taxonomy - Event Naming"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2"
+      requirement: "Security Architecture - Multi-Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Security Operations - mTLS Implementation"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Catalog Standard - Schema Registration"
+    - standard: API-002
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "API Design Standard"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.15.1, A.15.2"
+      requirement: "Supplier Relationship Security"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.8, CC7.2"
+      requirement: "Trust-Based Security, Monitoring"
+    - standard: "RFC 8446"
+      section: "TLS 1.3"
+      requirement: "Transport Security"
+    - standard: "OpenAPI 3.1"
+      section: "Specification"
+      requirement: "API Documentation"
+
+related_standards:
+  - standard: FED-001
+    version: "≥ 1.0"
+    relationship: "policy foundation"
+  - standard: LOG-002
+    version: "≥ 1.0"
+    relationship: "pattern reference"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "domain consent"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex framework"
+  - standard: PRM-001
+    version: "≥ 1.1"
+    relationship: "primitive framework"
+  - standard: PRM-002
+    version: "≥ 1.0"
+    relationship: "primitive SLOs"
+  - standard: DB-001
+    version: "≥ 1.0"
+    relationship: "model patterns"
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "pipeline integration"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "FED-001 vs. FED-002"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+        rule: mandatory
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Federation Implementation Terms"
+        type: normative
+      - number: "3.2"
+        title: "Architecture Terms"
+        type: normative
+
+  - number: 4
+    title: "DJANGO MODELS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Core Model Architecture"
+        type: normative
+      - number: "4.2"
+        title: "FederationConsent Model"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "FederationTrust Model"
+        type: normative
+        rule: mandatory
+      - number: "4.4"
+        title: "FederationEnrollment Model"
+        type: normative
+        rule: mandatory
+      - number: "4.5"
+        title: "FederationPattern Model"
+        type: normative
+        rule: mandatory
+      - number: "4.6"
+        title: "FederationLedgerEntry Model"
+        type: normative
+        rule: mandatory
+      - number: "4.7"
+        title: "PatternOutcome Model"
+        type: normative
+        rule: mandatory
+      - number: "4.8"
+        title: "Model Requirements Summary"
+        type: normative
+
+  - number: 5
+    title: "FEDERATION REFLEXES"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Reflex Architecture"
+        type: normative
+      - number: "5.2"
+        title: "FederationEnrollmentReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "FederationPatternSyncReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.4"
+        title: "FederationTrustUpdateReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.5"
+        title: "FederationDreamStateReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.6"
+        title: "FederationLedgerSyncReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.7"
+        title: "Reflex Registration"
+        type: normative
+
+  - number: 6
+    title: "FEDERATION PRIMITIVES"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Primitive Architecture"
+        type: normative
+      - number: "6.2"
+        title: "ConsentVerifyPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "PatternEmitPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.4"
+        title: "TrustQueryPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.5"
+        title: "PatternDeployPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.6"
+        title: "Primitive Registration"
+        type: normative
+
+  - number: 7
+    title: "API ENDPOINTS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "API Architecture"
+        type: normative
+      - number: "7.2"
+        title: "Consent Endpoints"
+        type: normative
+        rule: mandatory
+      - number: "7.3"
+        title: "Enrollment Endpoints"
+        type: normative
+        rule: mandatory
+      - number: "7.4"
+        title: "Pattern Endpoints"
+        type: normative
+        rule: mandatory
+      - number: "7.5"
+        title: "Trust Endpoints"
+        type: normative
+        rule: mandatory
+      - number: "7.6"
+        title: "API Requirements Summary"
+        type: normative
+
+  - number: 8
+    title: "INTEGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "SBL-001 Pipeline Integration"
+        type: normative
+      - number: "8.2"
+        title: "EVT-001 Event Integration"
+        type: normative
+      - number: "8.3"
+        title: "SEC-001/SEC-002 Security Integration"
+        type: normative
+      - number: "8.4"
+        title: "Django Settings Integration"
+        type: normative
+
+  - number: 9
+    title: "PERFORMANCE REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Primitive SLOs"
+        type: normative
+      - number: "9.2"
+        title: "Database Query Performance"
+        type: normative
+      - number: "9.3"
+        title: "API Response Times"
+        type: normative
+      - number: "9.4"
+        title: "Reflex Performance"
+        type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Bypassing Consent Verification"
+        type: normative
+        rule: prohibited
+      - number: "10.2"
+        title: "Direct Model Manipulation for Trust"
+        type: normative
+        rule: prohibited
+      - number: "10.3"
+        title: "Missing mTLS for Queen-Drone Communication"
+        type: normative
+        rule: prohibited
+      - number: "10.4"
+        title: "Pattern Deployment Without Dream State"
+        type: normative
+        rule: prohibited
+      - number: "10.5"
+        title: "Ignoring Similarity Thresholds"
+        type: normative
+        rule: prohibited
+
+  - number: 11
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Unit Tests"
+        type: normative
+      - number: "11.2"
+        title: "Integration Tests"
+        type: normative
+      - number: "11.3"
+        title: "Performance Tests"
+        type: normative
+      - number: "11.4"
+        title: "Security Tests"
+        type: normative
+
+  - number: 12
+    title: "DIRECTORY STRUCTURE"
+    type: normative
+
+  - number: 13
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Model Implementation"
+        type: normative
+      - number: "13.2"
+        title: "Primitive Implementation"
+        type: normative
+      - number: "13.3"
+        title: "Reflex Implementation"
+        type: normative
+      - number: "13.4"
+        title: "API Implementation"
+        type: normative
+      - number: "13.5"
+        title: "Security Implementation"
+        type: normative
+
+  - number: 14
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "14.2"
+        title: "External Standards"
+        type: normative
+
+models:
+  - name: FederationConsent
+    table: syn_federation_consent
+    section: "§4.2"
+    description: "Federation consent configuration per tenant"
+    fields:
+      - name: tenant_id
+        type: UUID
+        required: true
+        indexed: true
+        description: "Tenant this consent applies to"
+      - name: consent_scope
+        type: CharField
+        choices: ["none", "receive_only", "emit_only", "bidirectional"]
+        default: "none"
+        description: "Scope of federation participation"
+      - name: consented_by
+        type: UUID
+        required: true
+        description: "User who granted consent"
+      - name: is_revoked
+        type: BooleanField
+        default: false
+        indexed: true
+        description: "Whether consent has been revoked"
+
+  - name: FederationTrust
+    table: syn_federation_trust
+    section: "§4.3"
+    description: "Federation trust score for remote instances"
+    fields:
+      - name: remote_instance_id
+        type: CharField
+        required: true
+        unique: true
+        indexed: true
+        description: "Remote Synara instance identifier"
+      - name: trust_score
+        type: DecimalField
+        default: "0.50"
+        description: "Trust score (0.10-0.95)"
+
+  - name: FederationEnrollment
+    table: syn_federation_enrollment
+    section: "§4.4"
+    description: "Federation enrollment state"
+    fields:
+      - name: instance_id
+        type: CharField
+        required: true
+        unique: true
+        indexed: true
+        description: "Instance identifier"
+      - name: enrollment_state
+        type: CharField
+        choices: ["pending", "challenge_sent", "challenge_received", "enrolled", "suspended", "revoked"]
+        default: "pending"
+        description: "Current enrollment state"
+
+  - name: FederationPattern
+    table: syn_federation_pattern
+    section: "§4.5"
+    description: "Federation pattern storage"
+    fields:
+      - name: pattern_id
+        type: UUID
+        required: true
+        indexed: true
+        description: "Anonymized pattern identifier"
+      - name: direction
+        type: CharField
+        choices: ["emitted", "received"]
+        required: true
+        indexed: true
+        description: "Pattern direction"
+      - name: state
+        type: CharField
+        choices: ["pending", "dream_state", "approved", "deployed", "rejected", "expired"]
+        default: "pending"
+        indexed: true
+        description: "Pattern lifecycle state"
+
+  - name: FederationLedgerEntry
+    table: syn_federation_ledger
+    section: "§4.6"
+    description: "Federation ledger entry"
+    fields:
+      - name: entry_type
+        type: CharField
+        required: true
+        indexed: true
+        description: "Type of ledger entry"
+      - name: signature
+        type: CharField
+        required: true
+        description: "HMAC-SHA256 signature"
+
+  - name: PatternOutcome
+    table: syn_federation_pattern_outcome
+    section: "§4.7"
+    description: "Pattern execution outcome tracking"
+    fields:
+      - name: success
+        type: BooleanField
+        required: true
+        description: "Whether execution succeeded"
+      - name: trust_updated
+        type: BooleanField
+        default: false
+        description: "Whether trust was updated for this outcome"
+
+reflexes:
+  - id: federation.enrollment
+    class: FederationEnrollmentReflex
+    section: "§5.2"
+    layer: 4
+    trigger_events:
+      - "federation.enrollment.requested"
+      - "federation.challenge.response_received"
+    description: "Handle federation enrollment handshake"
+
+  - id: federation.pattern_sync
+    class: FederationPatternSyncReflex
+    section: "§5.3"
+    layer: 4
+    trigger_events:
+      - "reflex.high_confidence"
+      - "federation.pattern.received"
+    description: "Synchronize patterns across federation"
+
+  - id: federation.trust_update
+    class: FederationTrustUpdateReflex
+    section: "§5.4"
+    layer: 4
+    trigger_events:
+      - "federation.pattern.execution_complete"
+    description: "Update trust scores based on outcomes"
+
+  - id: federation.dream_state
+    class: FederationDreamStateReflex
+    section: "§5.5"
+    layer: 4
+    trigger_events:
+      - "federation.pattern.dream_state_queued"
+    description: "Dream State validation for patterns"
+
+  - id: federation.ledger_sync
+    class: FederationLedgerSyncReflex
+    section: "§5.6"
+    layer: 4
+    trigger_events:
+      - "temporal.minute"
+    description: "Synchronize ledger entries to Queen"
+
+primitives:
+  - id: federation.consent.verify
+    class: ConsentVerifyPrimitive
+    category: stdlib/federation
+    section: "§6.2"
+    slo_p95_ms: 5
+    description: "Verify federation consent"
+
+  - id: federation.pattern.emit
+    class: PatternEmitPrimitive
+    category: stdlib/federation
+    section: "§6.3"
+    slo_p95_ms: 20
+    description: "Emit pattern to federation"
+
+  - id: federation.trust.query
+    class: TrustQueryPrimitive
+    category: stdlib/federation
+    section: "§6.4"
+    slo_p95_ms: 5
+    description: "Query federation trust score"
+
+  - id: federation.pattern.deploy
+    class: PatternDeployPrimitive
+    category: stdlib/federation
+    section: "§6.5"
+    slo_p95_ms: 50
+    description: "Deploy federation pattern to production"
+
+api_endpoints:
+  - path: "/api/v1/federation/consent"
+    methods: ["GET", "POST", "DELETE"]
+    section: "§7.2"
+    auth: "IsAuthenticated"
+    description: "Consent management"
+
+  - path: "/api/v1/federation/enrollment"
+    methods: ["POST"]
+    section: "§7.3"
+    auth: "mTLS"
+    description: "Enrollment request"
+
+  - path: "/api/v1/federation/enrollment/challenge"
+    methods: ["POST"]
+    section: "§7.3"
+    auth: "mTLS"
+    description: "Challenge response"
+
+  - path: "/api/v1/federation/patterns/emit"
+    methods: ["POST"]
+    section: "§7.4"
+    auth: "mTLS"
+    description: "Pattern emission"
+
+  - path: "/api/v1/federation/patterns/receive"
+    methods: ["POST"]
+    section: "§7.4"
+    auth: "mTLS"
+    description: "Pattern reception"
+
+  - path: "/api/v1/federation/patterns/{pattern_id}"
+    methods: ["GET"]
+    section: "§7.4"
+    auth: "IsAuthenticated"
+    description: "Pattern status query"
+
+  - path: "/api/v1/federation/trust/{instance_id}"
+    methods: ["GET"]
+    section: "§7.5"
+    auth: "IsAuthenticated"
+    description: "Trust query"
+
+  - path: "/api/v1/federation/trust/adjust"
+    methods: ["POST"]
+    section: "§7.5"
+    auth: "IsPlatformAdmin"
+    description: "Administrative trust adjustment"
+
+requirements:
+  - id: REQ-4.8-1
+    section: "§4.8"
+    keyword: MUST
+    requirement: "All models MUST use UUID primary keys"
+  - id: REQ-4.8-2
+    section: "§4.8"
+    keyword: MUST
+    requirement: "FederationConsent MUST default to consent_scope='none'"
+  - id: REQ-4.8-3
+    section: "§4.8"
+    keyword: MUST
+    requirement: "FederationTrust MUST default to trust_score=0.50"
+  - id: REQ-4.8-4
+    section: "§4.8"
+    keyword: MUST
+    requirement: "FederationPattern MUST track Dream State validation results"
+  - id: REQ-4.8-5
+    section: "§4.8"
+    keyword: MUST
+    requirement: "FederationLedgerEntry MUST include HMAC signature"
+  - id: REQ-4.8-6
+    section: "§4.8"
+    keyword: MUST
+    requirement: "PatternOutcome MUST prevent duplicate recording"
+  - id: REQ-7.6-1
+    section: "§7.6"
+    keyword: MUST
+    requirement: "All federation APIs MUST require mTLS for Queen-Drone communication"
+  - id: REQ-7.6-2
+    section: "§7.6"
+    keyword: MUST
+    requirement: "Consent APIs MUST verify tenant admin role"
+  - id: REQ-7.6-3
+    section: "§7.6"
+    keyword: MUST
+    requirement: "Trust adjustment MUST require platform admin role"
+  - id: REQ-7.6-4
+    section: "§7.6"
+    keyword: MUST
+    requirement: "All state changes MUST create ledger entries"
+  - id: REQ-9.4-1
+    section: "§9.4"
+    keyword: MUST
+    requirement: "All federation primitives MUST meet stdlib SLO (p95 <10ms for queries)"
+  - id: REQ-9.4-2
+    section: "§9.4"
+    keyword: MUST
+    requirement: "Database queries MUST use appropriate indexes"
+  - id: REQ-9.4-3
+    section: "§9.4"
+    keyword: SHOULD
+    requirement: "API endpoints SHOULD respond within p95 targets"
+  - id: REQ-9.4-4
+    section: "§9.4"
+    keyword: MAY
+    requirement: "Dream State validation MAY take up to 5 seconds"
+
+events:
+  - name: federation.enrollment.requested
+    description: "New enrollment request received"
+  - name: federation.enrollment.accepted
+    description: "Enrollment completed successfully"
+  - name: federation.enrollment.rejected
+    description: "Enrollment rejected"
+  - name: federation.challenge.issued
+    description: "Challenge sent to enrolling instance"
+  - name: federation.challenge.response_received
+    description: "Challenge response received"
+  - name: federation.pattern.received
+    description: "Pattern received from federation"
+  - name: federation.pattern.dream_state_queued
+    description: "Pattern queued for Dream State"
+  - name: federation.pattern.deployed
+    description: "Pattern deployed to production"
+  - name: federation.pattern.execution_complete
+    description: "Pattern execution completed"
+  - name: federation.pattern.review_required
+    description: "Pattern requires manual review"
+  - name: federation.trust.updated
+    description: "Trust score updated"
+  - name: federation.consent.granted
+    description: "Federation consent granted"
+  - name: federation.consent.revoked
+    description: "Federation consent revoked"

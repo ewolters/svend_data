@@ -1,0 +1,1377 @@
+# SOM-001: Synara OS Meta-Model Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: SOM-001-v1.0
+
+metadata:
+  standard_id: SOM-001
+  title: "Synara OS Meta-Model Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: "Eric Wolters, Claude"
+    role: "Systems Architect"
+  category: Core/OS
+  module_path: "syn/os/meta/"
+  machine_readable: SOM-001.yaml
+
+compliance:
+  internal:
+    - standard: SOL-001
+      min_version: "1.0"
+      section: "§4-5, §8"
+      requirement: "Event grammar, UCE, OpID integration"
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§4, §5"
+      requirement: "Event taxonomy alignment"
+    - standard: CTG-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Lineage tracking integration"
+    - standard: DCS-001
+      min_version: "1.0"
+      section: "§6"
+      requirement: "Classification meta-object mapping"
+    - standard: POL-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Policy meta-object mapping"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5.2"
+      requirement: "Tenant isolation in meta-queries"
+    - standard: GOV-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Decision meta-object mapping"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4"
+      requirement: "Artifact meta-object mapping"
+    - standard: WFL-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Process/State meta-object mapping"
+    - standard: REF-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Action/Lineage meta-object mapping"
+    - standard: DAT-001
+      min_version: "1.0"
+      section: "§18"
+      requirement: "Canonical data structures"
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4"
+      requirement: "Document structure compliance"
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      requirement: "Documented information"
+    - framework: "ISO 27001:2022"
+      clause: "A.5.9"
+      requirement: "Inventory of assets"
+
+related_standards:
+  - standard: SOL-001
+    min_version: "1.0"
+    relationship: "interlink integration"
+  - standard: EVT-001
+    min_version: "1.0"
+    relationship: "event taxonomy"
+  - standard: CTG-001
+    min_version: "1.0"
+    relationship: "lineage substrate"
+  - standard: SKL-001
+    min_version: "1.0"
+    relationship: "kernel loop integration"
+
+# =============================================================================
+# SECTIONS
+# =============================================================================
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Architectural Position"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "2.2"
+        title: "Subsystems Mapped"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "CORE META-OBJECTS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Meta-Object Overview"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Meta-Object Definitions"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "SUBSYSTEM MAPPINGS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Mapping Overview"
+        type: normative
+      - number: "5.2"
+        title: "SSO-001 / RBAC-001 Mapping"
+        type: normative
+      - number: "5.3"
+        title: "HA-001 Mapping"
+        type: normative
+      - number: "5.4"
+        title: "CMP-002 Mapping"
+        type: normative
+      - number: "5.5"
+        title: "RLT-001 Mapping"
+        type: normative
+      - number: "5.6"
+        title: "MKT-002 Mapping"
+        type: normative
+      - number: "5.7"
+        title: "ADT-001 Mapping"
+        type: normative
+      - number: "5.8"
+        title: "DCS-001 Mapping"
+        type: normative
+      - number: "5.9"
+        title: "WFL-001 Mapping"
+        type: normative
+      - number: "5.10"
+        title: "REF-001 Mapping"
+        type: normative
+
+  - number: 6
+    title: "META-OBJECT RELATIONSHIPS"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Relationship Diagram"
+        type: informative
+      - number: "6.2"
+        title: "Relationship Definitions"
+        type: normative
+
+  - number: 7
+    title: "QUERY INTERFACE"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Ontological Queries"
+        type: normative
+      - number: "7.2"
+        title: "Projection Functions"
+        type: normative
+
+  - number: 8
+    title: "SOL-001 INTEGRATION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Event Grammar Alignment"
+        type: normative
+      - number: "8.2"
+        title: "UCE Meta-Context"
+        type: normative
+
+  - number: 9
+    title: "CTG INTEGRATION"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Lineage Recording"
+        type: normative
+      - number: "9.2"
+        title: "Cross-Subsystem Lineage"
+        type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Direct Subsystem Queries"
+        type: normative
+        rule: prohibited
+      - number: "10.2"
+        title: "Inconsistent Projections"
+        type: normative
+        rule: prohibited
+      - number: "10.3"
+        title: "Bypassing Meta-Relationships"
+        type: normative
+        rule: prohibited
+      - number: "10.4"
+        title: "Meta-Object Mutation"
+        type: normative
+        rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# =============================================================================
+# META-OBJECTS
+# =============================================================================
+
+meta_objects:
+  - id: Actor
+    symbol: A
+    description: "Who performs actions in the system"
+    primary_subsystems:
+      - SSO-001
+      - RBAC-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique actor identifier"
+      - name: actor_type
+        type: enum
+        values: ["user", "service", "system", "reflex"]
+        required: true
+        description: "Type of actor"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: identity
+        type: Dict[str, Any]
+        required: true
+        description: "Identity attributes (SSO-001)"
+      - name: roles
+        type: List[str]
+        required: true
+        description: "Assigned roles (RBAC-001)"
+      - name: permissions
+        type: List[str]
+        required: true
+        description: "Effective permissions"
+      - name: clearance_level
+        type: str
+        required: true
+        description: "Maximum classification access (DCS-001)"
+      - name: trust_score
+        type: float
+        range: [0.0, 1.0]
+        required: false
+        description: "Computed trust based on behavior"
+
+  - id: Resource
+    symbol: R
+    description: "What is acted upon in the system"
+    primary_subsystems:
+      - DCS-001
+      - MKT-002
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique resource identifier"
+      - name: resource_type
+        type: str
+        required: true
+        description: "Type of resource (model, file, app, etc.)"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: classification
+        type: str
+        required: true
+        description: "Data classification level (DCS-001)"
+      - name: owner_actor_id
+        type: UUID
+        required: true
+        description: "Owning actor"
+      - name: metadata
+        type: Dict[str, Any]
+        required: false
+        description: "Resource-specific metadata"
+      - name: created_at
+        type: datetime
+        required: true
+      - name: updated_at
+        type: datetime
+        required: true
+
+  - id: Action
+    symbol: X
+    description: "Operations performed in the system"
+    primary_subsystems:
+      - RLT-001
+      - REF-001
+      - WFL-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique action identifier (OpID)"
+      - name: action_type
+        type: str
+        required: true
+        description: "Type of action (create, read, update, delete, invoke, etc.)"
+      - name: actor_id
+        type: UUID
+        required: true
+        description: "Who performed the action"
+      - name: resource_id
+        type: UUID
+        required: false
+        description: "Target resource (if applicable)"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: parameters
+        type: Dict[str, Any]
+        required: false
+        description: "Action parameters"
+      - name: result
+        type: Dict[str, Any]
+        required: false
+        description: "Action outcome"
+      - name: status
+        type: enum
+        values: ["pending", "completed", "failed", "blocked"]
+        required: true
+        description: "Current status"
+      - name: rate_limit_applied
+        type: bool
+        required: false
+        description: "Whether rate limiting was applied (RLT-001)"
+      - name: timestamp
+        type: datetime
+        required: true
+
+  - id: Event
+    symbol: E
+    description: "Observable occurrences in the system"
+    primary_subsystems:
+      - EVT-001
+      - SOL-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique event identifier"
+      - name: event_type
+        type: str
+        required: true
+        description: "Canonical event type (SOL-001 §4 grammar)"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: source_subsystem
+        type: str
+        required: true
+        description: "Originating subsystem"
+      - name: actor_id
+        type: UUID
+        required: false
+        description: "Triggering actor"
+      - name: resource_id
+        type: UUID
+        required: false
+        description: "Related resource"
+      - name: payload
+        type: Dict[str, Any]
+        required: true
+        description: "Event data"
+      - name: opid
+        type: str
+        required: true
+        description: "Operation ID (SOL-001 §8)"
+      - name: parent_opid
+        type: str
+        required: false
+        description: "Parent operation for lineage"
+      - name: correlation_id
+        type: UUID
+        required: true
+        description: "Request correlation"
+      - name: timestamp
+        type: datetime
+        required: true
+
+  - id: Decision
+    symbol: D
+    description: "Governance outcomes"
+    primary_subsystems:
+      - GOV-001
+      - RBAC-001
+      - WFL-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique decision identifier"
+      - name: decision_type
+        type: enum
+        values: ["access", "approval", "escalation", "enforcement"]
+        required: true
+        description: "Type of decision"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: actor_id
+        type: UUID
+        required: true
+        description: "Actor requesting action"
+      - name: resource_id
+        type: UUID
+        required: false
+        description: "Target resource"
+      - name: action_id
+        type: UUID
+        required: true
+        description: "Action being decided upon"
+      - name: outcome
+        type: enum
+        values: ["allowed", "blocked", "escalated", "pending"]
+        required: true
+        description: "Decision outcome"
+      - name: policy_ids
+        type: List[UUID]
+        required: true
+        description: "Policies that informed decision"
+      - name: reason
+        type: str
+        required: true
+        description: "Human-readable explanation"
+      - name: confidence
+        type: float
+        range: [0.0, 1.0]
+        required: false
+        description: "Decision confidence (GOV-001)"
+      - name: timestamp
+        type: datetime
+        required: true
+
+  - id: State
+    symbol: S
+    description: "Current conditions of entities"
+    primary_subsystems:
+      - WFL-001
+      - HA-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique state identifier"
+      - name: entity_type
+        type: str
+        required: true
+        description: "Type of entity (workflow, replica, node)"
+      - name: entity_id
+        type: UUID
+        required: true
+        description: "Entity this state belongs to"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: state_name
+        type: str
+        required: true
+        description: "Current state name"
+      - name: state_data
+        type: Dict[str, Any]
+        required: false
+        description: "State-specific data"
+      - name: previous_state
+        type: str
+        required: false
+        description: "Previous state for transitions"
+      - name: entered_at
+        type: datetime
+        required: true
+        description: "When this state was entered"
+      - name: valid_transitions
+        type: List[str]
+        required: false
+        description: "Allowed next states (WFL-001)"
+
+  - id: Finding
+    symbol: F
+    description: "Discovered issues or observations"
+    primary_subsystems:
+      - CMP-002
+      - ADT-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique finding identifier"
+      - name: finding_type
+        type: enum
+        values: ["compliance", "anomaly", "security", "quality"]
+        required: true
+        description: "Type of finding"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: source_subsystem
+        type: str
+        required: true
+        description: "Originating subsystem (CMP-002, ADT-001)"
+      - name: severity
+        type: enum
+        values: ["critical", "high", "medium", "low", "info"]
+        required: true
+        description: "Finding severity"
+      - name: status
+        type: enum
+        values: ["open", "investigating", "resolved", "accepted"]
+        required: true
+        description: "Current status"
+      - name: title
+        type: str
+        required: true
+        description: "Finding title"
+      - name: description
+        type: str
+        required: true
+        description: "Detailed description"
+      - name: resource_ids
+        type: List[UUID]
+        required: false
+        description: "Affected resources"
+      - name: confidence
+        type: float
+        range: [0.0, 1.0]
+        required: false
+        description: "Detection confidence"
+      - name: evidence
+        type: Dict[str, Any]
+        required: false
+        description: "Supporting evidence"
+      - name: detected_at
+        type: datetime
+        required: true
+      - name: resolved_at
+        type: datetime
+        required: false
+
+  - id: Classification
+    symbol: C
+    description: "Data sensitivity classification"
+    primary_subsystems:
+      - DCS-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique classification identifier"
+      - name: level
+        type: str
+        required: true
+        description: "Classification level (PUBLIC, INTERNAL, CONFIDENTIAL, etc.)"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: resource_type
+        type: str
+        required: true
+        description: "Type of resource classified"
+      - name: resource_id
+        type: UUID
+        required: true
+        description: "Classified resource"
+      - name: field_path
+        type: str
+        required: false
+        description: "Specific field if field-level"
+      - name: classification_method
+        type: enum
+        values: ["manual", "rule", "ml", "inherited"]
+        required: true
+        description: "How classification was determined"
+      - name: policy_id
+        type: UUID
+        required: false
+        description: "Policy that set classification"
+      - name: confidence
+        type: float
+        range: [0.0, 1.0]
+        required: false
+        description: "Classification confidence"
+      - name: classified_at
+        type: datetime
+        required: true
+      - name: classified_by
+        type: UUID
+        required: true
+
+  - id: Policy
+    symbol: P
+    description: "Governing rules"
+    primary_subsystems:
+      - POL-001
+      - RBAC-001
+      - DCS-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique policy identifier"
+      - name: policy_type
+        type: enum
+        values: ["access", "classification", "rate_limit", "governance", "workflow"]
+        required: true
+        description: "Type of policy"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: name
+        type: str
+        required: true
+        description: "Policy name"
+      - name: description
+        type: str
+        required: true
+        description: "Policy description"
+      - name: rules
+        type: List[Dict[str, Any]]
+        required: true
+        description: "Policy rules/conditions"
+      - name: priority
+        type: int
+        required: true
+        description: "Evaluation priority (higher = first)"
+      - name: enabled
+        type: bool
+        required: true
+        description: "Whether policy is active"
+      - name: scope
+        type: Dict[str, Any]
+        required: false
+        description: "Where policy applies"
+      - name: enforcement
+        type: enum
+        values: ["strict", "warn", "audit"]
+        required: true
+        description: "Enforcement mode"
+      - name: created_at
+        type: datetime
+        required: true
+      - name: updated_at
+        type: datetime
+        required: true
+
+  - id: Process
+    symbol: W
+    description: "Orchestrated workflows"
+    primary_subsystems:
+      - WFL-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique process identifier"
+      - name: process_type
+        type: str
+        required: true
+        description: "Workflow definition type"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: initiator_id
+        type: UUID
+        required: true
+        description: "Actor who started process"
+      - name: current_state
+        type: str
+        required: true
+        description: "Current workflow state"
+      - name: state_data
+        type: Dict[str, Any]
+        required: false
+        description: "Workflow context data"
+      - name: tasks
+        type: List[Dict[str, Any]]
+        required: false
+        description: "Process tasks"
+      - name: started_at
+        type: datetime
+        required: true
+      - name: completed_at
+        type: datetime
+        required: false
+      - name: parent_process_id
+        type: UUID
+        required: false
+        description: "Parent process for sub-workflows"
+      - name: correlation_id
+        type: UUID
+        required: true
+        description: "Correlation for lineage"
+
+  - id: Artifact
+    symbol: T
+    description: "Produced outputs"
+    primary_subsystems:
+      - MKT-002
+      - HA-001
+      - AUD-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique artifact identifier"
+      - name: artifact_type
+        type: enum
+        values: ["app", "snapshot", "report", "audit_record", "certificate"]
+        required: true
+        description: "Type of artifact"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: source_subsystem
+        type: str
+        required: true
+        description: "Originating subsystem"
+      - name: name
+        type: str
+        required: true
+        description: "Artifact name"
+      - name: version
+        type: str
+        required: false
+        description: "Artifact version"
+      - name: content_hash
+        type: str
+        required: true
+        description: "SHA256 hash of content"
+      - name: metadata
+        type: Dict[str, Any]
+        required: false
+        description: "Artifact-specific metadata"
+      - name: created_by
+        type: UUID
+        required: true
+        description: "Creating actor"
+      - name: created_at
+        type: datetime
+        required: true
+      - name: certification
+        type: Dict[str, Any]
+        required: false
+        description: "Certification info (MKT-002)"
+
+  - id: Lineage
+    symbol: L
+    description: "Causal relationships"
+    primary_subsystems:
+      - CTG-001
+      - REF-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique lineage identifier"
+      - name: lineage_type
+        type: enum
+        values: ["causation", "derivation", "correlation"]
+        required: true
+        description: "Type of relationship"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: source_opid
+        type: str
+        required: true
+        description: "Source operation ID"
+      - name: target_opid
+        type: str
+        required: true
+        description: "Target operation ID"
+      - name: source_event_id
+        type: UUID
+        required: false
+        description: "Source event"
+      - name: target_event_id
+        type: UUID
+        required: false
+        description: "Target event"
+      - name: relationship
+        type: str
+        required: true
+        description: "Relationship description"
+      - name: confidence
+        type: float
+        range: [0.0, 1.0]
+        required: false
+        description: "Lineage confidence"
+      - name: metadata
+        type: Dict[str, Any]
+        required: false
+        description: "Lineage-specific metadata"
+      - name: created_at
+        type: datetime
+        required: true
+
+  - id: Confidence
+    symbol: K
+    description: "Certainty measures"
+    primary_subsystems:
+      - CMP-002
+      - ADT-001
+      - REF-001
+    fields:
+      - name: id
+        type: UUID
+        required: true
+        description: "Unique confidence identifier"
+      - name: confidence_type
+        type: enum
+        values: ["compliance", "risk", "detection", "classification", "decision"]
+        required: true
+        description: "Type of confidence score"
+      - name: tenant_id
+        type: UUID
+        required: true
+        description: "Tenant boundary"
+      - name: entity_type
+        type: str
+        required: true
+        description: "Type of entity being scored"
+      - name: entity_id
+        type: UUID
+        required: true
+        description: "Entity being scored"
+      - name: score
+        type: float
+        range: [0.0, 1.0]
+        required: true
+        description: "Confidence score"
+      - name: prior_score
+        type: float
+        range: [0.0, 1.0]
+        required: false
+        description: "Previous score (for Bayesian updates)"
+      - name: factors
+        type: List[Dict[str, Any]]
+        required: false
+        description: "Contributing factors"
+      - name: method
+        type: enum
+        values: ["bayesian", "heuristic", "ml", "manual"]
+        required: true
+        description: "Scoring method"
+      - name: updated_at
+        type: datetime
+        required: true
+      - name: updated_by
+        type: UUID
+        required: true
+
+# =============================================================================
+# SUBSYSTEM MAPPINGS
+# =============================================================================
+
+subsystem_mappings:
+  SSO-001:
+    description: "Enterprise Single Sign-On"
+    mappings:
+      - subsystem_concept: User
+        meta_object: Actor
+        projection: 'actor_type="user"'
+        primary: true
+      - subsystem_concept: Service Account
+        meta_object: Actor
+        projection: 'actor_type="service"'
+        primary: true
+      - subsystem_concept: Session
+        meta_object: Event
+        projection: 'event_type="security.auth.*"'
+        primary: false
+
+  RBAC-001:
+    description: "Role-Based Access Control"
+    mappings:
+      - subsystem_concept: Principal
+        meta_object: Actor
+        projection: "Actor fields from principal"
+        primary: true
+      - subsystem_concept: Role
+        meta_object: Policy
+        projection: 'policy_type="access"'
+        primary: true
+      - subsystem_concept: Permission
+        meta_object: Policy
+        projection: "Policy.rules entry"
+        primary: true
+      - subsystem_concept: Access Decision
+        meta_object: Decision
+        projection: 'decision_type="access"'
+        primary: true
+
+  HA-001:
+    description: "High Availability / Disaster Recovery"
+    mappings:
+      - subsystem_concept: Replica
+        meta_object: State
+        projection: 'entity_type="replica"'
+        primary: true
+      - subsystem_concept: Snapshot
+        meta_object: Artifact
+        projection: 'artifact_type="snapshot"'
+        primary: true
+      - subsystem_concept: Failover
+        meta_object: State
+        projection: "State transition event"
+        primary: true
+      - subsystem_concept: Health Status
+        meta_object: State
+        projection: "state_data.health"
+        primary: false
+
+  CMP-002:
+    description: "Compliance Dashboard"
+    mappings:
+      - subsystem_concept: Compliance Finding
+        meta_object: Finding
+        projection: 'finding_type="compliance"'
+        primary: true
+      - subsystem_concept: Posture Score
+        meta_object: Confidence
+        projection: 'confidence_type="compliance"'
+        primary: true
+      - subsystem_concept: Control
+        meta_object: Policy
+        projection: 'policy_type="governance"'
+        primary: false
+      - subsystem_concept: Evidence
+        meta_object: Artifact
+        projection: 'artifact_type="evidence"'
+        primary: false
+
+  RLT-001:
+    description: "Rate Limiting"
+    mappings:
+      - subsystem_concept: Rate Limit Rule
+        meta_object: Policy
+        projection: 'policy_type="rate_limit"'
+        primary: true
+      - subsystem_concept: Throttle Decision
+        meta_object: Decision
+        projection: 'decision_type="enforcement"'
+        primary: false
+      - subsystem_concept: Quota
+        meta_object: Policy
+        projection: "Policy.rules quota entry"
+        primary: true
+      - subsystem_concept: Rate Event
+        meta_object: Event
+        projection: 'event_type="rate.*"'
+        primary: true
+
+  MKT-002:
+    description: "Marketplace"
+    mappings:
+      - subsystem_concept: App
+        meta_object: Artifact
+        projection: 'artifact_type="app"'
+        primary: true
+      - subsystem_concept: Listing
+        meta_object: Resource
+        projection: 'resource_type="listing"'
+        primary: true
+      - subsystem_concept: Certification
+        meta_object: Artifact
+        projection: "Artifact.certification metadata"
+        primary: true
+      - subsystem_concept: Installation
+        meta_object: Event
+        projection: 'event_type="marketplace.install.*"'
+        primary: true
+
+  ADT-001:
+    description: "Anomaly Detection"
+    mappings:
+      - subsystem_concept: Anomaly
+        meta_object: Finding
+        projection: 'finding_type="anomaly"'
+        primary: true
+      - subsystem_concept: Risk Score
+        meta_object: Confidence
+        projection: 'confidence_type="risk"'
+        primary: true
+      - subsystem_concept: Alert
+        meta_object: Event
+        projection: 'event_type="anomaly.alert.*"'
+        primary: true
+      - subsystem_concept: Baseline
+        meta_object: State
+        projection: 'entity_type="baseline"'
+        primary: false
+
+  DCS-001:
+    description: "Data Classification"
+    mappings:
+      - subsystem_concept: Classified Field
+        meta_object: Classification
+        projection: "Field-level classification"
+        primary: true
+      - subsystem_concept: Classification Rule
+        meta_object: Policy
+        projection: 'policy_type="classification"'
+        primary: true
+      - subsystem_concept: Redaction
+        meta_object: Action
+        projection: 'action_type="redact"'
+        primary: false
+      - subsystem_concept: Scan Result
+        meta_object: Finding
+        projection: 'finding_type="security"'
+        primary: false
+
+  WFL-001:
+    description: "Workflow Orchestration"
+    mappings:
+      - subsystem_concept: Workflow Instance
+        meta_object: Process
+        projection: "Process record"
+        primary: true
+      - subsystem_concept: Task
+        meta_object: Action
+        projection: 'action_type="task"'
+        primary: true
+      - subsystem_concept: Approval
+        meta_object: Decision
+        projection: 'decision_type="approval"'
+        primary: true
+      - subsystem_concept: Workflow State
+        meta_object: State
+        projection: 'entity_type="workflow"'
+        primary: true
+      - subsystem_concept: Transition
+        meta_object: Event
+        projection: 'event_type="workflow.*"'
+        primary: true
+
+  REF-001:
+    description: "Reflexes"
+    mappings:
+      - subsystem_concept: Primitive
+        meta_object: Action
+        projection: 'action_type="primitive"'
+        primary: true
+      - subsystem_concept: Reflex Trigger
+        meta_object: Event
+        projection: 'event_type="reflex.primitive.*"'
+        primary: true
+      - subsystem_concept: Cascade
+        meta_object: Lineage
+        projection: 'lineage_type="causation"'
+        primary: true
+      - subsystem_concept: Learning Update
+        meta_object: Confidence
+        projection: 'confidence_type="reflex"'
+        primary: true
+
+  CTG-001:
+    description: "Causal Trace Graph"
+    mappings:
+      - subsystem_concept: CTG Node
+        meta_object: Lineage
+        projection: "Lineage record"
+        primary: true
+      - subsystem_concept: Trace
+        meta_object: Lineage
+        projection: "Lineage chain"
+        primary: true
+
+  GOV-001:
+    description: "Governance Framework"
+    mappings:
+      - subsystem_concept: Governance Rule
+        meta_object: Policy
+        projection: 'policy_type="governance"'
+        primary: true
+      - subsystem_concept: Policy Decision
+        meta_object: Decision
+        projection: "Decision record"
+        primary: true
+
+  AUD-001:
+    description: "Audit Logging"
+    mappings:
+      - subsystem_concept: Audit Record
+        meta_object: Artifact
+        projection: 'artifact_type="audit_record"'
+        primary: true
+      - subsystem_concept: Audit Event
+        meta_object: Event
+        projection: 'event_type="compliance.audit.*"'
+        primary: true
+
+# =============================================================================
+# RELATIONSHIPS
+# =============================================================================
+
+meta_object_relationships:
+  - name: performs
+    from: Actor
+    to: Action
+    cardinality: "1:N"
+    description: "Actor performs many actions"
+
+  - name: targets
+    from: Action
+    to: Resource
+    cardinality: "N:1"
+    description: "Actions target resources"
+
+  - name: produces
+    from: Action
+    to: Artifact
+    cardinality: "1:N"
+    description: "Actions may produce artifacts"
+
+  - name: has
+    from: Resource
+    to: Classification
+    cardinality: "1:N"
+    description: "Resources have classifications"
+
+  - name: triggers
+    from: Action
+    to: Event
+    cardinality: "1:N"
+    description: "Actions trigger events"
+
+  - name: informs
+    from: Event
+    to: Finding
+    cardinality: "N:N"
+    description: "Events inform findings"
+
+  - name: evaluated_by
+    from: Event
+    to: Decision
+    cardinality: "N:1"
+    description: "Events evaluated by policies"
+
+  - name: governs
+    from: Policy
+    to: Decision
+    cardinality: "N:N"
+    description: "Policies govern decisions"
+
+  - name: has_confidence
+    from: Finding
+    to: Confidence
+    cardinality: "1:1"
+    description: "Findings have confidence"
+
+  - name: affects
+    from: Decision
+    to: State
+    cardinality: "N:N"
+    description: "Decisions affect states"
+
+  - name: executes
+    from: Process
+    to: State
+    cardinality: "1:N"
+    description: "Processes execute through states"
+
+  - name: tracked_by
+    from: State
+    to: Lineage
+    cardinality: "N:N"
+    description: "States tracked in lineage"
+
+# =============================================================================
+# EVENT GRAMMAR ALIGNMENT
+# =============================================================================
+
+event_grammar_alignment:
+  - meta_object: Actor
+    event_pattern: "security.auth.*"
+    examples:
+      - "security.auth.session.created"
+      - "security.auth.login.completed"
+
+  - meta_object: Resource
+    event_pattern: "{domain}.resource.*"
+    examples:
+      - "classification.resource.field.detected"
+
+  - meta_object: Action
+    event_pattern: "{domain}.action.*"
+    examples:
+      - "workflow.action.task.completed"
+
+  - meta_object: Decision
+    event_pattern: "governance.decision.*"
+    examples:
+      - "governance.decision.access.blocked"
+
+  - meta_object: State
+    event_pattern: "{domain}.state.*"
+    examples:
+      - "workflow.state.transition.completed"
+
+  - meta_object: Finding
+    event_pattern: "{domain}.finding.*"
+    examples:
+      - "compliance.finding.issue.created"
+
+  - meta_object: Classification
+    event_pattern: "classification.*"
+    examples:
+      - "classification.field.level.updated"
+
+  - meta_object: Policy
+    event_pattern: "governance.policy.*"
+    examples:
+      - "governance.policy.rule.created"
+
+  - meta_object: Process
+    event_pattern: "workflow.process.*"
+    examples:
+      - "workflow.process.instance.started"
+
+  - meta_object: Artifact
+    event_pattern: "{domain}.artifact.*"
+    examples:
+      - "marketplace.artifact.app.published"
+
+  - meta_object: Lineage
+    event_pattern: "lineage.trace.*"
+    examples:
+      - "lineage.trace.causation.recorded"
+
+  - meta_object: Confidence
+    event_pattern: "{domain}.confidence.*"
+    examples:
+      - "compliance.confidence.score.updated"
+
+# =============================================================================
+# ANTI-PATTERNS
+# =============================================================================
+
+anti_patterns:
+  - id: "AP-SOM-001"
+    name: "Direct Subsystem Queries"
+    description: "Querying subsystems directly for cross-subsystem reasoning"
+    rule: prohibited
+
+  - id: "AP-SOM-002"
+    name: "Inconsistent Projections"
+    description: "Creating custom projections that don't follow meta-object schemas"
+    rule: prohibited
+
+  - id: "AP-SOM-003"
+    name: "Bypassing Meta-Relationships"
+    description: "Creating direct relationships between subsystem entities without meta-model mediation"
+    rule: prohibited
+
+  - id: "AP-SOM-004"
+    name: "Meta-Object Mutation"
+    description: "Mutating meta-objects directly; always mutate through subsystem APIs"
+    rule: prohibited
+
+# =============================================================================
+# ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  - criterion: "Meta-object coverage"
+    metric: "All 13 meta-objects implemented"
+    validation: "Code review"
+
+  - criterion: "Subsystem mapping coverage"
+    metric: "100% of listed subsystems mapped"
+    validation: "Mapping audit"
+
+  - criterion: "Query interface completeness"
+    metric: "SELECT, WHERE, JOIN supported"
+    validation: "API tests"
+
+  - criterion: "CTG integration"
+    metric: "All operations recorded"
+    validation: "Lineage queries"
+
+  - criterion: "Event grammar compliance"
+    metric: "100% of events follow SOL-001 §4"
+    validation: "Event validation"
+
+  - criterion: "Projection function coverage"
+    metric: "All subsystems have projections"
+    validation: "Code coverage"
+
+  - criterion: "Test coverage"
+    metric: ">90% for meta_model module"
+    validation: "pytest coverage report"
+
+# =============================================================================
+# CROSS-REFERENCES
+# =============================================================================
+
+cross_references:
+  - source: "SOM-001 §4"
+    target: "SOL-001 §4"
+    relationship: "Meta-object events follow event grammar"
+
+  - source: "SOM-001 §5"
+    target: "All subsystem standards"
+    relationship: "Subsystem concepts map to meta-objects"
+
+  - source: "SOM-001 §7"
+    target: "CTG-001 §4"
+    relationship: "Query lineage through CTG"
+
+  - source: "SOM-001 §8"
+    target: "SOL-001 §5"
+    relationship: "UCE carries meta-context"
+
+  - source: "SOM-001 §9"
+    target: "CTG-001 §4"
+    relationship: "Meta-operations recorded in CTG"

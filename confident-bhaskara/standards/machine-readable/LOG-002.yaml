@@ -1,0 +1,915 @@
+# LOG-002: Logging Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: LOG-002
+  title: "Logging Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: LOG-002.yaml
+
+compliance:
+  internal:
+    - standard: LOG-001
+      version: "≥ 1.1"
+      section: "All"
+      requirement: "General Logging Standard - Policy Foundation"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Cross-Reference Syntax"
+    - standard: DOC-003
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Compliance Validation"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "All"
+      requirement: "Cross-Reference Engine"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4-7"
+      requirement: "Reflex Orchestration"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Primitive Architecture"
+    - standard: PRM-002
+      version: "≥ 1.0"
+      section: "§5.2"
+      requirement: "Primitive Performance - stdlib SLOs"
+    - standard: DB-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Database Standards - Model Design"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Biological Layering - Pipeline Integration"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Event Taxonomy - Event Naming"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Audit Logging - Log Access Audit"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2"
+      requirement: "Security Architecture - Multi-Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§8"
+      requirement: "Security Operations - SIEM Integration"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Catalog Standard - Schema Registration"
+    - standard: TEL-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Telemetry Standard - Metrics Integration"
+  external:
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "AU-2, AU-3, AU-9"
+      requirement: "Audit Controls"
+    - standard: "ISO 27001:2022"
+      section: "A.12.4.1-4"
+      requirement: "Event Logging Controls"
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented Information"
+    - standard: "OpenTelemetry"
+      section: "Logging API"
+      requirement: "Structured Logging Specification"
+
+related_standards:
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "policy foundation"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "specialized audit subset"
+  - standard: TEL-001
+    version: "≥ 1.0"
+    relationship: "metrics integration"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "exception logging"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "structured error logging"
+  - standard: OBS-001
+    version: "≥ 1.0"
+    relationship: "log aggregation"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex framework"
+  - standard: PRM-001
+    version: "≥ 1.1"
+    relationship: "primitive framework"
+  - standard: PRM-002
+    version: "≥ 1.0"
+    relationship: "primitive SLOs"
+  - standard: DB-001
+    version: "≥ 1.0"
+    relationship: "model patterns"
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "pipeline integration"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "LOG-001 vs. LOG-002"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+        rule: mandatory
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Logging Implementation Terms"
+        type: normative
+      - number: "3.2"
+        title: "Architecture Terms"
+        type: normative
+
+  - number: 4
+    title: "DJANGO MODELS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Core Model Architecture"
+        type: normative
+      - number: "4.2"
+        title: "LogEntry Model"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "LogStream Model"
+        type: normative
+        rule: mandatory
+      - number: "4.4"
+        title: "LogAlert Model"
+        type: normative
+        rule: mandatory
+      - number: "4.5"
+        title: "LogMetric Model"
+        type: normative
+        rule: mandatory
+      - number: "4.6"
+        title: "Model Requirements Summary"
+        type: normative
+
+  - number: 5
+    title: "LOGGING REFLEXES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "Reflex Architecture"
+        type: normative
+      - number: "5.2"
+        title: "LogErrorRateReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "LogAnomalyReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.4"
+        title: "LogSIEMForwardReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.5"
+        title: "LogRetentionReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.6"
+        title: "Reflex Registration"
+        type: normative
+
+  - number: 6
+    title: "LOGGING PRIMITIVES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Primitive Architecture"
+        type: normative
+      - number: "6.2"
+        title: "LogWritePrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "LogQueryPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.4"
+        title: "LogAggregatePrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.5"
+        title: "LogAlertPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.6"
+        title: "Primitive Registration"
+        type: normative
+
+  - number: 7
+    title: "INTEGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Django Logging Handler"
+        type: normative
+      - number: "7.2"
+        title: "Django Settings Integration"
+        type: normative
+      - number: "7.3"
+        title: "SBL-001 Pipeline Integration"
+        type: normative
+
+  - number: 8
+    title: "PERFORMANCE REQUIREMENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "8.1"
+        title: "Primitive SLOs"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Database Query Performance"
+        type: normative
+      - number: "8.3"
+        title: "Reflex Performance"
+        type: normative
+
+  - number: 9
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+    subsections:
+      - number: "9.1"
+        title: "Direct Model Access"
+        type: normative
+        rule: prohibited
+      - number: "9.2"
+        title: "Missing Correlation ID"
+        type: normative
+        rule: prohibited
+      - number: "9.3"
+        title: "Unregistered Log Streams"
+        type: normative
+        rule: prohibited
+      - number: "9.4"
+        title: "Synchronous Reflex Execution"
+        type: normative
+        rule: prohibited
+
+  - number: 10
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Unit Tests"
+        type: normative
+      - number: "10.2"
+        title: "Integration Tests"
+        type: normative
+      - number: "10.3"
+        title: "Performance Tests"
+        type: normative
+
+  - number: 11
+    title: "DIRECTORY STRUCTURE"
+    type: normative
+
+  - number: 12
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Model Implementation"
+        type: normative
+      - number: "12.2"
+        title: "Primitive Implementation"
+        type: normative
+      - number: "12.3"
+        title: "Reflex Implementation"
+        type: normative
+      - number: "12.4"
+        title: "Integration"
+        type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "13.2"
+        title: "External Standards"
+        type: normative
+
+# Django Models
+django_models:
+  - name: LogEntry
+    table: syn_log_entry
+    description: "Core log entry model storing LOG-001 compliant structured log records"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+        indexed: true
+        description: "Unique log entry identifier"
+      - name: timestamp
+        type: DateTimeField
+        required: true
+        indexed: true
+        description: "Log event timestamp (UTC)"
+      - name: level
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+        description: "Log severity level"
+      - name: level_numeric
+        type: SmallIntegerField
+        required: true
+        indexed: true
+        description: "Numeric log level for range queries"
+      - name: logger
+        type: CharField
+        required: true
+        indexed: true
+        max_length: 255
+        description: "Logger name (module path)"
+      - name: message
+        type: TextField
+        required: true
+        description: "Human-readable log message"
+      - name: correlation_id
+        type: UUIDField
+        required: true
+        indexed: true
+        description: "Request/operation correlation ID"
+      - name: tenant_id
+        type: UUIDField
+        required: false
+        indexed: true
+        description: "Tenant identifier for isolation"
+      - name: context
+        type: JSONField
+        required: false
+        description: "Structured context (user_id, operation, etc.)"
+      - name: metadata
+        type: JSONField
+        required: false
+        description: "System metadata (hostname, process_id, etc.)"
+      - name: exception
+        type: JSONField
+        required: false
+        description: "Exception details for error logs"
+      - name: layer
+        type: SmallIntegerField
+        required: false
+        indexed: true
+        description: "SBL-001 biological layer (1-10)"
+      - name: source
+        type: CharField
+        required: true
+        indexed: true
+        description: "Log source (application, reflex, primitive)"
+      - name: stream
+        type: ForeignKey
+        required: true
+        reference: LogStream
+        description: "Parent log stream"
+      - name: archived
+        type: BooleanField
+        required: true
+        indexed: true
+        default: false
+        description: "Archived to cold storage"
+    indexes:
+      - name: idx_log_tenant_time
+        fields: ["tenant_id", "timestamp"]
+      - name: idx_log_correlation_time
+        fields: ["correlation_id", "timestamp"]
+      - name: idx_log_level_time
+        fields: ["level", "timestamp"]
+      - name: idx_log_logger_level_time
+        fields: ["logger", "level", "timestamp"]
+      - name: idx_log_context_gin
+        fields: ["context"]
+        type: GIN
+
+  - name: LogStream
+    table: syn_log_stream
+    description: "Logical grouping of log entries with retention policies"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+      - name: name
+        type: CharField
+        required: true
+        unique: true
+        max_length: 100
+      - name: description
+        type: TextField
+        required: false
+      - name: tenant_id
+        type: UUIDField
+        required: false
+        indexed: true
+      - name: retention_days
+        type: PositiveIntegerField
+        required: true
+        default: 90
+      - name: archive_days
+        type: PositiveIntegerField
+        required: true
+        default: 365
+      - name: min_level
+        type: CharField
+        required: true
+        default: "INFO"
+      - name: aggregation_enabled
+        type: BooleanField
+        required: true
+        default: true
+      - name: aggregation_sink
+        type: CharField
+        required: false
+        choices: ["elk", "datadog", "splunk", "cloudwatch"]
+      - name: siem_enabled
+        type: BooleanField
+        required: true
+        default: false
+      - name: active
+        type: BooleanField
+        required: true
+        default: true
+
+  - name: LogAlert
+    table: syn_log_alert
+    description: "Alert configuration for log-based monitoring"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+      - name: name
+        type: CharField
+        required: true
+        max_length: 100
+      - name: stream
+        type: ForeignKey
+        required: true
+        reference: LogStream
+      - name: level
+        type: CharField
+        required: true
+        choices: ["WARNING", "ERROR", "CRITICAL"]
+      - name: threshold_count
+        type: PositiveIntegerField
+        required: true
+        default: 10
+      - name: threshold_window_minutes
+        type: PositiveIntegerField
+        required: true
+        default: 5
+      - name: reflex_event
+        type: CharField
+        required: true
+        default: "log.alert.triggered"
+      - name: cooldown_minutes
+        type: PositiveIntegerField
+        required: true
+        default: 15
+      - name: enabled
+        type: BooleanField
+        required: true
+        default: true
+
+  - name: LogMetric
+    table: syn_log_metric
+    description: "Aggregated log metrics for dashboards"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+      - name: bucket_start
+        type: DateTimeField
+        required: true
+        indexed: true
+      - name: bucket_duration_minutes
+        type: PositiveSmallIntegerField
+        required: true
+        default: 5
+      - name: stream
+        type: ForeignKey
+        required: true
+        reference: LogStream
+      - name: tenant_id
+        type: UUIDField
+        required: false
+        indexed: true
+      - name: logger
+        type: CharField
+        required: false
+        indexed: true
+      - name: level
+        type: CharField
+        required: true
+        indexed: true
+      - name: count
+        type: PositiveIntegerField
+        required: true
+        default: 0
+      - name: error_count
+        type: PositiveIntegerField
+        required: true
+        default: 0
+
+# Logging Reflexes
+reflexes:
+  - id: log.error_rate
+    name: LogErrorRateReflex
+    trigger_events: ["log.entry.created"]
+    layer: 4
+    description: "Monitor log error rate and trigger alerts when thresholds exceeded"
+    evaluation_target_ms: 10
+    execution_target_ms: 50
+
+  - id: log.anomaly_detection
+    name: LogAnomalyReflex
+    trigger_events: ["log.metrics.computed"]
+    layer: 4
+    description: "Detect anomalous log patterns using statistical analysis"
+    evaluation_target_ms: 20
+    execution_target_ms: 30
+
+  - id: log.siem_forward
+    name: LogSIEMForwardReflex
+    trigger_events: ["log.entry.created"]
+    layer: 4
+    description: "Forward security-relevant logs to SIEM per SEC-002 §8"
+    evaluation_target_ms: 5
+    execution_target_ms: 100
+
+  - id: log.retention
+    name: LogRetentionReflex
+    trigger_events: ["temporal.hourly"]
+    layer: 4
+    description: "Manage log retention and archival via scheduled trigger"
+    evaluation_target_ms: 50
+    execution_target_ms: 5000
+
+# Logging Primitives
+primitives:
+  - id: log.write
+    name: LogWritePrimitive
+    category: stdlib/logging
+    version: "1.0"
+    description: "Persist LOG-001 compliant structured log to database"
+    slo:
+      p50_ms: 5
+      p95_ms: 10
+      p99_ms: 20
+      cpu_ms: 10
+      memory_mb: 8
+    input_schema:
+      required:
+        - timestamp
+        - level
+        - logger
+        - message
+        - correlation_id
+      optional:
+        - tenant_id
+        - context
+        - metadata
+        - exception
+        - layer
+        - stream_name
+    output_schema:
+      - log_id
+      - stream_id
+      - persisted
+
+  - id: log.query
+    name: LogQueryPrimitive
+    category: stdlib/logging
+    version: "1.0"
+    description: "Query logs with filtering and pagination"
+    slo:
+      p50_ms: 15
+      p95_ms: 30
+      p99_ms: 50
+      cpu_ms: 20
+      memory_mb: 16
+    input_schema:
+      required: []
+      optional:
+        - tenant_id
+        - correlation_id
+        - stream_name
+        - logger
+        - level
+        - min_level
+        - start_time
+        - end_time
+        - message_contains
+        - limit
+        - offset
+    output_schema:
+      - entries
+      - total_count
+      - has_more
+
+  - id: log.aggregate
+    name: LogAggregatePrimitive
+    category: stdlib/logging
+    version: "1.0"
+    description: "Aggregate log metrics for dashboards and analysis"
+    slo:
+      p50_ms: 25
+      p95_ms: 50
+      p99_ms: 100
+      cpu_ms: 40
+      memory_mb: 24
+    input_schema:
+      required:
+        - stream_name
+        - start_time
+        - end_time
+      optional:
+        - tenant_id
+        - bucket_minutes
+        - group_by
+    output_schema:
+      - buckets
+      - total_count
+      - error_count
+
+  - id: log.alert
+    name: LogAlertPrimitive
+    category: stdlib/logging
+    version: "1.0"
+    description: "Trigger alert notifications through configured channels"
+    slo:
+      p50_ms: 10
+      p95_ms: 20
+      p99_ms: 40
+      cpu_ms: 15
+      memory_mb: 8
+    input_schema:
+      required:
+        - alert_name
+        - stream_name
+        - severity
+        - message
+      optional:
+        - context
+        - notification_channels
+    output_schema:
+      - alert_id
+      - notifications_sent
+
+# Anti-patterns
+anti_patterns:
+  - id: LOG-002-AP-001
+    name: "Direct Model Access"
+    description: "Bypassing primitives for log writes"
+    rule: prohibited
+
+  - id: LOG-002-AP-002
+    name: "Missing Correlation ID"
+    description: "Logs without correlation_id break distributed tracing"
+    rule: prohibited
+
+  - id: LOG-002-AP-003
+    name: "Unregistered Log Streams"
+    description: "Using undefined stream names"
+    rule: prohibited
+
+  - id: LOG-002-AP-004
+    name: "Synchronous Reflex Execution"
+    description: "Blocking log writes for reflex execution"
+    rule: prohibited
+
+# Performance SLOs
+performance:
+  primitive_slos:
+    log.write:
+      p50_ms: 5
+      p95_ms: 10
+      p99_ms: 20
+    log.query:
+      p50_ms: 15
+      p95_ms: 30
+      p99_ms: 50
+    log.aggregate:
+      p50_ms: 25
+      p95_ms: 50
+      p99_ms: 100
+    log.alert:
+      p50_ms: 10
+      p95_ms: 20
+      p99_ms: 40
+
+  query_targets:
+    by_correlation_id: 5ms
+    by_tenant_time_range: 10ms
+    by_level_time_range: 10ms
+    by_logger_pattern: 15ms
+    json_context_search: 50ms
+
+  reflex_targets:
+    LogErrorRateReflex:
+      max_evaluation_ms: 10
+      max_execution_ms: 50
+    LogAnomalyReflex:
+      max_evaluation_ms: 20
+      max_execution_ms: 30
+    LogSIEMForwardReflex:
+      max_evaluation_ms: 5
+      max_execution_ms: 100
+    LogRetentionReflex:
+      max_evaluation_ms: 50
+      max_execution_ms: 5000
+
+# Cross-references
+cross_references:
+  - source: "LOG-002 §4"
+    target: "LOG-001 §5"
+    relationship: "Model stores LOG-001 structured format"
+
+  - source: "LOG-002 §4.2"
+    target: "DB-001 §4"
+    relationship: "Model design patterns"
+
+  - source: "LOG-002 §5"
+    target: "REF-001 §4"
+    relationship: "Reflex implementation framework"
+
+  - source: "LOG-002 §5.4"
+    target: "SEC-002 §8"
+    relationship: "SIEM integration requirements"
+
+  - source: "LOG-002 §6"
+    target: "PRM-001 §4"
+    relationship: "Primitive implementation framework"
+
+  - source: "LOG-002 §6"
+    target: "PRM-002 §5.2"
+    relationship: "stdlib SLO compliance"
+
+  - source: "LOG-002 §7.3"
+    target: "SBL-001 §6"
+    relationship: "Pipeline integration"
+
+  - source: "LOG-002 §8"
+    target: "PRM-002 §4"
+    relationship: "Performance baselines"
+
+# NIST SP 800-53 Compliance Mapping
+nist_mapping:
+  - control: AU-2
+    description: "Audit Events"
+    log_002_section: "§4.3"
+    implementation: "LogStream.min_level filtering"
+
+  - control: AU-3
+    description: "Content of Audit Records"
+    log_002_section: "§4.2"
+    implementation: "LogEntry structured fields"
+
+  - control: AU-9
+    description: "Protection of Audit Information"
+    log_002_section: "§4.2"
+    implementation: "LogEntry.archived immutability"
+
+# ISO 27001 Compliance Mapping
+iso_27001_mapping:
+  - control: "A.12.4.1"
+    description: "Event Logging"
+    log_002_section: "§4.2"
+    implementation: "LogEntry model with required fields"
+
+  - control: "A.12.4.2"
+    description: "Protection of Log Information"
+    log_002_section: "§4.3"
+    implementation: "LogStream access controls"
+
+  - control: "A.12.4.3"
+    description: "Administrator and Operator Logs"
+    log_002_section: "§4.4"
+    implementation: "LogAlert for admin activity"
+
+  - control: "A.12.4.4"
+    description: "Clock Synchronization"
+    log_002_section: "§4.2"
+    implementation: "LogEntry.timestamp UTC"
+
+schema_version: "1.0"
+
+xrefs:
+  - id: LOG-001
+    type: standard
+    target: standards/machine-readable/LOG-001.yaml
+  - id: DOC-001
+    type: standard
+    target: standards/machine-readable/DOC-001.yaml
+  - id: DOC-002
+    type: standard
+    target: standards/machine-readable/DOC-002.yaml
+  - id: DOC-003
+    type: standard
+    target: standards/machine-readable/DOC-003.yaml
+  - id: XRF-001
+    type: standard
+    target: standards/machine-readable/XRF-001.yaml
+  - id: REF-001
+    type: standard
+    target: standards/machine-readable/REF-001.yaml
+  - id: PRM-001
+    type: standard
+    target: standards/machine-readable/PRM-001.yaml
+  - id: PRM-002
+    type: standard
+    target: standards/machine-readable/PRM-002.yaml
+  - id: DB-001
+    type: standard
+    target: standards/machine-readable/DB-001.yaml
+  - id: SBL-001
+    type: standard
+    target: standards/machine-readable/SBL-001.yaml
+  - id: EVT-001
+    type: standard
+    target: standards/machine-readable/EVT-001.yaml
+  - id: AUD-001
+    type: standard
+    target: standards/machine-readable/AUD-001.yaml
+  - id: SEC-001
+    type: standard
+    target: standards/machine-readable/SEC-001.yaml
+  - id: SEC-002
+    type: standard
+    target: standards/machine-readable/SEC-002.yaml
+  - id: CTG-001
+    type: standard
+    target: standards/machine-readable/CTG-001.yaml
+  - id: TEL-001
+    type: standard
+    target: standards/machine-readable/TEL-001.yaml
+  - id: ERR-001
+    type: standard
+    target: standards/machine-readable/ERR-001.yaml
+  - id: ERR-002
+    type: standard
+    target: standards/machine-readable/ERR-002.yaml
+  - id: OBS-001
+    type: standard
+    target: standards/machine-readable/OBS-001.yaml

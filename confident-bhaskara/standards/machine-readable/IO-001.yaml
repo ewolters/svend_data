@@ -1,0 +1,456 @@
+# IO-001: Input/Output Contract Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: IO-001
+  title: "Input/Output Contract Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-19"
+  supersedes: null
+  author: "Synara Architecture Council"
+  machine_readable: IO-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§5.3, §7.8"
+      requirement: "Documentation Structure - Machine Readability"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.7, §6.9, §6.10"
+      requirement: "Biological Layering - Layer 7 I/O Validation"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§5.1, §12"
+      requirement: "System Architecture - Cross-Layer Contracts"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4.1, §4.2, §5, §6.2, §6.3"
+      requirement: "Primitive Architecture - Schema Definitions"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4.1, §5, §6.2, §21"
+      requirement: "Event Taxonomy - Event Schema Validation"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§8, §9"
+      requirement: "Reflex Orchestration - Payload Mapping"
+    - standard: FLD-001
+      version: "≥ 1.0"
+      section: "§3.1, §4.1, §5.1, §10.1"
+      requirement: "Field Naming Conventions"
+    - standard: SER-001
+      version: "≥ 1.0"
+      section: "§2.3, §2.4, §7.1"
+      requirement: "Serializer Patterns"
+    - standard: API-001
+      version: "≥ 1.0"
+      section: "§9, §14, §16"
+      requirement: "REST API Design - Validation, Idempotency"
+    - standard: DRF-001
+      version: "≥ 1.0"
+      section: "§4.1, §4.3, §6.1"
+      requirement: "Drift Detection - Contract Compliance"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04.4, 06, 07"
+      requirement: "Governance - Preflight Evaluation"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§3.1.2, §3.2, §5.2"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Systems Thinking - Boundary Design"
+    - standard: TST-001
+      version: "≥ 1.0"
+      section: "§4.1, §5.2, §6, §7"
+      requirement: "Testing Requirements"
+  external:
+    - standard: "ISO/IEC 19510:2013"
+      section: "7.3, 10.2"
+      requirement: "BPMN - Data Objects, Message Flow"
+    - standard: "ISO/IEC 25010:2011"
+      section: "4.2.5, 4.2.6"
+      requirement: "Interoperability, Security"
+    - standard: "W3C XSD 1.1"
+      section: "Specification"
+      requirement: "XML Schema Validation"
+    - standard: "OASIS WS-Security 1.1"
+      section: "Specification"
+      requirement: "SOAP Message Security"
+    - standard: "JSON Schema Draft 2020-12"
+      section: "Specification"
+      requirement: "JSON Schema Export"
+    - standard: "OpenAPI 3.1"
+      section: "Specification"
+      requirement: "API Documentation"
+
+related_standards:
+  - standard: IO-002
+    version: "≥ 1.0"
+    relationship: "runtime IO behavior"
+  - standard: PRM-001
+    version: "≥ 1.0"
+    relationship: "primitive schema definitions"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "event schema validation"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "payload mapping"
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "Layer 7 validation"
+  - standard: SCHEMA-001
+    version: "≥ 1.0"
+    relationship: "schema registry"
+  - standard: ENC-001
+    version: "≥ 1.0"
+    relationship: "TLS requirements"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "ISO and Industry Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core I/O Terms"
+        type: normative
+      - number: "3.2"
+        title: "Contract and Schema Terms"
+        type: normative
+      - number: "3.3"
+        title: "XML-Specific Terms"
+        type: normative
+      - number: "3.4"
+        title: "Security and Validation Terms"
+        type: normative
+      - number: "3.5"
+        title: "Implementation Architecture"
+        type: informative
+
+  - number: 4
+    title: "XML CONTRACT STANDARDS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "XSD Schema Requirements"
+        type: normative
+      - number: "4.2"
+        title: "SOAP Contract Patterns"
+        type: normative
+      - number: "4.3"
+        title: "WSDL Generation"
+        type: normative
+      - number: "4.4"
+        title: "XML Security Requirements"
+        type: normative
+      - number: "4.5"
+        title: "XML-to-JSON Conversion"
+        type: normative
+      - number: "4.6"
+        title: "XML Namespace Management"
+        type: normative
+
+  - number: 5
+    title: "PYDANTIC V2 CONTRACT MODEL"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "InputSchema Requirements"
+        type: normative
+      - number: "5.2"
+        title: "OutputSchema Requirements"
+        type: normative
+      - number: "5.3"
+        title: "Schema Exportability"
+        type: normative
+      - number: "5.4"
+        title: "Failure Domains"
+        type: normative
+
+  - number: 6
+    title: "VALIDATION GATE"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Three-Layer Validation"
+        type: normative
+      - number: "6.2"
+        title: "Inbound I/O Validation"
+        type: normative
+      - number: "6.3"
+        title: "Outbound I/O Validation"
+        type: normative
+
+  - number: 7
+    title: "IDEMPOTENCY"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "7.1"
+        title: "Idempotency Strategies"
+        type: normative
+      - number: "7.2"
+        title: "Idempotency Key Management"
+        type: normative
+
+  - number: 8
+    title: "CONTRACT REGISTRY"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "IOContractRegistry Model"
+        type: normative
+      - number: "8.2"
+        title: "Auto-Generated Documentation"
+        type: normative
+      - number: "8.3"
+        title: "Version Compatibility"
+        type: normative
+
+  - number: 9
+    title: "EXECUTION CONTEXT"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.1"
+        title: "ExecutionContext Structure"
+        type: normative
+      - number: "9.2"
+        title: "Tenant Isolation"
+        type: normative
+      - number: "9.3"
+        title: "Correlation Tracking"
+        type: normative
+
+  - number: 10
+    title: "COMPENSATING ACTIONS"
+    type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 12
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 13
+    title: "MIGRATION PATH"
+    type: informative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 15
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# I/O boundaries
+io_boundaries:
+  inbound:
+    - "Event ingestion via Cortex.publish()"
+    - "Webhook receivers"
+    - "API endpoints (REST, GraphQL)"
+    - "File uploads and imports"
+    - "CLI tool inputs"
+    - "SDK method calls"
+  outbound:
+    - "Primitive outputs (Layer 7)"
+    - "External API calls (HTTP, gRPC, webhooks)"
+    - "File writes and exports"
+    - "Email/SMS notifications"
+    - "Database operations (external)"
+    - "Command execution results"
+
+# Contract model
+contract_model:
+  required_components:
+    - component: "InputSchema"
+      type: "Pydantic V2 BaseModel"
+      description: "Validates inbound data structure and types"
+
+    - component: "OutputSchema"
+      type: "Pydantic V2 BaseModel"
+      description: "Validates outbound data structure and types"
+
+    - component: "version"
+      type: "Semantic Version"
+      description: "Contract version (MAJOR.MINOR.PATCH)"
+
+    - component: "failure_domain"
+      type: "enum"
+      values: ["fatal", "transient", "compensable"]
+
+    - component: "idempotency_strategy"
+      type: "enum"
+      values: ["correlation_id", "payload_hash", "custom"]
+
+# Validation gate
+validation_gate:
+  layers:
+    - layer: 1
+      name: "Structural"
+      description: "JSON/XML syntax, required fields"
+      location: "Cortex.publish()"
+
+    - layer: 2
+      name: "Governance"
+      description: "Policy evaluation (CGS-1001 Clause 04.4)"
+      location: "Layer 2 Governor"
+
+    - layer: 7
+      name: "Schema"
+      description: "Pydantic InputSchema/OutputSchema"
+      location: "Layer 7 Executor"
+
+# Idempotency strategies
+idempotency_strategies:
+  - strategy: "correlation_id"
+    description: "Use correlation_id as idempotency key"
+    default: true
+
+  - strategy: "payload_hash"
+    description: "Hash request payload for deduplication"
+    default: false
+
+  - strategy: "custom"
+    description: "Custom idempotency key from request"
+    default: false
+
+# Execution context
+execution_context:
+  required_fields:
+    - field: "tenant_id"
+      type: "string"
+      description: "Multi-tenant isolation"
+
+    - field: "correlation_id"
+      type: "string"
+      description: "Request chain tracking"
+
+    - field: "parent_correlation_id"
+      type: "string (optional)"
+      description: "Upstream lineage"
+
+    - field: "secrets"
+      type: "dict"
+      description: "Tenant-specific credentials (encrypted)"
+
+    - field: "metadata"
+      type: "dict"
+      description: "Execution metadata"
+
+# Failure domains
+failure_domains:
+  - domain: "fatal"
+    description: "Cannot retry - permanent failure"
+    action: "Log and alert, no retry"
+
+  - domain: "transient"
+    description: "Can retry - temporary failure"
+    action: "Exponential backoff retry"
+
+  - domain: "compensable"
+    description: "Can undo - partial success"
+    action: "Execute compensating primitive"
+
+# Anti-patterns
+anti_patterns:
+  - id: "IO-001-AP-001"
+    name: "Unvalidated Input"
+    description: "Processing inbound data without InputSchema validation"
+    rule: prohibited
+
+  - id: "IO-001-AP-002"
+    name: "Unvalidated Output"
+    description: "Returning outbound data without OutputSchema validation"
+    rule: prohibited
+
+  - id: "IO-001-AP-003"
+    name: "Missing Tenant Isolation"
+    description: "I/O operations without tenant_id enforcement"
+    rule: prohibited
+
+  - id: "IO-001-AP-004"
+    name: "Missing Correlation"
+    description: "I/O operations without correlation_id tracking"
+    rule: prohibited
+
+  - id: "IO-001-AP-005"
+    name: "Non-Idempotent Outbound"
+    description: "External API calls without idempotency protection"
+    rule: prohibited
+
+  - id: "IO-001-AP-006"
+    name: "XXE Vulnerability"
+    description: "XML processing with external entity resolution enabled"
+    rule: prohibited
+
+  - id: "IO-001-AP-007"
+    name: "Unversioned Contract"
+    description: "I/O contracts without semantic versioning"
+    rule: prohibited
+
+  - id: "IO-001-AP-008"
+    name: "Bypass Validation Gate"
+    description: "Skipping Layer 1, 2, or 7 validation"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "IO-001 §5"
+    target: "PRM-001 §4.1"
+    relationship: "Primitive schema requirements"
+
+  - source: "IO-001 §6"
+    target: "SBL-001 §6.7"
+    relationship: "Layer 7 execution validation"
+
+  - source: "IO-001 §6.1"
+    target: "CGS-1001 Clause 04.4"
+    relationship: "Governance preflight evaluation"
+
+  - source: "IO-001 §7"
+    target: "API-001 §14"
+    relationship: "Idempotency-Key headers"
+
+  - source: "IO-001 §8"
+    target: "REF-001 §8"
+    relationship: "Payload mapping contracts"
+
+  - source: "IO-001 §9"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation enforcement"

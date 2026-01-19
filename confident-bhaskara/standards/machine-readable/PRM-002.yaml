@@ -1,0 +1,382 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: PRM-002
+  title: PRIMITIVE PERFORMANCE AND SLO BASELINES
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Architecture Council
+    role: Core Systems Architects
+  category: primitives
+  machine_readable_source: standards/PRM-002.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Primitive Architecture
+      section: "All"
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Layer 7 Execution + Layer 8 Learning
+      section: "§6.7–6.10"
+    - standard: SCH-001
+      min_version: "1.0"
+      description: Cognitive Scheduler
+      section: "§7–§15"
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Governance Gating
+      section: "Clause 6, Clause 7"
+    - standard: TST-001
+      min_version: "1.0"
+      description: Performance Testing Requirements
+      section: "§4–§7"
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/Output Contracts
+      section: "§3–§6"
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Tenant Isolation
+      section: "§5.2"
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Correlation + Metadata Fields
+      section: "§5"
+    - standard: FMT-002
+      min_version: "1.0"
+      description: Canonical Envelope + Normalization
+      section: "All"
+
+# ---------------------------------------------------------------------------
+# 1. SCOPE AND PURPOSE
+# ---------------------------------------------------------------------------
+sections:
+
+- title: SCOPE AND PURPOSE
+  content: >
+    PRM-002 defines the performance expectations, latency budgets, resource
+    ceilings, observability requirements, SLO tiers, and benchmarking rules for
+    all primitives in Synara. PRM-001 defines *how primitives are built*;
+    PRM-002 defines *how primitives must behave under load*.
+
+    This standard establishes:
+      - global latency baselines
+      - p50 / p90 / p95 / p99 latency SLOs
+      - resource usage floors
+      - determinism and replay invariants
+      - concurrency and throughput rules
+      - category-specific performance overrides
+      - regression guardrails
+      - performance test enforcement
+
+# ---------------------------------------------------------------------------
+# 2. GLOBAL PERFORMANCE BASELINES
+# ---------------------------------------------------------------------------
+- title: GLOBAL PERFORMANCE BASELINES
+  content: >
+    These SLOs apply to all primitives unless overridden by category rules.
+
+  subsections:
+    - title: Latency SLOs (Global)
+      content:
+        p50_ms: 10
+        p90_ms: 20
+        p95_ms: 30
+        p99_ms: 100
+        cold_start_penalty_ms: 15
+      requirements:
+        - id: REQ-2.1-1
+          rfc2119_keyword: MUST
+          content: p95 latency for all primitives MUST be ≤ 30ms.
+          normative: true
+        - id: REQ-2.1-2
+          rfc2119_keyword: SHALL
+          content: p99 latency SHOULD remain ≤ 100ms in steady state.
+          normative: true
+
+    - title: Execution Time Rules
+      content:
+        deterministic_time: true
+        disallow_unbounded_loops: true
+        require_timeout_bounds: true
+      requirements:
+        - id: REQ-2.2-1
+          rfc2119_keyword: MUST NOT
+          content: Primitives MUST NOT contain unbounded or non-terminating loops.
+          normative: true
+        - id: REQ-2.2-2
+          rfc2119_keyword: MUST
+          content: All external calls MUST specify timeouts.
+          normative: true
+
+    - title: Resource Ceilings
+      content:
+        max_memory_mb: 32
+        max_cpu_ms_per_exec: 50
+      requirements:
+        - id: REQ-2.3-1
+          rfc2119_keyword: MUST
+          content: Per-execution CPU time MUST NOT exceed 50ms.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 3. CATEGORY-SPECIFIC SLO OVERRIDES
+# ---------------------------------------------------------------------------
+- title: CATEGORY-SPECIFIC SLO OVERRIDES
+  content: >
+    Each primitive category from PRM-001 has performance expectations adapted
+    to complexity and domain role. Category rules override global SLOs.
+
+  subsections:
+
+    - title: stdlib (core utilities)
+      content:
+        p50_ms: 5
+        p95_ms: 10
+        cpu_ms_ceiling: 10
+        memory_mb_ceiling: 8
+      requirements:
+        - id: REQ-3.1-1
+          rfc2119_keyword: MUST
+          content: stdlib primitives MUST meet <10ms p95 latency.
+          normative: true
+
+    - title: catalog/governance
+      content:
+        p50_ms: 10
+        p95_ms: 25
+        cpu_ms_ceiling: 20
+      requirements:
+        - id: REQ-3.2-1
+          rfc2119_keyword: MUST
+          content: governance primitives MUST remain ≤25ms p95.
+          normative: true
+
+    - title: catalog/cognition
+      content:
+        p50_ms: 20
+        p95_ms: 40
+        cpu_ms_ceiling: 30
+      requirements:
+        - id: REQ-3.3-1
+          rfc2119_keyword: SHOULD
+          content: cognition primitives SHOULD remain ≤40ms p95.
+          normative: true
+
+    - title: catalog/diagnostics
+      content:
+        p50_ms: 25
+        p95_ms: 50
+        cpu_ms_ceiling: 40
+      requirements:
+        - id: REQ-3.4-1
+          rfc2119_keyword: SHOULD
+          content: diagnostic primitives SHOULD remain ≤50ms p95.
+          normative: true
+
+    - title: marketplace (third-party)
+      content:
+        isolation_required: true
+        sandbox_timeout_ms: 50
+        p95_ms_ceiling: 60
+      requirements:
+        - id: REQ-3.5-1
+          rfc2119_keyword: MUST
+          content: marketplace primitives MUST execute within sandbox constraints.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 4. DETERMINISM & REPLAY GUARANTEES
+# ---------------------------------------------------------------------------
+- title: DETERMINISM & REPLAY GUARANTEES
+  content: >
+    Performance regressions often appear as nondeterministic timing patterns.
+    Determinism and replayability are foundational to acceptable performance.
+
+  subsections:
+    - title: Determinism Rules
+      content:
+        same_input_same_output: true
+        same_context_same_timing_bucket: true
+      requirements:
+        - id: REQ-4.1-1
+          rfc2119_keyword: MUST
+          content: Timing variance for deterministic primitives MUST remain within ±20%.
+          normative: true
+
+    - title: Replay Testing
+      content:
+        run_count_per_test: 100
+        expected_variance_percent: 20
+      requirements:
+        - id: REQ-4.2-1
+          rfc2119_keyword: MUST
+          content: All primitives MUST undergo replay timing tests with ≤20% variance.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 5. CONCURRENCY & THROUGHPUT
+# ---------------------------------------------------------------------------
+- title: CONCURRENCY AND THROUGHPUT
+  content: >
+    SCH-001 workers execute primitives concurrently. Performance SLOs include
+    guarantees for concurrency scaling and throughput stability.
+
+  subsections:
+    - title: Concurrency SLOs
+      content:
+        min_concurrency: 8
+        required_scalability_factor: 0.7   # at 2x concurrency → >70% throughput
+      requirements:
+        - id: REQ-5.1-1
+          rfc2119_keyword: MUST
+          content: Primitives MUST scale to ≥8 concurrent executions without regression.
+          normative: true
+
+    - title: Throughput Requirements
+      content:
+        min_qps_per_worker: 20
+        degradation_under_load_percent: 30
+      requirements:
+        - id: REQ-5.2-1
+          rfc2119_keyword: SHALL
+          content: Per-worker throughput SHOULD sustain at least 20 QPS for simple primitives.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 6. RESOURCE USAGE SLOs
+# ---------------------------------------------------------------------------
+- title: RESOURCE USAGE SLOs
+  content: >
+    Defines CPU, memory, and allocation budgets for primitive execution.
+
+  subsections:
+    - title: CPU Budget
+      content:
+        global_cpu_limit_ms: 50
+      requirements:
+        - id: REQ-6.1-1
+          rfc2119_keyword: MUST
+          content: No primitive may exceed 50ms of CPU time per execution.
+          normative: true
+
+    - title: Memory Budget
+      content:
+        global_memory_limit_mb: 32
+      requirements:
+        - id: REQ-6.2-1
+          rfc2119_keyword: MUST
+          content: Memory usage MUST remain <32MB for all primitives.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 7. TELEMETRY & OBSERVABILITY
+# ---------------------------------------------------------------------------
+- title: TELEMETRY AND OBSERVABILITY
+  content: >
+    Observability data allows SCH-001, SBL-001, and CGS-1001 to learn and react.
+
+  subsections:
+    - title: Required Telemetry Fields
+      content:
+        - execution_time_ms
+        - cpu_time_ms
+        - memory_mb
+        - correlation_id
+        - tenant_id
+        - primitive_name
+        - success
+        - error_type
+      requirements:
+        - id: REQ-7.1-1
+          rfc2119_keyword: MUST
+          content: Telemetry MUST include execution_time_ms for every execution.
+          normative: true
+
+    - title: Aggregation Rules
+      content:
+        emit_to_layer8: true
+        store_in_ctg: true
+        feed_scheduler: true
+
+# ---------------------------------------------------------------------------
+# 8. GOVERNANCE & SLO ENFORCEMENT
+# ---------------------------------------------------------------------------
+- title: GOVERNANCE AND SLO ENFORCEMENT
+  content: >
+    Performance violations are governed by CGS-1001.
+
+  subsections:
+    - title: Governance Hooks
+      content:
+        - performance_violation_event: "primitives.performance.violated"
+        - automatic_degrade: true
+        - confidence_penalty: true
+      requirements:
+        - id: REQ-8.1-1
+          rfc2119_keyword: MUST
+          content: Performance violations MUST trigger governance review.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 9. PERFORMANCE TESTING REQUIREMENTS
+# ---------------------------------------------------------------------------
+- title: PERFORMANCE TESTING REQUIREMENTS
+  content: >
+    Defines testing methodology and enforcement for primitive SLO compliance.
+
+  subsections:
+    - title: Required Benchmarks
+      content:
+        runs_per_test: 200
+        concurrency_levels: [1, 8, 32]
+      requirements:
+        - id: REQ-9.1-1
+          rfc2119_keyword: MUST
+          content: All primitives MUST include automated performance tests.
+          normative: true
+
+    - title: Regression Blocking
+      content:
+        threshold_percent: 10
+      requirements:
+        - id: REQ-9.2-1
+          rfc2119_keyword: MUST
+          content: Any >10% latency regression MUST block deployment.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 10. ACCEPTANCE CRITERIA
+# ---------------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content:
+    - all_global_slos_passed
+    - category_overrides_validated
+    - no_regressions_detected
+    - performance_tests_in_ci
+    - governance_enforcement_active
+    - scheduler_integration_verified
+    - telemetry_complete
+
+# ---------------------------------------------------------------------------
+# XREFS
+# ---------------------------------------------------------------------------
+xrefs:
+  - target: PRM-001
+    type: internal
+  - target: SBL-001
+    type: external
+  - target: SCH-001
+    type: external
+  - target: CGS-1001
+    type: external
+  - target: TST-001
+    type: external
+  - target: EVT-001
+    type: external
+  - target: IO-001
+    type: external

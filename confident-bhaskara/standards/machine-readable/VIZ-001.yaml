@@ -1,0 +1,344 @@
+# VIZ-001: Visualization Engine Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-08
+
+schema_version: VIZ-001-v1.0
+
+metadata:
+  code: VIZ-001
+  title: "Visualization Engine Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-08"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: visualization
+  machine_readable_source: VIZ-001.md
+  generated_at: "2025-12-08T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4-7"
+      description: "Documentation structure & format"
+    - standard: DOC-002
+      min_version: "1.0"
+      section: "§4-5"
+      description: "Cross-reference patterns"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Tenant isolation for visualizations"
+    - standard: API-001
+      min_version: "1.0"
+      section: "§4-5"
+      description: "REST API design patterns"
+    - standard: FMT-001
+      min_version: "1.0"
+      section: "§3"
+      description: "Code structure"
+    - standard: DAT-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Data model design"
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: "Documented information"
+    - framework: "W3C SVG 1.1"
+      reference: "w3.org/TR/SVG11"
+      description: "SVG rendering standard"
+    - framework: "WCAG 2.1 AA"
+      reference: "w3.org/WAI/WCAG21"
+      description: "Accessibility"
+
+related_standards:
+  - standard: TEL-001
+    min_version: "1.0"
+    relationship: "Metrics data source"
+  - standard: SCH-005
+    min_version: "1.0"
+    relationship: "Dashboard service integration"
+  - standard: CTG-001
+    min_version: "1.0"
+    relationship: "Drill-down trace source"
+
+primitives:
+  taxonomy:
+    - name: LineChart
+      category: time-series
+      use_case: "Metrics over time"
+      data_shape: "[(timestamp, value), ...]"
+    - name: AreaChart
+      category: time-series
+      use_case: "Cumulative trends"
+      data_shape: "[(timestamp, value), ...]"
+    - name: BarChart
+      category: categorical
+      use_case: "Comparisons"
+      data_shape: "[(label, value), ...]"
+    - name: StackedBar
+      category: categorical
+      use_case: "Part-to-whole"
+      data_shape: "[(label, {series: value}), ...]"
+    - name: PieChart
+      category: composition
+      use_case: "Distribution"
+      data_shape: "[(label, value), ...]"
+    - name: DonutChart
+      category: composition
+      use_case: "Distribution + center metric"
+      data_shape: "[(label, value), ...]"
+    - name: Gauge
+      category: indicator
+      use_case: "Single value vs threshold"
+      data_shape: "{value, min, max, thresholds}"
+    - name: Sparkline
+      category: inline
+      use_case: "Compact trend"
+      data_shape: "[value, ...]"
+    - name: Heatmap
+      category: matrix
+      use_case: "Correlation/density"
+      data_shape: "[[value, ...], ...]"
+    - name: Table
+      category: tabular
+      use_case: "Detailed data"
+      data_shape: "[{col: value}, ...]"
+    - name: StatCard
+      category: indicator
+      use_case: "KPI display"
+      data_shape: "{value, label, delta, trend}"
+    - name: Timeline
+      category: event
+      use_case: "Event sequences"
+      data_shape: "[(timestamp, event), ...]"
+
+  base_class:
+    location: "syn/viz/primitives/base.py"
+    class_name: VizPrimitive
+    required_fields:
+      - viz_id
+      - tenant_id
+      - width
+      - height
+      - theme
+    abstract_methods:
+      - render_svg
+      - get_data
+
+interactivity:
+  tiers:
+    - name: static
+      capability: "None"
+      server_round_trip: false
+      use_case: "PDF export, email embed"
+    - name: hover
+      capability: "Tooltips, highlights"
+      server_round_trip: false
+      use_case: "Basic exploration"
+    - name: interactive
+      capability: "Drill-down, filter, zoom"
+      server_round_trip: true
+      use_case: "Full analytics"
+
+  features:
+    tooltips:
+      location: "syn/viz/interaction/tooltips.py"
+      class_name: TooltipConfig
+    drilldown:
+      location: "syn/viz/interaction/drilldown.py"
+      class_name: DrilldownConfig
+      target_types:
+        - dashboard
+        - viz
+        - url
+        - ctg
+    filters:
+      location: "syn/viz/interaction/filters.py"
+      class_name: FilterConfig
+      built_in:
+        - TimeRangeFilter
+        - TenantFilter
+        - RefreshToggle
+
+dashboard:
+  models:
+    dashboard:
+      location: "syn/viz/dashboard/models.py"
+      class_name: Dashboard
+      base_class: SecureBaseModel
+      key_fields:
+        - dashboard_id
+        - name
+        - slug
+        - layout_type
+        - columns
+        - visibility
+        - owner
+    widget:
+      location: "syn/viz/dashboard/models.py"
+      class_name: DashboardWidget
+      base_class: SecureBaseModel
+      key_fields:
+        - widget_id
+        - dashboard
+        - viz_type
+        - viz_config
+        - grid_x
+        - grid_y
+        - grid_w
+        - grid_h
+        - data_source
+
+  layout:
+    engine_location: "syn/viz/dashboard/layout.py"
+    columns: 12
+    row_height: 80
+    gap: 16
+    container_padding: 24
+
+data_binding:
+  registry:
+    location: "syn/viz/data/registry.py"
+    class_name: DataSourceRegistry
+  sources:
+    - name: "metrics.timeseries"
+      description: "TEL-001 time-series metrics"
+      returns: "[(timestamp, value), ...]"
+    - name: "scheduler.health"
+      description: "SCH-005 health metrics"
+      returns: "HealthMetrics"
+    - name: "scheduler.queue"
+      description: "Queue depth/throughput"
+      returns: "QueueMetrics"
+    - name: "ctg.events"
+      description: "CTG-001 event stream"
+      returns: "[Event, ...]"
+    - name: "compliance.scores"
+      description: "Compliance dashboard data"
+      returns: "ComplianceReport"
+    - name: "custom.sql"
+      description: "Raw SQL (admin only)"
+      returns: "[{col: val}, ...]"
+  query_dsl:
+    location: "syn/viz/data/query.py"
+    class_name: VizQuery
+    aggregations:
+      - avg
+      - sum
+      - min
+      - max
+      - count
+      - last
+    intervals:
+      - auto
+      - 1m
+      - 5m
+      - 15m
+      - 1h
+      - 1d
+
+rendering:
+  strategy: "SVG-first with Canvas fallback"
+  svg_renderer:
+    location: "syn/viz/renderers/svg.py"
+    class_name: SVGRenderer
+    output: "Valid SVG 1.1"
+  themes:
+    location: "syn/viz/static/css/themes.css"
+    available:
+      - synara-light
+      - synara-dark
+      - print
+
+export:
+  formats:
+    - format: SVG
+      use_case: "Vector embed, web"
+      method: "Direct render"
+      quality: "Lossless"
+    - format: PNG
+      use_case: "Reports, email"
+      method: "Cairo/Pillow"
+      quality: "2x retina"
+    - format: PDF
+      use_case: "Print, archive"
+      method: "WeasyPrint"
+      quality: "Vector"
+    - format: CSV
+      use_case: "Data extract"
+      method: "Direct serialize"
+      quality: "N/A"
+  service:
+    location: "syn/viz/export/service.py"
+    class_name: ExportService
+
+api:
+  base_url: "/api/v1/viz/"
+  endpoints:
+    - method: GET
+      path: "/dashboards/"
+      description: "List dashboards"
+      permission: "viz:read"
+    - method: POST
+      path: "/dashboards/"
+      description: "Create dashboard"
+      permission: "viz:write"
+    - method: GET
+      path: "/dashboards/{id}/"
+      description: "Get dashboard"
+      permission: "viz:read"
+    - method: PUT
+      path: "/dashboards/{id}/"
+      description: "Update dashboard"
+      permission: "viz:write"
+    - method: DELETE
+      path: "/dashboards/{id}/"
+      description: "Delete dashboard"
+      permission: "viz:delete"
+    - method: GET
+      path: "/dashboards/{id}/render/"
+      description: "Render full dashboard"
+      permission: "viz:read"
+    - method: GET
+      path: "/widgets/{id}/render/"
+      description: "Render single widget"
+      permission: "viz:read"
+    - method: GET
+      path: "/widgets/{id}/data/"
+      description: "Get widget data only"
+      permission: "viz:read"
+    - method: POST
+      path: "/export/"
+      description: "Export viz/dashboard"
+      permission: "viz:export"
+    - method: GET
+      path: "/sources/"
+      description: "List data sources"
+      permission: "viz:read"
+  websocket:
+    endpoint: "ws://host/ws/viz/{dashboard_id}/"
+    message_types:
+      - subscribe
+      - data
+      - refresh
+
+permissions:
+  - code: "viz:read"
+    description: "View dashboards and visualizations"
+  - code: "viz:write"
+    description: "Create and modify dashboards"
+  - code: "viz:delete"
+    description: "Delete dashboards"
+  - code: "viz:export"
+    description: "Export visualizations"
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-08"
+    changes: "Initial specification: primitives, interactivity, dashboards, data binding, rendering, export, API"
+    author: "Claude"

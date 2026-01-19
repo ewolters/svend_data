@@ -1,0 +1,250 @@
+# SST-001: Synara Systems Thinking Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: SST-001
+  title: "Synara Systems Thinking Standard"
+  version: "1.2"
+  status: APPROVED
+  date: "2025-11-15"
+  supersedes: "SST-001 v1.1"
+  author: "Synara Architecture Guild"
+  machine_readable: SST-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Canonical Documentation Structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Cross-Reference Engine - Validates Standards Hierarchy"
+  external:
+    - standard: "W. Edwards Deming"
+      section: "System of Profound Knowledge (1994)"
+      requirement: "Foundational methodology"
+    - standard: "Toyota Production System"
+      section: "TPS (2001)"
+      requirement: "Lean methodology"
+    - standard: "General Stanley McChrystal"
+      section: "Team of Teams (2015)"
+      requirement: "Shared consciousness framework"
+    - standard: "Kaizen A3 Process"
+      section: "1950s"
+      requirement: "Problem-solving methodology"
+    - standard: "PDSA Cycle"
+      section: "1950"
+      requirement: "Continuous improvement cycle"
+
+related_standards:
+  - standard: DOC-001
+    version: "≥ 2.0"
+    relationship: "documentation structure"
+  - standard: CGS-1001
+    version: "≥ 2025-RC3"
+    relationship: "governance framework"
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "biological layering"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+      - number: "1.3"
+        title: "Philosophical Foundation"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "ARCHITECTURAL PRINCIPLES"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "THE FOUR LAYERS (DETAILED SPEC)"
+    type: normative
+    rule: mandatory
+
+  - number: 6
+    title: "CONTINUOUS IMPROVEMENT (PDSA CYCLE)"
+    type: normative
+
+  - number: 7
+    title: "GOVERNANCE & ACCOUNTABILITY"
+    type: normative
+
+  - number: 8
+    title: "INVARIANTS"
+    type: normative
+    rule: mandatory
+
+  - number: 9
+    title: "COMPLIANCE MODEL (INTERNAL)"
+    type: normative
+
+  - number: 10
+    title: "METRICS & HEALTH"
+    type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS (COMPREHENSIVE)"
+    type: normative
+    rule: prohibited
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 13
+    title: "IMPLEMENTATION PLAN"
+    type: informative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 15
+    title: "SHARED CONSCIOUSNESS (McChrystal)"
+    type: informative
+
+  - number: 16
+    title: "FUTURE EXTENSIONS"
+    type: informative
+
+# Standards hierarchy
+standards_hierarchy:
+  - level: 1
+    name: "Standards"
+    description: "Immutable truths about how things work"
+    examples:
+      - "DOC-001: Documentation Structure"
+      - "SEC-001: Security Architecture"
+      - "SBL-001: Biological Layering"
+
+  - level: 2
+    name: "Processes"
+    description: "Repeatable workflows implementing standards"
+    examples:
+      - "Code review process"
+      - "Incident response"
+      - "Release management"
+
+  - level: 3
+    name: "Systems"
+    description: "Interconnected processes achieving objectives"
+    examples:
+      - "CI/CD pipeline"
+      - "Monitoring stack"
+      - "Development workflow"
+
+  - level: 4
+    name: "Doctrine"
+    description: "Strategic principles guiding decisions"
+    examples:
+      - "Security-first design"
+      - "Tenant isolation by default"
+      - "Governance transparency"
+
+# PDSA cycle
+pdsa_cycle:
+  - phase: Plan
+    activities:
+      - "Identify improvement opportunity"
+      - "Analyze current state"
+      - "Define measurable objectives"
+      - "Develop hypothesis"
+
+  - phase: Do
+    activities:
+      - "Execute small-scale test"
+      - "Document observations"
+      - "Collect data"
+
+  - phase: Study
+    activities:
+      - "Compare results to predictions"
+      - "Analyze deviations"
+      - "Identify learnings"
+
+  - phase: Act
+    activities:
+      - "Adopt change if successful"
+      - "Abandon if unsuccessful"
+      - "Modify and re-test if partial"
+      - "Standardize improvements"
+
+# Architectural invariants
+invariants:
+  - id: "SST-001-INV-001"
+    name: "Standards Before Code"
+    description: "No implementation without governing standard"
+
+  - id: "SST-001-INV-002"
+    name: "Hierarchy Integrity"
+    description: "Lower layers cannot violate higher layers"
+
+  - id: "SST-001-INV-003"
+    name: "Continuous Improvement"
+    description: "All processes subject to PDSA refinement"
+
+  - id: "SST-001-INV-004"
+    name: "Shared Consciousness"
+    description: "Transparent decision-making with rationale"
+
+  - id: "SST-001-INV-005"
+    name: "Empowered Execution"
+    description: "Clear ownership with accountability"
+
+# Anti-patterns
+anti_patterns:
+  - id: "SST-001-AP-001"
+    name: "Cowboy Coding"
+    description: "Implementation without standards"
+    rule: prohibited
+
+  - id: "SST-001-AP-002"
+    name: "Hierarchy Violation"
+    description: "Code contradicting governing standard"
+    rule: prohibited
+
+  - id: "SST-001-AP-003"
+    name: "Tribal Knowledge"
+    description: "Undocumented processes and decisions"
+    rule: prohibited
+
+  - id: "SST-001-AP-004"
+    name: "Silos"
+    description: "Teams operating without shared context"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "SST-001 §2"
+    target: "DOC-001 §4"
+    relationship: "Documentation hierarchy"
+
+  - source: "SST-001 §4"
+    target: "SBL-001 §3"
+    relationship: "Layered architecture"
+
+  - source: "SST-001 §7"
+    target: "CGS-1001 Clause 5"
+    relationship: "Governance accountability"

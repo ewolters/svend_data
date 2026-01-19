@@ -1,0 +1,555 @@
+# RPT-001: Scheduled Reports Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: RPT-001
+  title: "Scheduled Reports Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: infrastructure
+  machine_readable_source: standards/RPT-001.md
+  generated_at: "2025-12-12T00:00:00Z"
+  module_path: syn/reports/
+
+compliance:
+  internal:
+    - standard: SBL-001
+      min_version: "2.0"
+      section: "§5.6, §5.10"
+      description: "Biological Layering - Metabolism/Cascade"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§5.2, §6.1, §7.3"
+      description: "Security Architecture - Tenant Isolation, PII, Encryption"
+    - standard: CTG-001
+      min_version: "2.0"
+      section: "§4, §7"
+      description: "Causal Trace Graph - Report Lineage"
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§3-4"
+      description: "Event Taxonomy - Report Events"
+  external:
+    - framework: "ISO 32000-2"
+      description: "PDF format specification"
+    - framework: "ECMA-376"
+      description: "Office Open XML (Excel)"
+    - framework: "RFC 4180"
+      description: "CSV format"
+
+related_standards:
+  - standard: EVT-001
+    min_version: "1.0"
+    relationship: "report events follow event taxonomy"
+  - standard: NOT-001
+    min_version: "1.0"
+    relationship: "report delivery notifications"
+  - standard: AUD-001
+    min_version: "1.1"
+    relationship: "audit logging"
+  - standard: ORG-001
+    min_version: "1.0"
+    relationship: "tenant context"
+  - standard: FLG-001
+    min_version: "1.0"
+    relationship: "feature flags for report access"
+
+# Enums
+enums:
+  ReportCategory:
+    values:
+      - key: risk
+        label: "Risk Reports"
+      - key: compliance
+        label: "Compliance Reports"
+      - key: audit
+        label: "Audit Reports"
+      - key: metrics
+        label: "Metrics Reports"
+      - key: usage
+        label: "Usage Reports"
+      - key: performance
+        label: "Performance Reports"
+      - key: executive
+        label: "Executive Summary"
+      - key: financial
+        label: "Financial Reports"
+      - key: custom
+        label: "Custom Reports"
+
+  ReportFormat:
+    values:
+      - key: pdf
+        label: "PDF Document"
+        content_type: "application/pdf"
+      - key: xlsx
+        label: "Excel Spreadsheet"
+        content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      - key: csv
+        label: "CSV File"
+        content_type: "text/csv"
+      - key: html
+        label: "HTML Page"
+        content_type: "text/html"
+      - key: json
+        label: "JSON Data"
+        content_type: "application/json"
+
+  ScheduleType:
+    values:
+      - key: once
+        label: "Run Once"
+      - key: daily
+        label: "Daily"
+      - key: weekly
+        label: "Weekly"
+      - key: monthly
+        label: "Monthly"
+      - key: cron
+        label: "Cron Expression"
+
+  ExecutionStatus:
+    values:
+      - key: pending
+        label: "Pending"
+      - key: running
+        label: "Running"
+      - key: completed
+        label: "Completed"
+      - key: failed
+        label: "Failed"
+      - key: canceled
+        label: "Canceled"
+
+# Data Models
+models:
+  ReportDefinition:
+    table: report_definition
+    base_class: SynaraEntity
+    standard_section: "§4.1"
+    description: "Report template definition"
+    fields:
+      - name: code
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: name
+        type: CharField
+        max_length: 255
+      - name: description
+        type: TextField
+        blank: true
+      - name: category
+        type: CharField
+        max_length: 50
+        choices: ReportCategory
+        indexed: true
+      - name: template_type
+        type: CharField
+        max_length: 20
+        choices: [query, template, custom]
+        default: query
+      - name: template_config
+        type: JSONField
+        default: {}
+      - name: template_file
+        type: CharField
+        max_length: 255
+        blank: true
+      - name: handler_class
+        type: CharField
+        max_length: 255
+        blank: true
+      - name: parameters
+        type: JSONField
+        default: []
+      - name: default_format
+        type: CharField
+        max_length: 20
+        choices: ReportFormat
+        default: pdf
+      - name: available_formats
+        type: JSONField
+        default: []
+      - name: is_public
+        type: BooleanField
+        default: false
+      - name: required_permission
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: is_active
+        type: BooleanField
+        default: true
+        indexed: true
+      - name: is_system
+        type: BooleanField
+        default: false
+    constraints:
+      unique_together: [["tenant_id", "code"]]
+    synara_meta:
+      event_domain: "reports.definition"
+      emit_events: [created, updated, archived]
+
+  ReportSchedule:
+    table: report_schedule
+    base_class: SynaraEntity
+    standard_section: "§4.2"
+    description: "Scheduled report configuration"
+    fields:
+      - name: definition
+        type: ForeignKey
+        to: ReportDefinition
+        on_delete: CASCADE
+      - name: owner_user_id
+        type: UUIDField
+        indexed: true
+      - name: schedule_type
+        type: CharField
+        max_length: 20
+        choices: ScheduleType
+        default: weekly
+      - name: cron_expression
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: time_of_day
+        type: TimeField
+        nullable: true
+      - name: day_of_week
+        type: IntegerField
+        nullable: true
+      - name: day_of_month
+        type: IntegerField
+        nullable: true
+      - name: timezone
+        type: CharField
+        max_length: 50
+        default: UTC
+      - name: parameters
+        type: JSONField
+        default: {}
+      - name: output_format
+        type: CharField
+        max_length: 20
+        choices: ReportFormat
+        default: pdf
+      - name: delivery_method
+        type: CharField
+        max_length: 20
+        choices: [email, storage, download, webhook]
+        default: email
+      - name: delivery_config
+        type: JSONField
+        default: {}
+      - name: recipients
+        type: JSONField
+        default: []
+      - name: is_active
+        type: BooleanField
+        default: true
+        indexed: true
+      - name: next_run_at
+        type: DateTimeField
+        nullable: true
+        indexed: true
+      - name: last_run_at
+        type: DateTimeField
+        nullable: true
+      - name: total_runs
+        type: IntegerField
+        default: 0
+      - name: successful_runs
+        type: IntegerField
+        default: 0
+      - name: failed_runs
+        type: IntegerField
+        default: 0
+    synara_meta:
+      event_domain: "reports.schedule"
+      emit_events: [created, updated, paused, resumed]
+
+  ReportExecution:
+    table: report_execution
+    base_class: SynaraImmutableLog
+    standard_section: "§4.3"
+    description: "Report execution record"
+    fields:
+      - name: definition_id
+        type: UUIDField
+        indexed: true
+      - name: schedule_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+      - name: triggered_by
+        type: CharField
+        max_length: 20
+        choices: [schedule, manual, api]
+        default: manual
+      - name: triggered_by_user_id
+        type: UUIDField
+        nullable: true
+      - name: parameters
+        type: JSONField
+        default: {}
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: ExecutionStatus
+        default: pending
+        indexed: true
+      - name: started_at
+        type: DateTimeField
+        nullable: true
+      - name: completed_at
+        type: DateTimeField
+        nullable: true
+      - name: execution_time_ms
+        type: IntegerField
+        nullable: true
+      - name: output_format
+        type: CharField
+        max_length: 20
+        choices: ReportFormat
+      - name: output_file_path
+        type: CharField
+        max_length: 500
+        blank: true
+      - name: output_file_size
+        type: BigIntegerField
+        nullable: true
+      - name: output_row_count
+        type: IntegerField
+        nullable: true
+      - name: error_message
+        type: TextField
+        blank: true
+      - name: error_details
+        type: JSONField
+        default: {}
+      - name: delivery_status
+        type: CharField
+        max_length: 20
+        choices: [pending, delivered, failed, skipped]
+        default: pending
+      - name: delivery_details
+        type: JSONField
+        default: {}
+
+  ReportOutput:
+    table: report_output
+    base_class: SynaraEntity
+    standard_section: "§4.4"
+    description: "Generated report file"
+    fields:
+      - name: execution
+        type: ForeignKey
+        to: ReportExecution
+        on_delete: CASCADE
+      - name: file_name
+        type: CharField
+        max_length: 255
+      - name: file_path
+        type: CharField
+        max_length: 500
+      - name: file_format
+        type: CharField
+        max_length: 20
+        choices: ReportFormat
+      - name: file_size
+        type: BigIntegerField
+      - name: content_type
+        type: CharField
+        max_length: 100
+      - name: download_token
+        type: CharField
+        max_length: 100
+        unique: true
+        indexed: true
+      - name: download_count
+        type: IntegerField
+        default: 0
+      - name: max_downloads
+        type: IntegerField
+        nullable: true
+      - name: expires_at
+        type: DateTimeField
+        indexed: true
+
+  ReportSubscription:
+    table: report_subscription
+    base_class: SynaraEntity
+    standard_section: "§4.5"
+    description: "User subscription to scheduled report"
+    fields:
+      - name: schedule
+        type: ForeignKey
+        to: ReportSchedule
+        on_delete: CASCADE
+      - name: user_id
+        type: UUIDField
+        indexed: true
+      - name: delivery_email
+        type: EmailField
+        blank: true
+      - name: format_preference
+        type: CharField
+        max_length: 20
+        choices: ReportFormat
+        nullable: true
+      - name: is_active
+        type: BooleanField
+        default: true
+    constraints:
+      unique_together: [["schedule", "user_id"]]
+
+# Events
+events:
+  reports.execution.started:
+    domain: reports
+    entity: execution
+    action: started
+    version: "1.0"
+    payload:
+      execution_id: { type: uuid, required: true }
+      definition_id: { type: uuid, required: true }
+      schedule_id: { type: uuid, required: false }
+      triggered_by: { type: string, required: true }
+      tenant_id: { type: uuid, required: true }
+
+  reports.execution.completed:
+    domain: reports
+    entity: execution
+    action: completed
+    version: "1.0"
+    payload:
+      execution_id: { type: uuid, required: true }
+      definition_id: { type: uuid, required: true }
+      status: { type: string, required: true }
+      execution_time_ms: { type: integer, required: false }
+      output_format: { type: string, required: false }
+      output_size: { type: integer, required: false }
+      row_count: { type: integer, required: false }
+      tenant_id: { type: uuid, required: true }
+
+  reports.delivery.completed:
+    domain: reports
+    entity: delivery
+    action: completed
+    version: "1.0"
+    payload:
+      execution_id: { type: uuid, required: true }
+      delivery_method: { type: string, required: true }
+      recipients_count: { type: integer, required: true }
+      success: { type: boolean, required: true }
+      error: { type: string, required: false }
+
+# Standard Reports
+standard_reports:
+  - code: risk_summary
+    name: "Risk Summary"
+    category: risk
+    description: "Overview of risks by status and severity"
+    available_formats: [pdf, xlsx, csv]
+
+  - code: risk_trend
+    name: "Risk Trend Analysis"
+    category: risk
+    description: "Risk metrics over time"
+    available_formats: [pdf, xlsx]
+
+  - code: compliance_status
+    name: "Compliance Status"
+    category: compliance
+    description: "Current compliance posture"
+    available_formats: [pdf, xlsx]
+
+  - code: audit_log
+    name: "Audit Log Report"
+    category: audit
+    description: "Audit trail for period"
+    available_formats: [pdf, xlsx, csv]
+
+  - code: user_activity
+    name: "User Activity"
+    category: usage
+    description: "User engagement metrics"
+    available_formats: [pdf, xlsx]
+
+  - code: system_metrics
+    name: "System Metrics"
+    category: metrics
+    description: "Platform performance"
+    available_formats: [pdf, xlsx, json]
+
+  - code: executive_summary
+    name: "Executive Summary"
+    category: executive
+    description: "High-level dashboard"
+    available_formats: [pdf]
+
+# SDK Methods
+sdk_methods:
+  - method: generate_report
+    signature: "generate_report(definition_id, parameters, output_format, **kwargs) -> ReportExecution"
+    description: "Generate a report on-demand"
+
+  - method: schedule_report
+    signature: "schedule_report(definition_id, schedule_config, parameters, delivery_config, **kwargs) -> ReportSchedule"
+    description: "Create a scheduled report"
+
+  - method: execute_scheduled_report
+    signature: "execute_scheduled_report(schedule_id) -> ReportExecution"
+    description: "Execute a scheduled report"
+
+  - method: get_report_history
+    signature: "get_report_history(definition_id, schedule_id, tenant_id, limit) -> List[ReportExecution]"
+    description: "Get execution history"
+
+  - method: download_report
+    signature: "download_report(download_token, tenant_id, user_id) -> ReportOutput"
+    description: "Get report output for download"
+
+# Implementation Phases
+implementation:
+  phase_1:
+    name: "Foundation"
+    items:
+      - "Create syn/reports/ Django app"
+      - "Implement ReportDefinition model (§4.1)"
+      - "Implement ReportSchedule model (§4.2)"
+      - "Implement ReportExecution model (§4.3)"
+      - "Implement ReportOutput model (§4.4)"
+      - "Create ReportService (§5.1)"
+      - "Implement format renderers (§6.2)"
+
+  phase_2:
+    name: "Scheduling"
+    items:
+      - "Implement schedule executor (Celery beat)"
+      - "Add cron expression parser"
+      - "Create schedule management API"
+
+  phase_3:
+    name: "Delivery"
+    items:
+      - "Implement email delivery"
+      - "Implement storage delivery"
+      - "Add secure download tokens"
+      - "Create subscription management"
+
+  phase_4:
+    name: "Templates"
+    items:
+      - "Create standard report templates"
+      - "Implement query-based reports"
+      - "Add parameter validation"

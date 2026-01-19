@@ -1,0 +1,688 @@
+# Synara Standards YAML Schema v1.0
+# Machine-readable equivalent of IO-001.md
+# Generated: 2025-11-19
+# DO NOT EDIT MANUALLY - Generated from IO-001.md
+
+metadata:
+  code: IO-001
+  title: INPUT/OUTPUT CONTRACT STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-19
+  supersedes: None (Foundation Document)
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Documentation Structure - Machine Readability
+      section: §5.3, §7.8
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Biological Layering
+      section: All
+    - standard: PRM-001
+      min_version: "1.0"
+      description: Primitive Architecture
+      section: All
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event Taxonomy
+      section: All
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security Architecture
+      section: All
+    - standard: SST-001
+      min_version: "1.0"
+      description: Systems Thinking
+      section: All
+  machine_readable_source: IO-001.md
+  generated_at: 2025-11-19T17:00:00Z
+
+sections:
+  -
+    title: SCOPE AND PURPOSE
+    content: Defines universal contract for all data crossing system boundaries
+    subsections:
+      -
+        title: Purpose
+        content: |
+          IO-001 defines the universal contract for all data crossing the boundary
+          between Synara and external systems ensuring type safety, versioned contracts,
+          tenant isolation, correlation tracking, and idempotency.
+        requirements:
+          - id: REQ-1.1-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "No data MUST enter or leave Synara without validation, versioning, and traceability"
+            normative: true
+          - id: REQ-1.1-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All I/O operations MUST enforce type safety at system boundaries via Pydantic V2"
+            normative: true
+          - id: REQ-1.1-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All I/O contracts MUST support versioning for safe API evolution"
+            normative: true
+          - id: REQ-1.1-4
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All I/O operations MUST enforce tenant isolation"
+            normative: true
+          - id: REQ-1.1-5
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All I/O operations MUST maintain correlation tracking for complete auditability"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: PRM-001
+            type: external
+          - target: SEC-001
+            type: external
+
+      -
+        title: Scope
+        content: Defines what I/O operations are covered by this standard
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+    requirements: []
+    tables: []
+    cross_references: []
+
+  -
+    title: NORMATIVE REFERENCES
+    content: Standards and documents referenced by IO-001
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+
+  -
+    title: TERMINOLOGY
+    content: Core definitions and implementation architecture
+    subsections:
+      -
+        title: Core I/O Terms
+        content: Fundamental I/O terminology
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: Contract and Schema Terms
+        content: Contract and schema definitions
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: XML-Specific Terms
+        content: XML I/O terminology
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: Security and Validation Terms
+        content: Security and validation terminology
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: Implementation Architecture
+        content: Module location and integration points
+        requirements:
+          - id: REQ-3.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "I/O primitives MUST be implemented in syn/primitives/stdlib/io/"
+            normative: true
+          - id: REQ-3.5-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Contract registry MUST be implemented in syn/primitives/contracts/"
+            normative: true
+          - id: REQ-3.5-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "I/O validation layer MUST be implemented in syn/engine/io_validator.py"
+            normative: true
+          - id: REQ-3.5-4
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "ExecutionContext MUST be implemented in syn/engine/execution_context.py"
+            normative: true
+          - id: REQ-3.5-5
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Idempotency management MUST be implemented in syn/engine/idempotency.py"
+            normative: true
+          - id: REQ-3.5-6
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Layer 7 validation MUST be integrated via syn/engine/executor.py"
+            normative: true
+          - id: REQ-3.5-7
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Layer 2 preflight evaluation MUST be integrated via syn/engine/governor.py"
+            normative: true
+          - id: REQ-3.5-8
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Cortex ingestion MUST be implemented in syn/cortex/ingestion.py"
+            normative: true
+          - id: REQ-3.5-9
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Contract discovery API MUST be implemented in syn/api/contracts/"
+            normative: true
+          - id: REQ-3.5-10
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "CLI management MUST be provided via syn/management/commands/io_contracts.py"
+            normative: true
+          - id: REQ-3.5-11
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Input validation MUST complete in <100ms for typical payloads (<1 MB)"
+            normative: true
+          - id: REQ-3.5-12
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Output validation MUST complete in <100ms for typical responses"
+            normative: true
+          - id: REQ-3.5-13
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "XML validation MUST complete in <500ms for typical documents (<5 MB)"
+            normative: true
+          - id: REQ-3.5-14
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Contract registry lookups MUST complete in <50ms (cached)"
+            normative: true
+          - id: REQ-3.5-15
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Idempotency checks MUST complete in <20ms (Redis-backed)"
+            normative: true
+        subsections: []
+        tables:
+          - schema_type: configuration
+            columns: ["Parameter", "Type", "Default", "Description"]
+            rows:
+              - ["strict_validation", "bool", "True", "Fail on validation errors"]
+              - ["enable_preflight", "bool", "True", "Enable Layer 2 governance preflight"]
+              - ["enable_output_validation", "bool", "True", "Validate primitive outputs"]
+              - ["idempotency_window", "int", "86400", "24 hours (seconds)"]
+              - ["idempotency_cache_backend", "str", "redis", "Redis or database"]
+              - ["max_payload_size", "int", "10485760", "10 MB max payload"]
+              - ["enable_xxe_prevention", "bool", "True", "Prevent XXE attacks"]
+              - ["xml_max_depth", "int", "50", "Prevent XML bomb attacks"]
+              - ["validation_timeout", "float", "5.0", "Max validation time (seconds)"]
+              - ["schema_cache_ttl", "int", "3600", "Cache TTL (1 hour)"]
+              - ["contract_discovery_enabled", "bool", "True", "Enable /api/contracts"]
+              - ["auto_register_primitives", "bool", "True", "Auto-register primitives"]
+        cross_references:
+          - target: PRM-001
+            type: external
+          - target: SBL-001
+            type: external
+          - target: EVT-001
+            type: external
+          - target: SEC-001
+            type: external
+          - target: CGS-1001
+            type: external
+          - target: DAT-001
+            type: external
+    requirements: []
+    tables: []
+    cross_references: []
+
+  -
+    title: XML CONTRACT STANDARDS
+    content: XML-based data interchange standards
+    subsections:
+      -
+        title: Purpose and Scope
+        content: XML contract standards for external system integration
+        requirements: []
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: XML Schema Definition (XSD) Validation
+        content: XSD contract definition and validation
+        requirements:
+          - id: REQ-4.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All XML I/O MUST validate against XSD schemas"
+            normative: true
+          - id: REQ-4.2-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "XML contracts MUST receive same validation rigor as JSON contracts"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: XXE Prevention
+        content: XML External Entity attack prevention
+        requirements:
+          - id: REQ-4.4-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "External entity resolution MUST be disabled to prevent XXE attacks"
+            normative: true
+          - id: REQ-4.4-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All XML parsers MUST disable DTD processing"
+            normative: true
+          - id: REQ-4.4-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "XML depth MUST be limited to prevent XML bomb attacks"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: SEC-001
+            type: external
+
+      -
+        title: XML-to-JSON Conversion
+        content: Canonical XML to JSON transformation rules
+        requirements:
+          - id: REQ-4.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "XML-to-JSON conversion MUST be lossless"
+            normative: true
+          - id: REQ-4.5-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "XML namespace information MUST be preserved during conversion"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: XML Namespace Management
+        content: XML namespace qualification
+        requirements:
+          - id: REQ-4.6-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All Synara XML contracts MUST declare namespaces explicitly"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+    requirements: []
+    tables: []
+    cross_references: []
+
+  -
+    title: BOUNDARY INVARIANTS
+    content: Core invariants enforced at all I/O boundaries
+    subsections:
+      -
+        title: Input Validation Invariants
+        content: Inbound I/O validation requirements
+        requirements:
+          - id: REQ-5.1-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All inbound I/O MUST validate against InputSchema before processing"
+            normative: true
+          - id: REQ-5.1-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "InputSchema MUST be Pydantic V2 BaseModel"
+            normative: true
+          - id: REQ-5.1-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Validation failures MUST emit io.validation.failed governance events"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: EVT-001
+            type: external
+
+      -
+        title: Output Validation Invariants
+        content: Outbound I/O validation requirements
+        requirements:
+          - id: REQ-5.2-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All outbound I/O MUST validate against OutputSchema before transmission"
+            normative: true
+          - id: REQ-5.2-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "OutputSchema MUST be Pydantic V2 BaseModel"
+            normative: true
+          - id: REQ-5.2-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Output validation failures MUST block I/O transmission"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: Idempotency Invariants
+        content: Idempotency requirements for I/O operations
+        requirements:
+          - id: REQ-5.3-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All outbound I/O operations MUST be idempotent"
+            normative: true
+          - id: REQ-5.3-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Idempotency keys MUST be used to deduplicate operations"
+            normative: true
+          - id: REQ-5.3-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Idempotency window MUST be at least 24 hours"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+
+      -
+        title: Tenant Isolation Invariants
+        content: Tenant isolation enforcement for I/O
+        requirements:
+          - id: REQ-5.4-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All I/O operations MUST validate tenant_id from ExecutionContext"
+            normative: true
+          - id: REQ-5.4-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "ExecutionContext MUST contain tenant_id, correlation_id, and secrets"
+            normative: true
+          - id: REQ-5.4-3
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "Cross-tenant data access MUST be prevented in I/O operations"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references:
+          - target: SEC-001
+            type: external
+
+      -
+        title: Correlation Tracking Invariants
+        content: Correlation ID tracking for auditability
+        requirements:
+          - id: REQ-5.5-1
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "All I/O operations MUST include correlation_id for end-to-end tracing"
+            normative: true
+          - id: REQ-5.5-2
+            rule_type: mandatory
+            rfc2119_keyword: MUST
+            content: "correlation_id MUST be propagated through entire event chain"
+            normative: true
+        subsections: []
+        tables: []
+        cross_references: []
+    requirements: []
+    tables: []
+    cross_references: []
+
+  -
+    title: INBOUND I/O REQUIREMENTS
+    content: Requirements for data entering Synara
+    requirements:
+      - id: REQ-6-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Inbound I/O MUST pass three-layer validation gate: structural, governance, schema"
+        normative: true
+      - id: REQ-6-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Inbound I/O MUST validate at Layer 1 (structural) before Layer 2 (governance)"
+        normative: true
+      - id: REQ-6-3
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Inbound I/O MUST validate at Layer 2 (governance) before Layer 7 (schema)"
+        normative: true
+      - id: REQ-6-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Cortex.publish() MUST be entry point for all event ingestion"
+        normative: true
+    subsections: []
+    tables: []
+    cross_references:
+      - target: SBL-001
+        type: external
+      - target: CGS-1001
+        type: external
+
+  -
+    title: OUTBOUND I/O REQUIREMENTS
+    content: Requirements for data leaving Synara
+    requirements:
+      - id: REQ-7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Outbound I/O MUST validate OutputSchema before transmission"
+        normative: true
+      - id: REQ-7-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Outbound I/O MUST include idempotency keys"
+        normative: true
+      - id: REQ-7-3
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Outbound I/O MUST enforce tenant-specific external resources"
+        normative: true
+      - id: REQ-7-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Outbound I/O MUST not leak sensitive data across tenant boundaries"
+        normative: true
+    subsections: []
+    tables: []
+    cross_references:
+      - target: SEC-001
+        type: external
+
+  -
+    title: I/O CONTRACT REGISTRY
+    content: Centralized contract registry for all I/O operations
+    requirements:
+      - id: REQ-8-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "IOContractRegistry MUST map primitive_id to version, input_schema, output_schema"
+        normative: true
+      - id: REQ-8-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Contract registry MUST support semantic versioning (MAJOR.MINOR.PATCH)"
+        normative: true
+      - id: REQ-8-3
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Contract registry MUST enable contract discovery and documentation generation"
+        normative: true
+      - id: REQ-8-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Contract registry MUST validate backward compatibility on version updates"
+        normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+
+  -
+    title: ANTI-PATTERNS
+    content: Prohibited I/O patterns
+    requirements:
+      - id: REQ-9-1
+        rule_type: prohibited
+        rfc2119_keyword: MUST NOT
+        content: "I/O operations MUST NOT bypass validation gates"
+        normative: true
+      - id: REQ-9-2
+        rule_type: prohibited
+        rfc2119_keyword: MUST NOT
+        content: "I/O operations MUST NOT access data across tenant boundaries"
+        normative: true
+      - id: REQ-9-3
+        rule_type: prohibited
+        rfc2119_keyword: MUST NOT
+        content: "Outbound I/O MUST NOT be non-idempotent"
+        normative: true
+      - id: REQ-9-4
+        rule_type: prohibited
+        rfc2119_keyword: MUST NOT
+        content: "XML parsers MUST NOT enable external entity resolution"
+        normative: true
+      - id: REQ-9-5
+        rule_type: prohibited
+        rfc2119_keyword: MUST NOT
+        content: "I/O operations MUST NOT proceed without correlation_id"
+        normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+
+  -
+    title: TESTING REQUIREMENTS
+    content: Testing standards for I/O operations
+    requirements:
+      - id: REQ-10-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "All I/O primitives MUST have unit tests for InputSchema validation"
+        normative: true
+      - id: REQ-10-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "All I/O primitives MUST have unit tests for OutputSchema validation"
+        normative: true
+      - id: REQ-10-3
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "All I/O primitives MUST have integration tests for idempotency"
+        normative: true
+      - id: REQ-10-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "All XML I/O MUST have tests for XXE attack prevention"
+        normative: true
+    subsections: []
+    tables: []
+    cross_references:
+      - target: TST-001
+        type: external
+
+  -
+    title: COMPLIANCE MAPPING
+    content: Mapping to related standards
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+      - target: PRM-001
+        type: external
+      - target: SBL-001
+        type: external
+      - target: EVT-001
+        type: external
+      - target: SEC-001
+        type: external
+      - target: CGS-1001
+        type: external
+      - target: DAT-001
+        type: external
+
+  -
+    title: DIRECTORY STRUCTURE
+    content: Implementation directory structure
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+      - target: §3.5
+        type: internal
+
+  -
+    title: MIGRATION PATH
+    content: Adoption and rollout strategy
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+
+  -
+    title: ACCEPTANCE CRITERIA
+    content: Criteria for IO-001 implementation acceptance
+    requirements:
+      - id: REQ-14-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "All primitives MUST define InputSchema and OutputSchema"
+        normative: true
+      - id: REQ-14-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "All I/O validation tests MUST pass"
+        normative: true
+      - id: REQ-14-3
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: "Contract registry MUST be operational with all primitives registered"
+        normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+
+  -
+    title: FUTURE EXTENSIONS
+    content: Planned future enhancements
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+
+schema_version: "1.0"
+
+xrefs: []

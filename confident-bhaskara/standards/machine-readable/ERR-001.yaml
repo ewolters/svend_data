@@ -1,0 +1,2272 @@
+metadata:
+  code: ERR-001
+  title: ERROR HANDLING AND RECOVERY STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-18
+  supersedes: None (Foundation Document)
+  compliance:
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering - Error Propagation
+    section: All
+  - standard: API-001
+    min_version: '1.0'
+    description: REST API Design - Error Response Formats
+    section: §9
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy - Error Events
+    section: All
+  - standard: AUD-001
+    min_version: '1.1'
+    description: Audit Logging - Error Tracking §4-5, SIEM §14
+    section: §4, §5, §14
+  - standard: LOG-001
+    min_version: '1.1'
+    description: General Logging - Error Logging §4-6, Security §8
+    section: §4, §5, §6, §8
+  - standard: SEC-001
+    min_version: '2.0'
+    description: Security Architecture - Information Disclosure §9, Error Rules §6
+    section: §6, §9
+  - standard: SEC-002
+    min_version: '2.0'
+    description: Security Operations - Incident Response §7, SIEM §8
+    section: §7, §8
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Documentation Structure - Machine Readability
+    section: §4.1, §5.2, §7
+  - standard: ISO 9001:2015
+    description: Nonconformity and Corrective Action
+    section: §10.1
+  - standard: ISO 27001:2022
+    description: Management of Technical Vulnerabilities
+    section: A.12.6.1, A.16.1.5
+  related_standards:
+    - standard: SEC-001
+      version: "≥ 2.0"
+      relationship: "security error sanitization, information disclosure prevention"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      relationship: "security operations, incident response, SIEM integration"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      relationship: "error audit trail, compliance evidence"
+    - standard: LOG-001
+      version: "≥ 1.1"
+      relationship: "error logging, correlation, sensitive data protection"
+    - standard: ERR-002
+      version: "≥ 0.1"
+      relationship: "error envelope schema, error registry"
+  machine_readable_source: ERR-001.md
+  generated_at: 2025-11-19 17:00:00+00:00
+sections:
+- title: SCOPE AND PURPOSE
+  content: Comprehensive framework for detecting, classifying, handling, and recovering
+    from errors
+  subsections:
+  - title: Purpose
+    content: 'Defines Error Handling and Recovery Standard for consistent, secure,
+      and auditable error management.
+
+      Establishes error taxonomy, exception hierarchy, error context, recovery strategies,
+      security considerations,
+
+      and integration patterns with logging, events, and monitoring.
+
+      '
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Systems MUST fail gracefully and recover automatically when possible
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Systems MUST provide actionable information to operators
+      normative: true
+    - id: REQ-1.1-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Systems MUST NOT expose sensitive details to untrusted parties
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+    - target: SEC-001
+      type: external
+  - title: What is Error Handling
+    content: 'Error handling encompasses the entire lifecycle: detection, classification,
+      enrichment,
+
+      propagation, logging, recovery, reporting, and monitoring.
+
+      '
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: terminology_comparison
+      columns:
+      - Concept
+      - Definition
+      - Example
+      rows:
+      - - Error
+        - Abnormal condition or result
+        - 404 Not Found, validation failure
+      - - Exception
+        - Runtime error interrupting normal flow
+        - ValueError, DatabaseError
+      - - Fault
+        - Defect in code causing errors
+        - Bug in validation logic
+      - - Failure
+        - System inability to perform required function
+        - Database unavailable
+    cross_references: []
+  - title: Scope
+    content: 'Applies to: Python backend code, REST API endpoints, Celery tasks, primitives,
+      reflex execution,
+
+      database operations, external service integrations.
+
+      Does NOT apply to: Frontend JavaScript, infrastructure failures, third-party
+      library internals.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: API-001
+      type: external
+    - target: CEL-001
+      type: external
+    - target: PRM-001
+      type: external
+    - target: REF-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: Standards and documents referenced by ERR-001
+  requirements: []
+  subsections:
+  - title: Synara Standards
+    content: 'API-001 §9: Error response formats
+
+      EVT-001: Error event naming
+
+      AUD-001 §4: Error logging
+
+      SEC-001: Information disclosure prevention
+
+      SBL-001: Layer-specific error handling
+
+      CEL-001: Task failure and retry logic
+
+      PRM-001: Primitive error outcomes
+
+      REF-001: Reflex execution failures
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: External Standards
+    content: 'ISO 9001:2015 §10.1: Nonconformity and Corrective Action
+
+      ISO 27001:2022 A.12.6.1: Management of Technical Vulnerabilities
+
+      ISO 27001:2022 A.16.1.5: Response to Information Security Incidents
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: Core definitions for error handling and recovery
+  subsections:
+  - title: Error Classification Terms
+    content: 'Client Error (4xx): Invalid client request, client must fix
+
+      Server Error (5xx): Server failure, client may retry
+
+      Transient Error: Temporary failure, may resolve on retry
+
+      Permanent Error: Failure persisting on retry
+
+      Recoverable Error: Automatically recoverable
+
+      Fatal Error: Requires manual intervention
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Recovery Strategy Terms
+    content: 'Retry: Attempt operation again after delay
+
+      Fallback: Use alternative method or degraded service
+
+      Circuit Breaker: Prevent cascading failures (CLOSED/OPEN/HALF_OPEN states)
+
+      Graceful Degradation: Continue with reduced functionality
+
+      Fail Fast: Immediately return error without retry
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: Prohibited error handling patterns
+  subsections:
+  - title: Swallowing Exceptions
+    content: Silently ignoring errors without logging
+    requirements:
+    - id: REQ-13.1-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Exception handlers MUST NOT use bare pass to swallow exceptions
+      normative: true
+    - id: REQ-13.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exception handlers MUST log errors before handling or re-raising
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+  - title: Exposing Sensitive Details
+    content: Revealing internal details in error messages
+    requirements:
+    - id: REQ-13.2-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error messages MUST NOT include database queries or SQL statements
+      normative: true
+    - id: REQ-13.2-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error messages MUST NOT include usernames in authentication failures
+      normative: true
+    - id: REQ-13.2-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error messages MUST NOT include API keys or credentials
+      normative: true
+    - id: REQ-13.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Detailed errors MUST be logged internally, safe messages returned to
+        clients
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001
+      type: external
+  - title: Generic Exception Handling
+    content: Using overly broad exception handlers
+    requirements:
+    - id: REQ-13.3-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Exception handlers MUST NOT catch bare Exception for business logic
+      normative: true
+    - id: REQ-13.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exception handlers MUST catch specific exception classes
+      normative: true
+    - id: REQ-13.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Unexpected exceptions MUST propagate to top-level handler
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Retrying Non-Idempotent Operations
+    content: Dangerous retries causing duplicate side effects
+    requirements:
+    - id: REQ-13.4-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Non-idempotent operations MUST NOT be retried without idempotency keys
+      normative: true
+    - id: REQ-13.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retryable operations MUST include idempotency keys to prevent duplicates
+      normative: true
+    - id: REQ-13.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Financial transactions MUST use idempotency keys for retry safety
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: CEL-001
+      type: external
+    - target: ERR-001 §13.10
+      type: internal
+      relationship: "Both address retry safety (idempotency vs. governance visibility)"
+  - title: Missing Correlation ID Propagation
+    content: Breaking distributed tracing
+    requirements:
+    - id: REQ-13.5-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Operations MUST NOT create new correlation_id, breaking tracing
+      normative: true
+    - id: REQ-13.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation_id MUST propagate through entire execution chain
+      normative: true
+    - id: REQ-13.5-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All logging MUST include correlation_id for traceability
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Not Using Circuit Breakers for External Dependencies
+    content: Hammering failing services causing cascading failures
+    requirements:
+    - id: REQ-13.6-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: External service calls MUST NOT retry infinitely without circuit breaker
+      normative: true
+    - id: REQ-13.6-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: External service integrations MUST use circuit breakers
+      normative: true
+    - id: REQ-13.6-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker OPEN state MUST trigger fallback behavior
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+  - title: Logging Errors Without Rate Limiting
+    content: Unbounded error logging causing log flooding and storage exhaustion
+    requirements:
+    - id: REQ-13.7-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error logging MUST NOT flood logs without rate limiting or deduplication
+      normative: true
+    - id: REQ-13.7-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: High-frequency error logging MUST use rate limiting or sampling
+      normative: true
+    - id: REQ-13.7-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Repeated identical errors MUST be deduplicated with occurrence counts
+      normative: true
+    - id: REQ-13.7-4
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Log aggregation SHOULD use exponential backoff for repeating errors
+      normative: false
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+    - target: OBS-API-001
+      type: external
+  - title: Returning Stack Traces to Clients
+    content: Exposing internal implementation details via stack traces in error responses
+    requirements:
+    - id: REQ-13.8-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error responses MUST NOT include stack traces or internal file paths
+      normative: true
+    - id: REQ-13.8-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error responses MUST NOT reveal internal class names or module structure
+      normative: true
+    - id: REQ-13.8-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Stack traces MUST be logged internally only, never sent to clients
+      normative: true
+    - id: REQ-13.8-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Production error responses MUST use safe, generic messages with correlation_id
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001
+      type: external
+    - target: API-001
+      type: external
+  - title: Not Rolling Back Transactions on Error
+    content: Database transactions not properly rolled back causing data inconsistency
+    requirements:
+    - id: REQ-13.9-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Database operations MUST NOT leave transactions open on error
+      normative: true
+    - id: REQ-13.9-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All database exceptions MUST trigger transaction rollback
+      normative: true
+    - id: REQ-13.9-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Django atomic blocks MUST wrap all multi-operation database transactions
+      normative: true
+    - id: REQ-13.9-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Celery tasks MUST use atomic blocks to ensure rollback on failure
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DB-001
+      type: external
+    - target: CEL-001
+      type: external
+  - title: Missing Error Context in Monitoring
+    content: Errors logged without sufficient context for alerting and diagnosis
+    requirements:
+    - id: REQ-13.10-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error logs MUST NOT omit tenant_id, user_id, or correlation_id context
+      normative: true
+    - id: REQ-13.10-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error events MUST include error category, severity, and operation context
+      normative: true
+    - id: REQ-13.10-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Critical errors MUST emit structured events for monitoring systems
+      normative: true
+    - id: REQ-13.10-4
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Errors SHOULD include timing information and resource identifiers
+      normative: false
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+    - target: EVT-001
+      type: external
+    - target: OBS-API-001
+      type: external
+  - title: Silent Failures (Missing *.failed Events)
+    content: Operations that fail silently without emitting failure events
+    requirements:
+    - id: REQ-13.11-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Failed operations MUST NOT swallow failures without emitting *.failed events
+      normative: true
+    - id: REQ-13.11-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Every failure path MUST emit explicit domain.entity.failed event with correlation_id
+      normative: true
+    - id: REQ-13.11-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflexes MUST define failure_emission for explicit failure tracking
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SYS-200 INV-003
+      type: external
+    - target: EVT-001
+      type: external
+  - title: Implicit Retries (Bypassing Scheduler/Governance)
+    content: Retry loops that bypass governance evaluation and CTG tracking
+    requirements:
+    - id: REQ-13.12-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Retry logic MUST NOT use implicit for-loops with time.sleep() patterns
+      normative: true
+    - id: REQ-13.12-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Celery autoretry_for MUST NOT be used without governance awareness
+      normative: true
+    - id: REQ-13.12-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All retries MUST be event-driven through reflex chains with CTG edges
+      normative: true
+    - id: REQ-13.12-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry attempts MUST be visible in CTG as separate nodes
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SYS-200 INV-002
+      type: external
+    - target: REF-001
+      type: external
+    - target: CTG-001
+      type: external
+    - target: ERR-001 §13.4
+      type: internal
+      relationship: "Implicit retries especially dangerous with non-idempotent operations"
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: Mapping to ISO standards and Synara standards
+  subsections:
+  - title: ISO 9001:2015 Quality Management
+    content: ERR-001 compliance with ISO 9001:2015
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: iso_9001_compliance
+      columns:
+      - ISO Clause
+      - ERR-001 Section
+      - Implementation
+      - Evidence
+      rows:
+      - - §10.1 Nonconformity
+        - §4 Error Taxonomy
+        - Error categorization by type, severity, category
+        - Error monitoring dashboard
+      - - §10.2 Corrective Action
+        - §7 Retry Strategies
+        - Automated recovery (retry, circuit breaker, fallback)
+        - Retry success rate ≥70%
+      - - §10.2 Root Cause Analysis
+        - §6.2 Error Correlation
+        - Correlation ID links errors to root cause via CTG
+        - 99% correlation coverage
+    cross_references: []
+  - title: ISO 27001:2022 Information Security
+    content: ERR-001 compliance with ISO 27001:2022
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: iso_27001_compliance
+      columns:
+      - ISO 27001 Control
+      - ERR-001 Section
+      - Implementation
+      - Evidence
+      rows:
+      - - A.12.6.1 Vulnerabilities
+        - §11.1 Information Disclosure
+        - Safe error messages, no internal details exposed
+        - Security review sign-off
+      - - A.16.1.5 Incident Response
+        - §6.2 Error Correlation
+        - Correlation ID enables incident tracing
+        - CTG integration
+      - - A.16.1.7 Collection of Evidence
+        - §8.2 Error Logging
+        - Comprehensive logging per AUD-001
+        - 7-year retention
+      - - A.9.2.1 User Registration
+        - §11.3 Timing Attacks
+        - Constant-time auth errors prevent enumeration
+        - Security test results
+    cross_references: []
+  - title: SOC 2 Trust Services Criteria
+    content: ERR-001 compliance with SOC 2
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: soc2_compliance
+      columns:
+      - TSC Category
+      - Criterion
+      - ERR-001 Section
+      - Implementation
+      - Evidence
+      rows:
+      - - CC7.2
+        - System Monitoring
+        - §8.2 Error Logging
+        - Real-time error monitoring
+        - Dashboard
+      - - CC7.3
+        - Incident Response
+        - §6.2 Error Correlation
+        - Correlation ID for incident tracking
+        - CTG audit trail
+      - - CC6.1
+        - Logical Access
+        - §11.2 Sensitive Data
+        - No credentials in error logs
+        - Security audit
+    cross_references: []
+  - title: Synara Standards Compliance
+    content: ERR-001 integration with other Synara standards
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: synara_standards_compliance
+      columns:
+      - Synara Standard
+      - ERR-001 Integration
+      - Validation Method
+      rows:
+      - - API-001 §9
+        - Error response format
+        - HTTP status codes, JSON structure
+      - - SBL-001 §4-8
+        - Layer-specific error handling
+        - Error propagation tests
+      - - AUD-001 §4
+        - Error logging
+        - Log format, severity mapping
+      - - EVT-001 §X
+        - Error events
+        - Event emission for critical errors
+      - - SEC-001 §5
+        - Information disclosure
+        - Safe error messages, security review
+      - - CEL-001 §4
+        - Task retry logic
+        - Exponential backoff, idempotency
+      - - PRM-001 §7
+        - Primitive error outcomes
+        - PrimitiveOutcome with error details
+      - - SCG-001 §4
+        - Code generation templates
+        - Generated views include error handling
+      - - LST-001 §9.3.1
+        - Linting rules
+        - ERR-001-001, ERR-001-002, ERR-001-003
+    cross_references: []
+  - title: Compliance Evidence Repository
+    content: 'Evidence location: standards/compliance/ERR-001/
+
+      Contents: Test execution reports, security review records, performance benchmarks,
+
+      LST-001 validation logs, error rate monitoring exports, correlation ID coverage
+      reports
+
+      Retention: 7 years (ISO 27001 §A.12.4.1, SOC 2 CC7.3)
+
+      Audit trail: All evidence linked to CTG correlation IDs per AUD-001 §3
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: Adoption and rollout strategy
+  subsections:
+  - title: Adoption Strategy
+    content: 'New implementations: Use SCG-001 templates, run LST-001 validation
+
+      Existing systems: Audit current error handling, migrate exception classes,
+
+      implement retry/circuit breakers, security hardening, testing
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCG-001
+      type: external
+    - target: LST-001
+      type: external
+  - title: Rollout Phases
+    content: 'Phase 1: Core Infrastructure (Weeks 1-2)
+
+      Phase 2: Layer-Specific Migration (Weeks 3-5)
+
+      Phase 3: Reliability Enhancements (Weeks 6-7)
+
+      Phase 4: Observability and Security (Week 8)
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Success Criteria
+    content: 'Completion criteria: 100% API endpoints ERR-001 compliant, all custom
+      exceptions
+
+      inherit from SynaraError, correlation ID propagates across layers, circuit breakers
+
+      deployed for ≥5 dependencies, zero LST-001 violations, security review approved
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: Criteria for ERR-001 implementation acceptance
+  subsections:
+  - title: Implementation Completeness
+    content: Core requirements, layer integration, security
+    requirements:
+    - id: REQ-16.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All custom exceptions MUST inherit from SynaraError base class
+      normative: true
+    - id: REQ-16.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exception handler MUST be integrated with DRF per API-001 §9
+      normative: true
+    - id: REQ-16.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error logging MUST be integrated with AUD-001 §4
+      normative: true
+    - id: REQ-16.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation ID MUST propagate across all layers with ≥99% coverage
+      normative: true
+    - id: REQ-16.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry logic MUST be implemented per §7.1 decision matrix
+      normative: true
+    - id: REQ-16.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breakers MUST be deployed for ≥5 critical dependencies
+      normative: true
+    - id: REQ-16.1-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG-001 templates MUST include ERR-001 error handling patterns
+      normative: true
+    - id: REQ-16.1-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: LST-001 validation rules MUST enforce ERR-001 compliance
+      normative: true
+    - id: REQ-16.1-9
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error messages MUST NOT include sensitive data (passwords, tokens,
+        PII)
+      normative: true
+    - id: REQ-16.1-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authentication errors MUST use constant-time responses per §11.3
+      normative: true
+    - id: REQ-16.1-11
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Security review MUST approve all client-facing error messages
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: API-001
+      type: external
+    - target: AUD-001
+      type: external
+    - target: SCG-001
+      type: external
+    - target: LST-001
+      type: external
+  - title: Quality Gates
+    content: Code quality, documentation, observability, performance
+    requirements:
+    - id: REQ-16.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Test coverage MUST be ≥95% for error handling paths
+      normative: true
+    - id: REQ-16.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Zero bare except clauses MUST be enforced by LST-001 rule ERR-001-002
+      normative: true
+    - id: REQ-16.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All exception handlers MUST log errors per LST-001 rule ERR-001-001
+      normative: true
+    - id: REQ-16.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All SynaraError raises MUST include correlation_id per LST-001 rule
+        ERR-001-003
+      normative: true
+    - id: REQ-16.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Monitoring dashboard MUST track error rates by category
+      normative: true
+    - id: REQ-16.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Alerts MUST be configured for critical error rate thresholds
+      normative: true
+    - id: REQ-16.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker state changes MUST emit EVT-001 events
+      normative: true
+    - id: REQ-16.2-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry logic MUST reduce transient error impact by ≥70%
+      normative: true
+    - id: REQ-16.2-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breakers MUST keep P95 latency ≤2x normal during failures
+      normative: true
+    - id: REQ-16.2-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error handling overhead MUST be ≤5ms per request (P95)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: LST-001
+      type: external
+    - target: EVT-001
+      type: external
+  - title: Validation Evidence
+    content: Required artifacts and approval checklist
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ERROR TAXONOMY
+  content: HTTP status codes, severity levels, and error categories
+  subsections:
+  - title: HTTP Status Code Usage
+    content: Client errors (4xx) and server errors (5xx)
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: http_4xx_codes
+      columns:
+      - Code
+      - Name
+      - When to Use
+      - Retry Appropriate
+      rows:
+      - - '400'
+        - Bad Request
+        - Malformed JSON, invalid syntax
+        - No (fix request)
+      - - '401'
+        - Unauthorized
+        - Missing or invalid credentials
+        - No (authenticate first)
+      - - '403'
+        - Forbidden
+        - Valid auth but insufficient permissions
+        - No (request access)
+      - - '404'
+        - Not Found
+        - Resource doesn't exist
+        - No (check URL)
+      - - '409'
+        - Conflict
+        - Duplicate create, version mismatch
+        - No (resolve conflict)
+      - - '422'
+        - Unprocessable Entity
+        - Valid JSON but business rule violation
+        - No (fix data)
+      - - '429'
+        - Too Many Requests
+        - Rate limit exceeded
+        - Yes (after Retry-After)
+    - schema_type: http_5xx_codes
+      columns:
+      - Code
+      - Name
+      - When to Use
+      - Retry Appropriate
+      rows:
+      - - '500'
+        - Internal Server Error
+        - Unexpected exception
+        - Yes (may be transient)
+      - - '502'
+        - Bad Gateway
+        - Upstream service returned invalid response
+        - Yes (may recover)
+      - - '503'
+        - Service Unavailable
+        - System overloaded or maintenance
+        - Yes (after delay)
+      - - '504'
+        - Gateway Timeout
+        - Upstream service didn't respond in time
+        - Yes (may succeed)
+    cross_references:
+    - target: API-001
+      type: external
+  - title: Error Severity Levels
+    content: 'ErrorSeverity enum: DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+      Aligned with AUD-001 log levels
+
+      '
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: severity_assignment
+      columns:
+      - Severity
+      - Use Case
+      - Examples
+      rows:
+      - - DEBUG
+        - Development-only errors
+        - Test assertion failures, expected exceptions in dev
+      - - INFO
+        - Informational, not an error
+        - Graceful fallback used, cache miss with fallback
+      - - WARNING
+        - Handled error needing attention
+        - Retry succeeded, rate limit soft threshold
+      - - ERROR
+        - Handled error requiring attention
+        - Validation failure, database constraint violation, external API 4xx
+      - - CRITICAL
+        - System-level failure needing immediate action
+        - Database unavailable, critical config missing, security breach
+    cross_references:
+    - target: AUD-001
+      type: external
+  - title: Error Categories
+    content: 'ErrorCategory enum for monitoring and alerting:
+
+      VALIDATION, AUTHENTICATION, AUTHORIZATION, NOT_FOUND, CONFLICT, RATE_LIMIT,
+
+      DEPENDENCY, DATABASE, TIMEOUT, SYSTEM
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: EXCEPTION HIERARCHY
+  content: Python exception classes for error handling
+  subsections:
+  - title: Base Exception Classes
+    content: SynaraError base class with subclasses for specific error types
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All custom exceptions MUST inherit from SynaraError base class
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SynaraError MUST include message, error_code, category, severity, correlation_id,
+        context, and original_exception
+      normative: true
+    - id: REQ-5.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exception to_dict() method MUST exclude sensitive context for security
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: exception_classes
+      columns:
+      - Exception Class
+      - Error Code
+      - Category
+      - HTTP Status
+      - Description
+      rows:
+      - - SynaraError
+        - ERR_*
+        - varies
+        - varies
+        - Base exception for all Synara errors
+      - - ValidationError
+        - ERR_VALIDATION_001
+        - validation
+        - '422'
+        - Input validation failure
+      - - AuthenticationError
+        - ERR_AUTH_001
+        - authentication
+        - '401'
+        - Authentication failure
+      - - AuthorizationError
+        - ERR_AUTHZ_001
+        - authorization
+        - '403'
+        - Authorization failure
+      - - NotFoundError
+        - ERR_NOT_FOUND_001
+        - not_found
+        - '404'
+        - Resource not found
+      - - ConflictError
+        - ERR_CONFLICT_001
+        - conflict
+        - '409'
+        - Operation conflicts with current state
+      - - RateLimitError
+        - ERR_RATE_LIMIT_001
+        - rate_limit
+        - '429'
+        - Rate limit exceeded
+      - - DependencyError
+        - ERR_DEPENDENCY_001
+        - dependency
+        - '502'
+        - External dependency failure
+      - - TimeoutError
+        - ERR_TIMEOUT_001
+        - timeout
+        - '504'
+        - Operation timeout
+    cross_references:
+    - target: API-001
+      type: external
+    - target: SEC-001
+      type: external
+  - title: Exception Usage Guidelines
+    content: Best practices for using exception classes
+    requirements:
+    - id: REQ-5.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All exceptions MUST include correlation_id for traceability
+      normative: true
+    - id: REQ-5.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exceptions MUST add relevant context (user_id, tenant_id, operation)
+      normative: true
+    - id: REQ-5.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Third-party exceptions MUST be wrapped in SynaraError hierarchy
+      normative: true
+    - id: REQ-5.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exceptions MUST be logged at appropriate severity level per AUD-001
+      normative: true
+    - id: REQ-5.2-5
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error messages MUST NOT include sensitive data (passwords, tokens)
+      normative: true
+    - id: REQ-5.2-6
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Errors MUST NOT expose internal implementation details to clients
+      normative: true
+    - id: REQ-5.2-7
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Generic Exception class MUST NOT be used for business logic errors
+      normative: true
+    - id: REQ-5.2-8
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Exceptions MUST NOT be suppressed without logging
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+    - target: SEC-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ERROR CONTEXT AND TRACEABILITY
+  content: Required error context and correlation tracking
+  subsections:
+  - title: Required Error Context
+    content: 'Every error must include: correlation_id, timestamp, tenant_id, user_id,
+
+      operation, layer (SBL-001), severity, category
+
+      '
+    requirements:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All errors MUST include correlation_id (UUID-v4)
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All errors MUST include timestamp (ISO-8601)
+      normative: true
+    - id: REQ-6.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All errors MUST include tenant_id when in tenant context
+      normative: true
+    - id: REQ-6.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All errors MUST include operation name being attempted
+      normative: true
+    - id: REQ-6.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All errors MUST include SBL-001 layer identification
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+    - target: SEC-001
+      type: external
+  - title: Error Correlation
+    content: Correlation ID propagation across all system layers
+    requirements:
+    - id: REQ-6.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation ID MUST propagate through HTTP requests via X-Request-ID
+        header
+      normative: true
+    - id: REQ-6.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation ID MUST propagate through Celery tasks in task context
+      normative: true
+    - id: REQ-6.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation ID MUST propagate through reflex chains in execution context
+      normative: true
+    - id: REQ-6.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation ID MUST be included in database transaction metadata
+      normative: true
+    - id: REQ-6.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Correlation ID MUST be passed to external API calls as header
+      normative: true
+    - id: REQ-6.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: X-Request-ID header MUST be generated if missing from client request
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: API-001
+      type: external
+    - target: CEL-001
+      type: external
+    - target: REF-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: RETRY STRATEGIES
+  content: Retry patterns for transient errors
+  subsections:
+  - title: Retry Decision Matrix
+    content: Decision matrix for when and how to retry operations
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Network timeouts MUST be retried with exponential backoff (max 3 attempts,
+        30s timeout)
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database connection errors MUST be retried with exponential backoff
+        (max 5 attempts, 60s timeout)
+      normative: true
+    - id: REQ-7.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Rate limit (429) errors MUST be retried with fixed backoff using Retry-After
+        header (max 3 attempts, 300s timeout)
+      normative: true
+    - id: REQ-7.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Server errors (500) MUST be retried with exponential backoff (max 3
+        attempts, 30s timeout)
+      normative: true
+    - id: REQ-7.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Service unavailable (503) MUST be retried with exponential backoff
+        (max 5 attempts, 120s timeout)
+      normative: true
+    - id: REQ-7.1-6
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Validation errors (422) MUST NOT be retried
+      normative: true
+    - id: REQ-7.1-7
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Not found errors (404) MUST NOT be retried
+      normative: true
+    - id: REQ-7.1-8
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Authentication errors (401) MUST NOT be retried
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: retry_decision_matrix
+      columns:
+      - Error Type
+      - Retry
+      - Backoff
+      - Max Attempts
+      - Timeout
+      rows:
+      - - Network timeout
+        - 'Yes'
+        - Exponential
+        - '3'
+        - 30s
+      - - Database connection
+        - 'Yes'
+        - Exponential
+        - '5'
+        - 60s
+      - - Rate limit (429)
+        - 'Yes'
+        - Fixed (Retry-After)
+        - '3'
+        - 300s
+      - - Validation (422)
+        - 'No'
+        - N/A
+        - N/A
+        - N/A
+      - - Not Found (404)
+        - 'No'
+        - N/A
+        - N/A
+        - N/A
+      - - Auth (401)
+        - 'No'
+        - N/A
+        - N/A
+        - N/A
+      - - Server Error (500)
+        - 'Yes'
+        - Exponential
+        - '3'
+        - 30s
+      - - Service Unavailable (503)
+        - 'Yes'
+        - Exponential
+        - '5'
+        - 120s
+    cross_references: []
+  - title: Exponential Backoff Implementation
+    content: retry_with_backoff function with jitter and configurable parameters
+    requirements:
+    - id: REQ-7.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'Exponential backoff MUST use formula: min(base_delay * (exponential_base
+        ** attempt), max_delay)'
+      normative: true
+    - id: REQ-7.2-2
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Exponential backoff SHOULD add random jitter to prevent thundering
+        herd
+      normative: false
+    - id: REQ-7.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry attempts MUST be logged at WARNING level with correlation_id
+      normative: true
+    - id: REQ-7.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Non-retryable exceptions MUST fail immediately without retry
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+  - title: Circuit Breaker Pattern
+    content: Circuit breaker implementation with CLOSED/OPEN/HALF_OPEN states
+    requirements:
+    - id: REQ-7.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'Circuit breaker MUST implement three states: CLOSED, OPEN, HALF_OPEN'
+      normative: true
+    - id: REQ-7.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST transition from CLOSED to OPEN after failure_threshold
+        consecutive failures
+      normative: true
+    - id: REQ-7.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST transition from OPEN to HALF_OPEN after recovery_timeout
+      normative: true
+    - id: REQ-7.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST transition from HALF_OPEN to CLOSED on successful
+        request
+      normative: true
+    - id: REQ-7.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST transition from HALF_OPEN to OPEN on failed request
+      normative: true
+    - id: REQ-7.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST emit system.circuit_breaker.opened event when
+        opening
+      normative: true
+    - id: REQ-7.3-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker in OPEN state MUST reject requests immediately with
+        DependencyError
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: EVT-001
+      type: external
+  - title: Bulkhead Pattern
+    content: Resource isolation via bulkhead pattern
+    requirements:
+    - id: REQ-7.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Bulkhead pattern MUST isolate resources per service using separate
+        thread pools
+      normative: true
+    - id: REQ-7.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Bulkhead executor MUST enforce max_workers limit per service
+      normative: true
+    - id: REQ-7.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Bulkhead executor MUST enforce timeout per operation
+      normative: true
+    - id: REQ-7.4-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Bulkhead timeout MUST raise TimeoutError with correlation_id
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: PRM-001
+      type: external
+  - title: Degraded Mode Patterns
+    content: Continue operating with reduced functionality
+    requirements:
+    - id: REQ-7.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DegradedModeManager MUST track degraded services
+      normative: true
+    - id: REQ-7.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: System mode MUST transition based on number of degraded services (NORMAL/DEGRADED/READ_ONLY/EMERGENCY)
+      normative: true
+    - id: REQ-7.5-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Service degradation MUST be logged at WARNING level
+      normative: true
+    - id: REQ-7.5-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Service recovery MUST be logged at INFO level
+      normative: true
+    - id: REQ-7.5-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Feature availability checks MUST respect current system mode
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: system_modes
+      columns:
+      - Mode
+      - Trigger
+      - Available Features
+      rows:
+      - - NORMAL
+        - No degraded services
+        - All features available
+      - - DEGRADED
+        - ≤2 degraded services
+        - document_create, document_read
+      - - READ_ONLY
+        - Database degraded
+        - document_read only
+      - - EMERGENCY
+        - '>2 degraded services'
+        - Minimal functionality
+    cross_references:
+    - target: SBL-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: INTEGRATION WITH OTHER STANDARDS
+  content: Integration patterns with API-001, AUD-001, EVT-001, SEC-001
+  subsections:
+  - title: API-001 Error Responses
+    content: Custom DRF exception handler implementing ERR-001
+    requirements:
+    - id: REQ-8.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All API errors MUST follow API-001 §9 response format
+      normative: true
+    - id: REQ-8.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SynaraError exceptions MUST be converted to API-001 response format
+        with correlation_id header
+      normative: true
+    - id: REQ-8.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error responses MUST include X-Request-ID header with correlation_id
+      normative: true
+    - id: REQ-8.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error responses MUST map SynaraError to appropriate HTTP status code
+      normative: true
+    - id: REQ-8.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error severity ≥ERROR MUST emit system.error.{category} event per EVT-001
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: error_http_mapping
+      columns:
+      - SynaraError Class
+      - HTTP Status
+      rows:
+      - - ValidationError
+        - '422'
+      - - AuthenticationError
+        - '401'
+      - - AuthorizationError
+        - '403'
+      - - NotFoundError
+        - '404'
+      - - ConflictError
+        - '409'
+      - - RateLimitError
+        - '429'
+      - - DependencyError
+        - '502'
+      - - TimeoutError
+        - '504'
+      - - SynaraError (other)
+        - '500'
+    cross_references:
+    - target: API-001
+      type: external
+    - target: EVT-001
+      type: external
+  - title: AUD-001 Error Logging
+    content: Error logging per AUD-001 requirements
+    requirements:
+    - id: REQ-8.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All errors MUST be logged per AUD-001 §4 with correlation_id
+      normative: true
+    - id: REQ-8.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error logs MUST include error_code, category, severity, and context
+      normative: true
+    - id: REQ-8.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error logs MUST include request path, method, and user_id if available
+      normative: true
+    - id: REQ-8.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Original exceptions MUST be included as exc_info for stack traces
+      normative: true
+    - id: REQ-8.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error severity MUST map to AUD-001 log levels
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: LAYER-SPECIFIC ERROR HANDLING
+  content: Error handling strategies by SBL-001 biological layer
+  subsections:
+  - title: SBL-001 Layer Integration
+    content: 'Layer 1 (Presentation): Catch all errors, convert to API-001 format,
+      return HTTP status
+
+      Layer 2 (Governance): Validate inputs, check permissions, enrich errors
+
+      Layer 7 (Executor): Execute primitives, capture outcomes, wrap errors
+
+      Layer 8 (Persistence): Handle database errors, wrap in DependencyError/ConflictError
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+  - title: Layer 1 - API Error Handling
+    content: API view error handling pattern
+    requirements:
+    - id: REQ-9.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 1 views MUST establish correlation context from X-Request-ID
+        header or generate new
+      normative: true
+    - id: REQ-9.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 1 views MUST catch all SynaraError exceptions and return API-001
+        formatted responses
+      normative: true
+    - id: REQ-9.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 1 views MUST log all errors with correlation_id before responding
+      normative: true
+    - id: REQ-9.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layer 1 views MUST catch unexpected exceptions and return safe generic
+        message
+      normative: true
+    - id: REQ-9.2-5
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Layer 1 views MUST NOT expose internal implementation details to clients
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: API-001
+      type: external
+    - target: SBL-001
+      type: external
+  - title: Layer 7 - Primitive Error Handling
+    content: Primitive execution error handling pattern
+    requirements:
+    - id: REQ-9.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitives MUST validate inputs and raise ValidationError with correlation_id
+      normative: true
+    - id: REQ-9.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitives MUST return PrimitiveOutcome with success=False and error
+        details on failure
+      normative: true
+    - id: REQ-9.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitives MUST wrap system errors in DependencyError
+      normative: true
+    - id: REQ-9.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitives MUST log all errors with correlation_id
+      normative: true
+    - id: REQ-9.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitives MUST catch unexpected exceptions and return safe error outcome
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: PRM-001
+      type: external
+    - target: SBL-001
+      type: external
+  - title: Layer 8 - Database Error Handling
+    content: Database operation error handling pattern
+    requirements:
+    - id: REQ-9.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database operations MUST catch IntegrityError and convert to ConflictError
+        or ValidationError
+      normative: true
+    - id: REQ-9.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database operations MUST catch OperationalError and convert to DependencyError
+        (transient)
+      normative: true
+    - id: REQ-9.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database unique constraint violations MUST raise ConflictError
+      normative: true
+    - id: REQ-9.4-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database foreign key violations MUST raise ValidationError
+      normative: true
+    - id: REQ-9.4-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database connection/lock errors MUST raise DependencyError with WARNING
+        severity (retryable)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: CELERY TASK ERROR HANDLING
+  content: Error handling patterns for async Celery tasks
+  subsections:
+  - title: Task Retry Configuration
+    content: Celery task retry patterns with exponential backoff
+    requirements:
+    - id: REQ-10.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Celery tasks MUST configure autoretry_for with retryable exception
+        classes
+      normative: true
+    - id: REQ-10.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Celery tasks MUST enable retry_backoff=True for exponential backoff
+      normative: true
+    - id: REQ-10.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Celery tasks MUST enable retry_jitter=True to prevent thundering herd
+      normative: true
+    - id: REQ-10.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Celery tasks MUST propagate correlation_id through task context
+      normative: true
+    - id: REQ-10.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Celery tasks MUST emit success/failure events with correlation_id
+      normative: true
+    - id: REQ-10.1-6
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Celery tasks MUST NOT retry permanent errors (ValidationError, NotFoundError)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: CEL-001
+      type: external
+    - target: EVT-001
+      type: external
+  - title: Task Error Callbacks
+    content: Error callback handlers for task failure
+    requirements:
+    - id: REQ-10.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Task error callbacks MUST log failure details with correlation_id
+      normative: true
+    - id: REQ-10.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Task error callbacks MUST update entity status to 'failed' with error_message
+      normative: true
+    - id: REQ-10.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Task error callbacks MUST emit failure event with correlation_id
+      normative: true
+    - id: REQ-10.2-4
+      rule_type: mandatory
+      rfc2119_keyword: SHOULD
+      content: Task error callbacks SHOULD send admin alerts for critical failures
+      normative: false
+    subsections: []
+    tables: []
+    cross_references:
+    - target: CEL-001
+      type: external
+  - title: Event Bus Error Handling
+    content: Error handling for Cortex event publishing
+    requirements:
+    - id: REQ-10.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event publishing MUST handle TimeoutError with retry and backoff
+      normative: true
+    - id: REQ-10.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event publishing MUST handle ConnectionError and raise DependencyError
+      normative: true
+    - id: REQ-10.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event schema validation failures MUST be logged and NOT retried
+      normative: true
+    - id: REQ-10.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Failed events MUST be routed to dead letter queue (DLQ)
+      normative: true
+    - id: REQ-10.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DLQ events MUST emit system.event.dlq.added event
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: EVT-001
+      type: external
+    - target: SBL-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: SECURITY CONSIDERATIONS
+  content: Security aspects of error handling
+  subsections:
+  - title: Information Disclosure Prevention
+    content: Prevent revealing internal system details in errors
+    requirements:
+    - id: REQ-11.1-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error messages exposed to clients MUST NOT reveal internal system details,
+        file paths, database schemas, or business logic
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Client-facing error messages MUST use safe generic messages
+      normative: true
+    - id: REQ-11.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authentication errors MUST use generic 'Invalid credentials' message
+      normative: true
+    - id: REQ-11.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authorization errors MUST use generic 'Insufficient permissions' message
+      normative: true
+    - id: REQ-11.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Not found errors MUST use generic 'Resource not found' message
+      normative: true
+    - id: REQ-11.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dependency errors MUST use generic 'Service temporarily unavailable'
+        message
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: security_safe_messages
+      columns:
+      - Scenario
+      - UNSAFE (Information Disclosure)
+      - SAFE (SEC-001 Compliant)
+      rows:
+      - - File not found
+        - 'FileNotFoundError: /var/app/secrets/config.json'
+        - Resource not found
+      - - Database error
+        - 'IntegrityError: duplicate key violates constraint users_email_key'
+        - Unable to process request
+      - - Authentication
+        - User 'admin' does not exist
+        - Invalid credentials
+      - - Authorization
+        - User lacks 'admin.delete_user' permission
+        - Insufficient permissions
+      - - External API
+        - 'Stripe API key invalid: sk_test_...'
+        - Payment processing unavailable
+    cross_references:
+    - target: SEC-001
+      type: external
+  - title: Sensitive Data in Error Context
+    content: Prevent sensitive data in error context
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error context MUST NOT include credit card numbers (PCI violation)
+      normative: true
+    - id: REQ-11.2-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error context MUST NOT include passwords or password hashes
+      normative: true
+    - id: REQ-11.2-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error context MUST NOT include API keys or tokens
+      normative: true
+    - id: REQ-11.2-4
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Error context MUST NOT include PII (SSN, etc.)
+      normative: true
+    - id: REQ-11.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Error context MUST only include safe identifiers (UUIDs, non-sensitive
+        strings)
+      normative: true
+    - id: REQ-11.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Sensitive details MUST be logged separately in secure logging system
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001
+      type: external
+  - title: Error-Based Timing Attacks
+    content: Prevent timing attacks revealing information
+    requirements:
+    - id: REQ-11.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authentication errors MUST use constant-time responses
+      normative: true
+    - id: REQ-11.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: User existence checks MUST perform dummy hash check for non-existent
+        users
+      normative: true
+    - id: REQ-11.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authentication errors MUST always return same generic message regardless
+        of user existence
+      normative: true
+    - id: REQ-11.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Timing differences between valid and invalid user authentication MUST
+        be minimized
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001
+      type: external
+  - title: Error Rate Limiting & DoS Prevention
+    content: Rate limit error-generating behavior
+    requirements:
+    - id: REQ-11.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Excessive error rates from single source MUST be rate limited to prevent
+        DoS
+      normative: true
+    - id: REQ-11.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authentication failures MUST be rate limited (5 per minute per IP)
+      normative: true
+    - id: REQ-11.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Rate limit exceeded MUST raise RateLimitError with retry_after
+      normative: true
+    - id: REQ-11.4-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Rate limit violations MUST be logged with identifier and error_type
+      normative: true
+    - id: REQ-11.4-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Suspicious error patterns (multiple error types exceeding thresholds)
+        MUST trigger security.suspicious_pattern.detected event
+      normative: true
+    - id: REQ-11.4-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Suspicious identifiers MUST be temporarily blocked (1 hour)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: PIPELINE INTEGRATION
+  content: Integration with XRF-SCG-LST-FMT pipeline
+  subsections:
+  - title: XRF-SCG-LST-FMT Pipeline
+    content: ERR-001 integrates at SCG-001 Stage 4 (code generation) and LST-001 validation
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: XRF-001
+      type: external
+    - target: SCG-001
+      type: external
+    - target: LST-001
+      type: external
+  - title: SCG-001 Error Handling Templates
+    content: Code generation templates include ERR-001 patterns
+    requirements:
+    - id: REQ-12.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG-001 view templates MUST include ERR-001 compliant error handling
+      normative: true
+    - id: REQ-12.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generated views MUST establish correlation context from X-Request-ID
+        header
+      normative: true
+    - id: REQ-12.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generated views MUST catch all SynaraError exceptions and return API-001
+        formatted responses
+      normative: true
+    - id: REQ-12.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generated views MUST include error-to-HTTP-status mapping
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCG-001
+      type: external
+    - target: API-001
+      type: external
+  - title: LST-001 Error Handling Rules
+    content: Linting rules enforce ERR-001 compliance
+    requirements:
+    - id: REQ-12.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: LST-001 rule ERR-001-001 MUST detect exception handlers without logging
+      normative: true
+    - id: REQ-12.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: LST-001 rule ERR-001-002 MUST detect bare except clauses
+      normative: true
+    - id: REQ-12.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: LST-001 rule ERR-001-003 MUST detect SynaraError raises without correlation_id
+      normative: true
+    - id: REQ-12.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: LST-001 validation MUST run at Stage 4.5 after code generation
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: LST-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING
+  content: Testing standards for error handling
+  subsections:
+  - title: Validation Strategy
+    content: 'ERR-001 compliance verified through: unit tests, integration tests,
+
+      API tests, security tests, performance tests
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Exception Class Tests
+    content: Test exception hierarchy behavior
+    requirements:
+    - id: REQ-14.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exception classes MUST have tests for error_code, category, and context
+      normative: true
+    - id: REQ-14.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exception to_dict() MUST exclude sensitive context per SEC-001
+      normative: true
+    - id: REQ-14.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exceptions MUST auto-generate correlation_id if not provided
+      normative: true
+    - id: REQ-14.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DependencyError MUST wrap original exception for debugging
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001
+      type: external
+  - title: API Error Response Tests
+    content: Test API error responses follow ERR-001 format
+    requirements:
+    - id: REQ-14.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ValidationError MUST return 422 with error code and correlation_id
+      normative: true
+    - id: REQ-14.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: NotFoundError MUST return 404 with safe message
+      normative: true
+    - id: REQ-14.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: AuthorizationError MUST return 403 without permission details
+      normative: true
+    - id: REQ-14.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All error responses MUST include X-Request-ID header
+      normative: true
+    - id: REQ-14.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Internal errors MUST return safe generic message without details
+      normative: true
+    - id: REQ-14.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Authentication errors MUST have constant-time responses (within 50ms)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: API-001
+      type: external
+  - title: Retry and Circuit Breaker Tests
+    content: Test retry mechanisms and circuit breaker behavior
+    requirements:
+    - id: REQ-14.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry logic MUST succeed after transient failures within max_attempts
+      normative: true
+    - id: REQ-14.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry logic MUST use exponential backoff with increasing delays
+      normative: true
+    - id: REQ-14.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry exhaustion MUST raise last exception
+      normative: true
+    - id: REQ-14.4-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Non-retryable exceptions MUST fail immediately without retry
+      normative: true
+    - id: REQ-14.4-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST open after failure_threshold consecutive failures
+      normative: true
+    - id: REQ-14.4-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST transition to HALF_OPEN after recovery_timeout
+      normative: true
+    - id: REQ-14.4-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Circuit breaker MUST close after successful request in HALF_OPEN state
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+schema_version: '1.0'
+xrefs: []

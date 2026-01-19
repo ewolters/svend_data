@@ -1,0 +1,269 @@
+# =============================================================================
+# TRIAL-MODEL-001: Canonical Belief Knowledge
+# =============================================================================
+# Synthesized knowledge about belief systems from experiments
+# Standards: REF-003 ss4, COG-004 ss4-5
+# =============================================================================
+
+metadata:
+  version: "1.0"
+  date: "2025-12-22"
+  source_standards:
+    - "REF-003 >= 1.0"
+    - "COG-004 >= 1.0"
+
+# =============================================================================
+# HIERARCHICAL BELIEF STRUCTURE (REF-003 ss4)
+# =============================================================================
+
+hierarchical_beliefs:
+  principle: |
+    State encoding MUST use hierarchical abstraction to prevent state space
+    explosion. Primary learning happens at L2 (feature abstraction), with
+    fallback to coarser levels when observations are insufficient.
+
+  levels:
+    L3:
+      name: "Exact State"
+      min_observations: 5
+      target_usage: 0.00  # Rarely used - exact states rarely repeat
+      evidence:
+        experiment: "CHECKERS-LEARN-001 V2"
+        finding: "L3 usage was 0% - exact positions never repeated 5+ times"
+
+    L2:
+      name: "Feature Abstraction"
+      min_observations: 2
+      target_usage: 0.58  # Primary learning level
+      evidence:
+        experiment: "CHECKERS-LEARN-001 V2"
+        finding: "58% of decisions used L2, 4.0 avg observations per belief"
+
+    L1:
+      name: "Action Class"
+      min_observations: 1
+      target_usage: 0.40  # Fallback for rare combinations
+      evidence:
+        experiment: "CHECKERS-LEARN-001 V2"
+        finding: "40% fallback to L1 when L2 features were rare"
+
+    L0:
+      name: "Prior"
+      min_observations: 0
+      target_usage: 0.02  # Emergency fallback only
+      evidence:
+        experiment: "CHECKERS-LEARN-001 V2"
+        finding: "Only 1.4% required prior fallback"
+
+  cascade_logic: |
+    def get_belief(state):
+        if l3_count >= 5: return l3_belief
+        if l2_count >= 2: return l2_belief
+        if l1_count >= 1: return l1_belief
+        return prior  # 0.5
+
+  anti_pattern:
+    name: "Flat State Encoding"
+    evidence:
+      experiment: "CHECKERS-LEARN-001 V1"
+      metrics:
+        - "29,552 unique beliefs from 200 games"
+        - "0.146 avg observations per belief"
+        - "Only 5 beliefs (0.017%) reached high confidence"
+    consequence: "No generalization, each state under-sampled"
+    fix: "Use hierarchical encoding per REF-003 ss4.2"
+
+# =============================================================================
+# WELFORD ONLINE VARIANCE (COG-004 ss4)
+# =============================================================================
+
+welford_tracker:
+  principle: |
+    Memory strategy MUST use Welford's online algorithm for mean/variance
+    estimation. Window-based approaches lose 14% F1 score.
+
+  algorithm:
+    initialization:
+      mean: 0.5
+      m2: 0.0625  # 0.25^2
+      decay: 0.02
+
+    update: |
+      delta = outcome - mean
+      mean += decay * delta
+      m2 = (1 - decay) * m2 + decay * delta * (outcome - mean)
+
+  evidence:
+    experiment: "LEARNING-STUDY-001"
+    comparison:
+      welford:
+        f1: 0.549
+        avg_error: 0.0603
+      window_short:
+        f1: 0.481
+        avg_error: 0.302
+      window_long:
+        f1: 0.485
+        avg_error: 0.291
+    conclusion: "Welford +14% F1 vs window-based"
+
+  anti_pattern:
+    name: "Window-Based Memory"
+    code: "deque(maxlen=N)"
+    evidence:
+      experiment: "LEARNING-STUDY-001"
+      finding: "SHORT/LONG/EXPW all lost ~14% F1 vs Welford"
+    consequence: "Loses temporal information, worse error estimation"
+    fix: "Use WelfordTracker with decay=0.02"
+
+# =============================================================================
+# ASYMMETRIC LEARNING RATES (COG-004 ss5)
+# =============================================================================
+
+asymmetric_rates:
+  principle: |
+    Learning rates MUST be asymmetric by outcome type. FN gets highest rate
+    to ensure misses are learned aggressively.
+
+  rates:
+    TP:
+      value: 0.15
+      rationale: "Reinforce successful catches"
+
+    FP:
+      value: 0.05
+      rationale: "Conservative - don't over-penalize false alarms"
+
+    FN:
+      value: 0.20
+      rationale: "Aggressive - misses are costly, learn fast"
+
+    TN:
+      value: 0.03
+      rationale: "Minimal - non-events need little learning"
+
+  evidence:
+    experiment: "LEARNING-STUDY-001"
+    finding: "ASYM achieved 100% recall in simulation"
+    comparison:
+      asymmetric: "100% recall"
+      fixed_rate: "Lower recall"
+
+  anti_pattern:
+    name: "Fixed Learning Rate"
+    code: "rate = 0.1  # Same for all outcomes"
+    consequence: "Misses (FN) under-learned, false alarms over-penalized"
+    fix: "Use AsymmetricLearningRates per COG-004 ss5.3"
+
+# =============================================================================
+# EXPLORATION STRATEGY (REF-003 ss6.4)
+# =============================================================================
+
+exploration:
+  principle: |
+    Exploration rate MUST decay over time. Fixed high exploration causes
+    belief churn and prevents convergence.
+
+  schedule:
+    initial: 0.30
+    decay_factor: 0.995
+    minimum: 0.05
+
+    formula: "rate = max(minimum, initial * decay^step)"
+
+  evidence:
+    experiment: "CHECKERS-LEARN-001"
+    finding: "79% constant exploration caused belief churn"
+    consequence: "Late-game performance collapse"
+
+  anti_pattern:
+    name: "Fixed High Exploration"
+    code: "EXPLORATION_RATE = 0.79"
+    evidence:
+      experiment: "CHECKERS-LEARN-001"
+      finding: "79% exploration throughout all 200 games"
+    consequence: "Beliefs never stabilize, late-game collapse"
+    fix: "Use ExplorationSchedule with decay per REF-003 ss6.4"
+
+# =============================================================================
+# THOMPSON SAMPLING (REF-003 ss7.3)
+# =============================================================================
+
+thompson_sampling:
+  principle: |
+    Exploration/exploitation balance SHOULD use Thompson sampling from
+    Beta distributions derived from belief mean/variance.
+
+  algorithm: |
+    # Convert mean/variance to Beta parameters
+    sample_size = mean * (1 - mean) / variance - 1
+    alpha = mean * sample_size
+    beta = (1 - mean) * sample_size
+
+    # Sample
+    return betavariate(alpha, beta)
+
+  evidence:
+    experiment: "CHECKERS-LEARN-001"
+    finding: "Thompson sampling correctly balanced at 79% exploitation"
+    caveat: "Needs hierarchical beliefs to provide good confidence estimates"
+
+# =============================================================================
+# REGIME ADAPTATION (COG-004 ss6)
+# =============================================================================
+
+regime_adaptation:
+  principle: |
+    Regime detection MUST be disabled. Welford's natural decay handles
+    distribution shifts better than explicit detection.
+
+  configuration:
+    detection: "disabled"
+    adaptation: "welford_decay"
+
+  evidence:
+    experiment: "RCM-DENIALS-003"
+    version: "V13"
+    finding: "+1.8% trap resistance after removing regime detection"
+    metrics:
+      with_detection: "78.5% trap resistance"
+      without_detection: "80.3% trap resistance"
+
+  anti_pattern:
+    name: "Explicit Regime Detection"
+    code: |
+      if abs(mean - baseline) > sigma_threshold:
+          reset_beliefs()
+    evidence:
+      experiment: "RCM-DENIALS-003"
+      finding: "V12a with detection performed worse than V13 without"
+    consequence: "Unnecessary resets, loss of learned knowledge"
+    fix: "Remove regime detection; use Welford decay only"
+
+# =============================================================================
+# CAUSAL BOOST (COG-004 ss7)
+# =============================================================================
+
+causal_boost:
+  principle: |
+    Causal boost factors MUST NOT be used. Evidence shows near-zero value
+    with added complexity.
+
+  configuration:
+    enabled: false
+
+  evidence:
+    experiment: "LEARNING-STUDY-001"
+    finding: "Causal boost: +0.002 F1 (negligible)"
+    recommendation: "Remove entirely per COG-004 ss7"
+
+  anti_pattern:
+    name: "Causal Boost Factors"
+    code: |
+      if has_causal_support:
+          belief *= causal_boost
+    evidence:
+      experiment: "LEARNING-STUDY-001"
+      finding: "+0.002 F1 is within noise"
+    consequence: "Added complexity for no value"
+    fix: "Remove causal_boost patterns entirely"

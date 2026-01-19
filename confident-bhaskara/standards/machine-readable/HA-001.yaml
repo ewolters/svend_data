@@ -1,0 +1,1611 @@
+# HA-001: Multi-Region High-Availability & Disaster Recovery Standard
+# Machine-readable specification per DOC-001 S8 and XRF-001 S3
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  standard_id: HA-001
+  title: Multi-Region High-Availability & Disaster Recovery Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: infrastructure
+  machine_readable: HA-001.yaml
+
+# =============================================================================
+# COMPLIANCE REQUIREMENTS
+# =============================================================================
+
+compliance:
+  required:
+    - standard: DOC-001
+      version: ">=3.0"
+      sections: ["S4"]
+      purpose: Documentation structure
+    - standard: XRF-001
+      version: ">=1.0"
+      sections: ["S3"]
+      purpose: Cross-reference patterns
+    - standard: DEP-001
+      version: ">=1.0"
+      sections: ["S4", "S5"]
+      purpose: Deployment architecture
+    - standard: SEC-001
+      version: ">=2.0"
+      sections: ["S5", "S8"]
+      purpose: Security in transit/at rest
+    - standard: LOG-001
+      version: ">=1.1"
+      sections: ["S5"]
+      purpose: Centralized logging
+    - standard: OBS-001
+      version: ">=1.0"
+      sections: ["S3", "S4"]
+      purpose: Observability and metrics
+
+  related:
+    - standard: PRF-001
+      version: ">=1.0"
+      sections: ["S4"]
+      purpose: Performance SLOs
+    - standard: CONFIG-001
+      version: ">=1.0"
+      sections: ["S7", "S9"]
+      purpose: Environment configuration
+
+  external:
+    - framework: ISO 22301:2019
+      clause: "§8.4"
+      description: Business Continuity Planning
+    - framework: SOC 2 Type II
+      control: CC7.5
+      description: System recovery operations
+    - framework: NIST SP 800-34
+      section: "§3.4"
+      description: Contingency Planning Guide
+
+# =============================================================================
+# ARCHITECTURE TIERS
+# =============================================================================
+
+architecture_tiers:
+  - tier: SINGLE_REGION
+    description: Single region with local redundancy
+    rpo: 1h
+    rto: 4h
+    availability_target: "99.9%"
+    features:
+      - Local database replication
+      - Multi-AZ deployment
+      - Automated health checks
+      - Local backup storage
+    suitable_for:
+      - Development environments
+      - Small deployments
+      - Non-critical workloads
+
+  - tier: ACTIVE_PASSIVE
+    description: Primary region with warm standby
+    rpo: 15m
+    rto: 1h
+    availability_target: "99.95%"
+    features:
+      - Cross-region database replication
+      - Standby infrastructure (scaled down)
+      - DNS-based failover
+      - Cross-region backup storage
+      - Automated failover triggers
+    suitable_for:
+      - Production workloads
+      - Business-critical applications
+      - Regulatory compliance requirements
+
+  - tier: ACTIVE_ACTIVE
+    description: Multi-region active-active deployment
+    rpo: 0  # Near-zero data loss
+    rto: 5m
+    availability_target: "99.99%"
+    features:
+      - Global load balancing
+      - Multi-master database replication
+      - Real-time data synchronization
+      - Automatic traffic routing
+      - Regional isolation capability
+    suitable_for:
+      - Mission-critical systems
+      - Global user base
+      - Zero-tolerance for downtime
+      - Enterprise SLA requirements
+
+# =============================================================================
+# REGION MODEL
+# =============================================================================
+
+region_model:
+  entity: Region
+  table_name: ha_region
+  description: Geographic deployment region configuration
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+      description: Unique region identifier
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+      description: Owning tenant
+
+    - name: code
+      type: string
+      max_length: 20
+      unique_per_tenant: true
+      pattern: "^[a-z]{2,3}-[a-z]+-[0-9]+$"
+      examples: ["us-east-1", "eu-west-1", "ap-southeast-2"]
+      description: Region code (cloud provider format)
+
+    - name: name
+      type: string
+      max_length: 100
+      description: Human-readable region name
+
+    - name: provider
+      type: enum
+      values: [AWS, GCP, AZURE, ON_PREM, HYBRID]
+      description: Cloud provider or deployment type
+
+    - name: geographic_location
+      type: json
+      schema:
+        country: string
+        state_province: string
+        city: string
+        latitude: float
+        longitude: float
+        timezone: string
+      description: Physical location metadata
+
+    - name: status
+      type: enum
+      values: [PROVISIONING, ACTIVE, DEGRADED, MAINTENANCE, DRAINING, OFFLINE]
+      default: PROVISIONING
+      description: Current operational status
+
+    - name: role
+      type: enum
+      values: [PRIMARY, SECONDARY, STANDBY, DR_ONLY]
+      default: SECONDARY
+      description: Region role in HA topology
+
+    - name: priority
+      type: integer
+      min: 1
+      max: 100
+      default: 50
+      description: Failover priority (lower = higher priority)
+
+    - name: capacity
+      type: json
+      schema:
+        max_users: integer
+        max_requests_per_second: integer
+        max_storage_gb: integer
+        current_utilization_percent: float
+      description: Capacity limits and current usage
+
+    - name: endpoints
+      type: json
+      schema:
+        api_url: url
+        admin_url: url
+        health_url: url
+        metrics_url: url
+      description: Region-specific endpoints
+
+    - name: connection_info
+      type: json
+      encrypted: true
+      schema:
+        db_host: string
+        db_port: integer
+        cache_host: string
+        queue_host: string
+      description: Infrastructure connection details
+
+    - name: is_active
+      type: boolean
+      default: true
+      description: Whether region accepts traffic
+
+    - name: allows_writes
+      type: boolean
+      default: true
+      description: Whether region accepts write operations
+
+    - name: created_at
+      type: datetime
+      auto_now_add: true
+
+    - name: updated_at
+      type: datetime
+      auto_now: true
+
+  indexes:
+    - fields: [tenant_id, code]
+      unique: true
+    - fields: [tenant_id, status]
+    - fields: [tenant_id, role]
+
+# =============================================================================
+# CLUSTER MODEL
+# =============================================================================
+
+cluster_model:
+  entity: Cluster
+  table_name: ha_cluster
+  description: Service cluster within a region
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+
+    - name: region
+      type: foreign_key
+      references: Region
+      on_delete: CASCADE
+
+    - name: name
+      type: string
+      max_length: 100
+
+    - name: cluster_type
+      type: enum
+      values: [WEB, WORKER, DATABASE, CACHE, QUEUE, GATEWAY, ALL_IN_ONE]
+      description: Type of services in cluster
+
+    - name: status
+      type: enum
+      values: [STARTING, HEALTHY, DEGRADED, UNHEALTHY, DRAINING, STOPPED]
+      default: STARTING
+
+    - name: node_count
+      type: integer
+      min: 1
+      description: Number of active nodes
+
+    - name: desired_node_count
+      type: integer
+      min: 1
+      description: Target number of nodes
+
+    - name: min_nodes
+      type: integer
+      min: 1
+      default: 1
+      description: Minimum nodes for scaling
+
+    - name: max_nodes
+      type: integer
+      min: 1
+      default: 10
+      description: Maximum nodes for scaling
+
+    - name: version
+      type: string
+      max_length: 50
+      description: Deployed application version
+
+    - name: health_score
+      type: float
+      min: 0.0
+      max: 1.0
+      description: Aggregate health score (0-1)
+
+    - name: last_health_check
+      type: datetime
+      description: Last successful health check
+
+    - name: config
+      type: json
+      schema:
+        cpu_limit: string
+        memory_limit: string
+        replicas: integer
+        autoscaling_enabled: boolean
+        custom_env: object
+      description: Cluster configuration
+
+    - name: metadata
+      type: json
+      description: Additional cluster metadata
+
+    - name: created_at
+      type: datetime
+      auto_now_add: true
+
+    - name: updated_at
+      type: datetime
+      auto_now: true
+
+  indexes:
+    - fields: [tenant_id, region]
+    - fields: [region, cluster_type]
+    - fields: [status]
+
+# =============================================================================
+# HEALTH CHECK MODEL
+# =============================================================================
+
+health_check_model:
+  entity: HealthCheck
+  table_name: ha_health_check
+  description: Health check configuration and results
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+
+    - name: target_type
+      type: enum
+      values: [REGION, CLUSTER, SERVICE, ENDPOINT, DATABASE, CACHE]
+      description: Type of target being checked
+
+    - name: target_id
+      type: uuid
+      description: ID of the target entity
+
+    - name: check_type
+      type: enum
+      values: [HTTP, TCP, GRPC, DATABASE, CUSTOM]
+      description: Type of health check
+
+    - name: name
+      type: string
+      max_length: 100
+      description: Health check name
+
+    - name: endpoint
+      type: string
+      max_length: 500
+      description: URL or connection string to check
+
+    - name: interval_seconds
+      type: integer
+      min: 5
+      max: 300
+      default: 30
+      description: Check interval
+
+    - name: timeout_seconds
+      type: integer
+      min: 1
+      max: 60
+      default: 10
+      description: Check timeout
+
+    - name: healthy_threshold
+      type: integer
+      min: 1
+      max: 10
+      default: 2
+      description: Consecutive successes for healthy
+
+    - name: unhealthy_threshold
+      type: integer
+      min: 1
+      max: 10
+      default: 3
+      description: Consecutive failures for unhealthy
+
+    - name: expected_codes
+      type: json
+      default: [200, 201, 204]
+      description: HTTP status codes considered healthy
+
+    - name: expected_body
+      type: string
+      max_length: 1000
+      nullable: true
+      description: Expected response body pattern (regex)
+
+    - name: current_status
+      type: enum
+      values: [HEALTHY, UNHEALTHY, DEGRADED, UNKNOWN]
+      default: UNKNOWN
+
+    - name: consecutive_successes
+      type: integer
+      default: 0
+
+    - name: consecutive_failures
+      type: integer
+      default: 0
+
+    - name: last_check_at
+      type: datetime
+      nullable: true
+
+    - name: last_success_at
+      type: datetime
+      nullable: true
+
+    - name: last_failure_at
+      type: datetime
+      nullable: true
+
+    - name: last_response_time_ms
+      type: integer
+      nullable: true
+      description: Last check response time
+
+    - name: avg_response_time_ms
+      type: float
+      nullable: true
+      description: Rolling average response time
+
+    - name: is_active
+      type: boolean
+      default: true
+
+    - name: created_at
+      type: datetime
+      auto_now_add: true
+
+    - name: updated_at
+      type: datetime
+      auto_now: true
+
+  indexes:
+    - fields: [tenant_id, target_type, target_id]
+    - fields: [current_status]
+    - fields: [is_active, last_check_at]
+
+# =============================================================================
+# HEALTH CHECK RESULT MODEL
+# =============================================================================
+
+health_check_result_model:
+  entity: HealthCheckResult
+  table_name: ha_health_check_result
+  description: Individual health check execution results
+  retention: 7d  # Auto-purge after 7 days
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+
+    - name: health_check
+      type: foreign_key
+      references: HealthCheck
+      on_delete: CASCADE
+
+    - name: checked_at
+      type: datetime
+      indexed: true
+
+    - name: status
+      type: enum
+      values: [SUCCESS, FAILURE, TIMEOUT, ERROR]
+
+    - name: response_time_ms
+      type: integer
+      nullable: true
+
+    - name: status_code
+      type: integer
+      nullable: true
+
+    - name: response_body
+      type: text
+      max_length: 10000
+      nullable: true
+
+    - name: error_message
+      type: text
+      nullable: true
+
+    - name: metadata
+      type: json
+      nullable: true
+
+  indexes:
+    - fields: [health_check, checked_at]
+    - fields: [tenant_id, checked_at]
+
+  partitioning:
+    type: range
+    column: checked_at
+    interval: 1d
+
+# =============================================================================
+# FAILOVER CONFIGURATION MODEL
+# =============================================================================
+
+failover_config_model:
+  entity: FailoverConfig
+  table_name: ha_failover_config
+  description: Failover rules and configuration
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+
+    - name: name
+      type: string
+      max_length: 100
+
+    - name: source_region
+      type: foreign_key
+      references: Region
+      on_delete: CASCADE
+      related_name: failover_sources
+
+    - name: target_region
+      type: foreign_key
+      references: Region
+      on_delete: CASCADE
+      related_name: failover_targets
+
+    - name: failover_mode
+      type: enum
+      values: [AUTOMATIC, MANUAL, SCHEDULED]
+      default: MANUAL
+      description: Failover trigger mode
+
+    - name: trigger_conditions
+      type: json
+      schema:
+        health_threshold: float  # 0.0-1.0
+        consecutive_failures: integer
+        response_time_threshold_ms: integer
+        error_rate_threshold: float
+        custom_conditions: array
+      description: Conditions that trigger automatic failover
+
+    - name: failback_mode
+      type: enum
+      values: [AUTOMATIC, MANUAL, DISABLED]
+      default: MANUAL
+      description: How to return to primary
+
+    - name: failback_delay_minutes
+      type: integer
+      min: 5
+      max: 1440
+      default: 30
+      description: Wait time before auto-failback
+
+    - name: pre_failover_hooks
+      type: json
+      schema:
+        webhook_urls: array
+        commands: array
+        notifications: array
+      description: Actions before failover
+
+    - name: post_failover_hooks
+      type: json
+      schema:
+        webhook_urls: array
+        commands: array
+        notifications: array
+      description: Actions after failover
+
+    - name: dns_ttl_seconds
+      type: integer
+      min: 30
+      max: 86400
+      default: 60
+      description: DNS TTL during failover
+
+    - name: traffic_shift_mode
+      type: enum
+      values: [IMMEDIATE, GRADUAL, CANARY]
+      default: IMMEDIATE
+      description: How traffic shifts during failover
+
+    - name: gradual_shift_percent_per_minute
+      type: integer
+      min: 1
+      max: 100
+      default: 25
+      description: Traffic shift rate for gradual mode
+
+    - name: requires_approval
+      type: boolean
+      default: false
+      description: Require manual approval for failover
+
+    - name: approval_timeout_minutes
+      type: integer
+      min: 1
+      max: 60
+      default: 15
+      description: Auto-proceed if no approval response
+
+    - name: is_active
+      type: boolean
+      default: true
+
+    - name: priority
+      type: integer
+      min: 1
+      max: 100
+      default: 50
+      description: Priority when multiple configs match
+
+    - name: created_at
+      type: datetime
+      auto_now_add: true
+
+    - name: updated_at
+      type: datetime
+      auto_now: true
+
+  indexes:
+    - fields: [tenant_id, source_region]
+    - fields: [tenant_id, is_active]
+
+  constraints:
+    - type: check
+      name: different_regions
+      condition: "source_region_id != target_region_id"
+
+# =============================================================================
+# FAILOVER EVENT MODEL
+# =============================================================================
+
+failover_event_model:
+  entity: FailoverEvent
+  table_name: ha_failover_event
+  description: Record of failover executions
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+
+    - name: failover_config
+      type: foreign_key
+      references: FailoverConfig
+      on_delete: SET_NULL
+      nullable: true
+
+    - name: source_region
+      type: foreign_key
+      references: Region
+      on_delete: SET_NULL
+      nullable: true
+      related_name: failover_events_from
+
+    - name: target_region
+      type: foreign_key
+      references: Region
+      on_delete: SET_NULL
+      nullable: true
+      related_name: failover_events_to
+
+    - name: event_type
+      type: enum
+      values: [FAILOVER, FAILBACK, SWITCHOVER, DR_TEST]
+      description: Type of failover event
+
+    - name: trigger
+      type: enum
+      values: [AUTOMATIC, MANUAL, SCHEDULED, DR_DRILL]
+      description: What triggered the failover
+
+    - name: status
+      type: enum
+      values: [PENDING_APPROVAL, IN_PROGRESS, COMPLETED, FAILED, ROLLED_BACK, CANCELLED]
+      default: IN_PROGRESS
+
+    - name: initiated_by_id
+      type: uuid
+      nullable: true
+      description: User who initiated (if manual)
+
+    - name: approved_by_id
+      type: uuid
+      nullable: true
+      description: User who approved (if required)
+
+    - name: started_at
+      type: datetime
+      auto_now_add: true
+
+    - name: completed_at
+      type: datetime
+      nullable: true
+
+    - name: duration_seconds
+      type: integer
+      nullable: true
+
+    - name: data_loss_seconds
+      type: integer
+      nullable: true
+      description: Estimated data loss (RPO actual)
+
+    - name: steps
+      type: json
+      schema:
+        - step: string
+          status: enum[PENDING, IN_PROGRESS, COMPLETED, FAILED, SKIPPED]
+          started_at: datetime
+          completed_at: datetime
+          error: string
+      description: Detailed step-by-step execution log
+
+    - name: metrics
+      type: json
+      schema:
+        dns_propagation_seconds: integer
+        traffic_shift_seconds: integer
+        db_failover_seconds: integer
+        total_downtime_seconds: integer
+        requests_affected: integer
+        errors_during_failover: integer
+      description: Performance metrics for the failover
+
+    - name: error_message
+      type: text
+      nullable: true
+
+    - name: rollback_reason
+      type: text
+      nullable: true
+
+    - name: notes
+      type: text
+      nullable: true
+
+  indexes:
+    - fields: [tenant_id, started_at]
+    - fields: [tenant_id, status]
+    - fields: [source_region, target_region]
+
+# =============================================================================
+# REPLICATION LINK MODEL
+# =============================================================================
+
+replication_link_model:
+  entity: ReplicationLink
+  table_name: ha_replication_link
+  description: Data replication configuration between regions
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+
+    - name: name
+      type: string
+      max_length: 100
+
+    - name: source_region
+      type: foreign_key
+      references: Region
+      on_delete: CASCADE
+      related_name: replication_sources
+
+    - name: target_region
+      type: foreign_key
+      references: Region
+      on_delete: CASCADE
+      related_name: replication_targets
+
+    - name: replication_type
+      type: enum
+      values: [SYNCHRONOUS, ASYNCHRONOUS, SEMI_SYNCHRONOUS]
+      default: ASYNCHRONOUS
+      description: Replication mode
+
+    - name: data_type
+      type: enum
+      values: [DATABASE, FILES, CACHE, QUEUE, ALL]
+      default: DATABASE
+      description: What data is replicated
+
+    - name: status
+      type: enum
+      values: [INITIALIZING, ACTIVE, PAUSED, BROKEN, CATCHING_UP]
+      default: INITIALIZING
+
+    - name: lag_seconds
+      type: integer
+      default: 0
+      description: Current replication lag
+
+    - name: lag_bytes
+      type: bigint
+      default: 0
+      description: Replication lag in bytes
+
+    - name: max_acceptable_lag_seconds
+      type: integer
+      min: 0
+      default: 60
+      description: Alert threshold for lag
+
+    - name: last_sync_at
+      type: datetime
+      nullable: true
+
+    - name: bytes_replicated_total
+      type: bigint
+      default: 0
+
+    - name: throughput_bytes_per_second
+      type: integer
+      default: 0
+
+    - name: config
+      type: json
+      schema:
+        compression_enabled: boolean
+        encryption_enabled: boolean
+        parallel_threads: integer
+        batch_size: integer
+        retry_attempts: integer
+      description: Replication configuration
+
+    - name: is_active
+      type: boolean
+      default: true
+
+    - name: created_at
+      type: datetime
+      auto_now_add: true
+
+    - name: updated_at
+      type: datetime
+      auto_now: true
+
+  indexes:
+    - fields: [tenant_id, source_region, target_region]
+      unique: true
+    - fields: [status]
+    - fields: [is_active]
+
+# =============================================================================
+# MAINTENANCE WINDOW MODEL
+# =============================================================================
+
+maintenance_window_model:
+  entity: MaintenanceWindow
+  table_name: ha_maintenance_window
+  description: Scheduled maintenance windows
+
+  fields:
+    - name: id
+      type: uuid
+      primary_key: true
+
+    - name: tenant_id
+      type: uuid
+      required: true
+      indexed: true
+
+    - name: name
+      type: string
+      max_length: 100
+
+    - name: description
+      type: text
+      nullable: true
+
+    - name: region
+      type: foreign_key
+      references: Region
+      on_delete: CASCADE
+      nullable: true
+      description: Null means all regions
+
+    - name: cluster
+      type: foreign_key
+      references: Cluster
+      on_delete: CASCADE
+      nullable: true
+      description: Null means all clusters in region
+
+    - name: window_type
+      type: enum
+      values: [PLANNED, EMERGENCY, RECURRING]
+      default: PLANNED
+
+    - name: impact_level
+      type: enum
+      values: [NONE, DEGRADED, PARTIAL_OUTAGE, FULL_OUTAGE]
+      default: DEGRADED
+
+    - name: starts_at
+      type: datetime
+      indexed: true
+
+    - name: ends_at
+      type: datetime
+
+    - name: recurrence_rule
+      type: string
+      max_length: 200
+      nullable: true
+      description: iCal RRULE for recurring windows
+
+    - name: status
+      type: enum
+      values: [SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED, EXTENDED]
+      default: SCHEDULED
+
+    - name: notifications_sent
+      type: json
+      schema:
+        - type: enum[SCHEDULED, REMINDER, STARTED, EXTENDED, COMPLETED]
+          sent_at: datetime
+          recipients: array
+      description: Notification history
+
+    - name: created_by_id
+      type: uuid
+
+    - name: approved_by_id
+      type: uuid
+      nullable: true
+
+    - name: created_at
+      type: datetime
+      auto_now_add: true
+
+    - name: updated_at
+      type: datetime
+      auto_now: true
+
+  indexes:
+    - fields: [tenant_id, starts_at, ends_at]
+    - fields: [region, starts_at]
+    - fields: [status]
+
+# =============================================================================
+# API ENDPOINTS
+# =============================================================================
+
+api_endpoints:
+  base_path: /api/v1/ha
+
+  regions:
+    - method: GET
+      path: /regions
+      description: List all regions for tenant
+      permissions: [ha.region.read]
+      response: RegionListResponse
+
+    - method: POST
+      path: /regions
+      description: Create new region
+      permissions: [ha.region.create]
+      request: RegionCreateRequest
+      response: RegionResponse
+
+    - method: GET
+      path: /regions/{region_id}
+      description: Get region details
+      permissions: [ha.region.read]
+      response: RegionDetailResponse
+
+    - method: PATCH
+      path: /regions/{region_id}
+      description: Update region
+      permissions: [ha.region.update]
+      request: RegionUpdateRequest
+      response: RegionResponse
+
+    - method: DELETE
+      path: /regions/{region_id}
+      description: Decommission region
+      permissions: [ha.region.delete]
+      constraints:
+        - Region must be drained
+        - No active failover configs as source
+
+    - method: POST
+      path: /regions/{region_id}/drain
+      description: Start draining traffic from region
+      permissions: [ha.region.update]
+      response: DrainStatusResponse
+
+    - method: POST
+      path: /regions/{region_id}/activate
+      description: Activate region for traffic
+      permissions: [ha.region.update]
+
+  clusters:
+    - method: GET
+      path: /regions/{region_id}/clusters
+      description: List clusters in region
+      permissions: [ha.cluster.read]
+      response: ClusterListResponse
+
+    - method: POST
+      path: /regions/{region_id}/clusters
+      description: Create cluster in region
+      permissions: [ha.cluster.create]
+      request: ClusterCreateRequest
+      response: ClusterResponse
+
+    - method: GET
+      path: /clusters/{cluster_id}
+      description: Get cluster details
+      permissions: [ha.cluster.read]
+      response: ClusterDetailResponse
+
+    - method: PATCH
+      path: /clusters/{cluster_id}
+      description: Update cluster
+      permissions: [ha.cluster.update]
+      request: ClusterUpdateRequest
+
+    - method: POST
+      path: /clusters/{cluster_id}/scale
+      description: Scale cluster nodes
+      permissions: [ha.cluster.update]
+      request:
+        desired_nodes: integer
+      response: ScaleOperationResponse
+
+  health:
+    - method: GET
+      path: /health
+      description: Global health status
+      permissions: [ha.health.read]
+      response: GlobalHealthResponse
+
+    - method: GET
+      path: /regions/{region_id}/health
+      description: Region health status
+      permissions: [ha.health.read]
+      response: RegionHealthResponse
+
+    - method: GET
+      path: /health-checks
+      description: List health check configurations
+      permissions: [ha.health.read]
+      response: HealthCheckListResponse
+
+    - method: POST
+      path: /health-checks
+      description: Create health check
+      permissions: [ha.health.create]
+      request: HealthCheckCreateRequest
+
+    - method: GET
+      path: /health-checks/{check_id}/results
+      description: Get health check history
+      permissions: [ha.health.read]
+      query_params:
+        - name: since
+          type: datetime
+        - name: limit
+          type: integer
+          default: 100
+
+  failover:
+    - method: GET
+      path: /failover-configs
+      description: List failover configurations
+      permissions: [ha.failover.read]
+      response: FailoverConfigListResponse
+
+    - method: POST
+      path: /failover-configs
+      description: Create failover configuration
+      permissions: [ha.failover.create]
+      request: FailoverConfigCreateRequest
+
+    - method: GET
+      path: /failover-configs/{config_id}
+      description: Get failover config details
+      permissions: [ha.failover.read]
+
+    - method: PATCH
+      path: /failover-configs/{config_id}
+      description: Update failover configuration
+      permissions: [ha.failover.update]
+
+    - method: POST
+      path: /failover/initiate
+      description: Initiate manual failover
+      permissions: [ha.failover.execute]
+      request:
+        source_region_id: uuid
+        target_region_id: uuid
+        reason: string
+      response: FailoverEventResponse
+
+    - method: POST
+      path: /failover/{event_id}/approve
+      description: Approve pending failover
+      permissions: [ha.failover.approve]
+
+    - method: POST
+      path: /failover/{event_id}/cancel
+      description: Cancel pending failover
+      permissions: [ha.failover.execute]
+
+    - method: POST
+      path: /failover/{event_id}/rollback
+      description: Rollback completed failover
+      permissions: [ha.failover.execute]
+
+    - method: GET
+      path: /failover/events
+      description: List failover events
+      permissions: [ha.failover.read]
+      query_params:
+        - name: status
+          type: enum
+        - name: since
+          type: datetime
+
+  replication:
+    - method: GET
+      path: /replication-links
+      description: List replication links
+      permissions: [ha.replication.read]
+      response: ReplicationLinkListResponse
+
+    - method: POST
+      path: /replication-links
+      description: Create replication link
+      permissions: [ha.replication.create]
+      request: ReplicationLinkCreateRequest
+
+    - method: GET
+      path: /replication-links/{link_id}
+      description: Get replication link details
+      permissions: [ha.replication.read]
+
+    - method: GET
+      path: /replication-links/{link_id}/status
+      description: Get current replication status
+      permissions: [ha.replication.read]
+      response:
+        lag_seconds: integer
+        lag_bytes: integer
+        throughput_bps: integer
+        status: enum
+
+    - method: POST
+      path: /replication-links/{link_id}/pause
+      description: Pause replication
+      permissions: [ha.replication.update]
+
+    - method: POST
+      path: /replication-links/{link_id}/resume
+      description: Resume replication
+      permissions: [ha.replication.update]
+
+  maintenance:
+    - method: GET
+      path: /maintenance-windows
+      description: List maintenance windows
+      permissions: [ha.maintenance.read]
+      query_params:
+        - name: status
+          type: enum
+        - name: region_id
+          type: uuid
+
+    - method: POST
+      path: /maintenance-windows
+      description: Schedule maintenance window
+      permissions: [ha.maintenance.create]
+      request: MaintenanceWindowCreateRequest
+
+    - method: PATCH
+      path: /maintenance-windows/{window_id}
+      description: Update maintenance window
+      permissions: [ha.maintenance.update]
+
+    - method: POST
+      path: /maintenance-windows/{window_id}/start
+      description: Start maintenance window early
+      permissions: [ha.maintenance.execute]
+
+    - method: POST
+      path: /maintenance-windows/{window_id}/extend
+      description: Extend maintenance window
+      permissions: [ha.maintenance.execute]
+      request:
+        extend_minutes: integer
+
+    - method: POST
+      path: /maintenance-windows/{window_id}/complete
+      description: Mark maintenance complete
+      permissions: [ha.maintenance.execute]
+
+# =============================================================================
+# EVENTS
+# =============================================================================
+
+events:
+  - event: ha.region.created
+    description: New region provisioned
+    payload:
+      region_id: uuid
+      code: string
+      provider: string
+    triggers:
+      - Initialize health checks
+      - Send notification
+
+  - event: ha.region.status_changed
+    description: Region status changed
+    payload:
+      region_id: uuid
+      old_status: string
+      new_status: string
+    triggers:
+      - Evaluate failover conditions
+      - Update global health score
+      - Send alerts if degraded/offline
+
+  - event: ha.cluster.health_changed
+    description: Cluster health score changed significantly
+    payload:
+      cluster_id: uuid
+      region_id: uuid
+      old_health: float
+      new_health: float
+    triggers:
+      - Update region health score
+      - Evaluate auto-scaling
+      - Evaluate failover conditions
+
+  - event: ha.health_check.failed
+    description: Health check failed
+    payload:
+      check_id: uuid
+      target_type: string
+      target_id: uuid
+      error: string
+    triggers:
+      - Increment failure counter
+      - Evaluate threshold breach
+      - Send alert if threshold exceeded
+
+  - event: ha.failover.initiated
+    description: Failover process started
+    payload:
+      event_id: uuid
+      source_region_id: uuid
+      target_region_id: uuid
+      trigger: string
+    triggers:
+      - Execute pre-failover hooks
+      - Send high-priority notifications
+      - Log to audit trail
+
+  - event: ha.failover.completed
+    description: Failover completed successfully
+    payload:
+      event_id: uuid
+      duration_seconds: integer
+      data_loss_seconds: integer
+    triggers:
+      - Execute post-failover hooks
+      - Update region roles
+      - Send completion notification
+
+  - event: ha.failover.failed
+    description: Failover failed
+    payload:
+      event_id: uuid
+      error: string
+      step_failed: string
+    triggers:
+      - Attempt rollback
+      - Send critical alert
+      - Page on-call
+
+  - event: ha.replication.lag_exceeded
+    description: Replication lag exceeded threshold
+    payload:
+      link_id: uuid
+      lag_seconds: integer
+      threshold_seconds: integer
+    triggers:
+      - Send alert
+      - Evaluate failover readiness
+
+  - event: ha.maintenance.started
+    description: Maintenance window started
+    payload:
+      window_id: uuid
+      region_id: uuid
+      impact_level: string
+    triggers:
+      - Suppress related alerts
+      - Update status page
+      - Send start notification
+
+  - event: ha.maintenance.completed
+    description: Maintenance window completed
+    payload:
+      window_id: uuid
+      region_id: uuid
+    triggers:
+      - Resume alerting
+      - Update status page
+      - Verify system health
+
+# =============================================================================
+# GOVERNANCE RULES
+# =============================================================================
+
+governance_rules:
+  - rule: minimum_regions_for_ha
+    description: Active-Passive requires at least 2 regions
+    condition: "architecture_tier in [ACTIVE_PASSIVE, ACTIVE_ACTIVE] implies region_count >= 2"
+    severity: ERROR
+
+  - rule: primary_region_required
+    description: Must have exactly one PRIMARY region
+    condition: "count(regions where role=PRIMARY) == 1"
+    severity: ERROR
+
+  - rule: failover_config_required
+    description: HA tiers require failover configuration
+    condition: "architecture_tier != SINGLE_REGION implies failover_configs.count >= 1"
+    severity: WARNING
+
+  - rule: health_checks_required
+    description: All active regions must have health checks
+    condition: "all(active_regions, has_health_checks)"
+    severity: WARNING
+
+  - rule: replication_for_cross_region
+    description: Cross-region HA requires replication links
+    condition: "architecture_tier != SINGLE_REGION implies replication_links.count >= 1"
+    severity: ERROR
+
+  - rule: rpo_validation
+    description: Replication lag must not exceed RPO
+    condition: "max(replication_links.lag_seconds) <= architecture_tier.rpo_seconds"
+    severity: CRITICAL
+    triggers_alert: true
+
+  - rule: maintenance_approval
+    description: Production maintenance requires approval
+    condition: "maintenance_window.region.is_production implies maintenance_window.approved_by_id is not null"
+    severity: ERROR
+
+  - rule: dr_test_frequency
+    description: DR tests required quarterly
+    condition: "days_since_last_dr_test <= 90"
+    severity: WARNING
+
+# =============================================================================
+# METRICS AND SLOS
+# =============================================================================
+
+metrics:
+  - name: ha_region_health_score
+    type: gauge
+    description: Health score per region (0-1)
+    labels: [tenant_id, region_code]
+
+  - name: ha_cluster_node_count
+    type: gauge
+    description: Number of nodes per cluster
+    labels: [tenant_id, region_code, cluster_name]
+
+  - name: ha_replication_lag_seconds
+    type: gauge
+    description: Replication lag in seconds
+    labels: [tenant_id, source_region, target_region]
+
+  - name: ha_health_check_duration_ms
+    type: histogram
+    description: Health check duration
+    labels: [tenant_id, check_type, target_type]
+    buckets: [10, 50, 100, 250, 500, 1000, 2500, 5000]
+
+  - name: ha_failover_duration_seconds
+    type: histogram
+    description: Failover duration
+    labels: [tenant_id, trigger_type]
+    buckets: [30, 60, 120, 300, 600, 1800]
+
+  - name: ha_failover_total
+    type: counter
+    description: Total failover events
+    labels: [tenant_id, event_type, status]
+
+slos:
+  - name: availability
+    description: Service availability SLO
+    targets:
+      SINGLE_REGION: "99.9%"
+      ACTIVE_PASSIVE: "99.95%"
+      ACTIVE_ACTIVE: "99.99%"
+    measurement: "1 - (downtime_minutes / total_minutes)"
+
+  - name: rpo_compliance
+    description: Recovery Point Objective compliance
+    targets:
+      SINGLE_REGION: "1h"
+      ACTIVE_PASSIVE: "15m"
+      ACTIVE_ACTIVE: "0"
+    measurement: "max(actual_data_loss_seconds) <= target_rpo_seconds"
+
+  - name: rto_compliance
+    description: Recovery Time Objective compliance
+    targets:
+      SINGLE_REGION: "4h"
+      ACTIVE_PASSIVE: "1h"
+      ACTIVE_ACTIVE: "5m"
+    measurement: "failover_duration_seconds <= target_rto_seconds"
+
+  - name: health_check_success_rate
+    description: Health check success rate
+    target: "99.5%"
+    measurement: "successful_checks / total_checks"
+
+# =============================================================================
+# PERMISSIONS
+# =============================================================================
+
+permissions:
+  - code: ha.region.read
+    description: View region configuration
+    resource_type: ha_region
+    action: read
+
+  - code: ha.region.create
+    description: Create new regions
+    resource_type: ha_region
+    action: create
+    is_sensitive: true
+
+  - code: ha.region.update
+    description: Update region configuration
+    resource_type: ha_region
+    action: update
+
+  - code: ha.region.delete
+    description: Decommission regions
+    resource_type: ha_region
+    action: delete
+    is_sensitive: true
+    requires_mfa: true
+
+  - code: ha.cluster.read
+    description: View cluster configuration
+    resource_type: ha_cluster
+    action: read
+
+  - code: ha.cluster.create
+    description: Create clusters
+    resource_type: ha_cluster
+    action: create
+
+  - code: ha.cluster.update
+    description: Update/scale clusters
+    resource_type: ha_cluster
+    action: update
+
+  - code: ha.health.read
+    description: View health status
+    resource_type: ha_health
+    action: read
+
+  - code: ha.health.create
+    description: Create health checks
+    resource_type: ha_health
+    action: create
+
+  - code: ha.failover.read
+    description: View failover configuration
+    resource_type: ha_failover
+    action: read
+
+  - code: ha.failover.create
+    description: Create failover configs
+    resource_type: ha_failover
+    action: create
+    is_sensitive: true
+
+  - code: ha.failover.update
+    description: Update failover configs
+    resource_type: ha_failover
+    action: update
+
+  - code: ha.failover.execute
+    description: Initiate/cancel failovers
+    resource_type: ha_failover
+    action: execute
+    is_sensitive: true
+    requires_mfa: true
+
+  - code: ha.failover.approve
+    description: Approve pending failovers
+    resource_type: ha_failover
+    action: approve
+    is_sensitive: true
+    requires_mfa: true
+
+  - code: ha.replication.read
+    description: View replication status
+    resource_type: ha_replication
+    action: read
+
+  - code: ha.replication.create
+    description: Create replication links
+    resource_type: ha_replication
+    action: create
+    is_sensitive: true
+
+  - code: ha.replication.update
+    description: Pause/resume replication
+    resource_type: ha_replication
+    action: update
+
+  - code: ha.maintenance.read
+    description: View maintenance windows
+    resource_type: ha_maintenance
+    action: read
+
+  - code: ha.maintenance.create
+    description: Schedule maintenance
+    resource_type: ha_maintenance
+    action: create
+
+  - code: ha.maintenance.update
+    description: Update maintenance windows
+    resource_type: ha_maintenance
+    action: update
+
+  - code: ha.maintenance.execute
+    description: Start/extend/complete maintenance
+    resource_type: ha_maintenance
+    action: execute

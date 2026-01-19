@@ -1,0 +1,375 @@
+# SBL-001: Synara Biological Layering Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: SBL-001
+  title: "Synara Biological Layering Standard"
+  version: "2.0"
+  status: APPROVED
+  date: "2025-11-25"
+  supersedes: "SBL-001 v1.0"
+  author: "Claude (Systems Architect)"
+  machine_readable: SBL-001.yaml
+
+compliance:
+  internal:
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "System Architecture - Layer Stack"
+    - standard: SYS-101
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Kernel Architecture - Event Routing"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04"
+      requirement: "Governance - Preflight Pipeline"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Systems Thinking - Hierarchical Formation"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Cross-Reference Patterns"
+    - standard: DOC-003
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Compliance Validation"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Security Architecture - Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Authentication & Access Control"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.12.4.1"
+      requirement: "Event Logging"
+    - standard: "ISO 27001:2022"
+      section: "A.9.2"
+      requirement: "Access Control"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.1"
+      requirement: "Logical Access Controls"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2"
+      requirement: "System Monitoring"
+    - standard: "ISO 9001:2015"
+      section: "§8.5"
+      requirement: "Production Process Control"
+
+related_standards:
+  - standard: SYS-100
+    version: "≥ 1.0"
+    relationship: "parent architecture"
+  - standard: SYS-101
+    version: "≥ 1.0"
+    relationship: "kernel implementation"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "event contracts"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex model"
+  - standard: PRM-001
+    version: "≥ 1.0"
+    relationship: "primitive model"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "lineage model"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "ARCHITECTURAL PRINCIPLES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Biological Fidelity"
+        type: informative
+      - number: "2.2"
+        title: "Invariants"
+        type: normative
+        rule: mandatory
+      - number: "2.3"
+        title: "Design Goals"
+        type: informative
+
+  - number: 3
+    title: "STANDARDS INTEGRATION"
+    type: normative
+    subsections:
+      - number: "3.5"
+        title: "Core Terminology"
+        type: normative
+
+  - number: 4
+    title: "CANONICAL LAYER SEQUENCE"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "DATA CONTRACTS"
+    type: normative
+    rule: mandatory
+
+  - number: 6
+    title: "LAYER SPECIFICATIONS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Layer 1 - Hypothalamus"
+        type: normative
+      - number: "6.2"
+        title: "Layer 2 - Governance"
+        type: normative
+      - number: "6.3"
+        title: "Layer 3 - Sensory"
+        type: normative
+      - number: "6.4"
+        title: "Layer 4 - ReflexMatcher"
+        type: normative
+      - number: "6.5"
+        title: "Layer 5 - ConditionEval"
+        type: normative
+      - number: "6.6"
+        title: "Layer 6 - PayloadMapper"
+        type: normative
+      - number: "6.7"
+        title: "Layer 7 - Executor"
+        type: normative
+      - number: "6.8"
+        title: "Layer 8 - Learning"
+        type: normative
+      - number: "6.9"
+        title: "Layer 9 - Memory"
+        type: normative
+      - number: "6.10"
+        title: "Layer 10 - Cascade"
+        type: normative
+
+  - number: 7
+    title: "ORCHESTRATION: Cortex as Conductor"
+    type: normative
+
+  - number: 8
+    title: "DIRECTORY STRUCTURE"
+    type: informative
+
+  - number: 9
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 10
+    title: "COMPLIANCE EVIDENCE"
+    type: normative
+
+  - number: 11
+    title: "FUTURE EXTENSION POINTS"
+    type: informative
+
+  - number: 12
+    title: "MIGRATION PATH"
+    type: informative
+
+  - number: 13
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 14
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+# 10-Layer biological pipeline
+biological_layers:
+  - layer: 1
+    name: "Hypothalamus"
+    biological_analog: "Thalamus/Hypothalamus"
+    function: "Sensory relay + homeostasis"
+    responsibility: "Event ingestion and normalization"
+
+  - layer: 2
+    name: "Governance"
+    biological_analog: "Prefrontal Cortex"
+    function: "Executive function, risk assessment"
+    responsibility: "Policy evaluation and gating"
+
+  - layer: 3
+    name: "Sensory"
+    biological_analog: "Sensory Cortex"
+    function: "Signal normalization, feature extraction"
+    responsibility: "Schema validation"
+
+  - layer: 4
+    name: "ReflexMatcher"
+    biological_analog: "Basal Ganglia"
+    function: "Action selection, pattern matching"
+    responsibility: "Find matching reflexes"
+
+  - layer: 5
+    name: "ConditionEval"
+    biological_analog: "Association Cortex"
+    function: "Context integration, decision gating"
+    responsibility: "Evaluate reflex conditions"
+
+  - layer: 6
+    name: "PayloadMapper"
+    biological_analog: "Premotor Cortex"
+    function: "Action preparation, parameter binding"
+    responsibility: "Template rendering"
+
+  - layer: 7
+    name: "Executor"
+    biological_analog: "Motor Cortex"
+    function: "Action execution"
+    responsibility: "Primitive execution"
+
+  - layer: 8
+    name: "Learning"
+    biological_analog: "Cerebellum"
+    function: "Error correction, fine-tuning"
+    responsibility: "Bayesian confidence updates"
+
+  - layer: 9
+    name: "Memory"
+    biological_analog: "Hippocampus"
+    function: "Memory consolidation, lineage"
+    responsibility: "CTG persistence"
+
+  - layer: 10
+    name: "Cascade"
+    biological_analog: "Limbic System"
+    function: "Emotional propagation, chain reactions"
+    responsibility: "Emit next events"
+
+# Invariants
+invariants:
+  must:
+    - "Process layers in strict sequential order"
+    - "Pass immutable PipelinePacket between layers"
+    - "Record all state transitions in CTG"
+    - "Maintain Bayesian confidence scores"
+    - "Respect tenant isolation at every layer"
+
+  must_not:
+    - "Skip layers (even on errors)"
+    - "Allow cross-layer direct calls"
+    - "Mutate shared state destructively"
+    - "Bypass governance checks"
+    - "Emit events from primitives"
+
+# Anti-patterns
+anti_patterns:
+  - id: "SBL-001-AP-001"
+    name: "Layer Skipping"
+    description: "Bypassing layers in the pipeline"
+    rule: prohibited
+
+  - id: "SBL-001-AP-002"
+    name: "Direct Cross-Layer Calls"
+    description: "Layers calling each other directly"
+    rule: prohibited
+
+  - id: "SBL-001-AP-003"
+    name: "Governance Bypass"
+    description: "Skipping Layer 2 policy evaluation"
+    rule: prohibited
+
+  - id: "SBL-001-AP-004"
+    name: "Primitive Event Emission"
+    description: "Primitives emitting events directly"
+    rule: prohibited
+
+  - id: "SBL-001-AP-005"
+    name: "State Mutation"
+    description: "Mutating PipelinePacket destructively"
+    rule: prohibited
+
+# ORG-001 Integration
+org_integration:
+  description: "Domain-scoped pipeline processing per ORG-001 §4.1-4.2"
+
+  pipeline_packet_fields:
+    - field: org_domain_id
+      type: UUID
+      description: "Domain scope for event processing (ORG-001 §4.1)"
+      immutable: true
+      optional: true
+
+    - field: org_domain_path
+      type: string
+      description: "Materialized path for O(1) ancestry queries (ORG-001 §4.2)"
+      immutable: true
+      optional: true
+
+  layer_domain_integration:
+    layer_1:
+      description: "Hypothalamus sets org_domain_id/path from event payload"
+      reference: "ORG-001 §4.1"
+
+    layer_2:
+      description: "Governance enforces domain boundary rules"
+      reference: "ORG-001 §8"
+
+    layer_4:
+      description: "ReflexMatcher filters by domain using path prefix"
+      reference: "ORG-001 §4.2"
+
+    layer_9:
+      description: "Memory records domain context in ReflexExecution"
+      reference: "ORG-001 §4.1"
+
+    layer_10:
+      description: "Cascade blocks cross-domain propagation without federation"
+      reference: "ORG-001 §12"
+
+# Cross-references
+cross_references:
+  - source: "SBL-001 §6.2"
+    target: "CGS-1001 Clause 04"
+    relationship: "Governance preflight pipeline"
+
+  - source: "SBL-001 §6.4"
+    target: "REF-001 §4"
+    relationship: "Reflex matching"
+
+  - source: "SBL-001 §6.7"
+    target: "PRM-001 §8"
+    relationship: "Primitive execution"
+
+  - source: "SBL-001 §6.9"
+    target: "CTG-001 §4"
+    relationship: "CTG node persistence"
+
+  - source: "SBL-001 §6.10"
+    target: "EVT-001 §4"
+    relationship: "Event cascade emission"
+
+  - source: "SBL-001 §3.5.4"
+    target: "ORG-001 §4.1"
+    relationship: "PipelinePacket domain fields"
+
+  - source: "SBL-001 §6.4"
+    target: "ORG-001 §4.2"
+    relationship: "Domain path filtering"

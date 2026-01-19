@@ -1,0 +1,251 @@
+# ERM-002: External Relationship Management Implementation Standard
+# Machine-readable specification for SCG compilation
+
+document:
+  id: ERM-002
+  title: "External Relationship Management Implementation Standard"
+  version: "1.0"
+  status: draft
+  date: "2025-11-29"
+  author: "Claude (Systems Architect)"
+  classification: internal
+
+compliance:
+  - { standard: "DOC-001", version: "≥3.0", section: "§4" }
+  - { standard: "XRF-001", version: "≥1.0", section: "§3" }
+  - { standard: "ERM-001", version: "≥1.0", section: "Conceptual Framework" }
+  - { standard: "SYS-100", version: "≥1.0", section: "§8.6, §8.7" }
+  - { standard: "MCONF-001", version: "≥1.0", section: "Model Configuration" }
+  - { standard: "ECONF-001", version: "≥1.0", section: "Event Configuration" }
+  - { standard: "RCONF-001", version: "≥1.0", section: "Reflex Configuration" }
+  - { standard: "PCONF-001", version: "≥1.0", section: "Primitive Configuration" }
+  - { standard: "SCG-001", version: "≥1.1", section: "Code Generator" }
+
+# Section 3: Model Configuration
+models:
+  module: syn.erm
+
+  registries:
+    _note: "User-defined taxonomies per SYS-100 §8.7"
+
+    - name: PartyTypeRegistry
+      table: erm_party_type_registry
+      inherits: [TenantScopedModel]
+      seed_values: [customer, supplier, partner, regulator, investor, prospect]
+
+    - name: TierRegistry
+      table: erm_tier_registry
+      inherits: [TenantScopedModel]
+      seed_values: [strategic, key, standard, transactional]
+
+    - name: StatusRegistry
+      table: erm_status_registry
+      inherits: [TenantScopedModel]
+      seed_values: [prospect, active, at_risk, churned, terminated]
+
+    - name: ContactRoleRegistry
+      table: erm_contact_role_registry
+      inherits: [TenantScopedModel]
+      seed_values: [decision_maker, influencer, champion, user, billing, technical, legal]
+
+    - name: InteractionTypeRegistry
+      table: erm_interaction_type_registry
+      inherits: [TenantScopedModel]
+      seed_values: [meeting, call, email, support_ticket, site_visit, demo, negotiation, review]
+
+    - name: OutcomeRegistry
+      table: erm_outcome_registry
+      inherits: [TenantScopedModel]
+      seed_values: [positive, neutral, negative, follow_up_required, escalated]
+
+    - name: SentimentRegistry
+      table: erm_sentiment_registry
+      inherits: [TenantScopedModel]
+      seed_values: [very_positive, positive, neutral, negative, very_negative]
+
+  core_models:
+    - name: ExternalParty
+      table: erm_external_party
+      inherits: [SecureBaseModel]
+      reference: "ERM-001 §4.1"
+      key_fields:
+        - { name: name, type: CharField, max_length: 255 }
+        - { name: party_type, type: ForeignKey, to: PartyTypeRegistry }
+        - { name: tier, type: ForeignKey, to: TierRegistry }
+        - { name: status, type: ForeignKey, to: StatusRegistry }
+        - { name: health_score, type: DecimalField, max_digits: 5, decimal_places: 2 }
+        - { name: owner_domain, type: ForeignKey, to: "org.OrgDomain", nullable: true }
+      indexes:
+        - [tenant_id, status]
+        - [tenant_id, party_type]
+        - [tenant_id, tier]
+
+    - name: Contact
+      table: erm_contact
+      inherits: [SecureBaseModel]
+      reference: "ERM-001 §4.2"
+      key_fields:
+        - { name: party, type: ForeignKey, to: ExternalParty }
+        - { name: first_name, type: CharField, max_length: 100 }
+        - { name: last_name, type: CharField, max_length: 100 }
+        - { name: email, type: EmailField }
+        - { name: role, type: ForeignKey, to: ContactRoleRegistry }
+        - { name: is_primary, type: BooleanField, default: false }
+
+    - name: Address
+      table: erm_address
+      inherits: [SecureBaseModel]
+      reference: "ERM-001 §4.3"
+      key_fields:
+        - { name: party, type: ForeignKey, to: ExternalParty }
+        - { name: address_type, type: CharField, choices: [headquarters, billing, shipping, legal] }
+        - { name: city, type: CharField, max_length: 100 }
+        - { name: country, type: CharField, max_length: 2 }
+
+    - name: Interaction
+      table: erm_interaction
+      inherits: [SecureBaseModel]
+      reference: "ERM-001 §6.1"
+      key_fields:
+        - { name: party, type: ForeignKey, to: ExternalParty }
+        - { name: contact, type: ForeignKey, to: Contact, nullable: true }
+        - { name: interaction_type, type: ForeignKey, to: InteractionTypeRegistry }
+        - { name: occurred_at, type: DateTimeField }
+        - { name: outcome, type: ForeignKey, to: OutcomeRegistry }
+        - { name: sentiment, type: ForeignKey, to: SentimentRegistry, nullable: true }
+        - { name: correlation_id, type: UUIDField }
+
+# Section 4: Event Configuration
+events:
+  namespace: erm
+  category: domain
+  handler_module: syn.erm.events
+
+  party_events:
+    - { name: erm.party.created, priority: NORMAL, audit: true }
+    - { name: erm.party.updated, priority: NORMAL, audit: true }
+    - { name: erm.party.status_changed, priority: HIGH, audit: true }
+    - { name: erm.party.tier_changed, priority: HIGH, audit: true }
+    - { name: erm.party.deleted, priority: HIGH, audit: true }
+
+  contact_events:
+    - { name: erm.contact.created, priority: NORMAL, audit: true }
+    - { name: erm.contact.updated, priority: NORMAL, audit: true }
+    - { name: erm.contact.deactivated, priority: NORMAL, audit: true }
+
+  interaction_events:
+    - { name: erm.interaction.logged, priority: NORMAL, audit: true }
+    - { name: erm.interaction.follow_up_required, priority: ELEVATED, audit: true }
+
+  health_events:
+    - { name: erm.health.threshold_crossed, priority: HIGH, audit: true }
+    - { name: erm.health.recalculated, priority: LOW, audit: false }
+    - { name: erm.risk.indicator_triggered, priority: HIGH, audit: true }
+    - { name: erm.review.due, priority: ELEVATED, audit: true, reflex_trigger: scheduled }
+    - { name: erm.no_contact.warning, priority: ELEVATED, audit: true, reflex_trigger: scheduled }
+
+# Section 5: Reflex Configuration
+reflexes:
+  module: syn.erm.reflexes
+
+  event_driven:
+    - name: erm.health.recalculate
+      trigger: erm.interaction.logged
+      handler: recalculate_health_score
+      priority: NORMAL
+      slo_ms: 100
+
+    - name: erm.health.threshold_alert
+      trigger: erm.health.threshold_crossed
+      handler: send_health_alert
+      priority: HIGH
+      slo_ms: 50
+
+    - name: erm.follow_up.task_create
+      trigger: erm.interaction.follow_up_required
+      handler: create_follow_up_task
+      priority: NORMAL
+      slo_ms: 100
+
+  temporal:
+    - name: erm.no_contact.check
+      schedule: "0 8 * * *"
+      handler: check_stale_relationships
+      priority: ELEVATED
+      behavior: anticipation
+
+    - name: erm.review.reminder
+      schedule: "0 8 * * *"
+      handler: check_review_due
+      priority: ELEVATED
+      behavior: anticipation
+
+# Section 6: Primitive Configuration
+primitives:
+  namespace: catalog/erm
+  module: syn.erm.primitives
+
+  operations:
+    - name: erm.party.register
+      handler: party.register_party
+      slo_ms: 30
+      events_emitted: [erm.party.created]
+
+    - name: erm.party.update
+      handler: party.update_party
+      slo_ms: 25
+      events_emitted: [erm.party.updated]
+
+    - name: erm.contact.add
+      handler: contact.add_contact
+      slo_ms: 25
+      events_emitted: [erm.contact.created]
+
+    - name: erm.interaction.log
+      handler: interaction.log_interaction
+      slo_ms: 30
+      events_emitted: [erm.interaction.logged, erm.interaction.follow_up_required]
+
+    - name: erm.health.compute
+      handler: health.compute_health_score
+      slo_ms: 50
+      events_emitted: [erm.health.recalculated]
+
+    - name: erm.party.search
+      handler: party.search_parties
+      slo_ms: 40
+      events_emitted: []
+
+# Section 7: Configuration Summary
+summary:
+  models:
+    total: 11
+    core: 4
+    registries: 7
+  events:
+    total: 15
+    party: 5
+    contact: 3
+    interaction: 2
+    health: 5
+  reflexes:
+    total: 5
+    event_driven: 3
+    temporal: 2
+  primitives:
+    total: 6
+
+# SCG folder structure
+scg_structure:
+  models: standards/models/erm/
+  events: standards/events/erm/
+  reflexes: standards/reflexes/erm/
+  primitives: standards/primitives/erm/
+
+# Cross-references
+cross_references:
+  conceptual: ERM-001
+  models_target: "MCONF-001 §11"
+  events_target: "ECONF-001 §10"
+  reflexes_target: "RCONF-001 §10"
+  primitives_target: "PCONF-001 §10"

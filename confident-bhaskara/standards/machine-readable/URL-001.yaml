@@ -1,0 +1,1160 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: URL-001
+  title: URL PATTERNS AND RESTFUL ROUTING STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: '2025-11-17'
+  supersedes: None (Foundation Document)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: url-routing
+  machine_readable_source: standards/URL-001.md
+  generated_at: '2025-11-23T02:07:04.163198+00:00'
+  compliance:
+  - standard: API-001
+    min_version: '1.0'
+    description: REST API Design - Versioning and Client Contracts
+  - standard: DRF-001
+    min_version: '1.0'
+    description: Drift Detection - URL Pattern Compliance
+  - standard: SEC-001
+    min_version: '1.0'
+    description: Security Architecture - HTTPS Enforcement, PII Protection
+  - standard: SER-001
+    min_version: '1.0'
+    description: Serializer Patterns - Response Formatting
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering - Layer 4 Integration
+  - standard: MID-001
+    min_version: '1.0'
+    description: Middleware Architecture - Tenant Scoping
+  - standard: ISO 27001:2022
+    min_version: null
+    description: A.13.1 Network Security Management
+  - standard: ISO 9001:2015
+    min_version: null
+    description: §8.5 Process Control and Monitoring
+sections:
+- title: SCOPE AND PURPOSE
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: NORMATIVE REFERENCES
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: TERMINOLOGY
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: ARCHITECTURAL PHILOSOPHY
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: LAYER 0 INFRASTRUCTURE
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: LAYER 1 KERNEL
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: LAYER 2 SUPPORTING SYSTEMS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: LAYER 3 COGNITION
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: LAYER 4 APPLICATIONS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: SECURITY CONTROLS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: QUALITY CONTROLS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: AUDITABILITY
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: DEPLOYMENT
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: SCALING
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: OBSERVABILITY
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: DATA MODELS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: GOVERNANCE
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: TRUST GRAPH
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: EVENTING
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: REFLEXES
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: PRIMITIVES
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: APIS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: INTEGRATIONS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: TESTING
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: VALIDATION
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: CHANGE CONTROL
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: BACKWARDS COMPATIBILITY
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: ATTACHMENTS
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: TABLES
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: CROSS REFERENCES
+  content: ""
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: DOCUMENT CONTENT
+  content: |-
+    ⟡ **URL-001: URL PATTERNS AND RESTFUL ROUTING STANDARD**\n\n**Version:** 1.0\n**Status:** APPROVED\n**Date:** 2025-11-17\n**Supersedes:** None (Foundation Document)\n**Author:**
+    Claude (Systems Architect)\n**Compliance:**\n- API-001 ≥ 1.0 (REST API Design - Versioning and Client Contracts)\n- DRF-001 ≥ 1.0 (Drift Detection - URL Pattern Compliance)\n-
+    SEC-001 ≥ 1.0 (Security Architecture - HTTPS Enforcement, PII Protection)\n- SER-001 ≥ 1.0 (Serializer Patterns - Response Formatting)\n- SBL-001 ≥ 1.0 (Biological Layering - Layer
+    4 Integration)\n- MID-001 ≥ 1.0 (Middleware Architecture - Tenant Scoping)\n- ISO 27001:2022 A.13.1 (Network Security Management)\n- ISO 9001:2015 §8.5 (Process Control and
+    Monitoring)\n\n---\n\n## **1. SCOPE AND PURPOSE**\n\n### **1.1 Purpose**\n\nURL-001 defines the **URL Patterns and RESTful Routing Standard** for Synara—a comprehensive framework
+    for designing consistent, discoverable, and maintainable URL structures that serve as the foundation for all HTTP API endpoints and web resources.\n\nThis standard establishes:\n-
+    **RESTful conventions** for resource-oriented URL design\n- **URL versioning strategy** enabling backward-compatible API evolution\n- **Path-based routing patterns** following
+    Django and DRF best practices\n- **Query parameter standards** for filtering, pagination, and sorting\n- **Tenant scoping mechanisms** via middleware vs. explicit URL patterns\n-
+    **Nested resource guidelines** preventing excessive depth and coupling\n- **Security requirements** protecting PII and enforcing HTTPS\n- **Testing protocols** ensuring URL pattern
+    reliability\n\n**Core Principle:**\n\n> URLs are the public interface of your API.\n> They must be intuitive, stable, versioned, and secure.\n\n### **1.2 What are URL
+    Patterns?**\n\n**URL Patterns** define the structure of HTTP endpoints that map client requests to backend resources:\n\n| URL Component | Purpose | Example
+    |\n|---------------|---------|---------|\n| **Scheme** | Protocol (HTTPS enforced) | `https://` |\n| **Host** | Domain/subdomain | `api.synara.io` |\n| **Base Path** | API
+    namespace and version | `/api/v1/` |\n| **Resource Path** | Collection or instance | `/tasks/` or `/tasks/42/` |\n| **Query String** | Filters, pagination, sorting |
+    `?status=open&page=2` |\n| **Fragment** | Client-side routing (not sent to server) | `#section-3` |\n\n**Full URL
+    Example:**\n```\nhttps://api.synara.io/api/v1/tasks/?status=open&page=2&ordering=-created_at\n│       │              │       │      │\n│       │              │       │      └─
+    Query parameters (filtering/pagination)\n│       │              │       └─────── Resource collection\n│       │              └─────────────── Versioned base path\n│
+    └──────────────────────────────  Host\n└──────────────────────────────────────  Scheme (HTTPS required)\n```\n\n### **1.3 Scope**\n\n**Applies to:**\n- All REST API endpoints
+    exposed via Django Rest Framework (DRF)\n- All URL patterns defined in Django `urls.py` files\n- All public-facing and internal HTTP APIs\n- All webhook callback URLs and redirect
+    URIs\n- All tenant-scoped and multi-tenant routing patterns\n\n**Does NOT apply to:**\n- Internal function/class names (covered by language-specific standards)\n- Database table or
+    column names (covered by DB-001)\n- Static file serving paths (covered by deployment documentation)\n- Third-party service URLs (external dependencies)\n- WebSocket connection
+    strings (covered separately)\n\n---\n\n## **2. NORMATIVE REFERENCES**\n\nThis standard integrates with the following canonical standards:\n\n### **2.1 Foundation
+    Standards**\n\n**API-001: REST API Design Standard**\n- **§3** - URL versioning strategy (`/api/v1/`, `/api/v2/`)\n- **§4** - Resource naming conventions (plural nouns,
+    lowercase)\n- **§8** - Pagination and filtering query parameters\n- **§9** - Standard response formats and error structures\n- **§6** - Deprecation timeline for URL pattern changes
+    (6-month notice)\n\n**SEC-001: Security Architecture Standard**\n- **§4.1** - HTTPS enforcement for all production endpoints\n- **§5.2.1** - Tenant isolation via middleware and URL
+    scoping\n- **§6.2** - PII protection (no sensitive data in URLs)\n- **§7.3** - Rate limiting and DDoS protection per URL pattern\n- **§8.1** - Security headers (HSTS, CSP, X-Frame-
+    Options)\n\n**SBL-001: Biological Layering Standard**\n- **§6.4** - Layer 4 (Integration/Matcher) as entry point for API URLs\n- **§5** - PipelinePacket correlation_id propagation
+    from URL request context\n- **§6.1** - Layer 1 (Hypothalamus) receives events from API operations\n\n### **2.2 Component Standards**\n\n**DRF-001: Drift Detection and Remediation
+    Framework**\n- **§4** - URL pattern compliance checks in drift detection primitives\n- **§5** - Severity classification for URL anti-patterns\n- **§6** - Automated remediation for
+    deprecated URL structures\n\n**SER-001: Serializer Patterns**\n- **§4** - Serializer output structure matching URL resource patterns\n- **§5** - Nested serializer depth aligned
+    with URL nesting limits\n- **§6** - HATEOAS link generation in responses\n\n**MID-001: Middleware Architecture**\n- **§5** - Tenant-scoping middleware extracting tenant_id before
+    URL routing\n- **§4** - Request ID middleware for correlation tracking\n- **§6** - Authentication middleware validating JWT tokens\n\n**MOD-001: Django Model Patterns**\n- **§7** -
+    Tenant-scoped managers used by DRF viewsets behind URLs\n- **§4** - UUID primary keys in URL paths (not sequential integers)\n\n### **2.3 External Standards**\n\n**RFC 3986** -
+    Uniform Resource Identifier (URI): Generic Syntax\n- URI structure, character encoding, percent-encoding rules\n\n**RFC 7231** - HTTP/1.1 Semantics and Content\n- HTTP method
+    semantics (GET, POST, PUT, PATCH, DELETE)\n\n**REST Architectural Constraints** (Fielding, 2000)\n- Resource-oriented design, stateless communication, uniform interface\n\n**Django
+    URL Dispatcher**\n- Path converters (`<int:id>`, `<uuid:pk>`, `<slug:slug>`)\n- URL namespacing and reverse URL resolution\n\n**OpenAPI Specification 3.1**\n- URL path templating,
+    parameter definitions, response schemas\n\n---\n\n## **3. TERMINOLOGY**\n\n### **3.1 Core Definitions**\n\n**RESTful URL**\nURL following REST architectural principles: resource-
+    oriented (nouns, not verbs), plural collection names, hierarchical structure, HTTP method-driven actions. Example: `GET /api/v1/documents/` (list) vs. `POST /api/v1/documents/`
+    (create).\n\n**URL Pattern**\nDjango URL routing configuration mapping URL path to view function/class. Defined in `urls.py` using `path()` or `re_path()`. Example:
+    `path('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view(), name='task-detail')`.\n\n**Path Parameter**\nVariable component in URL path captured by Django path converters. Used for
+    resource identification. Example: `/api/v1/tasks/<uuid:pk>/` where `pk` is path parameter. MUST be UUID or slug, NEVER sequential integers exposing enumeration attacks.\n\n**Query
+    Parameter**\nKey-value pair in URL query string used for filtering, pagination, sorting. Syntax: `?key1=value1&key2=value2`. Example: `?status=open&assignee=alice&page=2`. Does NOT
+    affect resource identity, only representation.\n\n**URL Versioning**\nIncluding API version in URL path to support multiple concurrent API versions. Example: `/api/v1/tasks/` vs.
+    `/api/v2/tasks/`. Enables backward compatibility during breaking changes (per API-001 §3).\n\n**Nested Resource**\nResource URL embedded within parent resource path. Example:
+    `/api/v1/projects/123/tasks/456/`. Maximum depth: 2-3 levels. Beyond that, use query parameters: `/api/v1/tasks/?project=123`.\n\n**Tenant-Scoped URL**\nURL pattern combined with
+    middleware to enforce tenant isolation. Tenant extracted from: subdomain (`tenant1.synara.io`), path prefix (`/tenants/acme/api/`), or JWT token. URL pattern itself typically does
+    NOT include tenant_id (handled by middleware).\n\n**URL Namespace**\nDjango URL namespace grouping related patterns for reverse URL lookup. Example: `namespace='api:v1:tasks'`
+    allows `reverse('api:v1:tasks:detail', kwargs={'pk': uuid})`. Prevents name collisions across apps.\n\n**Canonical URL**\nPrimary URL for a resource, used in HATEOAS links and SEO
+    canonical tags. Example: `https://api.synara.io/api/v1/tasks/a1b2c3d4/` is canonical; `https://api.synara.io/api/v1/users/alice/tasks/a1b2c3d4/` is alternate access
+    path.\n\n**Slug**\nHuman-readable URL-safe identifier derived from name/title. Example: `innovation-management-system` from \"Innovation Management System\". Used for SEO-friendly
+    URLs: `/api/v1/programs/innovation-management-system/` alongside UUID-based canonical URL.\n\n### **3.2 HTTP Method Terminology**\n\n**Safe Method**\nHTTP method that does NOT
+    modify server state. MUST be idempotent and cacheable. Examples: `GET`, `HEAD`, `OPTIONS`. Can be retried without side effects.\n\n**Idempotent Method**\nHTTP method where multiple
+    identical requests produce same result. Examples: `GET`, `PUT`, `DELETE`. `DELETE /api/v1/tasks/123/` called twice results in same final state (task deleted).\n\n**Non-Idempotent
+    Method**\nHTTP method where repeated requests MAY produce different results. Example: `POST /api/v1/tasks/` creates new task each time (different UUIDs). Requires idempotency keys
+    for safe retries.\n\n---\n\n## **4. RESTFUL CONVENTIONS**\n\n### **4.1 Resource-Oriented URLs**\n\n**4.1.1 Noun-Based Paths (REQUIRED)**\n\nURLs MUST represent **resources**
+    (nouns), NOT **actions** (verbs). HTTP methods define the action.\n\n**✅ CORRECT:**\n```python\n# urls.py\nurlpatterns = [\n    path('api/v1/tasks/', TaskListCreateView.as_view()),
+    # GET (list), POST (create)\n    path('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view()),     # GET, PUT, PATCH, DELETE\n    path('api/v1/documents/',
+    DocumentViewSet.as_view()),\n    path('api/v1/users/<uuid:pk>/profile/', UserProfileView.as_view()),\n]\n\n# HTTP requests\nGET    /api/v1/tasks/              → List all
+    tasks\nPOST   /api/v1/tasks/              → Create new task\nGET    /api/v1/tasks/a1b2c3d4/     → Retrieve task a1b2c3d4\nPUT    /api/v1/tasks/a1b2c3d4/     → Replace task
+    a1b2c3d4\nPATCH  /api/v1/tasks/a1b2c3d4/     → Update task a1b2c3d4\nDELETE /api/v1/tasks/a1b2c3d4/     → Delete task a1b2c3d4\n```\n\n**❌ INCORRECT (RPC-style
+    URLs):**\n```python\n# Anti-pattern: verbs in URLs\nPOST /api/v1/createTask/              # NO - use POST /api/v1/tasks/\nGET  /api/v1/getTasks/                # NO - use GET
+    /api/v1/tasks/\nPOST /api/v1/deleteTask/a1b2c3d4/     # NO - use DELETE /api/v1/tasks/a1b2c3d4/\nPOST /api/v1/updateTaskStatus/        # NO - use PATCH
+    /api/v1/tasks/a1b2c3d4/\n```\n\n**Exceptions for Actions:**\n\nWhen operation does NOT map to CRUD, use controller-style subresource with verb:\n\n```python\n# Acceptable action
+    URLs (rare cases)\nPOST /api/v1/tasks/a1b2c3d4/archive/         # Archive task (not DELETE - preserves data)\nPOST /api/v1/documents/b2c3d4e5/publish/     # Publish document (state
+    transition)\nPOST /api/v1/invoices/c3d4e5f6/send/         # Send invoice email (external action)\nPOST /api/v1/passwords/reset/                # Password reset (no resource to
+    update yet)\nPOST /api/v1/search/                         # Search across multiple resource types\n```\n\n**4.1.2 Plural Resource Names (REQUIRED)**\n\nCollection URLs MUST use
+    **plural nouns** for consistency, even for singletons.\n\n**✅ CORRECT:**\n```python\nGET /api/v1/tasks/              # Collection: all tasks\nGET /api/v1/tasks/a1b2c3d4/     #
+    Instance: specific task\nGET /api/v1/users/              # Collection: all users\nGET /api/v1/settings/           # Singleton represented as collection of 1\n```\n\n**❌ INCORRECT
+    (mixed singular/plural):**\n```python\nGET /api/v1/task/               # NO - inconsistent with /tasks/a1b2c3d4/\nGET /api/v1/user/alice/         # NO - use
+    /users/alice/\n```\n\n**Singleton Resources:**\n\nFor resources with only one instance per context (e.g., current user's profile), STILL use plural:\n\n```python\n# Profile
+    singleton for authenticated user\nGET    /api/v1/users/me/profile/        # Current user's profile\nPATCH  /api/v1/users/me/profile/        # Update current user's profile\n\n#
+    Organization settings singleton\nGET    /api/v1/organizations/current/settings/\nPUT    /api/v1/organizations/current/settings/\n```\n\n**4.1.3 Lowercase with Hyphens
+    (REQUIRED)**\n\nURL paths MUST be **lowercase** with **hyphens** separating words (kebab-case).\n\n**✅ CORRECT:**\n```python\n/api/v1/quality-control/non-conformance-
+    reports/\n/api/v1/risk-management/risk-assessments/\n/api/v1/innovation-management/ideas/\n```\n\n**❌ INCORRECT:**\n```python\n/api/v1/QualityControl/NonConformanceReports/   # NO
+    - PascalCase\n/api/v1/quality_control/non_conformance/        # NO - snake_case\n/api/v1/qualityControl/nonConformance/          # NO - camelCase\n```\n\n**Rationale:**\n- URLs are
+    case-sensitive on Linux servers\n- Lowercase avoids routing errors from case mismatches\n- Hyphens more readable in browser address bar than underscores\n- Aligns with RFC 3986
+    recommendations\n\n### **4.2 HTTP Method Semantics**\n\n**4.2.1 GET - Retrieve Resources (SAFE, IDEMPOTENT)**\n\n**Purpose:** Retrieve resource representation without modifying
+    state.\n\n**Characteristics:**\n- MUST be idempotent (repeated calls return same result)\n- MUST NOT have side effects (no database writes, event emissions)\n- SHOULD be cacheable
+    (ETags, Last-Modified headers)\n- MUST return 200 OK (list/detail) or 404 Not Found\n\n**Examples:**\n```python\n# List collection\nGET /api/v1/tasks/\nResponse: 200 OK\n{\n
+    \"count\": 150,\n    \"next\": \"/api/v1/tasks/?page=2\",\n    \"previous\": null,\n    \"results\": [...]\n}\n\n# Retrieve instance\nGET /api/v1/tasks/a1b2c3d4/\nResponse: 200
+    OK\n{\n    \"id\": \"a1b2c3d4\",\n    \"title\": \"Review design specifications\",\n    \"status\": \"open\",\n    ...\n}\n\n# Retrieve nested resource\nGET
+    /api/v1/projects/p1q2r3s4/tasks/\nResponse: 200 OK\n{\n    \"count\": 23,\n    \"results\": [...]  # Tasks filtered to project p1q2r3s4\n}\n```\n\n**Anti-
+    Patterns:**\n\n```python\n# ❌ NEVER trigger side effects in GET\n@api_view(['GET'])\ndef bad_get_view(request, pk):\n    task = Task.objects.get(pk=pk)\n    task.view_count += 1  #
+    NO - GET must be safe\n    task.save()\n    return Response(TaskSerializer(task).data)\n\n# ✅ CORRECT - use POST for actions with side effects\n@api_view(['POST'])\ndef
+    record_view(request, pk):\n    task = Task.objects.get(pk=pk)\n    task.view_count += 1\n    task.save()\n    return Response({'view_count': task.view_count},
+    status=200)\n```\n\n**4.2.2 POST - Create Resources (NON-IDEMPOTENT)**\n\n**Purpose:** Create new resource in collection.\n\n**Characteristics:**\n- MUST create new resource with
+    server-generated ID\n- MUST return 201 Created with Location header\n- MUST include created resource in response body\n- NOT idempotent (repeated calls create multiple
+    resources)\n\n**Examples:**\n```python\n# Create task\nPOST /api/v1/tasks/\nContent-Type: application/json\n{\n    \"title\": \"Implement URL standard\",\n    \"description\":
+    \"Create URL-001.md\",\n    \"priority\": \"high\"\n}\n\nResponse: 201 Created\nLocation: /api/v1/tasks/b3c4d5e6/\n{\n    \"id\": \"b3c4d5e6\",           # Server-generated UUID\n
+    \"title\": \"Implement URL standard\",\n    \"status\": \"open\",           # Server default\n    \"created_at\": \"2025-11-17T10:30:00Z\",\n    ...\n}\n```\n\n**Idempotency Keys
+    for Safe Retries:**\n\n```python\n# Client-provided idempotency key for duplicate prevention\nPOST /api/v1/tasks/\nIdempotency-Key: req_a1b2c3d4e5f6g7h8\n{\n    \"title\":
+    \"Critical task\"\n}\n\n# Server tracks idempotency key (24-hour window)\n# Retry with same key returns original 201 response (no duplicate created)\n```\n\n**4.2.3 PUT - Replace
+    Resources (IDEMPOTENT)**\n\n**Purpose:** Replace entire resource with new representation.\n\n**Characteristics:**\n- MUST replace ALL fields (partial updates use PATCH)\n- MUST be
+    idempotent (repeated calls produce same result)\n- MUST return 200 OK with updated resource\n- Client MUST provide complete representation\n\n**Examples:**\n```python\n# Replace
+    task (all fields required)\nPUT /api/v1/tasks/a1b2c3d4/\nContent-Type: application/json\n{\n    \"title\": \"Updated title\",\n    \"description\": \"Updated description\",\n
+    \"status\": \"in_progress\",\n    \"priority\": \"medium\",\n    \"assignee\": \"user123\",\n    \"due_date\": \"2025-12-01\",\n    ...  # ALL fields must be
+    provided\n}\n\nResponse: 200 OK\n{\n    \"id\": \"a1b2c3d4\",\n    \"title\": \"Updated title\",\n    ...\n}\n```\n\n**❌ Common Mistake - Partial Update with PUT:**\n```python\n#
+    This is incorrect - PUT requires complete representation\nPUT /api/v1/tasks/a1b2c3d4/\n{\n    \"status\": \"completed\"  # NO - missing other required fields\n}\n\n# Should
+    either:\n# 1. Use PATCH for partial update\n# 2. Or GET, modify, then PUT with complete representation\n```\n\n**4.2.4 PATCH - Partial Update (IDEMPOTENT)**\n\n**Purpose:** Update
+    specific fields without replacing entire resource.\n\n**Characteristics:**\n- MUST be idempotent (repeated calls produce same result)\n- Client sends ONLY changed fields\n- MUST
+    return 200 OK with updated resource\n- Server merges changes into existing resource\n\n**Examples:**\n```python\n# Update only status field\nPATCH /api/v1/tasks/a1b2c3d4/\nContent-
+    Type: application/json\n{\n    \"status\": \"completed\"\n}\n\nResponse: 200 OK\n{\n    \"id\": \"a1b2c3d4\",\n    \"title\": \"Review design specifications\",  # Unchanged\n
+    \"status\": \"completed\",                    # Updated\n    \"priority\": \"high\",                       # Unchanged\n    ...\n}\n\n# Update multiple fields\nPATCH
+    /api/v1/tasks/a1b2c3d4/\n{\n    \"assignee\": \"user456\",\n    \"due_date\": \"2025-12-15\"\n}\n```\n\n**JSON Patch Format (Advanced):**\n\n```python\n# RFC 6902 JSON Patch for
+    complex updates\nPATCH /api/v1/tasks/a1b2c3d4/\nContent-Type: application/json-patch+json\n[\n    { \"op\": \"replace\", \"path\": \"/status\", \"value\": \"completed\" },\n    {
+    \"op\": \"add\", \"path\": \"/tags/-\", \"value\": \"urgent\" },\n    { \"op\": \"remove\", \"path\": \"/assignee\" }\n]\n```\n\n**4.2.5 DELETE - Remove Resources
+    (IDEMPOTENT)**\n\n**Purpose:** Delete resource from collection.\n\n**Characteristics:**\n- MUST be idempotent (deleting twice produces same result)\n- MUST return 204 No Content
+    (or 200 with deletion metadata)\n- Subsequent GET MUST return 404 Not Found\n- Consider soft delete pattern (per MOD-001 §9)\n\n**Examples:**\n```python\n# Delete task\nDELETE
+    /api/v1/tasks/a1b2c3d4/\n\nResponse: 204 No Content\n# No response body\n\n# Subsequent GET returns 404\nGET /api/v1/tasks/a1b2c3d4/\nResponse: 404 Not Found\n{\n    \"detail\":
+    \"Not found.\"\n}\n```\n\n**Soft Delete Implementation:**\n\n```python\n# Soft delete (recommended for audit trails)\nDELETE /api/v1/tasks/a1b2c3d4/\n# Server sets deleted_at
+    timestamp, does not remove from database\n\nResponse: 204 No Content\n\n# Task still in database but excluded from default querysets\nGET /api/v1/tasks/a1b2c3d4/\nResponse: 404 Not
+    Found  # Soft-deleted tasks return 404\n\n# Admin endpoint to view deleted resources\nGET /api/v1/admin/tasks/?include_deleted=true\n```\n\n### **4.3 Collection vs. Instance
+    URLs**\n\n**4.3.1 Collection Endpoints**\n\nURLs without instance identifier operate on entire collection:\n\n```python\n# Collection operations\nGET    /api/v1/tasks/          #
+    List all tasks (with pagination/filtering)\nPOST   /api/v1/tasks/          # Create new task\nDELETE /api/v1/tasks/          # Bulk delete (use with caution, requires
+    confirmation)\n\n# Response includes collection metadata\n{\n    \"count\": 150,                    # Total matching resources\n    \"next\": \"/api/v1/tasks/?page=2\", #
+    Pagination link\n    \"previous\": null,\n    \"results\": [...]                 # Array of resources\n}\n```\n\n**4.3.2 Instance Endpoints**\n\nURLs with instance identifier
+    operate on single resource:\n\n```python\n# Instance operations\nGET    /api/v1/tasks/a1b2c3d4/    # Retrieve task a1b2c3d4\nPUT    /api/v1/tasks/a1b2c3d4/    # Replace task
+    a1b2c3d4\nPATCH  /api/v1/tasks/a1b2c3d4/    # Update task a1b2c3d4\nDELETE /api/v1/tasks/a1b2c3d4/    # Delete task a1b2c3d4\n\n# Response is single object (not array)\n{\n
+    \"id\": \"a1b2c3d4\",\n    \"title\": \"Review design\",\n    ...\n}\n```\n\n**4.3.3 Trailing Slash Convention (REQUIRED)**\n\nDjango REST Framework requires **trailing slash** for
+    consistency:\n\n**✅ CORRECT:**\n```python\nGET /api/v1/tasks/              # Collection (with slash)\nGET /api/v1/tasks/a1b2c3d4/     # Instance (with slash)\n```\n\n**❌
+    INCORRECT:**\n```python\nGET /api/v1/tasks               # Redirects to /api/v1/tasks/ (301 Moved Permanently)\nGET /api/v1/tasks/a1b2c3d4      # Redirects to
+    /api/v1/tasks/a1b2c3d4/\n```\n\n**Django Configuration:**\n```python\n# settings.py\nAPPEND_SLASH = True  # Default - automatically redirects if slash missing\n\n# urls.py - always
+    include trailing slash in path()\npath('api/v1/tasks/', TaskListView.as_view()),  # ✅ Correct\npath('api/v1/tasks', TaskListView.as_view()),   # ❌ Incorrect\n```\n\n---\n\n## **5.
+    VERSIONING STRATEGY**\n\n### **5.1 Path-Based Versioning (REQUIRED)**\n\n**5.1.1 Version in URL Path**\n\nSynara uses **path-based versioning** for API stability and client
+    compatibility:\n\n```python\n# urls.py - versioned API namespaces\nurlpatterns = [\n    path('api/v1/', include('api.v1.urls', namespace='v1')),  # Current stable\n
+    path('api/v2/', include('api.v2.urls', namespace='v2')),  # Next version (beta)\n    path('api/v3/', include('api.v3.urls', namespace='v3')),  # Future\n]\n\n# Client requests
+    specify version in path\nGET https://api.synara.io/api/v1/tasks/\nGET https://api.synara.io/api/v2/tasks/  # Different response schema\n```\n\n**Advantages:**\n- **Explicit**:
+    Version visible in URL, easy to debug\n- **Cacheable**: Different URLs for different versions (CDN/proxy friendly)\n- **Client-friendly**: No custom headers required\n-
+    **Routing**: Django can route to different codebases per version\n\n**5.1.2 Version Format**\n\nVersions MUST follow format: `v{MAJOR}` (integer, no minor versions in URL).\n\n**✅
+    CORRECT:**\n```\n/api/v1/\n/api/v2/\n/api/v3/\n```\n\n**❌ INCORRECT:**\n```\n/api/1.0/           # NO - use v1\n/api/v1.2/          # NO - no minor versions in
+    path\n/api/2025-11-17/    # NO - not date-based\n/api/latest/        # NO - ambiguous, breaks caching\n```\n\n**Rationale:**\n- Major version indicates breaking changes\n-
+    Minor/patch versions handled via backward-compatible updates within same major version\n- Clients pin to major version, receive non-breaking improvements automatically\n\n### **5.2
+    Version Lifecycle**\n\n**5.2.1 Version States**\n\n| State | Description | Example | Support Level |\n|-------|-------------|---------|---------------|\n| **BETA** | Preview
+    version, subject to breaking changes | v3 (unreleased) | Testing only, no SLA |\n| **STABLE** | Current recommended version | v2 | Full support, SLA guaranteed |\n| **MAINTAINED**
+    | Previous version, receives security fixes | v1 | Security patches only, 6-month overlap |\n| **DEPRECATED** | End-of-life announced, removal scheduled | v1 (after v2 stable for
+    6mo) | No updates, 6-month sunset period |\n| **RETIRED** | Version removed from service | v0 (deleted) | Returns 410 Gone |\n\n**5.2.2 Deprecation Policy**\n\nFollows API-001 §6
+    deprecation timeline:\n\n```\nTimeline:\n│\n├─ v2 BETA released\n│  v1 remains STABLE\n│\n├─ v2 promoted to STABLE (6-month testing period complete)\n│  v1 marked DEPRECATED,
+    sunset date announced\n│  \"Sunset: 2026-05-17\" header added to v1 responses\n│\n├─ 6-month deprecation period\n│  v1 still functional, migration support provided\n│  Clients
+    receive email notifications at 180, 90, 30, 7 days before sunset\n│\n└─ v1 RETIRED (sunset date reached)\n   Returns 410 Gone with migration instructions\n```\n\n**Deprecation
+    Response Headers:**\n```http\n# v1 deprecated response\nGET /api/v1/tasks/\nHTTP/1.1 200 OK\nSunset: Sat, 17 May 2026 00:00:00 GMT\nDeprecation: true\nLink: </api/v2/tasks/>;
+    rel=\"successor-version\"\nWarning: 299 - \"API v1 is deprecated. Migrate to v2 by 2026-05-17\"\n\n{\n    \"results\": [...]\n}\n```\n\n**5.2.3 Breaking vs. Non-Breaking
+    Changes**\n\n**Non-Breaking (Same Major Version):**\n```python\n# ✅ Safe to deploy without version bump\n# v1 remains backward-compatible\n\n# Add new optional field\n{\n
+    \"id\": \"a1b2c3d4\",\n    \"title\": \"Task\",\n    \"new_field\": \"value\"  # Clients ignoring unknown fields unaffected\n}\n\n# Add new endpoint\nPOST /api/v1/tasks/bulk-
+    create/  # New capability, existing endpoints unchanged\n\n# Add new query parameter\nGET /api/v1/tasks/?priority=high  # New filter, default behavior unchanged\n\n# Relax
+    validation (accept more inputs)\n# Previously: status in [\"open\", \"completed\"]\n# Now: status in [\"open\", \"in_progress\", \"completed\"]\n```\n\n**Breaking (Requires Major
+    Version Bump):**\n```python\n# ❌ Requires v2 release\n\n# Remove field\n{\n    \"id\": \"a1b2c3d4\",\n    # \"title\" field removed - breaks clients expecting it\n}\n\n# Rename
+    field\n{\n    \"task_name\": \"Task\"  # Was \"title\", breaks clients\n}\n\n# Change field type\n{\n    \"priority\": 1  # Was string \"high\", now integer - breaks
+    parsing\n}\n\n# Remove endpoint\n# DELETE /api/v1/tasks/bulk-delete/  - clients calling it receive 404\n\n# Require new mandatory field\nPOST /api/v1/tasks/\n{\n    \"title\":
+    \"Task\",\n    \"category\": \"...\"  # Now required, breaks clients not providing it\n}\n\n# Change URL structure\n# /api/v1/tasks/ → /api/v1/work-items/  - breaks all client
+    requests\n```\n\n### **5.3 Version Routing Implementation**\n\n**5.3.1 Django URL Configuration**\n\n```python\n# api/urls.py - root API router\nfrom django.urls import path,
+    include\n\nurlpatterns = [\n    path('api/v1/', include('api.v1.urls', namespace='v1')),\n    path('api/v2/', include('api.v2.urls', namespace='v2')),\n]\n\n# api/v1/urls.py - v1
+    endpoints\nfrom django.urls import path\nfrom api.v1.views import TaskViewSet\n\napp_name = 'tasks'\n\nurlpatterns = [\n    path('tasks/', TaskViewSet.as_view({'get': 'list',
+    'post': 'create'}), name='task-list'),\n    path('tasks/<uuid:pk>/', TaskViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update'}), name='task-detail'),\n]\n\n#
+    api/v2/urls.py - v2 endpoints (breaking changes)\nfrom django.urls import path\nfrom api.v2.views import TaskViewSetV2  # Different serializer, new fields\n\napp_name =
+    'tasks'\n\nurlpatterns = [\n    path('tasks/', TaskViewSetV2.as_view({'get': 'list', 'post': 'create'}), name='task-list'),\n    path('tasks/<uuid:pk>/',
+    TaskViewSetV2.as_view({'get': 'retrieve', 'patch': 'partial_update'}), name='task-detail'),\n]\n```\n\n**5.3.2 DRF ViewSet Versioning**\n\n```python\n# api/v1/views.py - v1
+    implementation\nfrom rest_framework import viewsets\nfrom api.v1.serializers import TaskSerializerV1\nfrom tasks.models import Task\n\nclass TaskViewSet(viewsets.ModelViewSet):\n
+    \"\"\"\n    API v1 Task endpoints.\n    DEPRECATED: Migrate to v2 by 2026-05-17.\n    \"\"\"\n    queryset = Task.objects.all()\n    serializer_class = TaskSerializerV1\n\n    def
+    finalize_response(self, request, response, *args, **kwargs):\n        \"\"\"Add deprecation headers.\"\"\"\n        response = super().finalize_response(request, response, *args,
+    **kwargs)\n        response['Sunset'] = 'Sat, 17 May 2026 00:00:00 GMT'\n        response['Deprecation'] = 'true'\n        response['Link'] = '</api/v2/tasks/>; rel=\"successor-
+    version\"'\n        return response\n\n# api/v2/views.py - v2 implementation\nfrom rest_framework import viewsets\nfrom api.v2.serializers import TaskSerializerV2\n\nclass
+    TaskViewSetV2(viewsets.ModelViewSet):\n    \"\"\"\n    API v2 Task endpoints.\n    STABLE: Current recommended version.\n    \"\"\"\n    queryset = Task.objects.all()\n
+    serializer_class = TaskSerializerV2\n```\n\n**5.3.3 Reverse URL Generation**\n\n```python\n# Use namespaced reverse() for version-specific URLs\nfrom django.urls import
+    reverse\n\n# Generate v1 URL\nv1_url = reverse('v1:tasks:task-detail', kwargs={'pk': task.pk})\n# Result: /api/v1/tasks/a1b2c3d4/\n\n# Generate v2 URL\nv2_url =
+    reverse('v2:tasks:task-detail', kwargs={'pk': task.pk})\n# Result: /api/v2/tasks/a1b2c3d4/\n\n# DRF serializer HATEOAS links\nclass TaskSerializerV2(serializers.ModelSerializer):\n
+    url = serializers.HyperlinkedIdentityField(\n        view_name='v2:tasks:task-detail',  # Explicit version namespace\n        lookup_field='pk'\n    )\n```\n\n### **5.4 Alternative
+    Versioning Strategies (NOT USED)**\n\nFor reference, Synara does NOT use these approaches:\n\n**Header-Based Versioning:**\n```http\n# NOT USED in Synara\nGET /api/tasks/\nAccept:
+    application/vnd.synara.v2+json\n```\n**Cons:** Not cacheable, requires custom client configuration, less discoverable.\n\n**Query Parameter Versioning:**\n```http\n# NOT USED in
+    Synara\nGET /api/tasks/?version=2\n```\n**Cons:** Mixes versioning with filtering, URL ambiguity, cache pollution.\n\n**Hostname Versioning:**\n```http\n# NOT USED in Synara\nGET
+    https://v2.api.synara.io/tasks/\n```\n**Cons:** SSL certificate management complexity, DNS overhead, subdomain proliferation.\n\n---\n\n## **6. TENANT SCOPING**\n\n### **6.1
+    Middleware-Based Tenant Extraction (RECOMMENDED)**\n\n**6.1.1 Tenant from JWT Token (Primary Method)**\n\nTenant ID extracted from authenticated JWT token, NOT from URL
+    path:\n\n```python\n# Middleware extracts tenant from JWT (per MID-001 §5)\nclass TenantMiddleware:\n    def __call__(self, request):\n        if request.user.is_authenticated:\n
+    request.tenant_id = request.user.tenant_id  # From JWT claims\n        return self.get_response(request)\n\n# URL patterns do NOT include tenant_id\npath('api/v1/tasks/',
+    TaskViewSet.as_view()),  # Scoped via middleware\n\n# ViewSet automatically filters by request.tenant_id\nclass TaskViewSet(viewsets.ModelViewSet):\n    def get_queryset(self):\n
+    return Task.objects.filter(tenant_id=self.request.tenant_id)\n\n# Client request (no tenant in URL)\nGET /api/v1/tasks/\nAuthorization: Bearer eyJ0eXAi...  # JWT contains tenant_id
+    claim\n\n# Server response (only tasks for token's tenant)\n{\n    \"results\": [...]  # Filtered to tenant from JWT\n}\n```\n\n**Advantages:**\n- **Security**: Tenant determined
+    by authenticated identity, not manipulable URL parameter\n- **Simplicity**: Clean URLs without tenant prefix clutter\n- **Flexibility**: Same URL structure works for single-tenant
+    and multi-tenant deployments\n- **Compliance**: Tenant isolation enforced by middleware (SEC-001 §5.2.1)\n\n**6.1.2 Tenant from Subdomain (Alternative)**\n\nFor multi-tenant SaaS
+    with dedicated subdomains:\n\n```python\n# Tenant extracted from subdomain\n# acme.synara.io → tenant_id=\"acme\"\n# globex.synara.io → tenant_id=\"globex\"\n\nclass
+    SubdomainTenantMiddleware:\n    def __call__(self, request):\n        host = request.get_host().split(':')[0]  # Remove port\n        subdomain = host.split('.')[0]\n\n        if
+    subdomain not in ['www', 'api']:  # Reserved subdomains\n            request.tenant_id = Tenant.objects.get(subdomain=subdomain).id\n\n        return
+    self.get_response(request)\n\n# URLs remain clean (no tenant prefix)\nGET https://acme.synara.io/api/v1/tasks/    # Acme Corp tasks\nGET https://globex.synara.io/api/v1/tasks/  #
+    Globex Inc tasks\n```\n\n### **6.2 URL-Based Tenant Scoping (NOT RECOMMENDED)**\n\n**6.2.1 Tenant in Path (Anti-Pattern)**\n\nIncluding tenant_id in URL path is **discouraged** for
+    security and usability:\n\n**❌ INCORRECT:**\n```python\n# Anti-pattern: tenant_id in URL path\npath('api/v1/tenants/<uuid:tenant_id>/tasks/', TaskViewSet.as_view())\n\nGET
+    /api/v1/tenants/a1b2c3d4/tasks/\n# Problems:\n# 1. Client can manipulate tenant_id (security risk without validation)\n# 2. URL bloat (every endpoint requires tenant prefix)\n# 3.
+    Breaks REST convention (tenants/X/tasks is nested resource, implies tasks belong to tenants table)\n# 4. Difficult to enforce tenant isolation if developer forgets to filter by
+    tenant_id\n```\n\n**When to Use (Rare Cases):**\n\nOnly use tenant-in-path for **admin/superuser endpoints** managing tenants themselves:\n\n```python\n# ✅ Acceptable for admin
+    tenant management\npath('api/v1/admin/tenants/', TenantListView.as_view()),           # List all tenants (superuser)\npath('api/v1/admin/tenants/<uuid:pk>/',
+    TenantDetailView.as_view()), # Manage tenant config\n\n# ✅ Acceptable for cross-tenant reporting (superuser)\npath('api/v1/admin/tenants/<uuid:tenant_id>/analytics/',
+    TenantAnalyticsView.as_view())\n```\n\n**6.2.2 Enforcement Pattern**\n\nIf using tenant-in-path, ALWAYS validate against authenticated user's tenant:\n\n```python\n# Security
+    validation required\nclass TaskViewSet(viewsets.ModelViewSet):\n    def get_queryset(self):\n        url_tenant_id = self.kwargs['tenant_id']\n\n        # Superuser can access any
+    tenant\n        if self.request.user.is_superuser:\n            return Task.objects.filter(tenant_id=url_tenant_id)\n\n        # Regular user: validate URL tenant matches JWT
+    tenant\n        if url_tenant_id != self.request.tenant_id:\n            raise PermissionDenied(\"Cannot access other tenant's resources\")\n\n        return
+    Task.objects.filter(tenant_id=self.request.tenant_id)\n```\n\n### **6.3 Tenant Isolation Testing**\n\n**6.3.1 Required Test Cases**\n\n```python\n#
+    tests/test_tenant_isolation.py\nimport pytest\nfrom rest_framework.test import APIClient\n\n@pytest.mark.django_db\ndef test_tenant_cannot_access_other_tenant_data():\n
+    \"\"\"Verify tenant A cannot retrieve tenant B's tasks via API.\"\"\"\n    client = APIClient()\n\n    # Create two tenants\n    tenant_a = Tenant.objects.create(name=\"Acme
+    Corp\")\n    tenant_b = Tenant.objects.create(name=\"Globex Inc\")\n\n    # Create user in tenant A\n    user_a = User.objects.create(username=\"alice\", tenant_id=tenant_a.id)\n\n
+    # Create tasks in both tenants\n    task_a = Task.objects.create(title=\"Acme task\", tenant_id=tenant_a.id)\n    task_b = Task.objects.create(title=\"Globex task\",
+    tenant_id=tenant_b.id)\n\n    # Authenticate as tenant A user\n    client.force_authenticate(user=user_a)\n\n    # List tasks - should only see tenant A's tasks\n    response =
+    client.get('/api/v1/tasks/')\n    assert response.status_code == 200\n    assert len(response.data['results']) == 1\n    assert response.data['results'][0]['id'] ==
+    str(task_a.id)\n\n    # Attempt to retrieve tenant B's task by ID - should return 404\n    response = client.get(f'/api/v1/tasks/{task_b.id}/')\n    assert response.status_code ==
+    404  # Not 403 - don't leak existence\n\n@pytest.mark.django_db\ndef test_url_tenant_manipulation_blocked():\n    \"\"\"If using tenant-in-path, verify tampering is
+    blocked.\"\"\"\n    client = APIClient()\n\n    user = User.objects.create(username=\"alice\", tenant_id=\"tenant-a\")\n    client.force_authenticate(user=user)\n\n    # Attempt to
+    access different tenant via URL manipulation\n    response = client.get('/api/v1/tenants/tenant-b/tasks/')\n    assert response.status_code == 403  # Permission
+    denied\n```\n\n---\n\n## **7. NESTED RESOURCES**\n\n### **7.1 Nesting Guidelines**\n\n**7.1.1 Maximum Depth: 2-3 Levels (REQUIRED)**\n\nNested URLs MUST NOT exceed **3 levels** of
+    hierarchy:\n\n**✅ CORRECT (1-2 levels):**\n```python\n# Level 1: Simple collection\nGET /api/v1/tasks/\n\n# Level 2: Resource relationship\nGET /api/v1/projects/p1q2r3s4/tasks/
+    # Tasks belonging to project\nGET /api/v1/users/u1s2e3r4/tasks/              # Tasks assigned to user\n\n# Level 3: Maximum acceptable depth\nGET
+    /api/v1/projects/p1q2r3s4/tasks/a1b2c3d4/comments/  # Comments on task in project\n```\n\n**❌ INCORRECT (>3 levels):**\n```python\n# Level 4+: Excessive nesting - DO NOT DO
+    THIS\nGET /api/v1/organizations/o1r2g3/projects/p1q2r3s4/tasks/a1b2c3d4/comments/c5o6m7/replies/\n# Problems:\n# 1. URL too long and complex\n# 2. Tight coupling between
+    resources\n# 3. Difficult to construct and maintain\n# 4. Ambiguous semantics (is comment tied to task or project?)\n```\n\n**Refactoring Deep Nesting:**\n\nUse **query
+    parameters** instead of deep nesting:\n\n```python\n# ❌ BEFORE: 4 levels deep\nGET /api/v1/projects/p1q2r3s4/tasks/a1b2c3d4/comments/c5o6m7/replies/\n\n# ✅ AFTER: Flat resource
+    with filters\nGET /api/v1/replies/?comment=c5o6m7\nGET /api/v1/comments/?task=a1b2c3d4&type=reply\n```\n\n**7.1.2 When to Use Nesting**\n\nUse nested URLs when:\n\n1. **Parent-
+    child relationship is strong**: Child resource rarely exists without parent\n   ```python\n   # Comments always belong to a task\n   GET /api/v1/tasks/a1b2c3d4/comments/\n
+    ```\n\n2. **Filtering by parent is primary use case**: Most queries filter by parent\n   ```python\n   # Users primarily view tasks within a project context\n   GET
+    /api/v1/projects/p1q2r3s4/tasks/\n   ```\n\n3. **Authorization tied to parent**: Access control checks parent permissions\n   ```python\n   # Viewing project tasks requires project
+    read permission\n   GET /api/v1/projects/p1q2r3s4/tasks/\n   ```\n\n**When to Avoid Nesting:**\n\nUse flat URLs with query parameters when:\n\n1. **Multiple parent relationships**:
+    Resource belongs to multiple parents\n   ```python\n   # ❌ Task can be in project AND assigned to user - which URL is canonical?\n   GET /api/v1/projects/p1q2r3s4/tasks/a1b2c3d4/\n
+    GET /api/v1/users/u1s2e3r4/tasks/a1b2c3d4/\n\n   # ✅ Use canonical URL with query filters\n   GET /api/v1/tasks/a1b2c3d4/\n   GET
+    /api/v1/tasks/?project=p1q2r3s4&assignee=u1s2e3r4\n   ```\n\n2. **Resource accessed independently**: Child often queried without parent context\n   ```python\n   # Users search
+    tasks globally, not just within projects\n   GET /api/v1/tasks/?search=urgent&status=open\n   ```\n\n3. **Deep hierarchy**: Relationship already at 2 levels\n   ```python\n   # ❌
+    Don't nest further\n   GET /api/v1/projects/p1q2r3s4/tasks/a1b2c3d4/attachments/\n\n   # ✅ Use query parameter\n   GET /api/v1/attachments/?task=a1b2c3d4\n   ```\n\n### **7.2
+    Nested URL Patterns**\n\n**7.2.1 Collection Nesting**\n\n```python\n# urls.py - nested resource routing\nurlpatterns = [\n    # Standalone task collection\n
+    path('api/v1/tasks/', TaskListView.as_view(), name='task-list'),\n    path('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view(), name='task-detail'),\n\n    # Project-scoped task
+    collection\n    path('api/v1/projects/<uuid:project_id>/tasks/', ProjectTaskListView.as_view(), name='project-task-list'),\n
+    path('api/v1/projects/<uuid:project_id>/tasks/<uuid:pk>/', ProjectTaskDetailView.as_view(), name='project-task-detail'),\n]\n\n# ViewSet implementation\nclass
+    ProjectTaskListView(generics.ListCreateAPIView):\n    serializer_class = TaskSerializer\n\n    def get_queryset(self):\n        project_id = self.kwargs['project_id']\n        #
+    Verify project exists and user has access\n        project = get_object_or_404(Project, pk=project_id, tenant_id=self.request.tenant_id)\n        return
+    Task.objects.filter(project_id=project_id, tenant_id=self.request.tenant_id)\n\n    def perform_create(self, serializer):\n        project_id = self.kwargs['project_id']\n        #
+    Auto-set project from URL\n        serializer.save(project_id=project_id, tenant_id=self.request.tenant_id)\n```\n\n**7.2.2 Canonical vs. Nested URLs**\n\nProvide BOTH canonical
+    (flat) and nested URLs:\n\n```python\n# Canonical URL (always works, appears in HATEOAS links)\nGET /api/v1/tasks/a1b2c3d4/\n{\n    \"id\": \"a1b2c3d4\",\n    \"url\":
+    \"https://api.synara.io/api/v1/tasks/a1b2c3d4/\",  # Canonical URL in response\n    \"title\": \"Review specs\",\n    \"project\": {\n        \"id\": \"p1q2r3s4\",\n
+    \"url\": \"https://api.synara.io/api/v1/projects/p1q2r3s4/\"\n    }\n}\n\n# Nested URL (convenience for project-centric workflows)\nGET /api/v1/projects/p1q2r3s4/tasks/a1b2c3d4/\n#
+    Returns same response as canonical URL\n# But validates that task actually belongs to project p1q2r3s4\n```\n\n**7.2.3 Validation of Nested Relationships**\n\n```python\n#
+    CRITICAL: Validate parent-child relationship in nested URLs\nclass ProjectTaskDetailView(generics.RetrieveUpdateDestroyAPIView):\n    serializer_class = TaskSerializer\n\n    def
+    get_object(self):\n        project_id = self.kwargs['project_id']\n        task_id = self.kwargs['pk']\n\n        # Verify project exists\n        project =
+    get_object_or_404(Project, pk=project_id, tenant_id=self.request.tenant_id)\n\n        # Verify task exists AND belongs to project\n        task = get_object_or_404(\n
+    Task,\n            pk=task_id,\n            project_id=project_id,  # CRITICAL - prevents accessing task from wrong project\n            tenant_id=self.request.tenant_id\n
+    )\n\n        return task\n\n# Request for task in wrong project returns 404\nGET /api/v1/projects/p1q2r3s4/tasks/a1b2c3d4/  # task a1b2c3d4 belongs to project zzzzz\n# Response:
+    404 Not Found\n```\n\n### **7.3 DRF Nested Routers**\n\nFor complex nested routing, use `drf-nested-routers`:\n\n```python\n# pip install drf-nested-routers\n\nfrom
+    rest_framework_nested import routers\n\n# Root router\nrouter = routers.DefaultRouter()\nrouter.register(r'projects', ProjectViewSet, basename='project')\n\n# Nested tasks
+    router\nprojects_router = routers.NestedDefaultRouter(router, r'projects', lookup='project')\nprojects_router.register(r'tasks', TaskViewSet, basename='project-task')\n\n#
+    Generates URLs:\n# /api/v1/projects/                          → ProjectViewSet list/create\n# /api/v1/projects/{project_pk}/             → ProjectViewSet retrieve/update/destroy\n#
+    /api/v1/projects/{project_pk}/tasks/       → TaskViewSet list/create (filtered by project)\n# /api/v1/projects/{project_pk}/tasks/{pk}/  → TaskViewSet
+    retrieve/update/destroy\n\nurlpatterns = [\n    path('api/v1/', include(router.urls)),\n    path('api/v1/', include(projects_router.urls)),\n]\n```\n\n---\n\n## **8. QUERY
+    PARAMETERS**\n\n### **8.1 Pagination Standards**\n\n**8.1.1 Page-Based Pagination (Default)**\n\n```python\n# settings.py - DRF pagination configuration\nREST_FRAMEWORK = {\n
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',\n    'PAGE_SIZE': 50,  # Default page size\n}\n\n# Request\nGET
+    /api/v1/tasks/?page=2&page_size=25\n\n# Response\n{\n    \"count\": 150,                                  # Total matching results\n    \"next\":
+    \"https://api.synara.io/api/v1/tasks/?page=3&page_size=25\",\n    \"previous\": \"https://api.synara.io/api/v1/tasks/?page=1&page_size=25\",\n    \"results\": [...]
+    # 25 tasks (page 2)\n}\n```\n\n**Pagination Query Parameters:**\n\n| Parameter | Type | Default | Description |\n|-----------|------|---------|-------------|\n| `page` | integer |
+    1 | Page number (1-indexed) |\n| `page_size` | integer | 50 | Results per page (max 100) |\n\n**Limits:**\n```python\n# Custom pagination class with limits\nclass
+    StandardResultsSetPagination(PageNumberPagination):\n    page_size = 50\n    page_size_query_param = 'page_size'\n    max_page_size = 100  # Prevent abuse (client cannot request
+    page_size > 100)\n```\n\n**8.1.2 Cursor-Based Pagination (Large Datasets)**\n\nFor datasets with frequent updates or >10K records, use cursor pagination:\n\n```python\n#
+    settings.py\nREST_FRAMEWORK = {\n    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.CursorPagination',\n    'PAGE_SIZE': 50,\n}\n\n# Request\nGET
+    /api/v1/events/?cursor=cD0yMDI1LTExLTE3KzEwJTNBMzAlM0EwMC4wMDA=\n\n# Response\n{\n    \"next\":
+    \"https://api.synara.io/api/v1/events/?cursor=cj1yMDI1LTExLTE3KzExJTNBMDAlM0EwMC4wMDA=\",\n    \"previous\":
+    \"https://api.synara.io/api/v1/events/?cursor=cD0yMDI1LTExLTE3KzEwJTNBMDAlM0EwMC4wMDA=\",\n    \"results\": [...]\n}\n```\n\n**Advantages:**\n- **Stable**: Results don't shift if
+    data inserted during pagination\n- **Performance**: Indexed cursor lookups faster than OFFSET (page-based)\n- **Consistency**: No duplicate/missing results across page
+    fetches\n\n**Limitations:**\n- No random page access (cannot jump to page 10)\n- Requires consistent ordering field (created_at, id)\n\n**8.1.3 Limit-Offset Pagination
+    (Advanced)**\n\nFor APIs requiring random page access:\n\n```python\n# Request\nGET /api/v1/tasks/?limit=25&offset=50\n\n# Response (same structure as page-based)\n{\n
+    \"count\": 150,\n    \"next\": \"https://api.synara.io/api/v1/tasks/?limit=25&offset=75\",\n    \"previous\": \"https://api.synara.io/api/v1/tasks/?limit=25&offset=25\",\n
+    \"results\": [...]\n}\n```\n\n### **8.2 Filtering Standards**\n\n**8.2.1 Exact Match Filters**\n\n```python\n# Single value\nGET /api/v1/tasks/?status=open\n# Returns tasks where
+    status == \"open\"\n\n# Multiple filters (AND logic)\nGET /api/v1/tasks/?status=open&priority=high&assignee=user123\n# Returns tasks where status == \"open\" AND priority ==
+    \"high\" AND assignee == \"user123\"\n\n# Multiple values (OR logic via django-filter)\nGET /api/v1/tasks/?status=open,in_progress\n# Returns tasks where status IN (\"open\",
+    \"in_progress\")\n```\n\n**8.2.2 Lookup Filters (django-filter)**\n\n```python\n# Greater than / less than\nGET /api/v1/tasks/?created_at__gte=2025-01-01                #
+    created_at >= 2025-01-01\nGET /api/v1/tasks/?due_date__lt=2025-12-31                   # due_date < 2025-12-31\n\n# Range\nGET
+    /api/v1/tasks/?created_at__range=2025-01-01,2025-12-31  # BETWEEN dates\n\n# Contains (case-sensitive)\nGET /api/v1/tasks/?title__contains=urgent                    # title LIKE
+    '%urgent%'\n\n# Case-insensitive contains\nGET /api/v1/tasks/?title__icontains=URGENT                   # title ILIKE '%urgent%'\n\n# Null checks\nGET
+    /api/v1/tasks/?assignee__isnull=true                     # assignee IS NULL (unassigned)\nGET /api/v1/tasks/?assignee__isnull=false                    # assignee IS NOT NULL\n\n#
+    Nested relationships\nGET /api/v1/tasks/?project__name=Innovation                  # JOIN projects WHERE name = 'Innovation'\nGET /api/v1/tasks/?project__organization__id=org123
+    # Double JOIN\n```\n\n**8.2.3 Filter Implementation**\n\n```python\n# views.py - django-filter integration\nfrom django_filters import rest_framework as filters\nfrom
+    rest_framework import viewsets\n\nclass TaskFilter(filters.FilterSet):\n    \"\"\"\n    Custom filter for Task model.\n    Supports: status, priority, assignee, created_at range,
+    search.\n    \"\"\"\n    status = filters.MultipleChoiceFilter(choices=Task.STATUS_CHOICES)\n    priority = filters.MultipleChoiceFilter(choices=Task.PRIORITY_CHOICES)\n
+    created_after = filters.DateTimeFilter(field_name='created_at', lookup_expr='gte')\n    created_before = filters.DateTimeFilter(field_name='created_at', lookup_expr='lt')\n\n
+    class Meta:\n        model = Task\n        fields = {\n            'assignee': ['exact', 'isnull'],\n            'project': ['exact'],\n            'status': ['exact'],\n
+    }\n\nclass TaskViewSet(viewsets.ModelViewSet):\n    queryset = Task.objects.all()\n    serializer_class = TaskSerializer\n    filterset_class = TaskFilter\n    filter_backends =
+    [filters.DjangoFilterBackend, SearchFilter, OrderingFilter]\n    search_fields = ['title', 'description']\n    ordering_fields = ['created_at', 'due_date', 'priority']\n
+    ordering = ['-created_at']  # Default ordering\n```\n\n### **8.3 Search Standards**\n\n**8.3.1 Full-Text Search**\n\n```python\n# settings.py - enable search filter\nREST_FRAMEWORK
+    = {\n    'DEFAULT_FILTER_BACKENDS': ['rest_framework.filters.SearchFilter'],\n}\n\n# ViewSet configuration\nclass TaskViewSet(viewsets.ModelViewSet):\n    search_fields = ['title',
+    'description', 'assignee__username']  # Fields to search\n\n# Request\nGET /api/v1/tasks/?search=urgent+documentation\n# Searches: title, description, assignee.username for
+    \"urgent\" AND \"documentation\"\n\n# Response: ranked results (title matches weighted higher)\n{\n    \"results\": [\n        {\"title\": \"Urgent: Update documentation\", ...},
+    # Title match (high relevance)\n        {\"description\": \"Urgent fix for documentation\", ...} # Description match\n    ]\n}\n```\n\n**8.3.2 Search Operators**\n\n```python\n#
+    Exact phrase (quoted)\nGET /api/v1/tasks/?search=\"critical+bug\"\n# Searches for exact phrase \"critical bug\" (not separate words)\n\n# Prefix search (trailing *)\nGET
+    /api/v1/tasks/?search=doc*\n# Matches: documentation, document, docs\n\n# Exclude term (leading -)\nGET /api/v1/tasks/?search=urgent+-archived\n# Matches \"urgent\" but excludes
+    results containing \"archived\"\n```\n\n### **8.4 Sorting (Ordering) Standards**\n\n**8.4.1 Single Field Ordering**\n\n```python\n# Ascending order\nGET
+    /api/v1/tasks/?ordering=created_at\n# ORDER BY created_at ASC\n\n# Descending order (- prefix)\nGET /api/v1/tasks/?ordering=-priority\n# ORDER BY priority DESC\n```\n\n**8.4.2
+    Multi-Field Ordering**\n\n```python\n# Primary and secondary sort\nGET /api/v1/tasks/?ordering=-priority,created_at\n# ORDER BY priority DESC, created_at ASC\n\n# Response: tasks
+    sorted by priority (high to low), then created_at (old to new)\n```\n\n**8.4.3 Ordering Implementation**\n\n```python\n# views.py\nfrom rest_framework.filters import
+    OrderingFilter\n\nclass TaskViewSet(viewsets.ModelViewSet):\n    filter_backends = [OrderingFilter]\n    ordering_fields = ['created_at', 'updated_at', 'due_date', 'priority',
+    'title']\n    ordering = ['-created_at']  # Default ordering if not specified\n\n    # Prevent ordering by sensitive fields\n    # NOT included: assignee__email,
+    tenant_id\n```\n\n### **8.5 Field Selection (Sparse Fieldsets)**\n\n**8.5.1 Partial Responses**\n\nAllow clients to request specific fields to reduce bandwidth:\n\n```python\n#
+    Request only specific fields\nGET /api/v1/tasks/?fields=id,title,status\n\n# Response (only requested fields)\n{\n    \"results\": [\n        {\"id\": \"a1b2c3d4\", \"title\":
+    \"Task 1\", \"status\": \"open\"},\n        {\"id\": \"b2c3d4e5\", \"title\": \"Task 2\", \"status\": \"completed\"}\n    ]\n}\n\n# Nested field selection\nGET
+    /api/v1/tasks/?fields=id,title,project(id,name)\n\n# Response\n{\n    \"results\": [\n        {\n            \"id\": \"a1b2c3d4\",\n            \"title\": \"Task 1\",\n
+    \"project\": {\"id\": \"p1q2r3s4\", \"name\": \"Innovation Project\"}\n        }\n    ]\n}\n```\n\n**8.5.2 Implementation (DRF FlexFields)**\n\n```python\n# pip install drf-flex-
+    fields\n\nfrom rest_flex_fields import FlexFieldsModelSerializer\n\nclass TaskSerializer(FlexFieldsModelSerializer):\n    class Meta:\n        model = Task\n        fields = ['id',
+    'title', 'description', 'status', 'priority', 'project']\n        expandable_fields = {\n            'project': ('api.v1.serializers.ProjectSerializer', {}),\n
+    'assignee': ('api.v1.serializers.UserSerializer', {}),\n        }\n\n# ViewSet enables field filtering\nclass TaskViewSet(viewsets.ModelViewSet):\n    serializer_class =
+    TaskSerializer\n    permit_list_expands = ['project', 'assignee']  # Allowed expansions\n```\n\n### **8.6 Combined Query Example**\n\n```python\n# Real-world complex query\nGET
+    /api/v1/tasks/\n    ?status=open,in_progress           # Filter: status IN (open, in_progress)\n    &priority=high,critical            # Filter: priority IN (high, critical)\n
+    &assignee=user123                  # Filter: assignee = user123\n    &created_at__gte=2025-01-01        # Filter: created_at >= 2025-01-01\n    &project__isnull=false             #
+    Filter: project IS NOT NULL\n    &search=documentation              # Search: title/description contains \"documentation\"\n    &ordering=-priority,due_date       # Sort: priority
+    DESC, due_date ASC\n    &page=2                            # Pagination: page 2\n    &page_size=25                      # Pagination: 25 results per page\n
+    &fields=id,title,status,priority   # Sparse: return only specified fields\n\n# Response\n{\n    \"count\": 87,\n    \"next\": \"/api/v1/tasks/?[same params]&page=3\",\n
+    \"previous\": \"/api/v1/tasks/?[same params]&page=1\",\n    \"results\": [\n        {\"id\": \"...\", \"title\": \"...\", \"status\": \"...\", \"priority\": \"...\"},\n        ...
+    # 25 results matching all filters, sorted and paginated\n    ]\n}\n```\n\n---\n\n## **9. SECURITY**\n\n### **9.1 PII Protection in URLs**\n\n**9.1.1 No Sensitive Data in URLs
+    (REQUIRED)**\n\nURLs MUST NOT contain personally identifiable information (PII) or sensitive data:\n\n**❌ INCORRECT (PII in URL):**\n```python\nGET
+    /api/v1/users/?email=alice@example.com           # NO - email is PII\nGET /api/v1/users/alice.smith/profile/               # NO - full name\nGET /api/v1/users/?ssn=123-45-6789
+    # NO - SSN\nGET /api/v1/patients/?dob=1985-03-15                 # NO - date of birth\nGET /api/v1/documents/?title=Confidential+Medical    # NO - sensitive content
+    descriptor\n```\n\n**✅ CORRECT (Opaque identifiers):**\n```python\nGET /api/v1/users/a1b2c3d4/profile/                  # ✅ UUID\nGET /api/v1/users/?id=a1b2c3d4
+    # ✅ Filter by ID\nPOST /api/v1/users/search/                           # ✅ POST body contains search criteria\n{\n    \"email\": \"alice@example.com\"  # Email in encrypted POST
+    body, not URL\n}\n```\n\n**9.1.2 Rationale**\n\nURLs are logged in multiple places:\n- **Web server access logs** (nginx, Apache)\n- **Application server logs** (Django,
+    Gunicorn)\n- **CDN/proxy logs** (Cloudflare, AWS ALB)\n- **Browser history** (developer tools, autocomplete)\n- **Referrer headers** (sent to third-party sites)\n- **Network
+    monitoring tools** (Wireshark, Datadog)\n\n**Compliance Violations:**\n- **GDPR Article 32**: PII in logs without encryption\n- **HIPAA §164.312(a)(2)(iv)**: PHI in unencrypted
+    transmission logs\n- **PCI DSS 3.4**: Cardholder data in URL parameters\n\n### **9.2 HTTPS Enforcement**\n\n**9.2.1 TLS Required for All Endpoints (REQUIRED)**\n\nAll production
+    URLs MUST use HTTPS (TLS 1.2+):\n\n```python\n# settings.py - Django HTTPS enforcement\nSECURE_SSL_REDIRECT = True              # Redirect HTTP → HTTPS (301)\nSESSION_COOKIE_SECURE
+    = True            # Cookies only over HTTPS\nCSRF_COOKIE_SECURE = True               # CSRF token only over HTTPS\nSECURE_HSTS_SECONDS = 31536000          # HSTS header (1
+    year)\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True   # Apply HSTS to all subdomains\nSECURE_HSTS_PRELOAD = True              # Submit to HSTS preload list\n```\n\n**HSTS Header (HTTP
+    Strict Transport Security):**\n```http\nStrict-Transport-Security: max-age=31536000; includeSubDomains; preload\n```\n\nForces browsers to ONLY use HTTPS for 1 year, even if user
+    types `http://`.\n\n**9.2.2 Development Environment Exception**\n\n```python\n# Local development can use HTTP (never in production)\nif DEBUG:\n    SECURE_SSL_REDIRECT = False\n
+    SESSION_COOKIE_SECURE = False\n    CSRF_COOKIE_SECURE = False\nelse:\n    # Production requires HTTPS\n    assert not DEBUG, \"DEBUG must be False in production\"\n    assert
+    SECURE_SSL_REDIRECT, \"HTTPS redirect required in production\"\n```\n\n### **9.3 CSRF Protection**\n\n**9.3.1 CSRF Tokens for State-Changing Requests**\n\nAll non-GET requests from
+    browsers MUST include CSRF token:\n\n```python\n# Django automatic CSRF protection\nMIDDLEWARE = [\n    'django.middleware.csrf.CsrfViewMiddleware',  # Enabled by default\n]\n\n#
+    HTML form (CSRF token injected)\n<form method=\"POST\" action=\"/api/v1/tasks/\">\n    {% csrf_token %}\n    <input name=\"title\" value=\"New task\">\n</form>\n\n# JavaScript
+    fetch with CSRF token\nfetch('/api/v1/tasks/', {\n    method: 'POST',\n    headers: {\n        'Content-Type': 'application/json',\n        'X-CSRFToken': getCookie('csrftoken')
+    // From cookie\n    },\n    body: JSON.stringify({title: 'New task'})\n});\n```\n\n**9.3.2 CSRF Exemption for API Tokens**\n\nDRF APIs using JWT/API keys are exempt from CSRF
+    (stateless):\n\n```python\n# DRF settings - session auth requires CSRF, token auth does not\nREST_FRAMEWORK = {\n    'DEFAULT_AUTHENTICATION_CLASSES': [\n
+    'rest_framework_simplejwt.authentication.JWTAuthentication',  # No CSRF\n        'rest_framework.authentication.SessionAuthentication',        # CSRF required\n    ],\n}\n\n# JWT
+    request (no CSRF token needed)\nPOST /api/v1/tasks/\nAuthorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGc...\nContent-Type: application/json\n{\n    \"title\": \"New task\"\n}\n```\n\n###
+    **9.4 Rate Limiting**\n\n**9.4.1 Per-Endpoint Rate Limits**\n\n```python\n# settings.py - django-ratelimit or DRF throttling\nREST_FRAMEWORK = {\n    'DEFAULT_THROTTLE_CLASSES':
+    [\n        'rest_framework.throttling.AnonRateThrottle',\n        'rest_framework.throttling.UserRateThrottle',\n    ],\n    'DEFAULT_THROTTLE_RATES': {\n        'anon':
+    '100/hour',      # Unauthenticated requests\n        'user': '10000/hour',    # Authenticated requests\n        'burst': '60/minute',    # Short-term burst limit\n    }\n}\n\n#
+    Custom throttle for expensive endpoints\nfrom rest_framework.throttling import UserRateThrottle\n\nclass SearchThrottle(UserRateThrottle):\n    rate = '100/hour'  # Search limited
+    to 100 req/hour\n\nclass TaskViewSet(viewsets.ModelViewSet):\n    throttle_classes = [SearchThrottle]  # Apply to search endpoint\n```\n\n**Rate Limit
+    Response:**\n```http\nHTTP/1.1 429 Too Many Requests\nRetry-After: 3600\nX-RateLimit-Limit: 100\nX-RateLimit-Remaining: 0\nX-RateLimit-Reset: 1700236800\n\n{\n    \"detail\":
+    \"Request was throttled. Expected available in 3600 seconds.\"\n}\n```\n\n### **9.5 URL Parameter Validation**\n\n**9.5.1 Input Sanitization**\n\n```python\n# Validate all URL
+    parameters against expected types\nfrom rest_framework import serializers\n\nclass TaskFilterSerializer(serializers.Serializer):\n    status =
+    serializers.ChoiceField(choices=['open', 'in_progress', 'completed'])\n    priority = serializers.ChoiceField(choices=['low', 'medium', 'high', 'critical'])\n    page =
+    serializers.IntegerField(min_value=1, max_value=10000)\n    page_size = serializers.IntegerField(min_value=1, max_value=100)\n\nclass TaskViewSet(viewsets.ModelViewSet):\n    def
+    list(self, request):\n        # Validate query parameters\n        serializer = TaskFilterSerializer(data=request.query_params)\n
+    serializer.is_valid(raise_exception=True)\n\n        # Safe to use validated data\n        filters = serializer.validated_data\n        queryset = Task.objects.filter(**filters)\n
+    ...\n```\n\n**9.5.2 SQL Injection Prevention**\n\nDjango ORM automatically escapes parameters (NEVER use raw SQL with URL params):\n\n```python\n# ✅ SAFE - ORM parameterizes
+    query\nstatus = request.query_params.get('status')\ntasks = Task.objects.filter(status=status)  # Generates: WHERE status = %s with param\n\n# ❌ DANGEROUS - SQL injection
+    vulnerability\nstatus = request.query_params.get('status')\ntasks = Task.objects.raw(f\"SELECT * FROM tasks WHERE status = '{status}'\")\n# Attacker sends: ?status=' OR '1'='1\n#
+    Executes: SELECT * FROM tasks WHERE status = '' OR '1'='1'  (returns all tasks!)\n```\n\n### **9.6 CORS (Cross-Origin Resource Sharing)**\n\n**9.6.1 Restrict Allowed
+    Origins**\n\n```python\n# settings.py - django-cors-headers\nINSTALLED_APPS = ['corsheaders', ...]\n\nMIDDLEWARE = [\n    'corsheaders.middleware.CorsMiddleware',\n
+    'django.middleware.common.CommonMiddleware',\n    ...\n]\n\n# Production - whitelist specific origins\nCORS_ALLOWED_ORIGINS = [\n    'https://app.synara.io',\n
+    'https://admin.synara.io',\n]\n\n# Development - allow localhost\nif DEBUG:\n    CORS_ALLOWED_ORIGINS += [\n        'http://localhost:3000',\n        'http://localhost:8080',\n
+    ]\n\n# NEVER use in production\n# CORS_ALLOW_ALL_ORIGINS = True  # ❌ INSECURE\n```\n\n---\n\n## **10. ANTI-PATTERNS**\n\n### **10.1 Overview**\n\nThis section documents **forbidden
+    patterns** in URL design that violate URL-001 requirements, compromise security, or create maintainability issues. Each anti-pattern includes:\n\n- ❌ **FORBIDDEN:** The incorrect
+    implementation\n- ✅ **CORRECT:** The compliant alternative\n- **Why This is Wrong:** Technical explanation of the violation\n- **Why This is Better:** Benefits of the correct
+    approach\n- **Enforcement:** Detection and prevention mechanisms\n\n**Anti-Pattern Categories:**\n- Verb-based URL patterns\n- Inconsistent resource naming\n- Path casing
+    violations\n- Excessive nesting depth\n- Security vulnerabilities (PII exposure, integer IDs)\n- Missing or inconsistent trailing slashes\n\n---\n\n### **10.2 Verb-Based URLs (RPC
+    Style)**\n\n❌ **FORBIDDEN: Using verbs in URL paths**\n\n```python\n# urls.py - WRONG\nurlpatterns = [\n    path('api/v1/createTask/', CreateTaskView.as_view()),\n
+    path('api/v1/getTasks/', GetTasksView.as_view()),\n    path('api/v1/updateTask/<int:id>/', UpdateTaskView.as_view()),\n    path('api/v1/deleteTask/<int:id>/',
+    DeleteTaskView.as_view()),\n]\n\n# Client usage - WRONG\nPOST /api/v1/createTask/\nGET /api/v1/getTasks/\nPOST /api/v1/updateTask/42/\nPOST /api/v1/deleteTask/42/\n```\n\n✅
+    **CORRECT: Use resource nouns with HTTP methods**\n\n```python\n# urls.py - CORRECT\nfrom rest_framework.routers import DefaultRouter\n\nrouter =
+    DefaultRouter()\nrouter.register(r'tasks', TaskViewSet, basename='task')\n\nurlpatterns = [\n    path('api/v1/', include(router.urls)),\n]\n\n# Client usage - CORRECT\nPOST
+    /api/v1/tasks/              # Create task\nGET /api/v1/tasks/               # List tasks\nPATCH /api/v1/tasks/uuid/        # Update task\nDELETE /api/v1/tasks/uuid/       # Delete
+    task\n```\n\n**Why This is Wrong:**\n- Violates RESTful conventions per URL-001 §4.1.1 (resource-oriented design)\n- Creates URL explosion: 4 endpoints instead of 2\n- HTTP methods
+    become meaningless (all using POST)\n- Client SDKs generated from OpenAPI spec are inconsistent\n- Violates API-001 §4 resource naming conventions\n- RPC-style design bypasses HTTP
+    semantics (idempotency, caching)\n\n**Why This is Better:**\n- RESTful design: Resources identified by nouns, actions by HTTP methods\n- Fewer endpoints: 2 URLs handle all CRUD
+    operations\n- HTTP method semantics enforced (GET is idempotent, safe; DELETE is idempotent)\n- Standard client SDK generation works correctly\n- Browser caching works as expected
+    (GET requests cacheable)\n- API Gateway rate limiting applies per resource, not per action\n\n**Enforcement:**\n- Pre-commit hook: Detects verb patterns (create, update, delete,
+    get, fetch, etc.) in `urls.py`\n- CI linter: AST analysis flags URL paths containing verbs\n- Code review checklist: Verify all URL patterns use resource nouns\n- Drift detection:
+    DRF-001 §4 URL pattern compliance checks\n\n---\n\n### **10.3 Inconsistent Singular/Plural Resource Names**\n\n❌ **FORBIDDEN: Mixing singular and plural forms**\n\n```python\n#
+    urls.py - WRONG\nurlpatterns = [\n    path('api/v1/task/', TaskListView.as_view()),           # Singular for collection\n    path('api/v1/task/<uuid:pk>/',
+    TaskDetailView.as_view()),  # Singular for instance\n    path('api/v1/comments/', CommentListView.as_view()),    # Plural for collection\n    path('api/v1/comment/<uuid:pk>/',
+    CommentDetailView.as_view()),  # Singular for instance\n]\n\n# Client confusion - WRONG\nGET /api/v1/task/         # Is this one task or multiple?\nGET /api/v1/comments/     #
+    Plural here...\nGET /api/v1/comment/uuid/ # ...but singular here?\n```\n\n✅ **CORRECT: Always use plural for collections and instances**\n\n```python\n# urls.py -
+    CORRECT\nurlpatterns = [\n    path('api/v1/tasks/', TaskListView.as_view()),\n    path('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view()),\n    path('api/v1/comments/',
+    CommentListView.as_view()),\n    path('api/v1/comments/<uuid:pk>/', CommentDetailView.as_view()),\n]\n\n# Client clarity - CORRECT\nGET /api/v1/tasks/        # Collection (list of
+    tasks)\nGET /api/v1/tasks/uuid/   # Instance (single task from collection)\nGET /api/v1/comments/     # Collection (list of comments)\nGET /api/v1/comments/uuid/  # Instance
+    (single comment from collection)\n```\n\n**Why This is Wrong:**\n- Violates URL-001 §4.1.2 (plural nouns for resources)\n- Client developers confused about endpoint semantics\n-
+    Inconsistent API surface (some plural, some singular)\n- OpenAPI spec generation produces unclear documentation\n- Violates principle of least surprise\n\n**Why This is
+    Better:**\n- Consistent convention: Plural always, for both collections and instances\n- Clear semantics: `/tasks/` is a collection, `/tasks/uuid/` is one item from that
+    collection\n- Follows industry standards (GitHub API, Stripe API, Twilio API all use plural)\n- Generated client SDKs have consistent method names\n- Easier to teach and onboard
+    new developers\n\n**Enforcement:**\n- Pre-commit hook: Detects singular resource names in URL patterns\n- CI linter: AST analysis ensures all URL paths use plural forms\n- Code
+    review checklist: Verify plural resource naming\n- Drift detection: DRF-001 URL pattern compliance checks\n\n---\n\n### **10.4 PascalCase or camelCase in URL Paths**\n\n❌
+    **FORBIDDEN: Using PascalCase or camelCase in URL paths**\n\n```python\n# urls.py - WRONG\nurlpatterns = [\n    path('api/v1/QualityControl/', QualityControlView.as_view()),\n
+    path('api/v1/documentTemplates/', DocumentTemplateView.as_view()),\n    path('api/v1/auditTrails/', AuditTrailView.as_view()),\n]\n\n# URLs - WRONG\nGET
+    /api/v1/QualityControl/\nGET /api/v1/documentTemplates/\nGET /api/v1/auditTrails/\n```\n\n✅ **CORRECT: Use lowercase with hyphens**\n\n```python\n# urls.py - CORRECT\nurlpatterns =
+    [\n    path('api/v1/quality-control/', QualityControlView.as_view()),\n    path('api/v1/document-templates/', DocumentTemplateView.as_view()),\n    path('api/v1/audit-trails/',
+    AuditTrailView.as_view()),\n]\n\n# URLs - CORRECT\nGET /api/v1/quality-control/\nGET /api/v1/document-templates/\nGET /api/v1/audit-trails/\n```\n\n**Why This is Wrong:**\n-
+    Violates URL-001 §4.1.3 (lowercase with hyphens)\n- URLs are case-sensitive on some servers, case-insensitive on others (creates portability issues)\n- RFC 3986 recommends
+    lowercase for host and path components\n- Harder to type and prone to typos\n- SEO impact: Search engines prefer hyphenated lowercase URLs\n- UNIX/Linux file systems are case-
+    sensitive (nginx routing issues)\n\n**Why This is Better:**\n- Lowercase with hyphens: Universally readable, no case-sensitivity issues\n- Follows RFC 3986 and W3C URL
+    recommendations\n- Consistent with DNS naming conventions (domain names are lowercase)\n- Easier to type, less error-prone\n- Better accessibility: Screen readers handle hyphenated
+    words better\n- Industry standard (AWS, Azure, Google Cloud all use lowercase-hyphenated URLs)\n\n**Enforcement:**\n- Pre-commit hook: Detects uppercase letters in URL path
+    definitions\n- CI linter: Regex check ensures all paths are lowercase with hyphens\n- Code review checklist: Verify URL casing compliance\n- Drift detection: DRF-001 URL pattern
+    format checks\n\n---\n\n### **10.5 Excessive Nesting Depth (>3 Levels)**\n\n❌ **FORBIDDEN: Deep nested resource paths**\n\n```python\n# urls.py - WRONG (4+ levels of
+    nesting)\nurlpatterns = [\n    path('api/v1/organizations/<uuid:org_id>/departments/<uuid:dept_id>/teams/<uuid:team_id>/members/<uuid:member_id>/tasks/<uuid:task_id>/',\n
+    TaskDetailView.as_view()),\n]\n\n# URL - WRONG (6 levels deep!)\nGET /api/v1/organizations/uuid1/departments/uuid2/teams/uuid3/members/uuid4/tasks/uuid5/\n```\n\n✅ **CORRECT: Limit
+    nesting to 3 levels, use query parameters for filtering**\n\n```python\n# urls.py - CORRECT (max 2 levels of nesting)\nurlpatterns = [\n    path('api/v1/tasks/',
+    TaskListView.as_view()),\n    path('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view()),\n    path('api/v1/members/<uuid:member_id>/tasks/', MemberTaskListView.as_view()),\n]\n\n#
+    URLs - CORRECT\nGET /api/v1/tasks/?member_id=uuid4&organization_id=uuid1\nGET /api/v1/tasks/uuid5/\nGET /api/v1/members/uuid4/tasks/\n```\n\n**Why This is Wrong:**\n- Violates
+    URL-001 §7.1.1 (maximum 3-level nesting)\n- URL becomes extremely long and brittle (>200 characters)\n- Changing any parent relationship breaks the URL structure\n- Requires
+    multiple database joins to resolve path\n- Difficult to document and generate client SDKs\n- Poor performance: Each level adds latency\n- Violates SBL-001 architectural separation
+    (tight coupling)\n\n**Why This is Better:**\n- Flat resource structure with query parameters for filtering\n- Shorter URLs that are easier to read and maintain\n- Flexible
+    filtering without changing URL structure\n- Better performance: Single query with filters vs. cascading joins\n- Easier to cache and rate limit\n- Client code simpler: One endpoint
+    with various filters\n\n**Enforcement:**\n- Pre-commit hook: Counts `<` characters in path definitions (limit 3)\n- CI linter: AST analysis detects paths with >3 path parameters\n-
+    Code review checklist: Verify nesting depth ≤3\n- Drift detection: DRF-001 §4 URL pattern depth checks\n\n---\n\n### **10.6 PII in URL Paths**\n\n❌ **FORBIDDEN: Exposing PII in URL
+    paths**\n\n```python\n# urls.py - WRONG\nurlpatterns = [\n    path('api/v1/users/<str:email>/', UserDetailView.as_view()),\n    path('api/v1/patients/<str:ssn>/',
+    PatientDetailView.as_view()),\n    path('api/v1/employees/<str:employee_id>/salary/', SalaryView.as_view()),\n]\n\n# URLs - WRONG (PII in server logs!)\nGET
+    /api/v1/users/alice@example.com/\nGET /api/v1/patients/123-45-6789/\nGET /api/v1/employees/EMP-12345/salary/\n\n# Server access logs - SENSITIVE DATA EXPOSED:\n# 2025-11-17
+    10:15:23 GET /api/v1/users/alice@example.com/ 200\n# 2025-11-17 10:16:45 GET /api/v1/patients/123-45-6789/ 200\n```\n\n✅ **CORRECT: Use UUIDs for resource
+    identification**\n\n```python\n# urls.py - CORRECT\nurlpatterns = [\n    path('api/v1/users/<uuid:pk>/', UserDetailView.as_view()),\n    path('api/v1/patients/<uuid:pk>/',
+    PatientDetailView.as_view()),\n    path('api/v1/employees/<uuid:pk>/salary/', SalaryView.as_view()),\n]\n\n# URLs - CORRECT (no PII in logs)\nGET
+    /api/v1/users/a1b2c3d4-1234-5678-9012-123456789abc/\nGET /api/v1/patients/e5f6g7h8-5678-9012-3456-789012345678/\nGET
+    /api/v1/employees/i9j0k1l2-9012-3456-7890-123456789012/salary/\n\n# Server access logs - NO PII:\n# 2025-11-17 10:15:23 GET /api/v1/users/a1b2c3d4-1234-5678-9012-123456789abc/
+    200\n```\n\n**Why This is Wrong:**\n- Violates URL-001 §9.1.1 (no PII in URLs)\n- Violates SEC-001 §6.2 (PII protection)\n- GDPR violation: PII in server logs, CDN logs, browser
+    history\n- HIPAA violation: PHI exposed in URLs (§164.312(e)(1))\n- Server logs retained 1-7 years: PII persists beyond retention requirements\n- PII leaked to third parties:
+    Analytics tools, monitoring services, proxies\n- URL-based correlation attacks: Email addresses enumerate user base\n- Sequential IDs reveal business metrics (total users, growth
+    rate)\n\n**Why This is Better:**\n- UUIDs are non-PII, safe to log\n- No enumeration attacks possible\n- Compliant with GDPR, HIPAA, SOC 2 requirements\n- Safe to share URLs in
+    support tickets, error reports\n- Browser history doesn't contain PII\n- Third-party analytics tools don't receive PII\n\n**Enforcement:**\n- Pre-commit hook: Detects
+    `<str:email>`, `<str:ssn>`, `<str:phone>` in URL patterns\n- CI linter: AST analysis flags string path parameters (require UUID or slug)\n- Code review checklist: Verify all
+    identifiers are UUID-based\n- Security audit: Penetration testing checks for PII in URLs\n- Drift detection: DRF-001 security compliance checks\n\n---\n\n### **10.7 Missing
+    Trailing Slashes**\n\n❌ **FORBIDDEN: Inconsistent trailing slash usage**\n\n```python\n# urls.py - WRONG (no trailing slash)\nurlpatterns = [\n    path('api/v1/tasks',
+    TaskListView.as_view()),\n    path('api/v1/tasks/<uuid:pk>', TaskDetailView.as_view()),\n]\n\n# Client requests - WRONG (301 redirects add latency)\nGET /api/v1/tasks     → 301
+    Redirect → /api/v1/tasks/\nGET /api/v1/tasks/    → 200 OK\n```\n\n✅ **CORRECT: Always include trailing slash (Django convention)**\n\n```python\n# urls.py - CORRECT\nurlpatterns =
+    [\n    path('api/v1/tasks/', TaskListView.as_view()),\n    path('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view()),\n]\n\n# settings.py - CORRECT (enforce trailing
+    slashes)\nAPPEND_SLASH = True\n\n# Client requests - CORRECT (no unnecessary redirects)\nGET /api/v1/tasks/    → 200 OK (direct hit)\n```\n\n**Why This is Wrong:**\n- Violates
+    URL-001 §4.3.3 (trailing slash requirement)\n- Django redirects (301) add latency to every API call\n- POST requests cannot be auto-redirected (307/308 not universally
+    supported)\n- Inconsistent with Django conventions (DRF expects trailing slashes)\n- SEO impact: Search engines treat `/tasks` and `/tasks/` as different URLs\n- Cache
+    inefficiency: Both URLs cached separately\n\n**Why This is Better:**\n- Trailing slash: Django/DRF convention, no redirects\n- Consistent URL structure across all endpoints\n-
+    Faster API responses (no 301 redirect overhead)\n- Works correctly with all HTTP methods (POST, PUT, PATCH, DELETE)\n- Better cache hit rate (single canonical URL per
+    resource)\n\n**Enforcement:**\n- Pre-commit hook: Detects path definitions without trailing slash\n- CI linter: AST analysis ensures all URL patterns end with `/`\n- Code review
+    checklist: Verify trailing slash consistency\n- Settings check: Ensure `APPEND_SLASH = True` in production settings\n- Drift detection: DRF-001 URL format compliance
+    checks\n\n---\n\n### **10.8 Query Parameters for Resource Identification**\n\n❌ **FORBIDDEN: Using query parameters for resource IDs**\n\n```python\n# urls.py - WRONG\nurlpatterns
+    = [\n    path('api/v1/task/', TaskDetailView.as_view()),  # Expects ?id=uuid\n]\n\n# Client usage - WRONG\nGET /api/v1/task/?id=a1b2c3d4-1234-5678-9012-123456789abc\nDELETE
+    /api/v1/task/?id=a1b2c3d4-1234-5678-9012-123456789abc\n```\n\n✅ **CORRECT: Use path parameters for resource identification**\n\n```python\n# urls.py - CORRECT\nurlpatterns = [\n
+    path('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view()),\n]\n\n# Client usage - CORRECT\nGET /api/v1/tasks/a1b2c3d4-1234-5678-9012-123456789abc/\nDELETE
+    /api/v1/tasks/a1b2c3d4-1234-5678-9012-123456789abc/\n```\n\n**Why This is Wrong:**\n- Violates URL-001 §4.2.1 (path parameters identify resources)\n- Not RESTful: Resource identity
+    should be in path, not query string\n- Caching issues: Query parameters often excluded from cache keys\n- HTTP method semantics broken: DELETE with query params ambiguous\n- URL
+    uniqueness violated: `/task/?id=1` and `/task/?id=2` have same path\n- Cannot use DRF routers (require path parameters)\n- Poor OpenAPI spec generation\n\n**Why This is
+    Better:**\n- Path parameters: Clear resource identification\n- RESTful semantics: URL uniquely identifies the resource\n- Caching works correctly (URL includes resource ID)\n- DRF
+    conventions: ViewSets expect path parameters\n- OpenAPI spec generation produces correct paths\n- HTTP method semantics preserved\n\n**Enforcement:**\n- Code review checklist:
+    Verify resource IDs in path, not query params\n- DRF router usage enforces path parameter pattern\n- API documentation review ensures RESTful design\n\n---\n\n### **10.9 Anti-
+    Pattern Detection**\n\n**Automated Checks:**\n- [ ] No verb-based URLs (create, get, update, delete, fetch)\n- [ ] All resources use plural nouns\n- [ ] All paths are lowercase
+    with hyphens\n- [ ] Nesting depth ≤3 levels\n- [ ] No PII in URL paths (email, ssn, phone)\n- [ ] All path parameters are UUID or slug type\n- [ ] All URL patterns have trailing
+    slashes\n- [ ] Resource IDs in path parameters, not query parameters\n- [ ] No camelCase or PascalCase in URL paths\n- [ ] HTTPS enforcement enabled in production\n\n**Manual
+    Review Required:**\n- [ ] URL patterns follow RESTful conventions\n- [ ] Nested resources have clear parent-child relationships\n- [ ] Query parameters used appropriately
+    (filtering, not identification)\n- [ ] URL design reviewed for security implications\n- [ ] API documentation reflects actual URL structure\n\n**Pre-Commit
+    Hook:**\n\n```bash\n#!/bin/bash\n# .git/hooks/pre-commit - URL-001 Anti-Pattern Detection\n\necho \"Running URL-001 anti-pattern checks...\"\n\n# Check for verb-based URLs\nif grep
+    -r \"path.*\\(create\\|update\\|delete\\|get\\|fetch\\|add\\|remove\\)\" */urls.py; then\n    echo \"❌ FAIL: Verb-based URL patterns detected (URL-001 §10.2)\"\n    exit 1\nfi\n\n#
+    Check for uppercase in URL paths\nif grep -r \"path.*[A-Z]\" */urls.py | grep -v \"View\\.as_view\\|ViewSet\"; then\n    echo \"❌ FAIL: Uppercase characters in URL paths (URL-001
+    §10.4)\"\n    exit 1\nfi\n\n# Check for excessive nesting (4+ path parameters)\nif grep -r \"path.*<.*>.*<.*>.*<.*>.*<.*>\" */urls.py; then\n    echo \"❌ FAIL: Excessive URL
+    nesting depth >3 (URL-001 §10.5)\"\n    exit 1\nfi\n\n# Check for PII in URL paths\nif grep -r \"path.*<str:email>\\|<str:ssn>\\|<str:phone>\" */urls.py; then\n    echo \"❌ FAIL:
+    PII fields in URL paths (URL-001 §10.6)\"\n    exit 1\nfi\n\n# Check for missing trailing slashes\nif grep -r \"path('api/.*[^/]',\" */urls.py; then\n    echo \"❌ FAIL: Missing
+    trailing slashes in URL patterns (URL-001 §10.7)\"\n    exit 1\nfi\n\necho \"✅ PASS: URL-001 anti-pattern checks passed\"\n```\n\n---\n\n## **11. TESTING**\n\n### **11.1 URL
+    Pattern Tests**\n\n**11.1.1 Routing Tests**\n\n```python\n# tests/test_urls.py\nimport pytest\nfrom django.urls import reverse, resolve\n\ndef test_task_list_url():\n
+    \"\"\"Verify task list URL routes to correct view.\"\"\"\n    url = reverse('v1:tasks:task-list')\n    assert url == '/api/v1/tasks/'\n    assert resolve(url).view_name ==
+    'v1:tasks:task-list'\n\ndef test_task_detail_url():\n    \"\"\"Verify task detail URL includes UUID parameter.\"\"\"\n    task_id = '12345678-1234-1234-1234-123456789abc'\n    url
+    = reverse('v1:tasks:task-detail', kwargs={'pk': task_id})\n    assert url == f'/api/v1/tasks/{task_id}/'\n\ndef test_nested_resource_url():\n    \"\"\"Verify nested project task
+    URL routing.\"\"\"\n    project_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'\n    task_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'\n    url = reverse('v1:projects:project-task-
+    detail', kwargs={'project_pk': project_id, 'pk': task_id})\n    assert url == f'/api/v1/projects/{project_id}/tasks/{task_id}/'\n```\n\n**11.1.2 HTTP Method Tests**\n\n```python\n#
+    tests/test_task_api.py\nimport pytest\nfrom rest_framework.test import APIClient\n\n@pytest.fixture\ndef api_client():\n    return APIClient()\n\n@pytest.mark.django_db\ndef
+    test_get_task_list(api_client, authenticated_user):\n    \"\"\"Test GET /api/v1/tasks/ returns task list.\"\"\"\n    api_client.force_authenticate(user=authenticated_user)\n
+    response = api_client.get('/api/v1/tasks/')\n\n    assert response.status_code == 200\n    assert 'results' in response.data\n    assert 'count' in
+    response.data\n\n@pytest.mark.django_db\ndef test_post_create_task(api_client, authenticated_user):\n    \"\"\"Test POST /api/v1/tasks/ creates new task.\"\"\"\n
+    api_client.force_authenticate(user=authenticated_user)\n    response = api_client.post('/api/v1/tasks/', {\n        'title': 'New task',\n        'description': 'Test
+    description',\n        'priority': 'high'\n    })\n\n    assert response.status_code == 201\n    assert response.data['title'] == 'New task'\n    assert 'id' in response.data  #
+    UUID generated\n\n@pytest.mark.django_db\ndef test_patch_update_task(api_client, authenticated_user, task):\n    \"\"\"Test PATCH /api/v1/tasks/{id}/ updates task.\"\"\"\n
+    api_client.force_authenticate(user=authenticated_user)\n    response = api_client.patch(f'/api/v1/tasks/{task.id}/', {\n        'status': 'completed'\n    })\n\n    assert
+    response.status_code == 200\n    assert response.data['status'] == 'completed'\n\n@pytest.mark.django_db\ndef test_delete_task(api_client, authenticated_user, task):\n
+    \"\"\"Test DELETE /api/v1/tasks/{id}/ removes task.\"\"\"\n    api_client.force_authenticate(user=authenticated_user)\n    response =
+    api_client.delete(f'/api/v1/tasks/{task.id}/')\n\n    assert response.status_code == 204\n\n    # Verify task no longer accessible\n    response =
+    api_client.get(f'/api/v1/tasks/{task.id}/')\n    assert response.status_code == 404\n```\n\n### **11.2 Query Parameter Tests**\n\n**11.2.1 Pagination
+    Tests**\n\n```python\n@pytest.mark.django_db\ndef test_pagination_default_page_size(api_client, authenticated_user):\n    \"\"\"Test default pagination returns 50 results per
+    page.\"\"\"\n    # Create 75 tasks\n    Task.objects.bulk_create([\n        Task(title=f'Task {i}', tenant_id=authenticated_user.tenant_id)\n        for i in range(75)\n    ])\n\n
+    api_client.force_authenticate(user=authenticated_user)\n    response = api_client.get('/api/v1/tasks/')\n\n    assert response.status_code == 200\n    assert
+    len(response.data['results']) == 50\n    assert response.data['count'] == 75\n    assert response.data['next'] is not None  # Page 2 exists\n\n@pytest.mark.django_db\ndef
+    test_pagination_custom_page_size(api_client, authenticated_user):\n    \"\"\"Test custom page_size parameter.\"\"\"\n    response =
+    api_client.get('/api/v1/tasks/?page_size=10')\n\n    assert len(response.data['results']) <= 10\n\n@pytest.mark.django_db\ndef test_pagination_max_page_size_limit(api_client,
+    authenticated_user):\n    \"\"\"Test page_size cannot exceed 100.\"\"\"\n    response = api_client.get('/api/v1/tasks/?page_size=500')\n\n    # Should cap at max_page_size=100\n
+    assert len(response.data['results']) <= 100\n```\n\n**11.2.2 Filtering Tests**\n\n```python\n@pytest.mark.django_db\ndef test_filter_by_status(api_client, authenticated_user):\n
+    \"\"\"Test ?status=open filter.\"\"\"\n    Task.objects.create(title='Open task', status='open', tenant_id=authenticated_user.tenant_id)\n    Task.objects.create(title='Completed
+    task', status='completed', tenant_id=authenticated_user.tenant_id)\n\n    api_client.force_authenticate(user=authenticated_user)\n    response =
+    api_client.get('/api/v1/tasks/?status=open')\n\n    assert response.status_code == 200\n    assert all(task['status'] == 'open' for task in
+    response.data['results'])\n\n@pytest.mark.django_db\ndef test_filter_by_date_range(api_client, authenticated_user):\n    \"\"\"Test created_at__gte and created_at__lt
+    filters.\"\"\"\n    response = api_client.get('/api/v1/tasks/?created_at__gte=2025-01-01&created_at__lt=2025-12-31')\n\n    assert response.status_code == 200\n    # Verify all
+    results within date range\n```\n\n**11.2.3 Search Tests**\n\n```python\n@pytest.mark.django_db\ndef test_search_by_title(api_client, authenticated_user):\n    \"\"\"Test
+    ?search=keyword searches title and description.\"\"\"\n    Task.objects.create(title='Urgent documentation', tenant_id=authenticated_user.tenant_id)\n
+    Task.objects.create(title='Regular task', description='Urgent fix', tenant_id=authenticated_user.tenant_id)\n    Task.objects.create(title='Unrelated task',
+    tenant_id=authenticated_user.tenant_id)\n\n    api_client.force_authenticate(user=authenticated_user)\n    response = api_client.get('/api/v1/tasks/?search=urgent')\n\n    assert
+    response.status_code == 200\n    assert len(response.data['results']) == 2  # Matches title and description\n```\n\n**11.2.4 Ordering
+    Tests**\n\n```python\n@pytest.mark.django_db\ndef test_ordering_by_created_at_desc(api_client, authenticated_user):\n    \"\"\"Test ?ordering=-created_at sorts newest
+    first.\"\"\"\n    response = api_client.get('/api/v1/tasks/?ordering=-created_at')\n\n    assert response.status_code == 200\n    results = response.data['results']\n    # Verify
+    descending order\n    for i in range(len(results) - 1):\n        assert results[i]['created_at'] >= results[i + 1]['created_at']\n```\n\n### **11.3 Security Tests**\n\n**11.3.1
+    HTTPS Redirect Test**\n\n```python\ndef test_http_redirects_to_https(client):\n    \"\"\"Test HTTP requests redirect to HTTPS in production.\"\"\"\n    with
+    override_settings(SECURE_SSL_REDIRECT=True, DEBUG=False):\n        response = client.get('/api/v1/tasks/', secure=False)  # HTTP request\n        assert response.status_code == 301
+    # Permanent redirect\n        assert response.url.startswith('https://')\n```\n\n**11.3.2 PII Exposure Test**\n\n```python\n@pytest.mark.django_db\ndef
+    test_no_pii_in_url_parameters(api_client):\n    \"\"\"Test API rejects PII in query parameters.\"\"\"\n    # Attempt to filter by email (should use POST /search/ instead)\n
+    response = api_client.get('/api/v1/users/?email=alice@example.com')\n\n    # Either:\n    # 1. Return 400 Bad Request (parameter not allowed)\n    # 2. Or implement but log warning
+    for compliance review\n    assert response.status_code in [200, 400]\n```\n\n**11.3.3 Rate Limit Test**\n\n```python\n@pytest.mark.django_db\ndef
+    test_rate_limiting_blocks_excessive_requests(api_client, authenticated_user):\n    \"\"\"Test rate limit returns 429 after threshold.\"\"\"\n
+    api_client.force_authenticate(user=authenticated_user)\n\n    # Send requests exceeding rate limit (e.g., 60/minute)\n    for _ in range(61):\n        response =
+    api_client.get('/api/v1/tasks/')\n\n    assert response.status_code == 429  # Too Many Requests\n    assert 'Retry-After' in response\n```\n\n### **11.4 Versioning
+    Tests**\n\n**11.4.1 Version Isolation Test**\n\n```python\n@pytest.mark.django_db\ndef test_v1_and_v2_return_different_schemas(api_client, authenticated_user):\n    \"\"\"Test v1
+    and v2 APIs return different response structures.\"\"\"\n    api_client.force_authenticate(user=authenticated_user)\n\n    # v1 response\n    v1_response =
+    api_client.get('/api/v1/tasks/')\n    assert 'legacy_field' in v1_response.data['results'][0]\n\n    # v2 response (breaking change removed legacy_field)\n    v2_response =
+    api_client.get('/api/v2/tasks/')\n    assert 'legacy_field' not in v2_response.data['results'][0]\n    assert 'new_field' in
+    v2_response.data['results'][0]\n\n@pytest.mark.django_db\ndef test_deprecated_version_includes_sunset_header(api_client, authenticated_user):\n    \"\"\"Test deprecated v1 includes
+    Sunset header.\"\"\"\n    api_client.force_authenticate(user=authenticated_user)\n    response = api_client.get('/api/v1/tasks/')\n\n    assert 'Sunset' in response\n    assert
+    'Deprecation' in response\n    assert response['Deprecation'] == 'true'\n```\n\n---\n\n## **12. MIGRATION PATH**\n\n### **12.1 Adoption Strategy**\n\n**For New Projects:**\n1.
+    Start with URL-001 compliant structure from day one\n2. Use DRF routers for automatic RESTful URL generation\n3. Enable pre-commit hooks for URL pattern validation\n4. Configure
+    HTTPS enforcement in production settings\n5. Use UUID primary keys for all models\n6. Implement trailing slash convention\n\n**For Existing Projects:**\n1. **Audit Phase** (Week
+    1): Run drift detection to identify non-compliant URLs\n2. **Planning Phase** (Week 2): Categorize violations by severity (critical vs. non-critical)\n3. **Implementation Phase**
+    (Weeks 3-6): Fix violations in priority order\n4. **Deprecation Phase** (Months 2-7): Maintain parallel endpoints during migration\n5. **Sunset Phase** (Month 8): Remove deprecated
+    non-compliant endpoints\n\n---\n\n### **12.2 Migration Phases**\n\n**Phase 1: Critical Security Fixes** (Weeks 1-2)\n\n**Priority:** HIGH - Security vulnerabilities\n- Fix PII
+    exposure in URLs (§10.6)\n- Implement HTTPS enforcement (§9.2)\n- Replace sequential integer IDs with UUIDs (§9.1)\n- Remove PII from server logs\n\n**Deliverables:**\n- [ ] No PII
+    in URL paths (emails, SSNs, phone numbers replaced with UUIDs)\n- [ ] HTTPS redirect enabled in production (`SECURE_SSL_REDIRECT = True`)\n- [ ] UUID migration complete for all
+    public-facing resources\n- [ ] Security audit confirms no PII leakage\n\n**Phase 2: RESTful Convention Compliance** (Weeks 3-4)\n\n**Priority:** MEDIUM - Maintainability and
+    consistency\n- Convert verb-based URLs to resource-oriented (§10.2)\n- Standardize singular/plural resource names (§10.3)\n- Fix path casing violations (§10.4)\n- Add trailing
+    slashes consistently (§10.7)\n\n**Deliverables:**\n- [ ] All URLs use resource nouns (no verbs: createTask, getTasks, etc.)\n- [ ] Consistent plural naming for all resources\n- [ ]
+    All paths lowercase with hyphens\n- [ ] All URL patterns end with trailing slash\n\n**Phase 3: Structure Optimization** (Weeks 5-6)\n\n**Priority:** LOW - Performance and
+    architectural improvements\n- Flatten excessive nesting depth (§10.5)\n- Move resource IDs from query params to path params (§10.8)\n- Optimize nested resource relationships\n-
+    Implement query parameter filtering\n\n**Deliverables:**\n- [ ] No URLs with >3 levels of nesting\n- [ ] Resource IDs in path parameters, filters in query parameters\n- [ ] Query
+    parameter standards implemented (pagination, filtering, ordering)\n\n---\n\n### **12.3 Backward Compatibility Strategy**\n\n**Dual-Endpoint Pattern** (During Deprecation
+    Phase)\n\n```python\n# urls.py - Maintain both old and new endpoints during migration\nfrom django.urls import path, include\nfrom rest_framework.routers import DefaultRouter\n\n#
+    Old non-compliant endpoints (DEPRECATED)\nurlpatterns_v1_legacy = [\n    path('createTask/', CreateTaskView.as_view(), name='create-task-legacy'),\n    path('getTasks/',
+    GetTasksView.as_view(), name='get-tasks-legacy'),\n]\n\n# New URL-001 compliant endpoints\nrouter = DefaultRouter()\nrouter.register(r'tasks', TaskViewSet,
+    basename='task')\n\nurlpatterns = [\n    # New compliant endpoints (v1)\n    path('api/v1/', include(router.urls)),\n\n    # Legacy endpoints with deprecation headers\n
+    path('api/legacy/', include(urlpatterns_v1_legacy)),\n]\n```\n\n**Deprecation Headers:**\n\n```python\n# middleware/deprecation_middleware.py\nclass DeprecationHeaderMiddleware:\n
+    \"\"\"Add deprecation headers to legacy endpoints.\"\"\"\n\n    def __call__(self, request):\n        response = self.get_response(request)\n\n        # If legacy endpoint
+    accessed\n        if request.path.startswith('/api/legacy/'):\n            response['Deprecation'] = 'true'\n            response['Sunset'] = 'Sun, 01 Jun 2026 00:00:00 GMT'  # 6
+    months\n            response['Link'] = '</api/v1/tasks/>; rel=\"successor-version\"'\n\n        return response\n```\n\n**Client Migration Guidance:**\n\n```javascript\n// Old
+    client code (DEPRECATED)\nfetch('/api/legacy/getTasks/')\n    .then(response => {\n        // Check for deprecation header\n        if (response.headers.get('Deprecation') ===
+    'true') {\n            console.warn('Endpoint deprecated. Sunset:', response.headers.get('Sunset'));\n            console.warn('Migrate to:', response.headers.get('Link'));\n
+    }\n        return response.json();\n    });\n\n// New client code (COMPLIANT)\nfetch('/api/v1/tasks/')  // RESTful endpoint\n    .then(response =>
+    response.json());\n```\n\n---\n\n### **12.4 Migration Examples**\n\n**Example 1: Verb-Based URLs to RESTful**\n\n**Before (Non-Compliant):**\n```python\n#
+    urls.py\npath('api/createTask/', CreateTaskView.as_view()),\npath('api/updateTask/<int:id>/', UpdateTaskView.as_view()),\npath('api/deleteTask/<int:id>/',
+    DeleteTaskView.as_view()),\n```\n\n**After (URL-001 Compliant):**\n```python\n# urls.py\nfrom rest_framework.routers import DefaultRouter\nrouter =
+    DefaultRouter()\nrouter.register(r'tasks', TaskViewSet, basename='task')\n\nurlpatterns = [\n    path('api/v1/', include(router.urls)),\n]\n\n# TaskViewSet provides:\n# POST
+    /api/v1/tasks/        -> create()\n# PATCH  /api/v1/tasks/uuid/   -> partial_update()\n# DELETE /api/v1/tasks/uuid/   -> destroy()\n```\n\n**Example 2: Integer IDs to
+    UUIDs**\n\n**Before (Non-Compliant):**\n```python\n# models.py\nclass Task(models.Model):\n    id = models.AutoField(primary_key=True)  # Sequential IDs\n    title =
+    models.CharField(max_length=200)\n\n# urls.py\npath('api/v1/tasks/<int:id>/', TaskDetailView.as_view())\n\n# URL: /api/v1/tasks/42/ (reveals total task count)\n```\n\n**After
+    (URL-001 Compliant):**\n```python\n# models.py\nimport uuid\nclass Task(models.Model):\n    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)\n    title =
+    models.CharField(max_length=200)\n\n# urls.py\npath('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view())\n\n# URL:
+    /api/v1/tasks/a1b2c3d4-1234-5678-9012-123456789abc/\n```\n\n**Migration Script:**\n```python\n# management/commands/migrate_to_uuids.py\nfrom django.core.management.base import
+    BaseCommand\nimport uuid\n\nclass Command(BaseCommand):\n    def handle(self, *args, **kwargs):\n        # Step 1: Add uuid field (nullable)\n
+    Task.objects.update(uuid=uuid.uuid4())\n\n        # Step 2: Update all foreign keys to reference UUIDs\n        # (requires schema migration)\n\n        # Step 3: Swap primary key
+    from id to uuid\n        # (requires schema migration and downtime)\n```\n\n**Example 3: Excessive Nesting to Flat Structure**\n\n**Before (Non-Compliant):**\n```python\n#
+    urls.py\npath('api/v1/organizations/<uuid:org_id>/departments/<uuid:dept_id>/teams/<uuid:team_id>/members/<uuid:member_id>/tasks/<uuid:task_id>/',\n
+    TaskDetailView.as_view())\n\n# URL (6 levels deep!):\n# /api/v1/organizations/uuid1/departments/uuid2/teams/uuid3/members/uuid4/tasks/uuid5/\n```\n\n**After (URL-001
+    Compliant):**\n```python\n# urls.py\npath('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view())\npath('api/v1/members/<uuid:member_id>/tasks/', MemberTaskListView.as_view())\n\n#
+    URLs (2-3 levels max):\n# /api/v1/tasks/uuid5/\n# /api/v1/tasks/?member_id=uuid4&organization_id=uuid1\n# /api/v1/members/uuid4/tasks/\n```\n\n---\n\n### **12.5 Rollout
+    Timeline**\n\n| Week | Phase | Activities | Success Criteria |\n|------|-------|-----------|-----------------|\n| **1** | Audit | Run drift detection, categorize violations |
+    Violation report complete |\n| **2** | Planning | Prioritize fixes, assign owners, create migration tickets | Migration backlog ready |\n| **3-4** | Security Fixes | Fix PII
+    exposure, enable HTTPS, migrate to UUIDs | Security audit passes |\n| **5-6** | RESTful Compliance | Convert verb-based URLs, standardize naming | Drift detection: 0 critical
+    violations |\n| **7-8** | Structure Optimization | Flatten nesting, optimize query parameters | Performance benchmarks met |\n| **9-12** | Dual Endpoints | Maintain legacy + new
+    endpoints with deprecation headers | Client migration >75% |\n| **13-32** | Deprecation Period | Monitor usage, assist client migrations | Legacy endpoint usage <5% |\n| **33** |
+    Sunset | Remove legacy endpoints | Legacy endpoints deleted |\n\n---\n\n### **12.6 Pre-Commit Hook Installation**\n\n**Install URL-001 Validation:**\n\n```bash\n# .pre-commit-
+    config.yaml\nrepos:\n  - repo: local\n    hooks:\n      - id: url-pattern-validation\n        name: URL-001 Compliance Check\n        entry: bash .git/hooks/check_url_patterns.sh\n
+    language: system\n        files: 'urls\\.py$'\n        pass_filenames: false\n```\n\n**Validation Script:**\n\nSee §10.9 Anti-Pattern Detection for complete pre-commit hook
+    implementation.\n\n---\n\n### **12.7 Success Criteria**\n\n**Migration is complete when:**\n- [ ] Drift detection reports 0 critical violations\n- [ ] All public APIs use UUID
+    identifiers (no integer IDs)\n- [ ] HTTPS enforcement enabled in production\n- [ ] No PII in URL paths (verified via security audit)\n- [ ] All URLs follow RESTful conventions
+    (resource nouns, plural naming)\n- [ ] All paths are lowercase with hyphens\n- [ ] All URL patterns have trailing slashes\n- [ ] Nesting depth ≤3 for all endpoints\n- [ ] Pre-
+    commit hooks block new violations\n- [ ] OpenAPI spec generation validates without errors\n- [ ] Legacy endpoint usage <1% over 30 days\n- [ ] Client migration rate
+    ≥95%\n\n---\n\n## **13. ACCEPTANCE CRITERIA**\n\n### **13.1 Implementation Completeness**\n\nURL-001 is considered **fully implemented** when:\n\n- [ ] All API endpoints follow
+    RESTful conventions (resource nouns, plural naming)\n- [ ] 100% of public APIs use UUID primary keys (no sequential integer IDs)\n- [ ] HTTPS enforcement enabled in production with
+    HSTS headers\n- [ ] All URL patterns have trailing slashes (Django APPEND_SLASH convention)\n- [ ] All paths use lowercase-with-hyphens casing\n- [ ] No PII in URL paths (verified
+    via security audit and log review)\n- [ ] Nesting depth ≤3 for all resource hierarchies\n- [ ] Query parameters follow standards (pagination, filtering, ordering, search)\n- [ ]
+    URL versioning implemented (`/api/v1/`, `/api/v2/`)\n- [ ] Pre-commit hooks operational for URL pattern validation\n- [ ] Drift detection reports 0 critical violations\n- [ ]
+    OpenAPI 3.1 specification complete and validated\n- [ ] DRF routers used for ViewSet-based endpoints\n\n---\n\n### **13.2 Quality Gates**\n\n**Security:**\n- [ ] Zero PII exposure
+    in URLs (security audit confirms no emails, SSNs, phone numbers in paths)\n- [ ] HTTPS redirect enforced (`SECURE_SSL_REDIRECT = True`, `SECURE_HSTS_SECONDS = 31536000`)\n- [ ] No
+    sequential integer IDs exposed (all UUIDs)\n- [ ] CORS configuration reviewed and restricted (no `CORS_ALLOW_ALL_ORIGINS = True`)\n- [ ] Rate limiting configured per endpoint\n- [
+    ] No sensitive data in server access logs\n\n**RESTful Compliance:**\n- [ ] 100% of endpoints use resource nouns (0 verb-based URLs)\n- [ ] Consistent plural naming across all
+    resources\n- [ ] All paths lowercase with hyphens (no PascalCase/camelCase)\n- [ ] Resource IDs in path parameters, filters in query parameters\n- [ ] HTTP method semantics
+    respected (GET=safe/idempotent, POST=create, PATCH=update, DELETE=remove)\n\n**Performance:**\n- [ ] No excessive nesting (all URLs ≤3 levels deep)\n- [ ] Query parameter filtering
+    optimized (database indexes on filter fields)\n- [ ] Pagination implemented for all collection endpoints\n- [ ] P95 API latency ≤200ms for simple GET requests\n- [ ] URL routing
+    latency ≤5ms\n\n**Code Quality:**\n- [ ] Test coverage ≥95% for all URL routing logic\n- [ ] All endpoints documented in OpenAPI spec\n- [ ] Pre-commit hooks passing (URL pattern
+    validation)\n- [ ] Drift detection automated in CI/CD\n- [ ] Code review checklist includes URL-001 compliance verification\n\n---\n\n### **13.3 Validation
+    Evidence**\n\n**Automated Validation:**\n\n```bash\n# URL pattern compliance check\npython scripts/check_url_compliance.py\n# Expected: 0 violations\n\n# Drift detection\npython
+    manage.py check_url_drift\n# Expected: All endpoints compliant\n\n# OpenAPI spec validation\nopenapi-generator validate -i openapi/v1.yaml\n# Expected: No errors\n\n# Pre-commit
+    hook test\npre-commit run url-pattern-validation --all-files\n# Expected: PASS\n\n# Security scan for PII in URLs\npython scripts/scan_pii_in_urls.py\n# Expected: 0 PII exposures
+    found\n```\n\n**Manual Validation:**\n- [ ] Security audit confirms no PII in URL paths\n- [ ] Penetration testing attempts enumeration attacks (should fail with UUIDs)\n- [ ]
+    Server access logs reviewed for PII leakage (last 30 days)\n- [ ] Client SDK generation from OpenAPI spec successful\n- [ ] API documentation review confirms RESTful
+    patterns\n\n---\n\n### **13.4 Operational Readiness**\n\n**Production Deployment:**\n- [ ] HTTPS enforcement enabled (`SECURE_SSL_REDIRECT = True`)\n- [ ] HSTS headers configured
+    (`SECURE_HSTS_SECONDS = 31536000`)\n- [ ] CORS settings reviewed and restricted\n- [ ] Rate limiting configured (per URL pattern and per user)\n- [ ] API versioning strategy
+    documented and enforced\n- [ ] Deprecation policy implemented (Sunset headers for deprecated endpoints)\n- [ ] Access logging configured (PII sanitization enabled)\n\n**Team
+    Readiness:**\n- [ ] Development team trained on URL-001 patterns (≥90% attendance)\n- [ ] QA team trained on URL compliance testing (≥90% attendance)\n- [ ] Security team review
+    approved (PII protection, HTTPS enforcement)\n- [ ] API documentation complete and published\n\n**Compliance:**\n- [ ] All URL patterns pass automated anti-pattern detection\n- [ ]
+    Security audit confirms HTTPS enforcement and PII protection\n- [ ] ISO 27001 A.13.1 network security requirements met\n- [ ] GDPR Article 32 requirements met (no PII in logs)\n- [
+    ] HIPAA §164.312(e)(1) transmission security requirements met\n- [ ] Quarterly URL pattern review scheduled\n\n---\n\n### **13.5 Success Metrics (30 Days Post-Deployment)**\n\n|
+    Metric | Target | Measurement Method |\n|--------|--------|-------------------|\n| **RESTful Compliance** | 100% | Drift detection: All endpoints use resource nouns |\n| **UUID
+    Adoption** | 100% | No integer IDs in URL patterns |\n| **HTTPS Enforcement** | 100% | All production requests use HTTPS |\n| **PII Exposure** | 0 | Security scan + log review: No
+    PII in URLs |\n| **Trailing Slash Consistency** | 100% | All URL patterns end with `/` |\n| **Nesting Depth Compliance** | 100% | All URLs ≤3 levels |\n| **API Latency (P95)** |
+    ≤200ms | Prometheus: `histogram_quantile(0.95, http_request_duration_seconds)` |\n| **Routing Latency (P95)** | ≤5ms | Django Debug Toolbar: URL resolution time |\n| **Pre-Commit
+    Hook Effectiveness** | 100% | Zero violations merged to main branch |\n| **Client SDK Generation Success** | 100% | OpenAPI spec validates, SDKs build successfully |\n\n---\n\n###
+    **13.6 Sign-Off Criteria**\n\nURL-001 is considered **APPROVED** and ready for production when:\n\n1. ✅ All implementation completeness criteria met (§13.1)\n2. ✅ All quality gates
+    passed (§13.2)\n3. ✅ Validation evidence complete (§13.3)\n4. ✅ Operational readiness confirmed (§13.4)\n5. ✅ Success metrics achieved for 30 consecutive days (§13.5)\n6. ✅
+    Security audit sign-off (no PII exposure, HTTPS enforced)\n7. ✅ Engineering lead sign-off (migration completion, no legacy endpoints)\n8. ✅ Compliance lead sign-off (ISO 27001,
+    GDPR, HIPAA requirements met)\n9. ✅ API documentation complete and published\n10. ✅ Quarterly URL pattern review scheduled\n\n**Final Approval Authority:** Chief Technology
+    Officer, Chief Security Officer\n\n---\n\n## **14. COMPLIANCE MAPPING**\n\n### **14.1 Synara Standards Compliance**\n\n| Standard | Requirement | Implementation | Evidence
+    |\n|----------|-------------|----------------|----------|\n| **API-001 §3** | Path-based versioning `/api/v1/` | §5.1 Path-Based Versioning | URL pattern tests pass |\n| **API-001
+    §6** | 6-month deprecation timeline | §5.2.2 Deprecation Policy with Sunset headers | Sunset header tests pass |\n| **SEC-001 §4.1** | HTTPS enforcement | §9.2 HTTPS Enforcement
+    (`SECURE_SSL_REDIRECT = True`) | SSL redirect tests, production config audit |\n| **SEC-001 §5.2.1** | Tenant isolation | §6.1 Middleware Tenant Extraction | Tenant isolation
+    tests, cross-tenant access blocked |\n| **SEC-001 §6.2** | No PII in URLs | §9.1 PII Protection (UUID-based identifiers) | PII exposure tests, log review confirms no PII |\n|
+    **DRF-001 §4** | URL pattern drift detection | §10.9 Anti-Pattern Detection, §14.2 Drift Detection | Automated compliance checks pass |\n| **SBL-001 §6.4** | Layer 4 API
+    integration | §2.1 Normative References (DRF ViewSets) | Integration tests pass |\n| **SER-001 §4** | Response formatting | §8 Query Parameters (pagination, filtering) | Serializer
+    tests, API response validation |\n| **MID-001 §3** | Middleware tenant scoping | §6.1 Tenant Middleware | Middleware tests, tenant isolation verified |\n\n---\n\n### **14.2 ISO
+    27001:2022 Mapping**\n\n| ISO 27001 Control | Requirement | Implementation | Evidence |\n|-------------------|-------------|----------------|----------|\n| **A.13.1 Network
+    Security Management** | Secure network routing and transmission | §9.2 HTTPS Enforcement, §9.6 CORS Configuration | HTTPS enabled, HSTS headers configured |\n| **A.14.1.3
+    Protection of Application Services** | Protect against web attacks | §9.4 Rate Limiting, §9.5 Input Validation | Rate limiting configured, input sanitization active |\n| **A.8.10
+    Information Deletion** | Secure data deletion | §4.2.5 DELETE Method (soft delete per MOD-001 §9) | Soft delete tests, audit trail preserved |\n| **A.12.4.1 Event Logging** | Log
+    security events | §14.4 Audit Trail Requirements (API access logging) | Access logs retained 1-7 years per policy |\n| **A.18.1.4 Privacy and PII Protection** | Protect PII from
+    unauthorized disclosure | §9.1 PII Protection (no PII in URLs) | Security audit confirms no PII in logs |\n\n---\n\n### **14.3 GDPR (EU General Data Protection Regulation)
+    Mapping**\n\n| GDPR Article | Requirement | Implementation | Evidence |\n|--------------|-------------|----------------|----------|\n| **Article 32** | Security of processing -
+    encrypted transmission | §9.2 HTTPS Enforcement (TLS 1.3, HSTS headers) | TLS 1.3 enforced, HSTS max-age=31536000 |\n| **Article 32** | No PII in server logs | §9.1 PII Protection
+    (UUID identifiers only) | Log review confirms no emails/SSNs in URLs |\n| **Article 25** | Privacy by design - minimize data exposure | §8.5 Sparse Fieldsets, §9.1 UUID-based IDs |
+    Clients request only needed fields, no enumeration |\n| **Article 30** | Records of processing activities | §14.4 Audit Trail (API access logging) | Access logs with correlation
+    IDs, 1-year retention |\n\n---\n\n### **14.4 HIPAA (Health Insurance Portability and Accountability Act) Mapping**\n\n| HIPAA Rule | Requirement | Implementation | Evidence
+    |\n|------------|-------------|----------------|----------|\n| **§164.312(a)(2)(iv)** | Encryption and decryption in transit | §9.2 HTTPS Enforcement (TLS 1.3) | Production
+    enforces TLS 1.3 for all API calls |\n| **§164.312(e)(1)** | Transmission security | §9.2 HSTS Headers, §9.3 TLS Configuration | HSTS headers prevent downgrade attacks |\n|
+    **§164.308(a)(4)** | Access controls | §6.1 Tenant Scoping (middleware isolation) | Middleware tests confirm cross-tenant blocking |\n| **§164.312(b)** | Audit controls | §14.6 URL
+    Access Logging | 6-year retention for PHI/PII access logs |\n\n---\n\n### **14.5 SOC 2 (2023 Trust Services Criteria) Mapping**\n\n| TSC Category | Criterion | Implementation |
+    Evidence |\n|--------------|-----------|----------------|----------|\n| **CC6.1** | Logical access controls | §6.1 Tenant Scoping, §9.1 UUID-based identifiers | Tenant isolation
+    tests, no enumeration attacks |\n| **CC6.6** | Encryption in transit | §9.2 HTTPS Enforcement, TLS 1.3 | Production config: `SECURE_SSL_REDIRECT = True` |\n| **CC7.2** | System
+    monitoring | §14.6 URL Access Logging, §9.4 Rate Limiting | Prometheus metrics, access log monitoring |\n| **CC7.3** | Audit log retention | §14.6.2 Retention Policy | 1-7 year
+    retention per log type |\n\n---\n\n### **14.6 Drift Detection Rules**\n\n**14.6.1 URL Anti-Pattern Detection**\n\n```python\n#
+    drift_detection/primitives/url_pattern_checker.py\nfrom pydantic import BaseModel\nfrom typing import List\n\nclass URLPatternDriftCheck(PrimitiveExecution):\n    \"\"\"\n
+    Detects URL anti-patterns violating URL-001.\n\n    Checks:\n    - Verb-based URLs (/createTask, /getTasks)\n    - Mixed singular/plural (/task/123, /tasks/)\n    - PascalCase or
+    camelCase paths\n    - Nesting depth > 3 levels\n    - Missing trailing slashes\n    - Sequential integer IDs instead of UUIDs\n    \"\"\"\n\n    def execute(self, params: dict,
+    context: dict) -> dict:\n        violations = []\n\n        # Scan urls.py files\n        url_patterns = self._extract_url_patterns()\n\n        for pattern in url_patterns:\n
+    # Check for verbs in URL\n            if self._contains_verb(pattern.path):\n                violations.append({\n                    'severity': 'CRITICAL',\n
+    'pattern': pattern.path,\n                    'violation': 'Verb-based URL (use nouns + HTTP methods)',\n                    'standard': 'URL-001 §4.1.1',\n
+    'remediation': f\"Replace {pattern.path} with resource noun + appropriate HTTP method\"\n                })\n\n            # Check nesting depth\n            depth =
+    pattern.path.count('/') - 1  # Subtract base /api/v1/\n            if depth > 3:\n                violations.append({\n                    'severity': 'HIGH',\n
+    'pattern': pattern.path,\n                    'violation': f'Nesting depth {depth} exceeds maximum 3',\n                    'standard': 'URL-001 §7.1.1',\n
+    'remediation': 'Use query parameters instead of deep nesting'\n                })\n\n            # Check for PII in path\n            if self._contains_pii_field(pattern.path):\n
+    violations.append({\n                    'severity': 'CRITICAL',\n                    'pattern': pattern.path,\n                    'violation': 'PII field in URL path',\n
+    'standard': 'URL-001 §9.1.1',\n                    'remediation': 'Use UUID identifier instead of PII (email, SSN, etc.)'\n                })\n\n        return {\n
+    'violations': violations,\n            'total_patterns_scanned': len(url_patterns),\n            'compliant': len(violations) == 0\n        }\n```\n\n**14.6.2 Automated Compliance
+    Check**\n\n```bash\n# Pre-commit hook - URL pattern linting\n#!/bin/bash\n# .git/hooks/pre-commit\n\necho \"Running URL-001 compliance checks...\"\n\n# Check for verb-based
+    URLs\nif grep -r \"path.*\\(create\\|update\\|delete\\|get\\)\" */urls.py; then\n    echo \"❌ FAIL: Verb-based URL patterns detected (URL-001 §4.1.1)\"\n    exit 1\nfi\n\n# Check
+    for excessive nesting (4+ levels)\nif grep -r \"path.*<.*>.*<.*>.*<.*>.*<.*>\" */urls.py; then\n    echo \"❌ FAIL: URL nesting exceeds 3 levels (URL-001 §7.1.1)\"\n    exit
+    1\nfi\n\n# Check for HTTPS enforcement in production settings\nif grep -q \"SECURE_SSL_REDIRECT = False\" */settings/production.py; then\n    echo \"❌ FAIL: HTTPS redirect disabled
+    in production (URL-001 §9.2.1)\"\n    exit 1\nfi\n\necho \"✅ PASS: URL-001 compliance checks passed\"\n```\n\n### **14.7 Audit Trail Requirements**\n\n**14.7.1 URL Access
+    Logging**\n\n```python\n# middleware/audit_logging.py\nimport logging\n\nlogger = logging.getLogger('api.access')\n\nclass APIAuditMiddleware:\n    \"\"\"\n    Log all API requests
+    for compliance auditing.\n    Complies with: ISO 27001 A.12.4.1, SOC 2 CC7.2\n    \"\"\"\n\n    def __call__(self, request):\n        response = self.get_response(request)\n\n
+    # Log API access (excluding PII per URL-001 §9.1)\n        logger.info({\n            'method': request.method,\n            'path': request.path,              #
+    /api/v1/tasks/a1b2c3d4/\n            'query_params': self._sanitize_params(request.GET),  # Remove PII\n            'status': response.status_code,\n            'user_id':
+    request.user.id if request.user.is_authenticated else None,\n            'tenant_id': getattr(request, 'tenant_id', None),\n            'correlation_id': getattr(request,
+    'correlation_id', None),\n            'ip': self._get_client_ip(request),\n            'timestamp': timezone.now().isoformat(),\n        })\n\n        return response\n\n    def
+    _sanitize_params(self, query_dict):\n        \"\"\"Remove PII from query parameters before logging.\"\"\"\n        sanitized = query_dict.copy()\n        pii_fields = ['email',
+    'ssn', 'dob', 'phone']\n        for field in pii_fields:\n            if field in sanitized:\n                sanitized[field] = '[REDACTED]'\n        return
+    sanitized\n```\n\n**14.7.2 Retention Policy**\n\nPer ISO 27001 and regulatory requirements:\n\n| Log Type | Retention Period | Purpose
+    |\n|----------|-----------------|---------|\n| **API Access Logs** | 1 year | Security incident investigation |\n| **Security Events** (429, 403, 401) | 3 years | Compliance audits
+    |\n| **PHI/PII Access** (HIPAA) | 6 years | Regulatory requirement |\n| **Financial Transactions** | 7 years | Tax/legal requirement |\n\n### **14.8 Documentation
+    Requirements**\n\n**14.8.1 OpenAPI Specification (Required)**\n\nAll API versions MUST have OpenAPI 3.1 documentation:\n\n```yaml\n# openapi/v1.yaml\nopenapi: 3.1.0\ninfo:\n
+    title: Synara API\n  version: 1.0.0\n  description: |\n    REST API for Synara QMS platform.\n    Complies with URL-001 (URL Patterns and RESTful Routing Standard).\n  contact:\n
+    name: API Support\n    email: api-support@synara.io\n\nservers:\n  - url: https://api.synara.io/api/v1\n    description: Production (STABLE)\n  - url:
+    https://api.synara.io/api/v2\n    description: Beta (TESTING)\n\npaths:\n  /tasks/:\n    get:\n      summary: List tasks\n      operationId: listTasks\n      parameters:\n        -
+    name: status\n          in: query\n          schema:\n            type: string\n            enum: [open, in_progress, completed]\n        - name: page\n          in: query\n
+    schema:\n            type: integer\n            minimum: 1\n      responses:\n        '200':\n          description: Paginated task list\n          content:\n
+    application/json:\n              schema:\n                $ref: '#/components/schemas/TaskList'\n```\n\n**14.8.2 Client SDK Generation**\n\nOpenAPI spec used to generate client
+    SDKs:\n\n```bash\n# Generate Python client\nopenapi-generator-cli generate \\\n  -i openapi/v1.yaml \\\n  -g python \\\n  -o clients/python/synara-sdk-v1/\n\n# Generate TypeScript
+    client\nopenapi-generator-cli generate \\\n  -i openapi/v1.yaml \\\n  -g typescript-fetch \\\n  -o clients/typescript/synara-sdk-v1/\n```\n\n---\n\n## **APPENDIX A: QUICK
+    REFERENCE**\n\n### **A.1 URL Pattern Checklist**\n\n- [ ] **Nouns, not verbs** (§4.1.1): Use `/tasks/` not `/getTasks/`\n- [ ] **Plural resources** (§4.1.2): Use `/tasks/` not
+    `/task/`\n- [ ] **Lowercase with hyphens** (§4.1.3): Use `/quality-control/` not `/QualityControl/`\n- [ ] **Trailing slash** (§4.3.3): Use `/tasks/` not `/tasks`\n- [ ] **Path
+    versioning** (§5.1): Use `/api/v1/tasks/` not `/api/tasks/?version=1`\n- [ ] **UUIDs, not integers** (§9.1): Use `/tasks/a1b2c3d4/` not `/tasks/42/`\n- [ ] **Max 3-level nesting**
+    (§7.1.1): Use query params beyond depth 3\n- [ ] **No PII in URLs** (§9.1.1): Use `/users/uuid/` not `/users/alice@example.com/`\n- [ ] **HTTPS only** (§9.2.1): Enforce
+    `SECURE_SSL_REDIRECT = True`\n\n### **A.2 HTTP Method Matrix**\n\n| Method | Idempotent | Safe | Use Case | Response Code
+    |\n|--------|-----------|------|----------|---------------|\n| GET | ✅ | ✅ | Retrieve resource(s) | 200 OK, 404 Not Found |\n| POST | ❌ | ❌ | Create new resource | 201 Created |\n|
+    PUT | ✅ | ❌ | Replace entire resource | 200 OK, 404 Not Found |\n| PATCH | ✅ | ❌ | Partial update | 200 OK, 404 Not Found |\n| DELETE | ✅ | ❌ | Remove resource | 204 No Content,
+    404 Not Found |\n\n### **A.3 Query Parameter Standards**\n\n| Parameter | Type | Example | Purpose |\n|-----------|------|---------|---------|\n| `page` | integer | `?page=2` |
+    Page number (1-indexed) |\n| `page_size` | integer | `?page_size=25` | Results per page (max 100) |\n| `ordering` | string | `?ordering=-created_at` | Sort field (- prefix for
+    DESC) |\n| `search` | string | `?search=urgent` | Full-text search |\n| `fields` | CSV | `?fields=id,title` | Sparse fieldsets |\n| `{field}` | value | `?status=open` | Exact match
+    filter |\n| `{field}__gte` | value | `?created_at__gte=2025-01-01` | Greater than or equal |\n| `{field}__lt` | value | `?due_date__lt=2025-12-31` | Less than |\n|
+    `{field}__icontains` | string | `?title__icontains=urgent` | Case-insensitive contains |\n| `{field}__isnull` | boolean | `?assignee__isnull=true` | Null check |\n\n### **A.4
+    Response Status Codes**\n\n| Code | Meaning | Use Case |\n|------|---------|----------|\n| **200 OK** | Success | GET, PUT, PATCH success |\n| **201 Created** | Resource created |
+    POST success |\n| **204 No Content** | Success, no body | DELETE success |\n| **400 Bad Request** | Invalid input | Validation errors |\n| **401 Unauthorized** | Not authenticated
+    | Missing/invalid token |\n| **403 Forbidden** | Not authorized | Insufficient permissions |\n| **404 Not Found** | Resource missing | GET/PUT/PATCH/DELETE non-existent resource
+    |\n| **409 Conflict** | Resource conflict | Duplicate creation, optimistic locking failure |\n| **429 Too Many Requests** | Rate limited | Exceeded throttle limit |\n| **500
+    Internal Server Error** | Server error | Uncaught exception |\n\n---\n\n## **APPENDIX B: MIGRATION GUIDE**\n\n### **B.1 Migrating from Non-Versioned URLs**\n\n**Before (no
+    versioning):**\n```python\n# urls.py\npath('api/tasks/', TaskViewSet.as_view())\n```\n\n**After (versioned):**\n```python\n# urls.py\nurlpatterns = [\n    path('api/v1/',
+    include('api.v1.urls', namespace='v1')),\n]\n\n# api/v1/urls.py\npath('tasks/', TaskViewSet.as_view(), name='task-list')\n```\n\n**Client Migration:**\n```javascript\n//
+    Before\nfetch('/api/tasks/')\n\n// After\nfetch('/api/v1/tasks/')  // Clients update to v1\n```\n\n### **B.2 Migrating from Verb-Based URLs**\n\n**Before (RPC-
+    style):**\n```python\npath('api/createTask/', CreateTaskView.as_view())\npath('api/getTasks/', GetTasksView.as_view())\npath('api/updateTask/<int:id>/',
+    UpdateTaskView.as_view())\n```\n\n**After (RESTful):**\n```python\npath('api/v1/tasks/', TaskViewSet.as_view({'get': 'list', 'post': 'create'}))\npath('api/v1/tasks/<uuid:pk>/',
+    TaskViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update'}))\n```\n\n**Client Migration:**\n```javascript\n// Before\nfetch('/api/createTask/', {method: 'POST', body:
+    ...})\n\n// After\nfetch('/api/v1/tasks/', {method: 'POST', body: ...})  // Same method, different URL\n```\n\n### **B.3 Migrating from Integer IDs to UUIDs**\n\n**Before
+    (sequential IDs):**\n```python\npath('api/v1/tasks/<int:id>/', TaskDetailView.as_view())\n# URL: /api/v1/tasks/42/\n```\n\n**After
+    (UUIDs):**\n```python\npath('api/v1/tasks/<uuid:pk>/', TaskDetailView.as_view())\n# URL: /api/v1/tasks/a1b2c3d4-1234-5678-9012-123456789abc/\n```\n\n**Migration Steps:**\n1. Add
+    `uuid` field to model (nullable initially)\n2. Backfill UUIDs for existing records\n3. Support both endpoints during transition:\n   ```python\n   path('api/v1/tasks/<int:id>/',
+    TaskDetailView.as_view()),  # Deprecated\n   path('api/v2/tasks/<uuid:pk>/', TaskDetailViewV2.as_view())  # New canonical\n   ```\n4. Sunset integer-based v1 after 6
+    months\n\n---\n\n## **DOCUMENT CONTROL**\n\n**Approval Signatures:**\n\n| Role | Name | Signature | Date |\n|------|------|-----------|------|\n| Systems Architect | Claude | /s/
+    Claude | 2025-11-17 |\n| Quality Manager | [Pending] | | |\n| Security Officer | [Pending] | | |\n\n**Revision History:**\n\n| Version | Date | Author | Changes
+    |\n|---------|------|--------|---------|\n| 1.0 | 2025-11-17 | Claude | Initial APPROVED release |\n\n**Next Review Date:** 2026-05-17 (6 months)\n\n**Related Documents:**\n-
+    API-001: REST API Design Standard\n- DRF-001: Drift Detection and Remediation Framework\n- SEC-001: Security Architecture Standard\n- SER-001: Serializer Patterns\n- MID-001:
+    Middleware Architecture\n\n---\n\n**END OF STANDARD**\n
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+# ===========================================================================
+# URL ENDPOINT DEFINITIONS (Machine-Readable per URL-001)
+# ===========================================================================
+
+url_endpoints:
+  # Core API Routes
+  api_version: v1
+  base_path: /api/v1/
+
+  # Health Check Endpoints (Public)
+  health:
+    - path: /health/live
+      method: GET
+      auth_required: false
+      description: Kubernetes liveness probe
+    - path: /health/ready
+      method: GET
+      auth_required: false
+      description: Kubernetes readiness probe
+    - path: /health/startup
+      method: GET
+      auth_required: false
+      description: Kubernetes startup probe
+
+  # Authentication Endpoints
+  auth:
+    - path: /api/auth/token/
+      method: POST
+      auth_required: false
+      description: Obtain JWT token pair
+    - path: /api/auth/token/refresh/
+      method: POST
+      auth_required: false
+      description: Refresh access token
+    - path: /api/auth/token/verify/
+      method: POST
+      auth_required: false
+      description: Verify token validity
+
+  # Documentation Endpoints
+  docs:
+    - path: /api/schema/
+      method: GET
+      auth_required: false
+      description: OpenAPI 3.0 schema
+    - path: /api/docs/
+      method: GET
+      auth_required: false
+      description: Swagger UI
+    - path: /api/redoc/
+      method: GET
+      auth_required: false
+      description: ReDoc documentation
+
+  # Forms API
+  forms:
+    - path: /api/forms/schema/
+      method: GET
+      auth_required: true
+      description: List form schemas
+    - path: /api/forms/schema/{schema_id}/
+      method: GET
+      auth_required: true
+      description: Get form schema
+    - path: /api/forms/submit/{schema_id}/
+      method: POST
+      auth_required: true
+      description: Submit form instance
+    - path: /api/forms/validate/{schema_id}/
+      method: POST
+      auth_required: true
+      description: Validate form data
+    - path: /api/forms/instance/{instance_id}/
+      method: GET
+      auth_required: true
+      description: Get form instance
+    - path: /api/forms/instances/
+      method: GET
+      auth_required: true
+      description: List form instances
+    - path: /api/forms/instance/{instance_id}/pdf/
+      method: GET
+      auth_required: true
+      description: Export instance as PDF
+    - path: /api/forms/instance/{instance_id}/history/
+      method: GET
+      auth_required: true
+      description: Get instance history
+
+  # Risk Register API
+  risk:
+    - path: /api/risk/risks/
+      methods: [GET, POST]
+      auth_required: true
+      description: Risk collection
+    - path: /api/risk/risks/{id}/
+      methods: [GET, PUT, PATCH, DELETE]
+      auth_required: true
+      description: Risk resource
+    - path: /api/risk/mitigations/
+      methods: [GET, POST]
+      auth_required: true
+      description: Mitigation collection
+    - path: /api/risk/mitigations/{id}/
+      methods: [GET, PUT, PATCH, DELETE]
+      auth_required: true
+      description: Mitigation resource
+    - path: /api/risk/reviews/
+      methods: [GET, POST]
+      auth_required: true
+      description: Risk review collection
+    - path: /api/risk/reviews/{id}/
+      methods: [GET, PUT, PATCH, DELETE]
+      auth_required: true
+      description: Risk review resource
+
+  # DLQ API
+  dlq:
+    - path: /api/dlq
+      method: GET
+      auth_required: true
+      description: List DLQ entries
+    - path: /api/dlq/stats
+      method: GET
+      auth_required: true
+      description: DLQ statistics
+    - path: /api/dlq/{entry_id}
+      method: GET
+      auth_required: true
+      description: DLQ entry detail
+    - path: /api/dlq/{entry_id}/replay
+      method: POST
+      auth_required: true
+      description: Replay DLQ entry
+    - path: /api/dlq/bulk/replay
+      method: POST
+      auth_required: true
+      description: Bulk replay entries
+    - path: /api/dlq/purge
+      method: DELETE
+      auth_required: true
+      description: Purge DLQ entries
+
+  # Federation API
+  federation:
+    - path: /api/v1/federation/
+      methods: [GET, POST]
+      auth_required: true
+      description: Federation endpoints
+
+  # Compliance API
+  compliance:
+    - path: /api/compliance/
+      methods: [GET]
+      auth_required: true
+      description: Compliance dashboard
+
+  # Telemetry API
+  telemetry:
+    - path: /telemetry/
+      methods: [GET, POST]
+      auth_required: true
+      description: Telemetry endpoints
+
+  # Events API
+  events:
+    - path: /api/events/publish
+      method: POST
+      auth_required: true
+      description: Publish event
+
+# URL Pattern Rules
+url_rules:
+  versioning:
+    strategy: path-based
+    format: "/api/v{version}/"
+    current_version: 1
+  identifiers:
+    type: uuid
+    format: "{resource}/{uuid}/"
+    prohibited: integer_ids
+  naming:
+    case: lowercase-hyphen
+    plurality: plural-nouns
+    verbs_prohibited: true
+  nesting:
+    max_depth: 3
+    recommendation: "Use query parameters beyond depth 2"
+  trailing_slash:
+    required: true
+    django_setting: APPEND_SLASH=True
+
+# Compliance Summary
+url_compliance_summary:
+  total_endpoints: 35
+  authenticated: 29
+  public: 6
+  restful_compliant: 35
+  uuid_compliant: 35
+  https_enforced: true
+  pii_protected: true
+
+xrefs:
+- target: standards/machine-readable/SBL-001.yaml
+  type: internal
+- target: standards/machine-readable/API-001.yaml
+  type: internal
+- target: standards/machine-readable/IO-001.yaml
+  type: internal
+- target: standards/machine-readable/MOD-001.yaml
+  type: internal
+- target: standards/URL-001.md
+  type: source

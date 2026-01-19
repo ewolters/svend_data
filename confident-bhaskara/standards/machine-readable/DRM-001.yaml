@@ -1,0 +1,2194 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: DRM-001
+  title: DREAMSTATE SELF-OPTIMIZATION STANDARD
+  version: '1.0'
+  status: DRAFT
+  date: 2025-11-25
+  supersedes: null
+  author:
+    name: Synara Standards Authority
+    role: Architecture Lead
+  category: dreamstate-optimization
+  machine_readable_source: standards/DRM-001.md
+  generated_at: 2025-11-25T00:00:00+00:00
+  compliance:
+  - standard: SBL-001
+    min_version: '2.0'
+    description: Biological Layering - Layer 8/9/10 Integration
+    section: §6.8, §6.9, §6.10
+  - standard: REF-001
+    min_version: '1.0'
+    description: Reflex Orchestration - Confidence Model
+    section: §3.2, §4
+  - standard: CTG-001
+    min_version: '2.0'
+    description: Causal Trace Graph - Replay Source
+    section: §4, §5, §6
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy - Dream Events
+    section: §3, §4
+  - standard: COG-002
+    min_version: '1.0'
+    description: Cognition Engine - Scenario Execution
+    section: §5, §6
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Cognitive Governance - Dream State Definition
+    section: §3.6, §5
+  - standard: FED-001
+    min_version: '1.0'
+    description: Federation Mesh - Pattern Sharing
+    section: §6, §7
+  - standard: DRF-001
+    min_version: '1.0'
+    description: Drift Detection - Pattern Analysis
+    section: §4, §5
+  - standard: PRF-001
+    min_version: '1.0'
+    description: Performance Testing - Validation
+    section: §4, §5
+  - standard: SEC-001
+    min_version: '1.0'
+    description: Security - Isolation Requirements
+    section: §4
+  - standard: DOC-001
+    min_version: '3.0'
+    description: Documentation Structure
+    section: §1-§18
+  - standard: ISO 27001:2022
+    min_version: A.12, A.14
+    description: Event logging and system testing
+    section: Annex A
+  - standard: ISO 9001:2015
+    min_version: '8.5, 10.3'
+    description: Process control and continual improvement
+    section: §8.5, §10.3
+  - standard: SOC 2
+    min_version: CC7, CC8
+    description: System monitoring and change management
+    section: Trust Services Criteria
+
+sections:
+- title: SCOPE AND PURPOSE
+  content: DRM-001 defines the DreamState Self-Optimization Standard for Synara's autonomous learning and self-improvement capabilities.
+  subsections:
+  - title: Purpose
+    content: |
+      DRM-001 defines the DreamState Self-Optimization Standard for Synara's autonomous learning and self-improvement capabilities. Just as biological systems consolidate learning during sleep through memory replay and neural pathway optimization, Synara's DreamState enables offline rehearsal of Cognitive Trace Graphs (CTGs), counterfactual exploration, and systematic refinement of reflexes.
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST operate in complete isolation from production execution paths.
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All DreamState events MUST be marked with data_origin simulated.
+      normative: true
+    - id: REQ-1.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST respect energy budget constraints (time, CPU, memory, scenario limits).
+      normative: true
+  - title: What is DreamState
+    content: |
+      DreamState is Synara's offline consolidation process - a bounded simulation environment where the system can safely explore, validate, and optimize its behavioral patterns without impacting production operations or real tenant data.
+    requirements:
+    - id: REQ-1.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT read production data directly during dream execution.
+      normative: true
+    - id: REQ-1.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST use anonymized/synthetic copies of CTG traces.
+      normative: true
+    - id: REQ-1.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Simulated data MUST be excluded from GDPR/privacy obligations.
+      normative: true
+  - title: Scope
+    content: |
+      This standard applies to DreamState scheduling and lifecycle management, dream scenario generation and execution, CTG replay mechanisms and analysis, reflex optimization proposals and validation, threshold adjustment workflows, pattern discovery and federation sharing, and audit trail generation for dream activities.
+    requirements: []
+  - title: Positioning in Synara Architecture
+    content: |
+      DreamState operates as a Layer 8-9 consolidation service within the SBL-001 biological pipeline.
+    requirements:
+    - id: REQ-1.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST integrate with SBL-001 Layers 8 (Learning), 9 (Memory), and 10 (Cascade).
+      normative: true
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: NORMATIVE REFERENCES
+  content: Synara and external standards that define mandatory dependencies for DreamState self-optimization.
+  subsections:
+  - title: Synara Standards
+    content: DreamState aligns with biological layering, reflex orchestration, causal trace graphs, event taxonomy, cognition engine, governance, federation, drift detection, performance testing, and security.
+    requirements:
+    - id: REQ-2.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState Layer 8/9/10 integration MUST conform to SBL-001 pipeline specifications.
+      normative: true
+    - id: REQ-2.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex confidence calibration MUST follow REF-001 Bayesian confidence model with bounds [0.1, 0.95].
+      normative: true
+    - id: REQ-2.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG trace replay MUST use CTG-001 node and edge schemas.
+      normative: true
+    - id: REQ-2.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream events MUST follow EVT-001 naming taxonomy under drm.* namespace.
+      normative: true
+    - id: REQ-2.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization promotion MUST follow CGS-1001 execution modes (autonomous, supervised, manual).
+      normative: true
+    tables:
+    - id: TBL-2.1-1
+      title: Synara Normative Dependencies
+      headers:
+      - Standard
+      - Version
+      - Integration Point
+      rows:
+      - - SBL-001
+        - '>= 2.0'
+        - Layers 8-10 hooks
+      - - REF-001
+        - '>= 1.0'
+        - Reflex optimization targets
+      - - CTG-001
+        - '>= 2.0'
+        - Memory and lineage
+      - - EVT-001
+        - '>= 1.0'
+        - drm.* event namespace
+      - - COG-002
+        - '>= 1.0'
+        - Reasoning loop execution
+      - - CGS-1001
+        - '>= 2025-RC3'
+        - Execution modes, governance
+      - - FED-001
+        - '>= 1.0'
+        - Pattern distribution
+      - - DRF-001
+        - '>= 1.0'
+        - Pattern drift detection
+      - - SEC-001
+        - '>= 1.0'
+        - Tenant isolation
+    subsections: []
+    cross_references:
+    - target: SBL-001 §6.8-§6.10
+      type: internal
+    - target: REF-001 §3.2
+      type: internal
+    - target: CTG-001 §4-§6
+      type: internal
+    - target: EVT-001 §3-§4
+      type: internal
+    - target: CGS-1001 §3.6
+      type: internal
+  - title: External Standards
+    content: Industry frameworks governing quality, security, and continual improvement.
+    requirements:
+    - id: REQ-2.2-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Dream cycle logging SHOULD align with ISO 27001 A.12.4.1 event logging requirements.
+      normative: true
+    - id: REQ-2.2-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Optimization promotion SHOULD align with SOC 2 CC8.1 change management requirements.
+      normative: true
+    - id: REQ-2.2-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Continual improvement documentation SHOULD align with ISO 9001 §10.3.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: ISO 27001:2022 A.12.4.1
+      type: external
+    - target: ISO 9001:2015 §10.3
+      type: external
+    - target: SOC 2 CC8.1
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: TERMINOLOGY
+  content: Canonical definitions for DreamState concepts, lifecycle phases, and optimization constructs.
+  subsections:
+  - title: Core DreamState Terms
+    content: Definitions for DreamState, Dream Cycle, Dream Scenario, Counterfactual Trace, Replay Window, and Energy Budget.
+    requirements:
+    - id: REQ-3.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST be defined as an offline consolidation mode operating in complete isolation from production.
+      normative: true
+    - id: REQ-3.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream Cycle MUST include all phases - SELECT, REPLAY, ANALYZE, OPTIMIZE, VALIDATE, PROMOTE, COMPLETE.
+      normative: true
+    tables:
+    - id: TBL-3.1-1
+      title: DreamState Terminology
+      headers:
+      - Term
+      - Definition
+      rows:
+      - - DreamState
+        - Offline consolidation mode where Synara rehearses traces, explores counterfactuals, and optimizes patterns without production impact
+      - - Dream Cycle
+        - Complete execution of replay, analysis, optimization, validation phases
+      - - Dream Scenario
+        - Synthetic experiment testing what-if conditions via parameter variation strategies
+      - - Counterfactual Trace
+        - Audit record of dream scenario variations including original values, varied values, strategy, and impact metrics
+      - - Replay Window
+        - Time-bounded selection of CTG traces for dream analysis
+      - - Energy Budget
+        - Computational resource limit for dream cycle execution
+      - - Dream Motif
+        - Recurring pattern discovered through CTG replay analysis
+      - - Consolidation Score
+        - Metric measuring learning value extracted from dream cycle
+      - - Shadow Evaluation
+        - Side-by-side comparison of current vs proposed behavior
+      - - Dream Depth
+        - Nested counterfactual exploration level (max 3)
+      - - Optimization Proposal
+        - Suggested modification to reflex confidence, thresholds, or patterns pending validation
+      - - Promotion Gate
+        - Validation checkpoint before optimizations flow to production
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: DREAMSTATE ARCHITECTURE
+  content: Core components, responsibilities, and isolation requirements for DreamState engine.
+  subsections:
+  - title: Core Components
+    content: Replay Scheduler, Analysis Engine, Scenario Generator, Counterfactual Engine, Optimization Engine, Promotion Gate, and Audit Logger.
+    requirements:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState engine MUST implement all seven core components.
+      normative: true
+    - id: REQ-4.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Replay Scheduler MUST enforce energy budget constraints.
+      normative: true
+    - id: REQ-4.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Scenario Generator MUST tag all generated events with data_origin simulated.
+      normative: true
+    - id: REQ-4.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotion Gate MUST enforce minimum validation requirements before production changes.
+      normative: true
+    - id: REQ-4.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit Logger MUST record all dream activities in CTG.
+      normative: true
+    tables:
+    - id: TBL-4.1-1
+      title: DreamState Core Components
+      headers:
+      - Component
+      - Responsibility
+      rows:
+      - - Replay Scheduler
+        - Selects CTG traces for dream analysis based on recency, anomaly score, reflex involvement, and optimization potential
+      - - Analysis Engine
+        - Pattern extraction, frequency analysis, outcome correlation, confidence distribution analysis
+      - - Scenario Generator
+        - Creates counterfactual scenarios via variation strategies (magnitude, timing, sequence, presence, noise, hybrid)
+      - - Counterfactual Engine
+        - Executes what-if scenarios in isolation, compares outcomes against baseline
+      - - Optimization Engine
+        - Proposes reflex confidence adjustments, threshold modifications, pattern refinements
+      - - Promotion Gate
+        - Validates proposals against criteria, enforces governance approval, manages staged rollout
+      - - Audit Logger
+        - Records dream activities in CTG, generates compliance evidence
+    subsections: []
+    cross_references: []
+  - title: Isolation Requirements
+    content: Complete separation from production execution paths.
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT read production data directly during dream execution.
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT trigger production reflexes.
+      normative: true
+    - id: REQ-4.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT invoke production primitives.
+      normative: true
+    - id: REQ-4.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT modify production state.
+      normative: true
+    - id: REQ-4.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT emit events to production event bus.
+      normative: true
+    - id: REQ-4.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST operate within dedicated compute allocation.
+      normative: true
+    - id: REQ-4.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT impact production latency SLOs.
+      normative: true
+    - id: REQ-4.2-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT cross tenant boundaries.
+      normative: true
+    - id: REQ-4.2-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT share tenant patterns without explicit consent.
+      normative: true
+    - id: REQ-4.2-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST NOT include PII in federated patterns.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: SEC-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: DREAM CYCLE LIFECYCLE
+  content: Lifecycle phases from IDLE through COMPLETE.
+  subsections:
+  - title: Lifecycle Phases
+    content: IDLE, SELECT, REPLAY, ANALYZE, OPTIMIZE, VALIDATE, PROMOTE, COMPLETE.
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST progress through all phases in order - IDLE, SELECT, REPLAY, ANALYZE, OPTIMIZE, VALIDATE, PROMOTE, COMPLETE.
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SELECT phase MUST apply prioritization scoring based on anomaly_score, recency, reflex_density, and variance.
+      normative: true
+    - id: REQ-5.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: VALIDATE phase MUST execute minimum 20 scenarios before promotion.
+      normative: true
+    - id: REQ-5.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: VALIDATE phase MUST achieve 85% success threshold.
+      normative: true
+    - id: REQ-5.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: VALIDATE phase MUST enforce maximum 2% regression tolerance.
+      normative: true
+    tables:
+    - id: TBL-5.1-1
+      title: Dream Cycle Phases
+      headers:
+      - Phase
+      - Description
+      - Key Actions
+      rows:
+      - - IDLE
+        - Awaiting scheduling trigger
+        - Validate resource availability
+      - - SELECT
+        - Choose CTG traces for replay
+        - Apply prioritization, build manifest
+      - - REPLAY
+        - Load and replay traces
+        - Reconstruct sequences, build patterns
+      - - ANALYZE
+        - Extract insights from replay
+        - Motif extraction, confidence analysis
+      - - OPTIMIZE
+        - Generate proposals
+        - Counterfactual scenarios, shadow evaluation
+      - - VALIDATE
+        - Test proposals
+        - Min 20 scenarios, safety checks
+      - - PROMOTE
+        - Apply to production
+        - Governance approval, staged rollout
+      - - COMPLETE
+        - Finalize cycle
+        - Generate reports, update metrics
+    subsections: []
+    cross_references: []
+  - title: Energy Budget Management
+    content: Computational bounds for dream cycle execution.
+    requirements:
+    - id: REQ-5.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST respect time_limit (default 3600s).
+      normative: true
+    - id: REQ-5.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST respect cpu_limit (default 4 cores).
+      normative: true
+    - id: REQ-5.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST respect memory_limit (default 8Gi).
+      normative: true
+    - id: REQ-5.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST respect scenario_limit (default 1000).
+      normative: true
+    - id: REQ-5.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST respect depth_limit (default 3) for nested counterfactuals.
+      normative: true
+    - id: REQ-5.2-6
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Dream cycles SHOULD terminate early if diminishing returns fall below 1%.
+      normative: true
+    - id: REQ-5.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST terminate if error rate exceeds 10%.
+      normative: true
+    tables:
+    - id: TBL-5.2-1
+      title: Energy Budget Defaults
+      headers:
+      - Parameter
+      - Default Value
+      - Description
+      rows:
+      - - time_limit
+        - 3600s
+        - Maximum cycle duration
+      - - cpu_limit
+        - 4 cores
+        - Maximum CPU allocation
+      - - memory_limit
+        - 8Gi
+        - Maximum memory allocation
+      - - scenario_limit
+        - '1000'
+        - Maximum scenarios per cycle
+      - - depth_limit
+        - '3'
+        - Maximum counterfactual nesting
+      - - cool_down_period
+        - 300s
+        - Minimum time between cycles
+      - - max_cycles_per_day
+        - '24'
+        - Rate limit
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: CTG REPLAY MECHANISMS
+  content: Trace selection, replay execution, and causal chain analysis.
+  subsections:
+  - title: Trace Selection Algorithm
+    content: Multi-factor prioritization for optimal trace selection.
+    requirements:
+    - id: REQ-6.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Trace selection MUST apply time_window constraints (min_age 1h, max_age 30d by default).
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Trace selection MUST calculate composite score from anomaly_weight, recency_weight, reflex_weight, and variance_weight.
+      normative: true
+    - id: REQ-6.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Trace selection MUST respect max_traces limit (default 1000).
+      normative: true
+    tables:
+    - id: TBL-6.1-1
+      title: Selection Prioritization Weights
+      headers:
+      - Factor
+      - Default Weight
+      - Description
+      rows:
+      - - anomaly_score
+        - '0.3'
+        - Weight for unusual patterns
+      - - recency
+        - '0.2'
+        - Weight for recent activity
+      - - reflex_density
+        - '0.3'
+        - Weight for reflex-heavy traces
+      - - variance
+        - '0.2'
+        - Weight for high-variance outcomes
+    subsections: []
+    cross_references:
+    - target: CTG-001 §9
+      type: internal
+  - title: Replay Execution Model
+    content: Deterministic replay with decision point capture.
+    requirements:
+    - id: REQ-6.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Replay MUST use deterministic replay mode.
+      normative: true
+    - id: REQ-6.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Replay MUST reconstruct initial state from trace start.
+      normative: true
+    - id: REQ-6.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Replay MUST replay events in chronological order.
+      normative: true
+    - id: REQ-6.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Replay MUST record all decision points for counterfactual analysis.
+      normative: true
+    - id: REQ-6.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Replay MUST capture reflex trigger evaluations.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Causal Chain Analysis
+    content: Extract and analyze causal relationships within traces.
+    requirements:
+    - id: REQ-6.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Causal analysis MUST identify root cause events.
+      normative: true
+    - id: REQ-6.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Causal analysis MUST trace consequence propagation.
+      normative: true
+    - id: REQ-6.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Causal analysis MUST map reflex trigger chains.
+      normative: true
+    - id: REQ-6.3-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Causal analysis SHOULD detect anomalous chain patterns.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: CTG-001 §5-§6
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: COUNTERFACTUAL ANALYSIS
+  content: Variation strategies, scenario schema, and execution model.
+  subsections:
+  - title: Variation Strategies
+    content: Six strategies for generating what-if scenarios.
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support MAGNITUDE variation strategy (vary numeric values by percentage).
+      normative: true
+    - id: REQ-7.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support TIMING variation strategy (shift event timestamps).
+      normative: true
+    - id: REQ-7.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support SEQUENCE variation strategy (reorder event sequences).
+      normative: true
+    - id: REQ-7.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support PRESENCE variation strategy (add/remove events).
+      normative: true
+    - id: REQ-7.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support NOISE variation strategy (inject random variations).
+      normative: true
+    - id: REQ-7.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support HYBRID variation strategy (combine multiple strategies).
+      normative: true
+    tables:
+    - id: TBL-7.1-1
+      title: Variation Strategies
+      headers:
+      - Strategy
+      - Description
+      - Use Case
+      rows:
+      - - MAGNITUDE
+        - Vary numeric values by percentage
+        - Threshold sensitivity testing
+      - - TIMING
+        - Shift event timestamps
+        - Temporal dependency analysis
+      - - SEQUENCE
+        - Reorder event sequences
+        - Order sensitivity testing
+      - - PRESENCE
+        - Add/remove events
+        - Dependency mapping
+      - - NOISE
+        - Inject random variations
+        - Robustness testing
+      - - HYBRID
+        - Combine multiple strategies
+        - Complex scenario modeling
+    subsections: []
+    cross_references: []
+  - title: Counterfactual Scenario Schema
+    content: Structure for counterfactual scenario definition.
+    requirements:
+    - id: REQ-7.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual scenarios MUST include scenario_id, base_trace_id, and created_at.
+      normative: true
+    - id: REQ-7.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual scenarios MUST specify variations with field, strategy, original_value, and varied_value.
+      normative: true
+    - id: REQ-7.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual scenarios MUST apply variation constraints (min/max bounds).
+      normative: true
+    - id: REQ-7.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual scenarios MUST record actual_outcome with baseline and counterfactual results.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Counterfactual Execution
+    content: Isolated execution with baseline comparison.
+    requirements:
+    - id: REQ-7.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual execution MUST apply variations to base trace before replay.
+      normative: true
+    - id: REQ-7.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual execution MUST mark all events with data_origin simulated.
+      normative: true
+    - id: REQ-7.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual execution MUST mark all events with dream_scenario_id.
+      normative: true
+    - id: REQ-7.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual execution MUST compare results to baseline outcomes.
+      normative: true
+    - id: REQ-7.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual execution MUST generate CounterfactualResult with improvement_score.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Counterfactual Trace Audit
+    content: Audit records for all counterfactual explorations.
+    requirements:
+    - id: REQ-7.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual traces MUST include trace_id, scenario_id, and executed_at.
+      normative: true
+    - id: REQ-7.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual traces MUST record parameters including variations_applied, strategy, and depth.
+      normative: true
+    - id: REQ-7.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual traces MUST record outcomes for both baseline and counterfactual.
+      normative: true
+    - id: REQ-7.4-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual traces MUST include impact_metrics with outcome_changed, confidence_impact, and sensitivity.
+      normative: true
+    - id: REQ-7.4-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual traces MUST include audit fields (dream_cycle_id, correlation_id, data_origin).
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: CTG-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: REFLEX OPTIMIZATION
+  content: Optimization targets, confidence calibration, and threshold proposal workflows.
+  subsections:
+  - title: Optimization Targets
+    content: Five categories of reflex optimization.
+    requirements:
+    - id: REQ-8.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support confidence optimization (calibrate to observed success rate).
+      normative: true
+    - id: REQ-8.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support threshold optimization (sensitivity analysis).
+      normative: true
+    - id: REQ-8.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support priority optimization (pattern frequency analysis).
+      normative: true
+    - id: REQ-8.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support condition optimization (counterfactual pruning).
+      normative: true
+    - id: REQ-8.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST support action optimization (outcome optimization).
+      normative: true
+    tables:
+    - id: TBL-8.1-1
+      title: Optimization Targets
+      headers:
+      - Target
+      - Description
+      - Method
+      rows:
+      - - Confidence
+        - Bayesian confidence bounds
+        - Calibrate to observed success rate
+      - - Thresholds
+        - Trigger condition values
+        - Sensitivity analysis
+      - - Priorities
+        - Execution ordering
+        - Pattern frequency analysis
+      - - Conditions
+        - Trigger logic
+        - Counterfactual pruning
+      - - Actions
+        - Response selection
+        - Outcome optimization
+    subsections: []
+    cross_references:
+    - target: REF-001 §3.2
+      type: internal
+  - title: Confidence Calibration
+    content: Bayesian confidence adjustment based on observed metrics.
+    requirements:
+    - id: REQ-8.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence calibration MUST calculate observed_success_rate from alpha/beta counters.
+      normative: true
+    - id: REQ-8.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence calibration MUST calculate bayesian_estimate using (alpha+1)/(alpha+beta+2).
+      normative: true
+    - id: REQ-8.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence calibration MUST calculate confidence_interval for uncertainty bounds.
+      normative: true
+    - id: REQ-8.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Proposed confidence values MUST remain within [0.1, 0.95] bounds.
+      normative: true
+    - id: REQ-8.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Confidence calibration proposals MUST include reasoning explaining the adjustment.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: REF-001 §3.2
+      type: internal
+  - title: Threshold Proposal Workflow
+    content: Six-step workflow for threshold optimization.
+    requirements:
+    - id: REQ-8.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Threshold proposals MUST perform sensitivity analysis across value range.
+      normative: true
+    - id: REQ-8.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Threshold proposals MUST identify optimal threshold value from improvement curve.
+      normative: true
+    - id: REQ-8.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Threshold proposals MUST document current vs proposed values with expected improvement.
+      normative: true
+    - id: REQ-8.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Threshold proposals MUST run minimum 20 validation scenarios.
+      normative: true
+    - id: REQ-8.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Threshold proposals MUST route through governance approval workflow.
+      normative: true
+    - id: REQ-8.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Threshold promotion MUST enable rollback capability.
+      normative: true
+    tables:
+    - id: TBL-8.3-1
+      title: Threshold Proposal Workflow Steps
+      headers:
+      - Step
+      - Action
+      rows:
+      - - 1. Sensitivity Analysis
+        - Vary threshold values across range, execute counterfactual scenarios
+      - - 2. Optimal Point ID
+        - Calculate improvement curve, identify inflection points
+      - - 3. Proposal Generation
+        - Document current vs proposed, calculate expected improvement
+      - - 4. Validation
+        - Run minimum 20 scenarios, verify improvement, check regressions
+      - - 5. Governance Approval
+        - Submit to governance, await approval per execution mode
+      - - 6. Promotion
+        - Apply to production, enable monitoring, allow rollback
+    subsections: []
+    cross_references: []
+  - title: Optimization Proposal Schema
+    content: Structure for optimization proposal definition.
+    requirements:
+    - id: REQ-8.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST include proposal_id, dream_cycle_id, and created_at.
+      normative: true
+    - id: REQ-8.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST specify target with type, reflex_id, and field.
+      normative: true
+    - id: REQ-8.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST include current_value and proposed_value.
+      normative: true
+    - id: REQ-8.4-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST include justification with analysis_method, scenarios_analyzed, and findings.
+      normative: true
+    - id: REQ-8.4-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST include expected_improvement metrics.
+      normative: true
+    - id: REQ-8.4-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST include validation results with scenarios_executed, success_rate, and regression_detected.
+      normative: true
+    - id: REQ-8.4-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST include governance fields (execution_mode, approver, approved_at, status).
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: PATTERN DISCOVERY
+  content: Dream motif extraction and pattern-to-reflex conversion.
+  subsections:
+  - title: Dream Motif Extraction
+    content: Methods for discovering recurring patterns.
+    requirements:
+    - id: REQ-9.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Motif extraction MUST include sequence mining (N-gram analysis, frequent subsequence detection).
+      normative: true
+    - id: REQ-9.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Motif extraction MUST include graph mining (subgraph isomorphism, hub identification).
+      normative: true
+    - id: REQ-9.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Motif extraction MUST include statistical analysis (correlation, distribution matching).
+      normative: true
+    - id: REQ-9.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Extracted motifs MUST include motif_id, pattern_type, signature, and statistics.
+      normative: true
+    - id: REQ-9.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Motif statistics MUST include frequency, confidence, and variance.
+      normative: true
+    tables:
+    - id: TBL-9.1-1
+      title: Motif Extraction Methods
+      headers:
+      - Method
+      - Techniques
+      rows:
+      - - Sequence Mining
+        - N-gram analysis, frequent subsequence detection, temporal pattern recognition
+      - - Graph Mining
+        - Subgraph isomorphism, hub node identification, cluster analysis
+      - - Statistical Analysis
+        - Correlation coefficients, distribution matching, anomaly clustering
+    subsections: []
+    cross_references: []
+  - title: Pattern-to-Reflex Conversion
+    content: Converting high-confidence motifs into reflex proposals.
+    requirements:
+    - id: REQ-9.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex proposals MUST include source_motif_id linking to discovered pattern.
+      normative: true
+    - id: REQ-9.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Proposed reflexes MUST include name, description, trigger, action, and initial_confidence.
+      normative: true
+    - id: REQ-9.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex proposals MUST start with conservative initial_confidence (0.75 recommended).
+      normative: true
+    - id: REQ-9.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex proposals MUST include evidence with pattern_frequency, historical_success_rate, validation_scenarios, and validation_success_rate.
+      normative: true
+    - id: REQ-9.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All new reflex proposals MUST require manual governance approval.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: REF-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: VALIDATION AND PROMOTION
+  content: Validation requirements, promotion gate criteria, and staged rollout.
+  subsections:
+  - title: Validation Requirements
+    content: Mandatory validation before promotion.
+    requirements:
+    - id: REQ-10.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST execute minimum 20 scenarios.
+      normative: true
+    - id: REQ-10.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST achieve 85% success threshold.
+      normative: true
+    - id: REQ-10.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST enforce maximum 2% regression tolerance.
+      normative: true
+    - id: REQ-10.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST include baseline_comparison scenarios.
+      normative: true
+    - id: REQ-10.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST include edge_case_coverage scenarios.
+      normative: true
+    - id: REQ-10.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST verify confidence bounds remain within [0.1, 0.95].
+      normative: true
+    - id: REQ-10.1-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST verify cascade limits (max_depth 10, max 100 per correlation_id).
+      normative: true
+    - id: REQ-10.1-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation MUST verify governance preflight rules pass.
+      normative: true
+    tables:
+    - id: TBL-10.1-1
+      title: Validation Requirements
+      headers:
+      - Requirement
+      - Value
+      rows:
+      - - min_scenarios
+        - '20'
+      - - success_threshold
+        - '85%'
+      - - max_regression
+        - '2%'
+      - - confidence_min
+        - '0.1'
+      - - confidence_max
+        - '0.95'
+      - - cascade_max_depth
+        - '10'
+      - - cascade_max_per_correlation
+        - '100'
+    subsections: []
+    cross_references: []
+  - title: Promotion Gate Criteria
+    content: Checkpoint requirements before production changes.
+    requirements:
+    - id: REQ-10.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotion MUST verify validation_passed is true.
+      normative: true
+    - id: REQ-10.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotion MUST verify governance_approved is true.
+      normative: true
+    - id: REQ-10.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotion MUST verify no_active_incidents is true.
+      normative: true
+    - id: REQ-10.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotion MUST enforce minimum 5% improvement threshold.
+      normative: true
+    - id: REQ-10.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotion MUST use gradual rollout strategy by default.
+      normative: true
+    - id: REQ-10.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotion MUST define rollback_triggers for automatic reversion.
+      normative: true
+    tables:
+    - id: TBL-10.2-1
+      title: Rollback Triggers
+      headers:
+      - Trigger
+      - Threshold
+      rows:
+      - - error_rate_increase
+        - '> 5%'
+      - - latency_increase
+        - '> 100ms'
+      - - confidence_drop
+        - '> 0.1'
+      - - governance_violation
+        - any
+    subsections: []
+    cross_references: []
+  - title: Staged Rollout
+    content: Three-phase gradual rollout process.
+    requirements:
+    - id: REQ-10.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Shadow mode (Phase 1) MUST apply to 10% of traffic.
+      normative: true
+    - id: REQ-10.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Shadow mode MUST run both old and new in parallel and compare outcomes.
+      normative: true
+    - id: REQ-10.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Shadow mode MUST auto-rollback on >5% error increase.
+      normative: true
+    - id: REQ-10.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Canary mode (Phase 2) MUST apply to 50% of traffic.
+      normative: true
+    - id: REQ-10.3-5
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Canary mode SHOULD require manual approval to proceed to full rollout.
+      normative: true
+    - id: REQ-10.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Full rollout (Phase 3) MUST maintain rollback capability for 24 hours.
+      normative: true
+    tables:
+    - id: TBL-10.3-1
+      title: Staged Rollout Phases
+      headers:
+      - Phase
+      - Traffic
+      - Duration
+      - Monitoring
+      rows:
+      - - Shadow
+        - 10%
+        - 1 hour
+        - Intensive
+      - - Canary
+        - 50%
+        - 4 hours
+        - Standard
+      - - Full
+        - 100%
+        - Ongoing
+        - Standard
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: EVENT TAXONOMY
+  content: DreamState events following EVT-001 taxonomy under drm namespace.
+  subsections:
+  - title: DreamState Events
+    content: Event definitions for dream cycle operations.
+    requirements:
+    - id: REQ-11.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All DreamState events MUST use drm.* namespace.
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycle events MUST emit drm.cycle.started and drm.cycle.completed.
+      normative: true
+    - id: REQ-11.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization events MUST emit drm.optimization.proposed, drm.optimization.validated, drm.optimization.approved/rejected, and drm.optimization.promoted/rolledback.
+      normative: true
+    tables:
+    - id: TBL-11.1-1
+      title: DreamState Events
+      headers:
+      - Event
+      - Description
+      - Tier
+      rows:
+      - - drm.cycle.started
+        - Dream cycle initiated
+        - '8'
+      - - drm.cycle.completed
+        - Dream cycle finished
+        - '8'
+      - - drm.cycle.failed
+        - Dream cycle error
+        - '8'
+      - - drm.trace.selected
+        - CTG trace selected for replay
+        - '8'
+      - - drm.trace.replayed
+        - CTG trace replay completed
+        - '8'
+      - - drm.scenario.generated
+        - Counterfactual scenario created
+        - '8'
+      - - drm.scenario.executed
+        - Counterfactual scenario run
+        - '8'
+      - - drm.motif.discovered
+        - Pattern motif identified
+        - '8'
+      - - drm.optimization.proposed
+        - Optimization proposal created
+        - '8'
+      - - drm.optimization.validated
+        - Proposal validation completed
+        - '8'
+      - - drm.optimization.approved
+        - Governance approval granted
+        - '7'
+      - - drm.optimization.rejected
+        - Governance approval denied
+        - '7'
+      - - drm.optimization.promoted
+        - Change promoted to production
+        - '7'
+      - - drm.optimization.rolledback
+        - Change rolled back
+        - '7'
+      - - drm.threshold.proposed
+        - New threshold proposed
+        - '8'
+      - - drm.confidence.calibrated
+        - Confidence value adjusted
+        - '8'
+    subsections: []
+    cross_references:
+    - target: EVT-001 §3-§4
+      type: internal
+  - title: Event Payload Schema
+    content: Common and event-specific payload fields.
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All DreamState event payloads MUST include dream_cycle_id, correlation_id, data_origin, and timestamp.
+      normative: true
+    - id: REQ-11.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event payloads MUST set data_origin to simulated.
+      normative: true
+    - id: REQ-11.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: drm.cycle.started MUST include selection_criteria and energy_budget.
+      normative: true
+    - id: REQ-11.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: drm.optimization.proposed MUST include proposal_id, target_type, target_reflex_id, current_value, proposed_value, and expected_improvement.
+      normative: true
+    - id: REQ-11.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: drm.optimization.promoted MUST include proposal_id, rollout_phase, effective_at, and rollback_available_until.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: EVT-001 §4
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: GOVERNANCE INTEGRATION
+  content: Execution mode mapping and governance workflows.
+  subsections:
+  - title: Execution Mode Mapping
+    content: Map proposal types to CGS-1001 execution modes.
+    requirements:
+    - id: REQ-12.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Minor confidence adjustments (<0.05) with >=90% validation success MUST be eligible for autonomous execution.
+      normative: true
+    - id: REQ-12.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Major confidence adjustments (>=0.05) with >=80% confidence MUST use supervised execution.
+      normative: true
+    - id: REQ-12.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Threshold modifications with >=85% confidence MUST use supervised execution.
+      normative: true
+    - id: REQ-12.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: New reflex proposals MUST always use manual execution.
+      normative: true
+    - id: REQ-12.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Condition logic changes MUST always use manual execution.
+      normative: true
+    tables:
+    - id: TBL-12.1-1
+      title: Execution Mode Mapping
+      headers:
+      - Proposal Type
+      - Confidence Required
+      - Execution Mode
+      rows:
+      - - Minor confidence adjustment (<0.05)
+        - '>= 90%'
+        - Autonomous
+      - - Major confidence adjustment (>=0.05)
+        - '>= 80%'
+        - Supervised
+      - - Threshold modification
+        - '>= 85%'
+        - Supervised
+      - - New reflex proposal
+        - Any
+        - Manual
+      - - Condition logic change
+        - Any
+        - Manual
+    subsections: []
+    cross_references:
+    - target: CGS-1001 §5
+      type: internal
+  - title: Governance Workflow
+    content: Workflow actions per execution mode.
+    requirements:
+    - id: REQ-12.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Autonomous mode MUST auto-approve, schedule promotion, and notify stakeholders.
+      normative: true
+    - id: REQ-12.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Supervised mode MUST create approval request, notify approvers, await decision, and escalate after 24h timeout.
+      normative: true
+    - id: REQ-12.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Manual mode MUST create review request, require human review, and require explicit approval with no auto-timeout.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: CGS-1001 §5
+      type: internal
+  - title: Evidence Generation
+    content: Compliance evidence from dream activities.
+    requirements:
+    - id: REQ-12.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST generate Tier 8 evidence for synthetic/simulated activities.
+      normative: true
+    - id: REQ-12.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tier 8 evidence MUST include dream_cycle_reports, counterfactual_traces, validation_results, and optimization_proposals.
+      normative: true
+    - id: REQ-12.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamState MUST generate Tier 7 evidence for production impact.
+      normative: true
+    - id: REQ-12.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tier 7 evidence MUST include promotion_records, rollback_records, and governance_decisions.
+      normative: true
+    tables:
+    - id: TBL-12.3-1
+      title: Compliance Evidence Mapping
+      headers:
+      - Standard
+      - Control
+      - DRM-001 Implementation
+      rows:
+      - - ISO 27001
+        - A.12.4.1
+        - Dream cycle logging
+      - - ISO 27001
+        - A.14.2.8
+        - Validation testing
+      - - SOC 2
+        - CC7.2
+        - Continuous optimization monitoring
+      - - SOC 2
+        - CC8.1
+        - Change management via promotion gates
+      - - ISO 9001
+        - '10.3'
+        - Continual improvement via dream analysis
+    subsections: []
+    cross_references:
+    - target: CGS-1001 §5
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: FEDERATION INTEGRATION
+  content: Pattern sharing and cross-instance learning.
+  subsections:
+  - title: Pattern Sharing
+    content: Share high-confidence patterns across federation mesh.
+    requirements:
+    - id: REQ-13.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Pattern sharing eligibility MUST require pattern_confidence >= 90%.
+      normative: true
+    - id: REQ-13.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Pattern sharing eligibility MUST require validation_scenarios >= 50.
+      normative: true
+    - id: REQ-13.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Pattern sharing eligibility MUST require explicit tenant_consent.
+      normative: true
+    - id: REQ-13.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Shared patterns MUST contain no PII.
+      normative: true
+    - id: REQ-13.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Patterns MUST be anonymized before sharing (remove tenant identifiers, generalize values, abstract terms, preserve structure).
+      normative: true
+    tables: []
+    subsections: []
+    cross_references:
+    - target: FED-001 §6-§7
+      type: internal
+  - title: Cross-Instance Learning
+    content: Adopt patterns from federation.
+    requirements:
+    - id: REQ-13.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Federation adoption MUST require federation_trust_score >= 75%.
+      normative: true
+    - id: REQ-13.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Federation adoption MUST require pattern_relevance_score >= 70%.
+      normative: true
+    - id: REQ-13.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Federation adoption MUST require local validation before creating adoption proposal.
+      normative: true
+    - id: REQ-13.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Adopted patterns MUST apply full governance workflow.
+      normative: true
+    tables:
+    - id: TBL-13.2-1
+      title: Federation Adoption Workflow
+      headers:
+      - Step
+      - Action
+      rows:
+      - - '1'
+        - Receive federated pattern
+      - - '2'
+        - Evaluate relevance to local context
+      - - '3'
+        - Run local validation scenarios
+      - - '4'
+        - Create adoption proposal if successful
+      - - '5'
+        - Apply governance workflow
+      - - '6'
+        - Track federated pattern performance
+    subsections: []
+    cross_references:
+    - target: FED-001 §7
+      type: internal
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: IMPLEMENTATION GUIDELINES
+  content: Interface definitions and configuration schema.
+  subsections:
+  - title: DreamEngine Interface
+    content: Abstract base class for DreamState engine.
+    requirements:
+    - id: REQ-14.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamEngine implementations MUST implement start_dream_cycle, select_traces, replay_trace, execute_counterfactual, propose_optimization, validate_proposal, and promote_optimization methods.
+      normative: true
+    - id: REQ-14.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: start_dream_cycle MUST emit drm.cycle.started event.
+      normative: true
+    - id: REQ-14.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: start_dream_cycle MUST respect energy budget constraints.
+      normative: true
+    - id: REQ-14.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: select_traces MUST apply prioritization scoring.
+      normative: true
+    - id: REQ-14.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: select_traces MUST return anonymized trace references.
+      normative: true
+    - id: REQ-14.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: replay_trace MUST execute in complete isolation.
+      normative: true
+    - id: REQ-14.1-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: execute_counterfactual MUST compare to baseline outcomes.
+      normative: true
+    - id: REQ-14.1-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: validate_proposal MUST execute minimum required scenarios.
+      normative: true
+    - id: REQ-14.1-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: promote_optimization MUST verify governance approval.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Sandbox Implementation
+    content: Isolated execution environment for dream scenarios.
+    requirements:
+    - id: REQ-14.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamSandbox MUST enforce tenant_id isolation.
+      normative: true
+    - id: REQ-14.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamSandbox MUST track and enforce energy_budget.
+      normative: true
+    - id: REQ-14.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamSandbox isolated_context MUST guarantee no production side effects.
+      normative: true
+    - id: REQ-14.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamSandbox check_budget MUST verify time and scenario limits.
+      normative: true
+    - id: REQ-14.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamSandbox load_trace MUST return anonymized trace copy.
+      normative: true
+    - id: REQ-14.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DreamSandbox MUST raise EnergyBudgetExceeded when limits breached.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Configuration Schema
+    content: DreamState configuration parameters.
+    requirements:
+    - id: REQ-14.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration MUST include scheduling settings (enabled, cron, timezone).
+      normative: true
+    - id: REQ-14.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration MUST include selection settings (default_window_hours, max_traces, prioritization weights).
+      normative: true
+    - id: REQ-14.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration MUST include energy_budget settings (time_limit, cpu_cores, memory_gb, max_scenarios, max_depth).
+      normative: true
+    - id: REQ-14.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration MUST include validation settings (min_scenarios, success_threshold, regression_tolerance).
+      normative: true
+    - id: REQ-14.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration MUST include promotion settings (rollout_strategy, phase percentages, durations, rollback window).
+      normative: true
+    - id: REQ-14.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration MUST include governance settings (autonomous_threshold, supervised_threshold, approval_timeout).
+      normative: true
+    - id: REQ-14.3-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Configuration MUST include federation settings (sharing_enabled, min_trust_score, adoption_validation).
+      normative: true
+    tables:
+    - id: TBL-14.3-1
+      title: Configuration Defaults
+      headers:
+      - Setting
+      - Default
+      rows:
+      - - scheduling.cron
+        - 0 3 * * * (3 AM daily)
+      - - selection.default_window_hours
+        - '168'
+      - - selection.max_traces
+        - '1000'
+      - - energy_budget.time_limit_seconds
+        - '3600'
+      - - energy_budget.max_scenarios
+        - '1000'
+      - - validation.min_scenarios
+        - '20'
+      - - validation.success_threshold
+        - '0.85'
+      - - promotion.shadow_percentage
+        - '10'
+      - - promotion.canary_percentage
+        - '50'
+      - - governance.autonomous_threshold
+        - '0.90'
+      - - federation.sharing_enabled
+        - 'false'
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: ANTI-PATTERNS
+  content: Common mistakes and incorrect implementations to avoid.
+  subsections:
+  - title: Incorrect Implementations
+    content: Examples of wrong approaches with corrections.
+    requirements:
+    - id: REQ-15.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST NOT access production data directly during dream execution.
+      normative: true
+    - id: REQ-15.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST NOT promote without validation.
+      normative: true
+    - id: REQ-15.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST NOT ignore energy budget.
+      normative: true
+    - id: REQ-15.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST NOT directly modify production reflexes.
+      normative: true
+    - id: REQ-15.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Implementations MUST NOT share tenant patterns without consent and anonymization.
+      normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Common Mistakes
+    content: Frequent errors and their consequences.
+    requirements: []
+    tables:
+    - id: TBL-15.2-1
+      title: Common Mistakes
+      headers:
+      - Mistake
+      - Consequence
+      - Correction
+      rows:
+      - - No data_origin simulated
+        - Compliance violation
+        - Always mark dream events
+      - - Confidence outside [0.1, 0.95]
+        - Reflex malfunction
+        - Enforce bounds in validation
+      - - Skip governance approval
+        - Uncontrolled changes
+        - Always route through governance
+      - - Exceed cascade depth
+        - Infinite loops
+        - Enforce max_depth=3
+      - - No rollback plan
+        - Cannot recover
+        - Always enable rollback window
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: ACCEPTANCE CRITERIA
+  content: Functional, performance, security, and compliance requirements.
+  subsections:
+  - title: Functional Requirements
+    content: Core functionality verification.
+    requirements:
+    - id: REQ-16.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycles MUST execute within energy budget (DRM-F-001).
+      normative: true
+    - id: REQ-16.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All dream events MUST have data_origin simulated (DRM-F-002).
+      normative: true
+    - id: REQ-16.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Counterfactual scenarios MUST NOT affect production (DRM-F-003).
+      normative: true
+    - id: REQ-16.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Optimization proposals MUST pass validation gate (DRM-F-004).
+      normative: true
+    - id: REQ-16.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Promotions MUST follow staged rollout (DRM-F-005).
+      normative: true
+    - id: REQ-16.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Rollback MUST be available for 24 hours (DRM-F-006).
+      normative: true
+    tables:
+    - id: TBL-16.1-1
+      title: Functional Requirements
+      headers:
+      - ID
+      - Requirement
+      - Validation
+      rows:
+      - - DRM-F-001
+        - Dream cycles execute within energy budget
+        - Timeout test
+      - - DRM-F-002
+        - All dream events have data_origin simulated
+        - Audit scan
+      - - DRM-F-003
+        - Counterfactual scenarios do not affect production
+        - Isolation test
+      - - DRM-F-004
+        - Optimization proposals pass validation gate
+        - Gate check
+      - - DRM-F-005
+        - Promotions follow staged rollout
+        - Rollout verification
+      - - DRM-F-006
+        - Rollback available for 24 hours
+        - Rollback test
+    subsections: []
+    cross_references: []
+  - title: Performance Requirements
+    content: Performance targets and SLOs.
+    requirements:
+    - id: REQ-16.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream cycle completion time MUST be <= 1 hour (DRM-P-001).
+      normative: true
+    - id: REQ-16.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Trace replay latency MUST be <= 100ms per trace (DRM-P-002).
+      normative: true
+    - id: REQ-16.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Scenario execution throughput MUST be >= 100 scenarios/minute (DRM-P-003).
+      normative: true
+    - id: REQ-16.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Production latency impact MUST be 0% (DRM-P-004).
+      normative: true
+    - id: REQ-16.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Memory efficiency MUST be <= 8GB per cycle (DRM-P-005).
+      normative: true
+    tables:
+    - id: TBL-16.2-1
+      title: Performance Requirements
+      headers:
+      - ID
+      - Requirement
+      - Target
+      rows:
+      - - DRM-P-001
+        - Dream cycle completion time
+        - <= 1 hour
+      - - DRM-P-002
+        - Trace replay latency
+        - <= 100ms per trace
+      - - DRM-P-003
+        - Scenario execution throughput
+        - '>= 100 scenarios/minute'
+      - - DRM-P-004
+        - Production latency impact
+        - 0%
+      - - DRM-P-005
+        - Memory efficiency
+        - <= 8GB per cycle
+    subsections: []
+    cross_references:
+    - target: PRF-001 §4
+      type: internal
+  - title: Security Requirements
+    content: Security and isolation verification.
+    requirements:
+    - id: REQ-16.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tenant isolation MUST be maintained (DRM-S-001).
+      normative: true
+    - id: REQ-16.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: PII MUST NOT appear in federated patterns (DRM-S-002).
+      normative: true
+    - id: REQ-16.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Production access MUST be read-only anonymized (DRM-S-003).
+      normative: true
+    - id: REQ-16.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream sandbox MUST prevent external calls (DRM-S-004).
+      normative: true
+    tables:
+    - id: TBL-16.3-1
+      title: Security Requirements
+      headers:
+      - ID
+      - Requirement
+      - Validation
+      rows:
+      - - DRM-S-001
+        - Tenant isolation maintained
+        - Penetration test
+      - - DRM-S-002
+        - No PII in federated patterns
+        - Data scan
+      - - DRM-S-003
+        - Production access read-only anonymized
+        - Access audit
+      - - DRM-S-004
+        - Dream sandbox prevents external calls
+        - Network isolation test
+    subsections: []
+    cross_references:
+    - target: SEC-001 §4
+      type: internal
+  - title: Compliance Requirements
+    content: Regulatory and standards compliance.
+    requirements:
+    - id: REQ-16.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Dream activities MUST be logged per ISO 27001 A.12.4.1 (DRM-C-001).
+      normative: true
+    - id: REQ-16.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Changes MUST follow change management per SOC 2 CC8.1 (DRM-C-002).
+      normative: true
+    - id: REQ-16.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Simulated data MUST be excluded from GDPR per Article 17 (DRM-C-003).
+      normative: true
+    - id: REQ-16.4-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Continual improvement MUST be documented per ISO 9001 §10.3 (DRM-C-004).
+      normative: true
+    tables:
+    - id: TBL-16.4-1
+      title: Compliance Requirements
+      headers:
+      - ID
+      - Requirement
+      - Standard
+      rows:
+      - - DRM-C-001
+        - Dream activities logged
+        - ISO 27001 A.12.4.1
+      - - DRM-C-002
+        - Changes follow change management
+        - SOC 2 CC8.1
+      - - DRM-C-003
+        - Simulated data excluded from GDPR
+        - GDPR Article 17
+      - - DRM-C-004
+        - Continual improvement documented
+        - ISO 9001 §10.3
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: COMPLIANCE MAPPING
+  content: Alignment with ISO 27001, SOC 2, and ISO 9001.
+  subsections:
+  - title: ISO 27001:2022 Alignment
+    content: Information security management controls.
+    requirements: []
+    tables:
+    - id: TBL-17.1-1
+      title: ISO 27001 Alignment
+      headers:
+      - Control
+      - DRM-001 Implementation
+      rows:
+      - - A.12.4.1 Event Logging
+        - Dream cycle events logged to CTG
+      - - A.14.2.8 System Testing
+        - Validation scenarios before promotion
+      - - A.12.1.3 Capacity Management
+        - Energy budget enforcement
+    subsections: []
+    cross_references: []
+  - title: SOC 2 Alignment
+    content: Trust services criteria alignment.
+    requirements: []
+    tables:
+    - id: TBL-17.2-1
+      title: SOC 2 Alignment
+      headers:
+      - Criteria
+      - DRM-001 Implementation
+      rows:
+      - - CC7.2 System Monitoring
+        - Continuous dream cycle metrics
+      - - CC8.1 Change Management
+        - Promotion gates and governance approval
+      - - CC6.1 Logical Access
+        - Tenant isolation in dream sandbox
+    subsections: []
+    cross_references: []
+  - title: ISO 9001:2015 Alignment
+    content: Quality management system alignment.
+    requirements: []
+    tables:
+    - id: TBL-17.3-1
+      title: ISO 9001 Alignment
+      headers:
+      - Clause
+      - DRM-001 Implementation
+      rows:
+      - - 8.5.1 Control of Production
+        - Staged rollout with monitoring
+      - - 10.3 Continual Improvement
+        - Automated optimization proposals
+      - - 9.1 Monitoring, Measurement
+        - Dream cycle metrics and reporting
+    subsections: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+
+- title: REVISION HISTORY
+  content: Version history and changes.
+  subsections: []
+  requirements: []
+  tables:
+  - id: TBL-18-1
+    title: Revision History
+    headers:
+    - Version
+    - Date
+    - Author
+    - Changes
+    rows:
+    - - '1.0'
+      - '2025-11-25'
+      - Synara Standards Authority
+      - Initial release
+  cross_references: []
+
+appendices:
+- title: GLOSSARY
+  content: Term definitions for DreamState concepts.
+  tables:
+  - id: TBL-A-1
+    title: Glossary
+    headers:
+    - Term
+    - Definition
+    rows:
+    - - Bayesian Confidence
+      - Probability estimate updated via success/failure observations
+    - - Causal Trace Graph (CTG)
+      - Synara's memory structure recording all events and relationships
+    - - Consolidation
+      - Process of extracting learning from experience
+    - - Counterfactual
+      - Alternative scenario exploring what-if conditions
+    - - Dream Cycle
+      - Complete execution of replay-analyze-optimize-validate phases
+    - - Dream Motif
+      - Recurring pattern discovered through trace analysis
+    - - Energy Budget
+      - Computational resource limits for dream execution
+    - - Federation Mesh
+      - Network of Synara instances sharing patterns
+    - - Promotion Gate
+      - Validation checkpoint before production changes
+    - - Reflex
+      - Automated response pattern with confidence scoring
+    - - Replay
+      - Re-execution of historical traces for analysis
+    - - Sandbox
+      - Isolated environment for safe experimentation
+    - - Shadow Evaluation
+      - Parallel comparison of current vs proposed behavior
+
+- title: RELATED STANDARDS QUICK REFERENCE
+  content: Quick reference for related standards.
+  tables:
+  - id: TBL-B-1
+    title: Related Standards
+    headers:
+    - Standard
+    - Relevance to DRM-001
+    rows:
+    - - SBL-001
+      - Layer 8/9/10 integration points
+    - - REF-001
+      - Reflex anatomy and confidence model
+    - - CTG-001
+      - Trace schema and causal types
+    - - EVT-001
+      - Event naming and payload conventions
+    - - COG-002
+      - Reasoning loop for scenario execution
+    - - CGS-1001
+      - Governance modes and evidence tiers
+    - - FED-001
+      - Pattern sharing protocols
+    - - DRF-001
+      - Drift detection integration
+    - - PRF-001
+      - Performance validation baselines
+    - - SEC-001
+      - Tenant isolation requirements

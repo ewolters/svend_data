@@ -1,0 +1,698 @@
+# MIG-002: App-to-App Data Migration Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: MIG-002
+  title: "App-to-App Data Migration Standard"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-12-12"
+  author:
+    name: "Eric Wolters, Claude (Systems Architect)"
+  category: marketplace
+  module_path: syn/appmig/
+  related_to: MIG-001  # Schema migrations, not app-to-app
+
+# =============================================================================
+# SECTION 1: PURPOSE AND SCOPE
+# =============================================================================
+
+purpose: |
+  Define standards for seamless data migration between marketplace applications,
+  enabling tenants to switch from one app to another while preserving their data.
+
+  This is a MARKETPLACE DIFFERENTIATOR: "Instant integrations and transitions"
+
+  Key Goals:
+  - Zero-downtime app transitions for tenants
+  - Automatic schema mapping with intelligent field matching
+  - User-prompted field mapping for ambiguous cases
+  - Community-contributed migration profiles (migration marketplace)
+  - Full audit trail and rollback support
+  - Foreign key and relationship preservation
+
+scope:
+  in_scope:
+    - "App-to-app data migration within same category (e.g., HRIS→HRIS)"
+    - "Cross-category migrations with explicit mapping (e.g., CRM→ERP contacts)"
+    - "Schema comparison and auto-mapping algorithms"
+    - "User-prompted field mapping for ambiguous fields"
+    - "Migration profile marketplace (community contributions)"
+    - "Rollback and recovery mechanisms"
+    - "Foreign key and relationship preservation"
+    - "Data validation and integrity checks"
+  out_of_scope:
+    - "Real-time synchronization (see SYNC-001)"
+    - "External system migrations (non-marketplace apps)"
+    - "Schema migrations within same app (see MIG-001)"
+
+# =============================================================================
+# SECTION 2: COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: MIG-001
+      min_version: "1.1"
+      section: "§6, §9"
+      description: "Zero-downtime patterns, rollback procedures"
+    - standard: ETL-001
+      min_version: "1.0"
+      section: "§2"
+      description: "Import/Export infrastructure, field mappings"
+    - standard: SCHEMA-001
+      min_version: "1.0"
+      section: "§5"
+      description: "Schema registry, versioning, validation"
+    - standard: MKT-001
+      min_version: "1.0"
+      section: "§2, §6"
+      description: "Marketplace listing, app lifecycle"
+    - standard: SYS-500
+      min_version: "1.0"
+      section: "§4, §11"
+      description: "App manifest, lifecycle events"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5.2"
+      description: "Tenant isolation, access control"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4, §5"
+      description: "Audit logging for migrations"
+    - standard: MOD-001
+      min_version: "1.0"
+      section: "§3, §4"
+      description: "Model patterns, registry pattern"
+  external:
+    - standard: SOC2
+      version: "Type II"
+      controls: ["CC6.1", "CC7.2", "CC8.1"]
+      description: "Data integrity, change management"
+    - standard: ISO27001
+      version: "2022"
+      controls: ["A.8.24", "A.8.25"]
+      description: "Data migration controls"
+    - standard: GDPR
+      articles: ["17", "20"]
+      description: "Right to erasure, data portability"
+
+# =============================================================================
+# SECTION 3: ARCHITECTURE
+# =============================================================================
+
+architecture:
+  overview: |
+    The App Migration system consists of four layers:
+    1. Migration Profile Registry - Stores reusable source→target mappings
+    2. Schema Comparison Engine - Analyzes compatibility between apps
+    3. Migration Executor - Orchestrates ETL with rollback capability
+    4. User Prompting Interface - Interactive mapping for ambiguous fields
+
+  layers:
+    - name: "Migration Profile Registry"
+      description: "Stores and versions reusable migration profiles"
+      models:
+        - MigrationProfile
+        - MigrationProfileVersion
+        - FieldMappingRule
+        - TransformationRule
+        - MigrationProfileRating
+
+    - name: "Schema Comparison Engine"
+      description: "Analyzes source/target schemas for compatibility"
+      services:
+        - SchemaComparator
+        - CompatibilityScorer
+        - AutoMapperService
+        - SuggestionEngine
+
+    - name: "Migration Executor"
+      description: "Orchestrates migration jobs with rollback"
+      models:
+        - MigrationJob
+        - MigrationStep
+        - MigrationCheckpoint
+        - RollbackSnapshot
+      services:
+        - MigrationOrchestrator
+        - ValidationService
+        - RollbackManager
+
+    - name: "User Prompting Interface"
+      description: "Interactive field mapping for ambiguous cases"
+      models:
+        - MappingPrompt
+        - UserDecision
+        - MappingSession
+      components:
+        - PromptWizard
+        - FieldPreview
+        - ConflictResolver
+
+# =============================================================================
+# SECTION 4: DATA MODELS
+# =============================================================================
+
+models:
+  MigrationProfile:
+    table: appmig_migration_profile
+    base_class: SynaraEntity
+    description: "Reusable profile defining source→target app migration"
+    fields:
+      - name: profile_id
+        type: CharField
+        max_length: 100
+        unique: true
+        pattern: "^[a-z0-9-]+$"
+        help: "URL-safe profile identifier (e.g., 'bamboohr-to-workday')"
+      - name: source_app_id
+        type: CharField
+        max_length: 255
+        indexed: true
+        help: "Source app identifier (e.g., 'com.bamboohr.hris')"
+      - name: target_app_id
+        type: CharField
+        max_length: 255
+        indexed: true
+        help: "Target app identifier (e.g., 'com.workday.hris')"
+      - name: category
+        type: CharField
+        max_length: 50
+        choices: [hris, crm, erp, cms, analytics, compliance, custom]
+        help: "Migration category for discovery"
+      - name: title
+        type: CharField
+        max_length: 200
+      - name: description
+        type: TextField
+      - name: author_id
+        type: ForeignKey
+        to: "DeveloperAccount"
+        nullable: true
+        help: "Profile creator (null for system profiles)"
+      - name: is_official
+        type: BooleanField
+        default: false
+        help: "Official profile from app vendor"
+      - name: is_community
+        type: BooleanField
+        default: true
+        help: "Community-contributed profile"
+      - name: compatibility_score
+        type: DecimalField
+        max_digits: 5
+        decimal_places: 2
+        nullable: true
+        help: "Auto-calculated compatibility (0-100)"
+      - name: success_rate
+        type: DecimalField
+        max_digits: 5
+        decimal_places: 2
+        nullable: true
+        help: "Historical success rate (0-100)"
+      - name: usage_count
+        type: IntegerField
+        default: 0
+      - name: rating_average
+        type: DecimalField
+        max_digits: 3
+        decimal_places: 2
+        nullable: true
+      - name: rating_count
+        type: IntegerField
+        default: 0
+      - name: status
+        type: CharField
+        choices: [draft, review, approved, published, deprecated]
+        default: draft
+    events:
+      domain: "syn.appmig.profile"
+      emit: [created, published, deprecated]
+
+  FieldMappingRule:
+    table: appmig_field_mapping_rule
+    base_class: SynaraEntity
+    description: "Maps a source field to target field with transformation"
+    fields:
+      - name: profile
+        type: ForeignKey
+        to: MigrationProfile
+        on_delete: CASCADE
+        related_name: field_mappings
+      - name: source_entity
+        type: CharField
+        max_length: 100
+        help: "Source model/entity name"
+      - name: source_field
+        type: CharField
+        max_length: 100
+        help: "Source field name"
+      - name: target_entity
+        type: CharField
+        max_length: 100
+        help: "Target model/entity name"
+      - name: target_field
+        type: CharField
+        max_length: 100
+        help: "Target field name"
+      - name: mapping_type
+        type: CharField
+        choices: [direct, transform, lookup, computed, user_prompt]
+        default: direct
+      - name: transformation
+        type: JSONField
+        default: null
+        nullable: true
+        help: "Transformation config (type conversions, formatting)"
+      - name: is_required
+        type: BooleanField
+        default: false
+        help: "Must be mapped for migration to proceed"
+      - name: confidence
+        type: DecimalField
+        max_digits: 5
+        decimal_places: 2
+        help: "Auto-mapping confidence (0-100)"
+      - name: user_confirmed
+        type: BooleanField
+        default: false
+        help: "User has confirmed this mapping"
+      - name: prompt_text
+        type: TextField
+        nullable: true
+        help: "Question to ask user if mapping_type=user_prompt"
+    indexes:
+      - fields: [profile, source_entity, source_field]
+      - fields: [profile, target_entity, target_field]
+
+  MigrationJob:
+    table: appmig_migration_job
+    base_class: SynaraEntity
+    description: "Execution instance of a migration"
+    fields:
+      - name: profile
+        type: ForeignKey
+        to: MigrationProfile
+        on_delete: PROTECT
+      - name: initiated_by_user_id
+        type: UUIDField
+        indexed: true
+      - name: status
+        type: CharField
+        choices: [pending, analyzing, prompting, extracting, transforming,
+                  loading, validating, completed, failed, rolled_back]
+        default: pending
+        indexed: true
+      - name: source_app_installation
+        type: ForeignKey
+        to: "apps.InstalledApp"
+        related_name: migrations_from
+      - name: target_app_installation
+        type: ForeignKey
+        to: "apps.InstalledApp"
+        related_name: migrations_to
+      - name: user_decisions
+        type: JSONField
+        default: {}
+        help: "User responses to prompts"
+      - name: extraction_stats
+        type: JSONField
+        default: {}
+        help: "Records extracted per entity"
+      - name: transformation_stats
+        type: JSONField
+        default: {}
+        help: "Records transformed, errors"
+      - name: load_stats
+        type: JSONField
+        default: {}
+        help: "Records loaded per entity"
+      - name: validation_results
+        type: JSONField
+        default: {}
+      - name: error_log
+        type: JSONField
+        default: []
+      - name: started_at
+        type: DateTimeField
+        nullable: true
+      - name: completed_at
+        type: DateTimeField
+        nullable: true
+      - name: rollback_available_until
+        type: DateTimeField
+        nullable: true
+        help: "Deadline to request rollback"
+      - name: checkpoint_id
+        type: UUIDField
+        nullable: true
+        help: "Latest checkpoint for rollback"
+    events:
+      domain: "syn.appmig.job"
+      emit: [created, started, completed, failed, rolled_back]
+
+  MigrationCheckpoint:
+    table: appmig_checkpoint
+    base_class: SynaraImmutableLog
+    description: "Snapshot for rollback capability"
+    fields:
+      - name: job
+        type: ForeignKey
+        to: MigrationJob
+        on_delete: CASCADE
+      - name: entity_type
+        type: CharField
+        max_length: 100
+      - name: record_count
+        type: IntegerField
+      - name: snapshot_path
+        type: CharField
+        max_length: 500
+        help: "S3/storage path to backup data"
+      - name: checksum
+        type: CharField
+        max_length: 64
+        help: "SHA-256 of snapshot"
+
+# =============================================================================
+# SECTION 5: SCHEMA COMPARISON ENGINE
+# =============================================================================
+
+schema_comparison:
+  overview: |
+    The Schema Comparison Engine analyzes source and target app schemas to
+    automatically suggest field mappings. Uses multiple strategies to match
+    fields with confidence scores.
+
+  matching_strategies:
+    - name: "exact_name_match"
+      description: "Fields with identical names"
+      confidence: 95
+      example: "source.email → target.email"
+
+    - name: "semantic_name_match"
+      description: "Fields with similar semantic meaning"
+      confidence: 85
+      examples:
+        - "source.emp_id → target.employee_id"
+        - "source.fname → target.first_name"
+        - "source.dob → target.date_of_birth"
+
+    - name: "type_compatible_match"
+      description: "Same type, different name in same entity position"
+      confidence: 60
+      requires_user_confirmation: true
+
+    - name: "computed_field"
+      description: "Target field can be computed from source fields"
+      confidence: 70
+      example: "source.first_name + source.last_name → target.full_name"
+
+    - name: "lookup_match"
+      description: "Source value maps to target via lookup table"
+      confidence: 80
+      example: "source.status='A' → target.status='active'"
+
+  confidence_thresholds:
+    auto_apply: 90  # Apply without user confirmation
+    suggest: 60     # Suggest to user
+    prompt: 40      # Require user decision
+    skip: 0         # Cannot map automatically
+
+  type_compatibility_matrix:
+    - source: CharField
+      compatible: [CharField, TextField, EmailField, URLField]
+    - source: IntegerField
+      compatible: [IntegerField, BigIntegerField, DecimalField, FloatField]
+    - source: DateField
+      compatible: [DateField, DateTimeField]
+    - source: BooleanField
+      compatible: [BooleanField, NullBooleanField]
+    - source: JSONField
+      compatible: [JSONField, TextField]
+
+# =============================================================================
+# SECTION 6: USER PROMPTING
+# =============================================================================
+
+user_prompting:
+  overview: |
+    When auto-mapping cannot confidently map fields, the system prompts users
+    to make decisions. Prompts are designed to be clear and provide context.
+
+  prompt_types:
+    - type: "field_selection"
+      description: "Which source field maps to this target field?"
+      ui: "dropdown with source fields"
+      example:
+        target_field: "employee_department"
+        options:
+          - "dept (85% match)"
+          - "department_code (60% match)"
+          - "team (40% match)"
+          - "Skip this field"
+          - "Enter custom value"
+
+    - type: "value_mapping"
+      description: "How should source values map to target values?"
+      ui: "mapping table"
+      example:
+        source_values: ["A", "I", "T"]
+        target_options: ["active", "inactive", "terminated"]
+        user_maps:
+          A: "active"
+          I: "inactive"
+          T: "terminated"
+
+    - type: "missing_required"
+      description: "Target requires field not in source - provide default"
+      ui: "input field with suggestions"
+      example:
+        target_field: "employee_type"
+        required: true
+        suggestions: ["full-time", "contractor", "part-time"]
+
+    - type: "data_transformation"
+      description: "How should this data be transformed?"
+      ui: "transformation wizard"
+      example:
+        source: "John Doe"
+        options:
+          - "Keep as-is"
+          - "Split into first/last name"
+          - "Uppercase"
+
+  session_persistence:
+    description: "User decisions are saved per-profile for reuse"
+    storage: MigrationJob.user_decisions
+    reuse: "Decisions apply to future migrations using same profile"
+
+# =============================================================================
+# SECTION 7: MIGRATION EXECUTION
+# =============================================================================
+
+execution:
+  phases:
+    - phase: 1
+      name: "Analysis"
+      description: "Load schemas, run auto-mapper, identify prompts"
+      events: [migration.analysis.started, migration.analysis.completed]
+
+    - phase: 2
+      name: "User Prompting"
+      description: "Present prompts, collect user decisions"
+      events: [migration.prompts.required, migration.prompts.completed]
+      skippable: true  # If all fields auto-mapped
+
+    - phase: 3
+      name: "Checkpoint Creation"
+      description: "Snapshot target app data for rollback"
+      events: [migration.checkpoint.created]
+
+    - phase: 4
+      name: "Extraction"
+      description: "Extract data from source app"
+      events: [migration.extract.started, migration.extract.completed]
+      batched: true
+      batch_size: 1000
+
+    - phase: 5
+      name: "Transformation"
+      description: "Apply field mappings and transformations"
+      events: [migration.transform.started, migration.transform.completed]
+      parallel: true
+
+    - phase: 6
+      name: "Loading"
+      description: "Load transformed data to target app"
+      events: [migration.load.started, migration.load.completed]
+      transactional: true
+
+    - phase: 7
+      name: "Validation"
+      description: "Verify data integrity, FK relationships"
+      events: [migration.validate.started, migration.validate.completed]
+      checks:
+        - record_count_match
+        - fk_integrity
+        - required_fields_populated
+        - data_type_validity
+
+    - phase: 8
+      name: "Completion"
+      description: "Finalize or rollback"
+      events: [migration.completed, migration.rolled_back]
+
+  rollback:
+    window_hours: 72
+    mechanism: "Restore from checkpoint snapshot"
+    preserves: "All target app data from before migration"
+    events: [migration.rollback.requested, migration.rollback.completed]
+
+# =============================================================================
+# SECTION 8: MARKETPLACE INTEGRATION
+# =============================================================================
+
+marketplace:
+  profile_listing:
+    description: "Migration profiles can be listed in marketplace"
+    listing_type: "migration_profile"
+    pricing_models: [free, one_time]
+    review_required: true
+
+  discovery:
+    by_apps: "Find profiles for source→target app pair"
+    by_category: "Find all HRIS migration profiles"
+    search: "Full-text search on title, description"
+    filters:
+      - is_official
+      - compatibility_score
+      - success_rate
+      - rating_average
+
+  revenue_share:
+    platform_fee_percent: 20
+    applies_to: "Paid migration profiles only"
+
+# =============================================================================
+# SECTION 9: INVARIANTS
+# =============================================================================
+
+invariants:
+  - id: MIG2-INV-001
+    name: "Tenant Isolation"
+    description: "Migrations MUST only access data within initiating tenant"
+    enforcement: "All queries include tenant_id filter"
+    audit: "Migration audit log captures tenant_id"
+
+  - id: MIG2-INV-002
+    name: "Rollback Capability"
+    description: "All migrations MUST be reversible within rollback window"
+    enforcement: "Checkpoint created before load phase"
+    audit: "Checkpoint creation logged"
+
+  - id: MIG2-INV-003
+    name: "Data Integrity"
+    description: "Migration MUST NOT corrupt source or target data"
+    enforcement: "Validation phase checks all loaded data"
+    audit: "Validation results stored in job"
+
+  - id: MIG2-INV-004
+    name: "User Consent"
+    description: "User MUST confirm mappings with confidence < auto_apply threshold"
+    enforcement: "Prompting phase blocks until decisions collected"
+    audit: "User decisions stored with timestamps"
+
+  - id: MIG2-INV-005
+    name: "Audit Trail"
+    description: "All migration operations MUST be logged"
+    enforcement: "Events emitted at each phase"
+    audit: "Full job history in MigrationJob and CTG"
+
+# =============================================================================
+# SECTION 10: EVENTS
+# =============================================================================
+
+events:
+  domain: "syn.appmig"
+
+  lifecycle:
+    - event: "appmig.profile.created"
+      payload: [profile_id, source_app_id, target_app_id, author_id]
+    - event: "appmig.profile.published"
+      payload: [profile_id, version]
+    - event: "appmig.job.created"
+      payload: [job_id, profile_id, tenant_id, initiated_by]
+    - event: "appmig.job.started"
+      payload: [job_id, phase]
+    - event: "appmig.job.completed"
+      payload: [job_id, stats]
+    - event: "appmig.job.failed"
+      payload: [job_id, error, phase]
+    - event: "appmig.job.rolled_back"
+      payload: [job_id, checkpoint_id, reason]
+
+# =============================================================================
+# SECTION 11: API ENDPOINTS
+# =============================================================================
+
+api:
+  endpoints:
+    - path: "/api/v1/appmig/profiles"
+      methods: [GET, POST]
+      description: "List/create migration profiles"
+
+    - path: "/api/v1/appmig/profiles/{profile_id}"
+      methods: [GET, PATCH, DELETE]
+      description: "Get/update/delete profile"
+
+    - path: "/api/v1/appmig/profiles/{profile_id}/mappings"
+      methods: [GET, POST, PATCH]
+      description: "Manage field mappings"
+
+    - path: "/api/v1/appmig/analyze"
+      methods: [POST]
+      description: "Analyze source→target compatibility"
+      request:
+        source_app_id: required
+        target_app_id: required
+      response:
+        compatibility_score: number
+        auto_mappings: array
+        prompts_required: array
+
+    - path: "/api/v1/appmig/jobs"
+      methods: [GET, POST]
+      description: "List/create migration jobs"
+
+    - path: "/api/v1/appmig/jobs/{job_id}"
+      methods: [GET]
+      description: "Get job status and details"
+
+    - path: "/api/v1/appmig/jobs/{job_id}/decisions"
+      methods: [POST]
+      description: "Submit user decisions for prompts"
+
+    - path: "/api/v1/appmig/jobs/{job_id}/rollback"
+      methods: [POST]
+      description: "Request rollback"
+
+# =============================================================================
+# SECTION 12: REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-12"
+    status: DRAFT
+    changes:
+      - "Initial draft of App-to-App Migration Standard"
+      - "Defines MigrationProfile, FieldMappingRule, MigrationJob models"
+      - "Specifies schema comparison and auto-mapping algorithms"
+      - "Defines user prompting interface for ambiguous mappings"
+      - "Establishes rollback and checkpoint mechanisms"
+      - "Integrates with marketplace for profile distribution"

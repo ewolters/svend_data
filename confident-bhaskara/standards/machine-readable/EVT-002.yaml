@@ -1,0 +1,1019 @@
+# EVT-002: Core Events Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: EVT-002
+  title: "Core Events Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: EVT-002.yaml
+
+compliance:
+  internal:
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "All"
+      requirement: "Event Taxonomy & Semantic Versioning - Foundation"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Cross-Reference Syntax"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "All"
+      requirement: "Cross-Reference Engine"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Primitive Architecture"
+    - standard: PRM-002
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Primitive Performance - stdlib SLOs"
+    - standard: PCONF-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Primitives Configuration - Event Primitives"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4-7"
+      requirement: "Reflex Orchestration"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2, §6, §7"
+      requirement: "Security Architecture - Tenant Isolation, Auth Context"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4-6"
+      requirement: "Security Operations - Runtime Controls"
+    - standard: AUTH-001
+      version: "≥ 1.0"
+      section: "§4-6"
+      requirement: "Authentication Standard"
+    - standard: ORG-001
+      version: "≥ 1.0"
+      section: "§4, §6"
+      requirement: "Organizational Hierarchy"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Biological Layering - Pipeline Integration"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Audit Logging"
+    - standard: DB-001
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Database Standards - Model Design"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.8.15, A.8.16"
+      requirement: "Logging and Monitoring"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.1, CC7.2"
+      requirement: "Access Controls, System Monitoring"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "AU-2, AU-3, SI-4"
+      requirement: "Event Logging, Audit Records, System Monitoring"
+
+related_standards:
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "taxonomy foundation"
+  - standard: PRM-001
+    version: "≥ 1.1"
+    relationship: "primitive architecture"
+  - standard: PRM-002
+    version: "≥ 1.0"
+    relationship: "primitive SLOs"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex framework"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security architecture"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations"
+  - standard: AUTH-001
+    version: "≥ 1.0"
+    relationship: "authentication"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "organizational hierarchy"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit logging"
+  - standard: DB-001
+    version: "≥ 1.0"
+    relationship: "model patterns"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "EVT-001 vs. EVT-002"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+        rule: mandatory
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Security Standards"
+        type: normative
+      - number: "2.3"
+        title: "Architecture Standards"
+        type: normative
+      - number: "2.4"
+        title: "Organizational Standards"
+        type: normative
+      - number: "2.5"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Event Terms"
+        type: normative
+      - number: "3.2"
+        title: "Runtime Terms"
+        type: normative
+      - number: "3.3"
+        title: "Performance Terms"
+        type: normative
+
+  - number: 4
+    title: "EVENT REGISTRY IMPLEMENTATION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Registry Architecture"
+        type: normative
+      - number: "4.2"
+        title: "EventRegistration Model"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Registry Cache Implementation"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "EVENT RUNTIME PARAMETERS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Runtime Parameter Schema"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Runtime Parameter Validation"
+        type: normative
+
+  - number: 6
+    title: "CORE SECURITY EVENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Security Event Catalog"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Security Event Schemas"
+        type: normative
+        rule: mandatory
+
+  - number: 7
+    title: "IDENTITY EVENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "7.1"
+        title: "Identity Event Catalog"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Identity Event Schemas"
+        type: normative
+        rule: mandatory
+
+  - number: 8
+    title: "TENANT EVENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "8.1"
+        title: "Tenant Event Catalog"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Tenant Event Schemas"
+        type: normative
+        rule: mandatory
+
+  - number: 9
+    title: "EVENT REFLEXES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.1"
+        title: "Reflex Architecture"
+        type: normative
+      - number: "9.2"
+        title: "Security Reflexes"
+        type: normative
+        rule: mandatory
+      - number: "9.3"
+        title: "Identity Reflexes"
+        type: normative
+        rule: mandatory
+      - number: "9.4"
+        title: "Tenant Reflexes"
+        type: normative
+        rule: mandatory
+      - number: "9.5"
+        title: "Reflex Registration"
+        type: normative
+
+  - number: 10
+    title: "EVENT PRIMITIVES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "10.1"
+        title: "Primitive Architecture"
+        type: normative
+      - number: "10.2"
+        title: "EmitEventPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "10.3"
+        title: "RegisterEventPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "10.4"
+        title: "Primitive Registration"
+        type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+    subsections:
+      - number: "11.1"
+        title: "Direct Event Emission"
+        type: normative
+        rule: prohibited
+      - number: "11.2"
+        title: "Missing Tenant Isolation"
+        type: normative
+        rule: prohibited
+      - number: "11.3"
+        title: "Unregistered Events"
+        type: normative
+        rule: prohibited
+      - number: "11.4"
+        title: "Hardcoded Event Handlers"
+        type: normative
+        rule: prohibited
+      - number: "11.5"
+        title: "Sensitive Data in Events"
+        type: normative
+        rule: prohibited
+
+  - number: 12
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Event Registration"
+        type: normative
+      - number: "12.2"
+        title: "Reflex Implementation"
+        type: normative
+      - number: "12.3"
+        title: "Primitive Implementation"
+        type: normative
+      - number: "12.4"
+        title: "Performance"
+        type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Internal Standards Mapping"
+        type: normative
+      - number: "13.2"
+        title: "External Standards Mapping"
+        type: normative
+
+  - number: 14
+    title: "REVISION HISTORY"
+    type: informative
+
+# Django Models
+django_models:
+  - name: EventRegistration
+    table: syn_event_registration
+    description: "Persistent event type registration per EVT-001 §7.2"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+        indexed: true
+      - name: event_name
+        type: CharField
+        required: true
+        unique: true
+        indexed: true
+        description: "Canonical event name (domain.entity.action)"
+      - name: domain
+        type: CharField
+        required: true
+        indexed: true
+        description: "Event domain (first segment)"
+      - name: entity
+        type: CharField
+        required: true
+        indexed: true
+        description: "Event entity (second segment)"
+      - name: action
+        type: CharField
+        required: true
+        indexed: true
+        description: "Event action (third segment)"
+      - name: schema_version
+        type: CharField
+        required: true
+        default: "1.0.0"
+        description: "Semantic version per EVT-001 §6"
+      - name: status
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["draft", "experimental", "stable", "deprecated", "removed"]
+      - name: category
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["security", "identity", "tenant", "system", "domain", "custom"]
+      - name: payload_schema
+        type: JSONField
+        required: true
+        description: "JSON Schema for event payload"
+      - name: description
+        type: TextField
+        required: false
+      - name: owner_app
+        type: CharField
+        required: true
+        indexed: true
+      - name: confidence
+        type: FloatField
+        required: true
+        default: 1.0
+        description: "Bayesian confidence score (0.0-1.0)"
+      - name: enabled
+        type: BooleanField
+        required: true
+        default: true
+        indexed: true
+      - name: default_priority
+        type: PositiveSmallIntegerField
+        required: true
+        default: 5
+        description: "Default priority (1=highest, 10=lowest)"
+      - name: default_ttl_seconds
+        type: PositiveIntegerField
+        required: true
+        default: 86400
+      - name: requires_audit
+        type: BooleanField
+        required: true
+        default: false
+      - name: tenant_id
+        type: UUIDField
+        required: true
+        indexed: true
+    indexes:
+      - name: idx_evtreg_domain_status
+        fields: ["domain", "status"]
+      - name: idx_evtreg_cat_status
+        fields: ["category", "status"]
+      - name: idx_evtreg_owner
+        fields: ["owner_app"]
+    constraints:
+      - name: evt_confidence_range
+        type: check
+        condition: "confidence >= 0.0 AND confidence <= 1.0"
+      - name: evt_priority_range
+        type: check
+        condition: "default_priority >= 1 AND default_priority <= 10"
+
+# Core Events Catalog
+core_events:
+  security:
+    - event_name: security.auth.login_attempted
+      category: security
+      requires_audit: true
+      default_priority: 2
+      description: "Authentication attempt initiated"
+    - event_name: security.auth.login_succeeded
+      category: security
+      requires_audit: true
+      default_priority: 5
+      description: "Successful authentication"
+    - event_name: security.auth.login_failed
+      category: security
+      requires_audit: true
+      default_priority: 2
+      description: "Failed authentication attempt"
+    - event_name: security.auth.logout
+      category: security
+      requires_audit: true
+      default_priority: 5
+      description: "User logout"
+    - event_name: security.auth.mfa_challenged
+      category: security
+      requires_audit: true
+      default_priority: 2
+      description: "MFA challenge issued"
+    - event_name: security.auth.mfa_verified
+      category: security
+      requires_audit: true
+      default_priority: 5
+      description: "MFA verification succeeded"
+    - event_name: security.auth.mfa_failed
+      category: security
+      requires_audit: true
+      default_priority: 1
+      description: "MFA verification failed"
+    - event_name: security.session.created
+      category: security
+      requires_audit: true
+      default_priority: 5
+      description: "New session established"
+    - event_name: security.session.expired
+      category: security
+      requires_audit: false
+      default_priority: 7
+      description: "Session expired"
+    - event_name: security.session.revoked
+      category: security
+      requires_audit: true
+      default_priority: 2
+      description: "Session explicitly revoked"
+    - event_name: security.access.granted
+      category: security
+      requires_audit: true
+      default_priority: 5
+      description: "Access permission granted"
+    - event_name: security.access.denied
+      category: security
+      requires_audit: true
+      default_priority: 2
+      description: "Access permission denied"
+    - event_name: security.access.elevated
+      category: security
+      requires_audit: true
+      default_priority: 1
+      description: "Privilege elevation"
+    - event_name: security.token.issued
+      category: security
+      requires_audit: true
+      default_priority: 5
+      description: "API/JWT token issued"
+    - event_name: security.token.refreshed
+      category: security
+      requires_audit: false
+      default_priority: 7
+      description: "Token refreshed"
+    - event_name: security.token.revoked
+      category: security
+      requires_audit: true
+      default_priority: 2
+      description: "Token revoked"
+    - event_name: security.threat.detected
+      category: security
+      requires_audit: true
+      default_priority: 1
+      description: "Threat pattern detected"
+    - event_name: security.threat.blocked
+      category: security
+      requires_audit: true
+      default_priority: 1
+      description: "Threat blocked by controls"
+    - event_name: security.policy.violated
+      category: security
+      requires_audit: true
+      default_priority: 2
+      description: "Security policy violation"
+
+  identity:
+    - event_name: identity.user.created
+      category: identity
+      requires_audit: true
+      default_priority: 5
+      description: "New user account created"
+    - event_name: identity.user.updated
+      category: identity
+      requires_audit: true
+      default_priority: 5
+      description: "User profile updated"
+    - event_name: identity.user.deleted
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "User account deleted"
+    - event_name: identity.user.activated
+      category: identity
+      requires_audit: true
+      default_priority: 5
+      description: "User account activated"
+    - event_name: identity.user.deactivated
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "User account deactivated"
+    - event_name: identity.user.locked
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "User account locked"
+    - event_name: identity.user.unlocked
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "User account unlocked"
+    - event_name: identity.user.password_changed
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "Password changed"
+    - event_name: identity.user.password_reset_requested
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "Password reset initiated"
+    - event_name: identity.user.email_verified
+      category: identity
+      requires_audit: true
+      default_priority: 5
+      description: "Email verification completed"
+    - event_name: identity.role.assigned
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "Role assigned to user"
+    - event_name: identity.role.revoked
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "Role revoked from user"
+    - event_name: identity.permission.granted
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "Permission granted"
+    - event_name: identity.permission.revoked
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "Permission revoked"
+    - event_name: identity.api_key.created
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "API key generated"
+    - event_name: identity.api_key.revoked
+      category: identity
+      requires_audit: true
+      default_priority: 2
+      description: "API key revoked"
+
+  tenant:
+    - event_name: tenant.created
+      category: tenant
+      requires_audit: true
+      default_priority: 2
+      description: "New tenant provisioned"
+    - event_name: tenant.updated
+      category: tenant
+      requires_audit: true
+      default_priority: 5
+      description: "Tenant configuration updated"
+    - event_name: tenant.activated
+      category: tenant
+      requires_audit: true
+      default_priority: 2
+      description: "Tenant activated"
+    - event_name: tenant.suspended
+      category: tenant
+      requires_audit: true
+      default_priority: 1
+      description: "Tenant suspended"
+    - event_name: tenant.terminated
+      category: tenant
+      requires_audit: true
+      default_priority: 1
+      description: "Tenant terminated"
+    - event_name: tenant.quota.updated
+      category: tenant
+      requires_audit: true
+      default_priority: 5
+      description: "Quota limits changed"
+    - event_name: tenant.quota.exceeded
+      category: tenant
+      requires_audit: true
+      default_priority: 2
+      description: "Quota limit exceeded"
+    - event_name: tenant.billing.updated
+      category: tenant
+      requires_audit: true
+      default_priority: 5
+      description: "Billing configuration changed"
+    - event_name: tenant.feature.enabled
+      category: tenant
+      requires_audit: true
+      default_priority: 5
+      description: "Feature flag enabled"
+    - event_name: tenant.feature.disabled
+      category: tenant
+      requires_audit: true
+      default_priority: 5
+      description: "Feature flag disabled"
+    - event_name: tenant.domain.added
+      category: tenant
+      requires_audit: true
+      default_priority: 5
+      description: "Org domain added per ORG-001"
+    - event_name: tenant.domain.removed
+      category: tenant
+      requires_audit: true
+      default_priority: 2
+      description: "Org domain removed"
+
+# Event Reflexes
+reflexes:
+  security:
+    - id: security.brute_force_detection
+      name: BruteForceDetectionReflex
+      trigger_event: security.auth.login_failed
+      layer: 4
+      description: "Lock account after 5 failed login attempts"
+      evaluation_target_ms: 5
+      execution_target_ms: 30
+
+    - id: security.threat_alert
+      name: ThreatAlertReflex
+      trigger_event: security.threat.detected
+      layer: 4
+      description: "Alert security team on high/critical threats"
+      evaluation_target_ms: 5
+      execution_target_ms: 50
+
+    - id: security.access_audit
+      name: AccessDeniedAuditReflex
+      trigger_event: security.access.denied
+      layer: 4
+      description: "Audit all access denials"
+      evaluation_target_ms: 5
+      execution_target_ms: 20
+
+    - id: security.privilege_escalation_alert
+      name: PrivilegeEscalationReflex
+      trigger_event: security.access.elevated
+      layer: 4
+      description: "Alert on any privilege escalation"
+      evaluation_target_ms: 5
+      execution_target_ms: 50
+
+  identity:
+    - id: identity.welcome_email
+      name: UserWelcomeReflex
+      trigger_event: identity.user.created
+      layer: 4
+      description: "Send welcome email on user registration"
+      evaluation_target_ms: 5
+      execution_target_ms: 100
+
+    - id: identity.password_reset_notification
+      name: PasswordResetNotificationReflex
+      trigger_event: identity.user.password_reset_requested
+      layer: 4
+      description: "Send password reset email"
+      evaluation_target_ms: 5
+      execution_target_ms: 100
+
+    - id: identity.role_change_audit
+      name: RoleChangeAuditReflex
+      trigger_event: identity.role.assigned
+      layer: 4
+      description: "Audit all role assignments"
+      evaluation_target_ms: 5
+      execution_target_ms: 20
+
+    - id: identity.user_deactivation_cleanup
+      name: UserDeactivationCleanupReflex
+      trigger_event: identity.user.deactivated
+      layer: 4
+      description: "Revoke all sessions on user deactivation"
+      evaluation_target_ms: 5
+      execution_target_ms: 50
+
+  tenant:
+    - id: tenant.suspension_notification
+      name: TenantSuspensionReflex
+      trigger_event: tenant.suspended
+      layer: 4
+      description: "Notify admins on tenant suspension"
+      evaluation_target_ms: 5
+      execution_target_ms: 100
+
+    - id: tenant.quota_warning
+      name: QuotaWarningReflex
+      trigger_event: tenant.quota.exceeded
+      layer: 4
+      description: "Warn tenant admins on quota warning"
+      evaluation_target_ms: 5
+      execution_target_ms: 100
+
+    - id: tenant.termination_backup
+      name: TenantTerminationBackupReflex
+      trigger_event: tenant.terminated
+      layer: 4
+      description: "Create backup archive on tenant termination"
+      evaluation_target_ms: 5
+      execution_target_ms: 200
+
+# Event Primitives
+primitives:
+  - id: event.emit
+    name: EmitEventPrimitive
+    category: stdlib/event
+    version: "1.0"
+    description: "Emit event to Cortex event bus"
+    slo:
+      p50_ms: 8
+      p95_ms: 15
+      p99_ms: 25
+      cpu_ms: 20
+      memory_mb: 8
+
+  - id: event.register
+    name: RegisterEventPrimitive
+    category: stdlib/event
+    version: "1.0"
+    description: "Register new event type in registry"
+    slo:
+      p50_ms: 15
+      p95_ms: 25
+      p99_ms: 40
+      cpu_ms: 30
+      memory_mb: 12
+
+  - id: event.lookup
+    name: LookupEventPrimitive
+    category: stdlib/event
+    version: "1.0"
+    description: "Lookup event registration"
+    slo:
+      p50_ms: 2
+      p95_ms: 5
+      p99_ms: 10
+      cpu_ms: 5
+      memory_mb: 4
+
+  - id: event.validate
+    name: ValidateEventPrimitive
+    category: stdlib/event
+    version: "1.0"
+    description: "Validate event payload against schema"
+    slo:
+      p50_ms: 5
+      p95_ms: 10
+      p99_ms: 20
+      cpu_ms: 15
+      memory_mb: 8
+
+  - id: event.transform
+    name: TransformEventPrimitive
+    category: stdlib/event
+    version: "1.0"
+    description: "Transform event payload"
+    slo:
+      p50_ms: 4
+      p95_ms: 8
+      p99_ms: 15
+      cpu_ms: 10
+      memory_mb: 8
+
+  - id: event.route
+    name: RouteEventPrimitive
+    category: stdlib/event
+    version: "1.0"
+    description: "Route event to consumers"
+    slo:
+      p50_ms: 6
+      p95_ms: 12
+      p99_ms: 20
+      cpu_ms: 15
+      memory_mb: 8
+
+# Anti-patterns
+anti_patterns:
+  - id: EVT-002-AP-001
+    name: "Direct Event Emission"
+    description: "Bypassing Cortex for event emission"
+    rule: prohibited
+
+  - id: EVT-002-AP-002
+    name: "Missing Tenant Isolation"
+    description: "Events without tenant_id"
+    rule: prohibited
+
+  - id: EVT-002-AP-003
+    name: "Unregistered Events"
+    description: "Emitting unregistered events"
+    rule: prohibited
+
+  - id: EVT-002-AP-004
+    name: "Hardcoded Event Handlers"
+    description: "Hardcoded event subscriptions instead of reflexes"
+    rule: prohibited
+
+  - id: EVT-002-AP-005
+    name: "Sensitive Data in Events"
+    description: "Including secrets/PII in event payloads"
+    rule: prohibited
+
+# Performance SLOs
+performance:
+  event_emission:
+    p50_ms: 8
+    p95_ms: 15
+    p99_ms: 25
+
+  registry_lookup:
+    p95_cached_ms: 5
+    p95_uncached_ms: 20
+
+  reflex_evaluation:
+    p95_ms: 10
+
+  cache_targets:
+    hit_rate_percent: 95
+    ttl_seconds: 300
+
+# Cross-references
+cross_references:
+  - source: "EVT-002 §4"
+    target: "EVT-001 §7.2"
+    relationship: "Registry implementation"
+
+  - source: "EVT-002 §5"
+    target: "EVT-001 §5.1"
+    relationship: "Runtime parameters extend payload"
+
+  - source: "EVT-002 §6"
+    target: "SEC-001 §7"
+    relationship: "Security event logging"
+
+  - source: "EVT-002 §6"
+    target: "SEC-002 §5"
+    relationship: "Incident response triggers"
+
+  - source: "EVT-002 §7"
+    target: "AUTH-001 §4-6"
+    relationship: "Authentication flow events"
+
+  - source: "EVT-002 §8"
+    target: "ORG-001 §4, §6"
+    relationship: "Organizational domain events"
+
+  - source: "EVT-002 §9"
+    target: "REF-001 §4-7"
+    relationship: "Reflex patterns"
+
+  - source: "EVT-002 §10"
+    target: "PRM-001 §4-6"
+    relationship: "Primitive architecture"
+
+  - source: "EVT-002 §10"
+    target: "PRM-002 §4-5"
+    relationship: "Performance SLOs"
+
+# External Standards Compliance
+iso_27001_mapping:
+  - control: "A.8.15"
+    description: "Logging"
+    evt_002_section: "§6, §7, §8"
+    implementation: "Security, identity, and tenant event logging"
+
+  - control: "A.8.16"
+    description: "Monitoring activities"
+    evt_002_section: "§9.2"
+    implementation: "Security reflexes for threat monitoring"
+
+soc2_mapping:
+  - control: "CC6.1"
+    description: "Logical Access Controls"
+    evt_002_section: "§6, §7"
+    implementation: "Access control and identity events"
+
+  - control: "CC7.2"
+    description: "System Monitoring"
+    evt_002_section: "§9"
+    implementation: "Automated monitoring via reflexes"
+
+nist_mapping:
+  - control: "AU-2"
+    description: "Event Logging"
+    evt_002_section: "§6, §7, §8"
+    implementation: "Core event catalog"
+
+  - control: "AU-3"
+    description: "Content of Audit Records"
+    evt_002_section: "§6.2, §7.2, §8.2"
+    implementation: "Event payload schemas"
+
+  - control: "SI-4"
+    description: "System Monitoring"
+    evt_002_section: "§9.2"
+    implementation: "Security threat monitoring reflexes"
+
+schema_version: "1.0"
+
+xrefs:
+  - id: EVT-001
+    type: standard
+    target: standards/machine-readable/EVT-001.yaml
+  - id: DOC-001
+    type: standard
+    target: standards/machine-readable/DOC-001.yaml
+  - id: DOC-002
+    type: standard
+    target: standards/machine-readable/DOC-002.yaml
+  - id: XRF-001
+    type: standard
+    target: standards/machine-readable/XRF-001.yaml
+  - id: PRM-001
+    type: standard
+    target: standards/machine-readable/PRM-001.yaml
+  - id: PRM-002
+    type: standard
+    target: standards/machine-readable/PRM-002.yaml
+  - id: REF-001
+    type: standard
+    target: standards/machine-readable/REF-001.yaml
+  - id: SEC-001
+    type: standard
+    target: standards/machine-readable/SEC-001.yaml
+  - id: SEC-002
+    type: standard
+    target: standards/machine-readable/SEC-002.yaml
+  - id: AUTH-001
+    type: standard
+    target: standards/machine-readable/AUTH-001.yaml
+  - id: ORG-001
+    type: standard
+    target: standards/machine-readable/ORG-001.yaml
+  - id: SBL-001
+    type: standard
+    target: standards/machine-readable/SBL-001.yaml
+  - id: AUD-001
+    type: standard
+    target: standards/machine-readable/AUD-001.yaml
+  - id: DB-001
+    type: standard
+    target: standards/machine-readable/DB-001.yaml

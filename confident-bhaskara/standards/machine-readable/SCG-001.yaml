@@ -1,0 +1,1023 @@
+metadata:
+  code: SCG-001
+  title: SYNARA CODE GENERATOR STANDARD
+  version: '1.1'
+  status: APPROVED
+  date: 2025-11-27
+  supersedes: None (Foundation Document)
+  author:
+    name: Eric Wilson / Claude
+    role: Founder & CTO / Systems Architect
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Documentation Structure - Machine Readability
+    section: §5.3, §7.8
+  - standard: DAT-001
+    min_version: '1.0'
+    description: Data Model Design - Field Standards
+    section: §4, §4.2
+  - standard: MOD-001
+    min_version: '1.0'
+    description: Django Model Patterns
+    section: §4, §7, §9
+  - standard: SER-001
+    min_version: '1.0'
+    description: Serializer Patterns - Validation Hierarchy
+    section: §2
+  - standard: VAL-001
+    min_version: '1.0'
+    description: Validation Patterns
+    section: §3, §5
+  - standard: ERR-001
+    min_version: '1.0'
+    description: Error Handling - Exception Hierarchy
+    section: §3, §4
+  - standard: ERR-002
+    min_version: '0.1'
+    description: Error Registry - SCG Error Codes
+    section: §7
+  - standard: MIG-001
+    min_version: '1.0'
+    description: Migration Standard
+    section: §4, §5
+  - standard: DB-001
+    min_version: '1.0'
+    description: Database Standard
+    section: §6, §7
+  - standard: LST-001
+    min_version: '1.0'
+    description: Linting Standard - Generated Code Quality Validation
+    section: All
+  - standard: XRF-001
+    min_version: '1.0'
+    description: Cross-Reference Engine - Phase 1 & Phase 2 Validation
+    section: All
+  - standard: CLI-001
+    min_version: '1.0'
+    description: CLI Standard
+    section: §4.3, §7
+  - standard: SPEC-001
+    min_version: '1.0'
+    description: Capability Specification
+    section: §16.3
+  - standard: SPEC-002
+    min_version: '1.0'
+    description: Domain Implementation
+    section: §4
+  - standard: PRM-001
+    min_version: '1.0'
+    description: Primitive Architecture
+    section: §6
+  - standard: REF-001
+    min_version: '1.0'
+    description: Reflex Orchestration
+    section: §4
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy
+    section: §4
+  - standard: SEC-001
+    min_version: '2.0'
+    description: Security Architecture - Tenant Isolation
+    section: §5.2
+  - standard: SEC-002
+    min_version: '2.0'
+    description: Security Operations - Generated Code Security Scanning
+    section: §5
+  - standard: LOG-001
+    min_version: '1.1'
+    description: General Logging - Pipeline Logging
+    section: §5
+  - standard: AUD-001
+    min_version: '1.1'
+    description: Audit Logging - Generation Audit Trail
+    section: §5
+  - standard: CTG-001
+    min_version: '1.0'
+    description: Continuous Trust Graph - Generation Correlation
+    section: §5
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering
+    section: §6
+  - standard: IO-001
+    min_version: '1.0'
+    description: Input/Output Contract
+    section: §3
+  - standard: FLD-001
+    min_version: '1.0'
+    description: Field Naming Conventions
+    section: §4
+  - standard: API-001
+    min_version: '1.0'
+    description: REST API Design
+    section: §5
+  - standard: TST-001
+    min_version: '1.0'
+    description: Testing Standard
+    section: §5, §7
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Cognitive Governance
+    section: Clause 04.4
+  - standard: ISO 9001:2015
+    min_version: '2015'
+    description: Documented Information
+    section: §7.5
+  - standard: ISO 27001:2022
+    min_version: '2022'
+    description: Secure Development
+    section: A.14.2.1
+  machine_readable_source: SCG-001.md
+  generated_at: 2025-11-27 12:00:00+00:00
+sections:
+- title: SCOPE AND PURPOSE
+  content: Defines the purpose and scope of the Synara Code Generator (SCG)
+  subsections:
+  - title: Purpose
+    content: 'SCG-001 defines the Synara Code Generator—a code generation pipeline
+      that transforms
+
+      SPEC-001 (Capability Specification) and SPEC-002 (Domain Implementation) files
+      into
+
+      production-ready Django models, Pydantic schemas, business primitives, and reflex
+      chains.
+
+      '
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST consume SPEC-001/SPEC-002 files as input
+      normative: true
+    - id: REQ-1.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST generate byte-identical code on idempotent runs
+      normative: true
+    - id: REQ-1.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST validate all architectural invariants before generation
+      normative: true
+    - id: REQ-1.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST integrate with XRF-001 for Phase 1 and Phase 2 validation
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SPEC-001
+      type: external
+    - target: SPEC-002
+      type: external
+    - target: XRF-001
+      type: external
+  - title: What is the Synara Code Generator (SCG)?
+    content: 'SCG is a code generation pipeline that automates the creation of Django
+      models,
+
+      Pydantic schemas, primitives, and reflexes from YAML specifications.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Scope
+    content: 'SCG covers the complete generation lifecycle from SPEC parsing through
+
+      code emission and validation.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: Standards and documents referenced by SCG-001
+  subsections:
+  - title: Foundation Standards
+    content: Core standards required for SCG implementation
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Component Standards
+    content: Component-specific standards
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Governance Standards
+    content: Governance and quality standards
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Regulatory Standards
+    content: Regulatory compliance standards
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: Core definitions and terminology
+  subsections:
+  - title: Core Definitions
+    content: Fundamental SCG terminology
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Implementation Architecture
+    content: Module location and integration points
+    requirements:
+    - id: REQ-3.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST be implemented in syn/codex/ module directory
+      normative: true
+    - id: REQ-3.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST provide Django management command at syn/management/commands/codex.py
+      normative: true
+    - id: REQ-3.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST provide standalone CLI at syn/codex/cli.py
+      normative: true
+    - id: REQ-3.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST integrate with XRF Phase 1 in syn/codex/validator/xrf_validator.py
+      normative: true
+    - id: REQ-3.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST integrate with XRF Phase 2 in syn/linting/hooks/xrf_validator.py
+      normative: true
+    - id: REQ-3.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG configuration MUST support strict_mode, enable_xrf_phase1, enable_xrf_phase2
+        flags
+      normative: true
+    - id: REQ-3.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST maintain state in SQLite database at .codex-cache/generations.db
+      normative: true
+    - id: REQ-3.2-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST support idempotent mode ensuring byte-identical regeneration
+      normative: true
+    - id: REQ-3.2-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST complete full build in <5 seconds for typical modules
+      normative: true
+    - id: REQ-3.2-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST complete validation in <30 seconds for entire codebase
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: configuration
+      columns:
+      - Parameter
+      - Type
+      - Default
+      - Description
+      rows:
+      - - templates_dir
+        - Path
+        - syn/codex/templates
+        - Template directory
+      - - output_dir
+        - Path
+        - syn/
+        - Output directory
+      - - specs_dir
+        - Path
+        - standards/specifications
+        - Specs directory
+      - - strict_mode
+        - bool
+        - 'True'
+        - Fail on warnings
+      - - enable_xrf_phase1
+        - bool
+        - 'True'
+        - Pre-generation validation
+      - - enable_xrf_phase2
+        - bool
+        - 'True'
+        - Post-generation validation
+      - - idempotent
+        - bool
+        - 'True'
+        - Byte-identical regeneration
+    cross_references:
+    - target: XRF-001
+      type: external
+    - target: §4.3.7
+      type: internal
+  - title: Pipeline Stage Definitions
+    content: Definitions for the 6-stage SCG pipeline
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: Prohibited patterns in code generation
+  subsections:
+  - title: Generation Anti-Patterns
+    content: Patterns that MUST NOT be generated
+    requirements:
+    - id: REQ-6.1-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Generated code MUST NOT include cross-tenant foreign keys
+      normative: true
+    - id: REQ-6.1-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Primitives MUST NOT include database writes
+      normative: true
+    - id: REQ-6.1-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Primitives MUST NOT emit events directly
+      normative: true
+    - id: REQ-6.1-4
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Generated code MUST NOT use Pydantic V1 syntax
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: Testing standards for SCG and generated code
+  subsections:
+  - title: SCG Validation Tests
+    content: Tests for SCG pipeline validation
+    requirements:
+    - id: REQ-7.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: SCG MUST have tests for each validation rule
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Generated Code Tests
+    content: Tests for generated code
+    requirements:
+    - id: REQ-7.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generated code MUST achieve ≥90% test coverage (TST-001 §5.1)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: TST-001
+      type: external
+  - title: TST-001 Compliance Requirements
+    content: Alignment with testing standard
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: Mapping to component standards
+  subsections:
+  - title: SPEC-001/SPEC-002 Compliance
+    content: Specification format compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Security Compliance
+    content: SEC-001 compliance mapping
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: MOD-001 Django Model Patterns Compliance
+    content: Model pattern compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: DAT-001 Data Model Design Compliance
+    content: Data model design compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: SER-001 Serializer Patterns Compliance
+    content: Serializer pattern compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: VAL-001 Validation Patterns Compliance
+    content: Validation pattern compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: ERR-001 Error Handling Compliance
+    content: Error handling compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: MIG-001 Migration Standard Compliance
+    content: Migration standard compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: DB-001 Database Standard Compliance
+    content: Database standard compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: LST-001 Linting Standard Compliance
+    content: Linting standard compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: Adoption and rollout strategy
+  subsections:
+  - title: Adoption Strategy
+    content: How to adopt SCG in existing projects
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Rollout Phases
+    content: Phased rollout approach
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: Criteria for SCG implementation acceptance
+  requirements:
+  - id: REQ-9-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG MUST pass all validation tests
+    normative: true
+  - id: REQ-9-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG MUST generate idempotent code
+    normative: true
+  - id: REQ-9-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Generated code MUST pass all LST-001 linting checks
+    normative: true
+  subsections: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: SCG GENERATION PIPELINE
+  content: The 6-stage code generation pipeline
+  subsections:
+  - title: Overview
+    content: Pipeline overview and stage sequence
+    requirements:
+    - id: REQ-4.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'SCG pipeline MUST execute in order: Parse → Validate → Expand → Generate
+        → Post-Validate → Emit'
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Stage 1: Parse'
+    content: YAML specification parsing
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Parser MUST support SPEC-001 and SPEC-002 YAML schemas
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Parser MUST validate YAML syntax before semantic validation
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Stage 2: Validate'
+    content: Architectural invariant validation
+    requirements:
+    - id: REQ-4.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All SPEC-001/SPEC-002 invariants MUST be validated
+      normative: true
+    - id: REQ-4.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All security invariants (SEC-001) MUST be validated
+      normative: true
+    - id: REQ-4.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All primitive invariants (PRM-001) MUST be validated
+      normative: true
+    - id: REQ-4.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All reflex invariants (REF-001) MUST be validated
+      normative: true
+    - id: REQ-4.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All data model standards (DAT-001) MUST be validated
+      normative: true
+    - id: REQ-4.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All model pattern standards (MOD-001) MUST be validated
+      normative: true
+    - id: REQ-4.3-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF Phase 1 pre-generation validation MUST be executed
+      normative: true
+    - id: REQ-4.3-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Validation failures MUST block code generation
+      normative: true
+    subsections:
+    - title: SPEC-001/SPEC-002 Invariants
+      content: Specification invariant validation
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    - title: Security Invariants (SEC-001)
+      content: Tenant isolation and security validation
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    - title: Primitive Invariants (PRM-001)
+      content: Pure function validation
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    - title: Reflex Invariants (REF-001)
+      content: Reflex structure validation
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    - title: Data Model Standards (DAT-001)
+      content: Django model field validation
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    - title: Model Pattern Standards (MOD-001)
+      content: Advanced pattern validation
+      requirements: []
+      subsections: []
+      tables: []
+      cross_references: []
+    - title: XRF Pre-Generation Validation (Phase 1)
+      content: Compliance reference validation before generation
+      requirements:
+      - id: REQ-4.3.7-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF Phase 1 MUST validate all compliance references exist before
+          code generation
+        normative: true
+      - id: REQ-4.3.7-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF Phase 1 MUST validate standard existence (e.g., PRM-001.md in
+          standards/)
+        normative: true
+      - id: REQ-4.3.7-3
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF Phase 1 MUST validate section existence (e.g., §4.1.1 in PRM-001)
+        normative: true
+      - id: REQ-4.3.7-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF Phase 1 MUST validate version requirements (e.g., current version
+          ≥ 1.0)
+        normative: true
+      - id: REQ-4.3.7-5
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF Phase 1 failures MUST block code generation
+        normative: true
+      - id: REQ-4.3.7-6
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF Phase 1 MUST complete in <2 seconds for typical specs
+        normative: true
+      - id: REQ-4.3.7-7
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF registry lookups MUST be cached for performance
+        normative: true
+      - id: REQ-4.3.7-8
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: XRF Phase 1 validation MUST be idempotent
+        normative: true
+      subsections: []
+      tables: []
+      cross_references:
+      - target: XRF-001
+        type: external
+      - target: §3.2
+        type: internal
+    tables: []
+    cross_references: []
+  - title: 'Stage 3: Expand'
+    content: Shorthand syntax expansion
+    requirements:
+    - id: REQ-4.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Expander MUST transform shorthand field syntax to full definitions
+      normative: true
+    - id: REQ-4.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Expander MUST transform shorthand relationship syntax to correlation_id
+        fields
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Stage 4: Generate'
+    content: Code generation from templates
+    requirements:
+    - id: REQ-4.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generator MUST use Jinja2 templates for code generation
+      normative: true
+    - id: REQ-4.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generated code MUST include compliance comments referencing standards
+      normative: true
+    - id: REQ-4.5-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generated code MUST be byte-identical on idempotent runs
+      normative: true
+    - id: REQ-4.5-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Generator MUST emit Django models, Pydantic schemas, primitives, and
+        reflexes
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: 'Stage 4.5: Post-Generation Validation'
+    content: XRF Phase 2 validation of generated code
+    requirements:
+    - id: REQ-4.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF Phase 2 MUST validate all compliance comments in generated code
+      normative: true
+    - id: REQ-4.6-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'XRF Phase 2 MUST validate compliance comment syntax (e.g., # PRM-001
+        §4.1.1)'
+      normative: true
+    - id: REQ-4.6-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: XRF Phase 2 MUST validate compliance references exist
+      normative: true
+    - id: REQ-4.6-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: LST-001 linting MUST be executed on generated code
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: XRF-001
+      type: external
+    - target: LST-001
+      type: external
+  - title: 'Stage 5: Emit'
+    content: Code emission to filesystem
+    requirements:
+    - id: REQ-4.7-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Emitter MUST write generated code to appropriate module directories
+      normative: true
+    - id: REQ-4.7-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Emitter MUST preserve existing manual code sections
+      normative: true
+    - id: REQ-4.7-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Emitter MUST create backup before overwriting existing files
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: SCG DSL SPECIFICATION
+  content: Domain-Specific Language for SPEC-001/SPEC-002
+  subsections: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: ARCHITECTURAL INVARIANTS
+  content: Core architectural constraints enforced by SCG
+  subsections:
+  - title: Core Invariants
+    content: Fundamental architectural invariants
+    requirements:
+    - id: REQ-5.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All models MUST include tenant_id field (SPEC-001 Invariant 1)
+      normative: true
+    - id: REQ-5.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All primitives MUST be pure functions (SPEC-001 Invariant 2)
+      normative: true
+    - id: REQ-5.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All events MUST follow EVT-001 taxonomy (SPEC-001 Invariant 4)
+      normative: true
+    - id: REQ-5.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'All models MUST include audit fields: created_at, updated_at, created_by,
+        updated_by (SPEC-001 Invariant 5)'
+      normative: true
+    - id: REQ-5.1-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All models MUST include correlation_id field (SPEC-001 Invariant 7)
+      normative: true
+    - id: REQ-5.1-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All primitives MUST have InputSchema (Pydantic V2)
+      normative: true
+    - id: REQ-5.1-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All primitives MUST have OutputSchema (Pydantic V2)
+      normative: true
+    - id: REQ-5.1-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All models MUST use UUIDField for primary keys
+      normative: true
+    - id: REQ-5.1-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All tenant_id fields MUST have db_index=True
+      normative: true
+    - id: REQ-5.1-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'All models MUST include soft delete fields: is_deleted, deleted_at'
+      normative: true
+    - id: REQ-5.1-11
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All models MUST have tenant-scoped unique constraints
+      normative: true
+    - id: REQ-5.1-12
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: No primitives MUST have side effects (no DB writes, no event emissions)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SPEC-001
+      type: external
+    - target: PRM-001
+      type: external
+    - target: DAT-001
+      type: external
+  requirements: []
+  tables: []
+  cross_references: []
+- title: COMPILER ARCHITECTURE
+  content: Internal SCG implementation architecture
+  subsections:
+  - title: Overview
+    content: Compiler architecture overview
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Module Structure
+    content: SCG module organization
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Core Classes
+    content: Core SCG classes
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Pipeline Implementation
+    content: Pipeline stage implementation
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Template System
+    content: Jinja2 template system
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Configuration System
+    content: SCG configuration
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: CLI TOOL SPECIFICATION
+  content: Command-line interface specification
+  requirements:
+  - id: REQ-12-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG CLI MUST support 'codex generate' command
+    normative: true
+  - id: REQ-12-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG CLI MUST support 'codex validate' command
+    normative: true
+  - id: REQ-12-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG CLI MUST support --strict flag for validation
+    normative: true
+  subsections: []
+  tables: []
+  cross_references:
+  - target: CLI-001
+    type: external
+- title: PERFORMANCE AND OPTIMIZATION
+  content: Performance requirements and optimization strategies
+  requirements:
+  - id: REQ-13-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG MUST complete full build in <5 seconds for typical modules
+    normative: true
+  - id: REQ-13-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG MUST complete validation in <30 seconds for entire codebase
+    normative: true
+  - id: REQ-13-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG MUST cache parsed templates for performance
+    normative: true
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ERROR TAXONOMY AND RECOVERY
+  content: Error classification and recovery strategies
+  requirements:
+  - id: REQ-14-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG MUST emit structured error messages with severity, category, and
+      suggestion
+    normative: true
+  - id: REQ-14-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: CRITICAL errors MUST block code generation
+    normative: true
+  - id: REQ-14-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: SCG MUST log all errors to .codex-cache/errors.log
+    normative: true
+  subsections: []
+  tables: []
+  cross_references:
+  - target: ERR-001
+    type: external
+schema_version: '1.0'
+xrefs: []

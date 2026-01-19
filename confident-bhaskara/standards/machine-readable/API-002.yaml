@@ -1,0 +1,1296 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: API-002
+  title: API Surface Conventions & Runtime Operations Standard
+  version: '2.0.0'
+  status: DRAFT
+  date: '2025-11-26'
+  owner: API Governance
+  custodians:
+    - Platform Engineering
+    - Developer Experience
+  approvers:
+    - Chief Architect
+    - Head of Platform
+  last_reviewed: 2025-11-26
+  next_review_due: 2026-02-26
+  change_type: major
+  stability: beta
+  supersedes: []
+  superseded_by: []
+  author:
+    name: API Governance
+    role: Standard Owners
+  compliance:
+    - standard: SBL-001
+      min_version: '1.0'
+      description: Canonical structural backbone for standards
+    - standard: DOC-001
+      min_version: '1.0'
+      description: Documentation template alignment
+    - standard: IO-001
+      min_version: '1.0'
+      description: Interface and transport conventions
+    - standard: API-001
+      min_version: '1.0'
+      description: REST API design standard alignment
+    - standard: SEC-002
+      min_version: '2.0'
+      description: Security operations and runtime controls
+    - standard: ENC-001
+      min_version: '1.0'
+      description: Encryption and cryptographic controls
+    - standard: NIST SP 800-53 Rev. 5
+      min_version: 'Rev. 5'
+      description: Security and Privacy Controls (SC-8, SC-23)
+  machine_readable_source: standards/API-002.md
+  generated_at: '2025-11-26T00:00:00Z'
+sections:
+- title: PURPOSE
+  content: |
+    Establish a uniform, enforceable contract for HTTP API surfaces across Synara.
+    This standard defines resource naming, URI structure, versioning, pagination,
+    filtering, sorting, envelope conventions, idempotency, and required headers.
+    It provides machine-verifiable controls to reduce ambiguity and breakage risk.
+
+    tags:
+      - api
+      - surface
+      - style
+      - versioning
+      - pagination
+      - io
+
+    doc_rules:
+      template_source: standards/machine-readable/DOC-001-rules.yaml
+      lints_required: true
+      anchors_required: true
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections:
+  - title: SCOPE
+    content: |
+      included:
+        - All externally or internally consumed HTTP/HTTPS APIs exposed by Synara services
+        - REST-style endpoints and RPC-style endpoints transported over HTTP
+        - Human and machine clients (SDKs, CLIs, integrations, partner apps)
+
+      excluded:
+        - Purely internal in-process interfaces (function calls, shared libraries)
+        - Non-HTTP transports (covered elsewhere) unless explicitly bridged to HTTP
+        - Event payload formats and delivery semantics (see EVT-002)
+    requirements: []
+    tables: []
+    attachments: []
+    cross_references: []
+    subsections: []
+  - title: NON-GOALS
+    content: |
+      - Define authentication and authorization mechanisms in depth (see SEC-001)
+      - Define transport timeouts/retries (see IO-002)
+      - Define observability pipelines (see OBS-API-001)
+    requirements: []
+    tables: []
+    attachments: []
+    cross_references: []
+    subsections: []
+- title: DEFINITIONS
+  content: |
+    resource: A top-level domain entity exposed via an HTTP route (e.g., orders, invoices).
+
+    subresource: A child entity owned by a resource (e.g., orders/{order_id}/items).
+
+    identifier: Opaque stable string key for a resource (ULID recommended).
+
+    list_endpoint: A GET endpoint that returns a collection of resources.
+
+    cursor: An opaque, stable token representing position in a deterministic order.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: PRINCIPLES
+  content: |
+    P1 Predictable: Clients should infer behavior across APIs by consistent naming and structure.
+
+    P2 Minimal Surprise: Defaults must be conventional and explicitly documented when deviating.
+
+    P3 Progressive Evolution: Compatibility and discoverability take precedence over short-term convenience.
+
+    P4 Machine Verifiable: Lints and contract tests enforce adherence and prevent regressions.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: CONFORMANCE AND MEASUREMENT
+  content: |
+    levels:
+      - name: MUST
+        description: Mandatory for all GA and Beta APIs.
+      - name: SHOULD
+        description: Strong recommendation; deviations require written rationale.
+      - name: MAY
+        description: Optional; use when beneficial.
+
+    measurement:
+      - openapi_lint: true
+      - contract_tests: true
+      - doc_anchors: true
+
+    scoring:
+      baseline_weight: 0.7
+      advanced_weight: 0.3
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: COMPATIBILITY AND VERSIONING
+  content: |
+    compatibility_policy:
+      guarantees:
+        - name: Backward Compatibility
+          rule: Additive changes only for GA endpoints (fields optional; defaults preserved).
+        - name: Forward Compatibility
+          rule: Clients tolerate unknown fields and enum values; servers ignore unknown inputs.
+        - name: Stability Levels
+          rule: experimental < beta < ga; breaking changes disallowed at ga without major version bump.
+
+    versioning:
+      strategy:
+        default: url # allowed: url | media-type
+        url:
+          pattern: "/v{major}"
+          example: "/v1/orders"
+        media_type:
+          pattern: "application/vnd.synara.v{major}+json"
+          example: "Accept: application/vnd.synara.v2+json"
+      deprecation:
+        min_notice_days: 180
+        headers:
+          - Deprecation
+          - Sunset
+          - Link: '<{url}>; rel="deprecation"'
+        docs_required: true
+        comms:
+          channels:
+            - developer_portal
+            - status_page
+            - email_opt_in
+          cadence_days: 30
+      change_log:
+        required: true
+        location: standards/machine-readable/CTG-001.yaml
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: RESOURCE NAMING AND URIS
+  content: |
+    uri_conventions:
+      paths:
+        style: kebab-case
+        nouns: plural
+        max_nesting: 2
+        examples:
+          - "/orders"
+          - "/orders/{order_id}"
+          - "/orders/{order_id}/items"
+      identifiers:
+        format: ulid
+        case: lower
+        example: "01HF8Z9Q2N2X8J3B8F3Y7K2Z7T"
+        validation: "^[0-9A-HJKMNP-TV-Z]{26}$"
+      http_methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+      consistency:
+        trailing_slash: disallowed
+        file_extensions: disallowed
+        path_params_braces: "{}"
+
+    parameters:
+      path_params:
+        case: snake_case
+        example: "{order_id}"
+      query_params:
+        case: snake_case
+        reserved:
+          - cursor
+          - limit
+          - sort
+          - filter
+          - fields
+          - expand
+        encoding: form
+        explode: false
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: PAGINATION FILTERING AND SORTING
+  content: |
+    pagination:
+      default: cursor
+      limit:
+        default: 50
+        min: 1
+        max: 200
+      order:
+        deterministic: true
+        stable_key: created_at # or id
+      response_shape:
+        required_fields:
+          - data
+          - next_cursor
+          - total_estimate
+        example:
+          data:
+            - id: "ord_01HF8..."
+              status: "processing"
+          next_cursor: "c3luYXJhOm9yZGVycy0xMjM="
+          total_estimate: 1024
+      controls:
+        - lists must use GET
+        - server MUST honor limit bounds
+        - next_cursor absent when no more data
+
+    filtering:
+      grammar: rsql-lite
+      operators:
+        equality: [==, !=]
+        comparison: [>, >=, <, <=]
+        set: [in, out]
+        like: [~=]
+      fields:
+        whitelist: true
+        definition_source: openapi
+      examples:
+        - "status==processing"
+        - "total>=100 and currency==USD"
+
+    sorting:
+      syntax: "sort=field(:asc|:desc)"
+      multi_sort: true
+      default_direction: asc
+      field_whitelist: true
+      examples:
+        - "sort=created_at:desc"
+        - "sort=status:asc,total:desc"
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: HEADERS AND ENVELOPES
+  content: |
+    required_headers:
+      request:
+        - name: Syn-Request-Id
+          description: Client-generated correlation ID; server echoes.
+        - name: traceparent
+          description: W3C Trace Context header for distributed tracing.
+        - name: Content-Type
+          description: Required for requests with bodies.
+        - name: Accept
+          description: Required; must include JSON or vendor media type.
+      response:
+        - name: Syn-Request-Id
+          description: Echoed or generated on server.
+        - name: Content-Type
+          description: Always explicit with charset.
+        - name: Vary
+          description: Include Accept, Accept-Encoding when applicable.
+
+    envelope:
+      request:
+        may_wrap: false
+        notes: Keep request bodies minimal; prefer resource representations.
+      response:
+        success_shape:
+          - resource object or list with pagination wrapper
+        error_shape:
+          reference: ERR-002
+          required: true
+
+    content_negotiation:
+      default: "application/json; charset=utf-8"
+      vendor_types_allowed: true
+      examples:
+        - "Accept: application/json"
+        - "Accept: application/vnd.synara.v1+json"
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: IDEMPOTENCY AND SAFETY
+  content: |
+    idempotency:
+      methods:
+        safe:
+          - GET
+          - HEAD
+          - OPTIONS
+        idempotent:
+          - PUT
+          - DELETE
+          - PATCH # when fully replacing immutable fields; otherwise non-idempotent
+        non_idempotent:
+          - POST
+      post_with_side_effects:
+        require_key: true
+        header: Idempotency-Key
+        format: ulid
+        ttl_hours: 24
+        conflict_behavior: If same Idempotency-Key used with different payloads, return 409 Conflict.
+        replay_behavior: Subsequent identical-key requests return byte-identical response (status/body/headers except date).
+      retries:
+        see: IO-002
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: FIELD CONVENTIONS
+  content: |
+    field_conventions:
+      timestamps:
+        format: rfc3339
+        timezone: UTC
+        example: "2025-11-22T14:35:00Z"
+      money:
+        format: string_decimal
+        scale: 2
+        example: "12.34"
+      enums:
+        unknown_value_policy: tolerate
+        example: "status: processing | complete | <unknown>"
+      nulls:
+        nullable_fields_must_be_explicit: true
+      booleans:
+        no_tristate: true
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: ERRORS
+  content: |
+    errors:
+      canonical_envelope: required
+      reference: ERR-002
+      http_mapping:
+        source_of_truth: standards/machine-readable/ERR-001.yaml
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: DOCUMENTATION REQUIREMENTS
+  content: |
+    documentation:
+      openapi_required: true
+      examples_required_per_endpoint:
+        - success
+        - 4xx
+        - 5xx
+        - pagination
+      sample_minimums:
+        examples_per_field: 1
+        curl_examples_per_endpoint: 1
+      sdk_notes:
+        languages: [typescript, python, go]
+        generation_policy: registry_driven
+      doc_links:
+        styleguide: standards/machine-readable/DOC-001-rules.yaml
+        catalog: standards/machine-readable/CTG-001.yaml
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: CONTROLS
+  content: |
+    Controls enforce plural resource naming, pagination stability, versioning, headers, and idempotency.
+  requirements:
+    - id: API-002-C1
+      rule_type: control
+      content: |
+        Title: Plural resource names and ≤2 nesting
+        Severity: error
+        Rationale: Predictable, shallow paths reduce coupling and aid caching/CDN rules.
+        Rule:
+          path_pattern: "^/([a-z0-9-]+)(/\\{[a-z0-9_]+\\}(/[a-z0-9-]+(/\\{[a-z0-9_]+\\})?)?)?$"
+          plural_required: true
+          max_nesting: 2
+        Verification (spectral):
+          given: "$.paths"
+          then:
+            - function: pattern
+              field: "$key"
+              match: ".*s(?:/|$)"
+            - function: length
+              field: "$key"
+              maxSegments: 5
+        References: standards/machine-readable/API-001.yaml; standards/machine-readable/DOC-001-rules.yaml
+    - id: API-002-C2
+      rule_type: control
+      content: |
+        Title: Cursor pagination on list endpoints
+        Severity: error
+        Rationale: Cursor-based pagination ensures stability under concurrent writes.
+        Rule:
+          list_method: GET
+          required_params: [cursor, limit]
+          limit_bounds:
+            min: 1
+            max: 200
+            default: 50
+        Verification (spectral): parameters must contain cursor and limit.
+        References: standards/machine-readable/API-001.yaml
+    - id: API-002-C3
+      rule_type: control
+      content: |
+        Title: Deterministic ordering for lists
+        Severity: error
+        Rationale: Stable ordering is necessary for correct cursor pagination and cacheability.
+        Rule: stable_sort_key: [created_at, id]
+        Verification (contract-test): ensure no duplicate IDs across pages and monotonic order by stable_sort_key.
+        References: standards/machine-readable/IO-001.yaml
+    - id: API-002-C4
+      rule_type: control
+      content: |
+        Title: Versioning policy and deprecation headers
+        Severity: error
+        Rationale: Explicit versioning and deprecation schedules prevent breaking client integrations.
+        Rule:
+          versioning: url_or_vendor
+          deprecation_headers: [Deprecation, Sunset]
+          notice_days: 180
+        Verification (runtime-probe): check health and resource endpoints expose headers when deprecated.
+        References: standards/machine-readable/CTG-001.yaml; standards/machine-readable/DOC-001-rules.yaml
+    - id: API-002-C5
+      rule_type: control
+      content: |
+        Title: Required request/response headers
+        Severity: error
+        Rationale: Traceability and content negotiation require consistent headers.
+        Rule:
+          request_required: [Syn-Request-Id, traceparent, Accept]
+          response_required: [Syn-Request-Id, Content-Type]
+        Verification (contract-test): propagate Syn-Request-Id and explicit Content-Type with charset.
+        References: standards/machine-readable/MID-001.yaml; standards/machine-readable/FMT-001.yaml
+    - id: API-002-C6
+      rule_type: control
+      content: |
+        Title: Idempotency for POST with side effects
+        Severity: error
+        Rationale: Ensures safe retries for POST requests that create resources while avoiding duplicates.
+        Rule: POST requests with side effects require Idempotency-Key header using ULID format with 24-hour TTL.
+        Verification: contract tests cover replay behavior and 409 on conflicting payloads.
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections:
+  - title: EXAMPLES
+    content: |
+      pagination_example:
+        request:
+          method: GET
+          path: "/v1/orders"
+          query:
+            limit: 2
+          headers:
+            Accept: "application/json"
+            Syn-Request-Id: "req_01HF8..."
+        response:
+          status: 200
+          body:
+            data:
+              - id: "ord_01HF8..."
+                created_at: "2025-11-22T14:35:00Z"
+                status: "processing"
+            next_cursor: "c3luYXJhOm9yZGVycy0xMjM="
+            total_estimate: 1024
+
+      create_order_idempotent:
+        method: POST
+        path: "/v1/orders"
+        headers:
+          Idempotency-Key: "01HF8Z9Q2N2X8J3B8F3Y7K2Z7T"
+          Content-Type: "application/json; charset=utf-8"
+          Accept: "application/json"
+          Syn-Request-Id: "req_01HF8..."
+        body:
+          customer_id: "cus_01H..."
+          items:
+            - sku: "sku_123"
+              qty: 1
+        response:
+          status: 201
+          body:
+            id: "ord_01HF8..."
+            status: "pending"
+            created_at: "2025-11-22T14:35:00Z"
+
+      error_example:
+        request:
+          method: GET
+          path: "/v1/orders/ord_999999"
+          headers:
+            Accept: "application/json"
+            Syn-Request-Id: "req_01HF8..."
+        response:
+          status: 404
+          body:
+            error:
+              code: "resource.not_found"
+              message: "Order not found"
+              retryable: false
+              requestId: "req_01HF8..."
+              details:
+                - field: "order_id"
+                  issue: "unknown"
+              doc: "https://docs.synara/errors#resource.not_found"
+    requirements: []
+    tables: []
+    attachments: []
+    cross_references: []
+    subsections: []
+- title: VERIFICATION
+  content: |
+    verification:
+      linters:
+        spectral:
+          rules:
+            syn-path-plural-and-depth:
+              description: "Plural resources; depth ≤ 2"
+              given: "$.paths"
+              severity: error
+            syn-pagination-required:
+              description: "Cursor + limit on list endpoints"
+              given: "$.paths.*.get.parameters"
+              severity: error
+            syn-error-schema:
+              description: "Errors reference canonical schema"
+              given: "$.paths.*.*.responses[?(@property>=400)].content.application/json.schema.$ref"
+              severity: error
+        openapi_schema:
+          required: true
+          draft: "2020-12"
+      contract_tests:
+        tools:
+          - name: dredd
+          - name: schemathesis
+        scenarios:
+          - name: idempotency_replay
+            steps:
+              - "POST with Key=K payload P → 201"
+              - "POST with Key=K payload P → 201 (identical body)"
+              - "POST with Key=K payload P2 → 409"
+          - name: pagination_stability
+            steps:
+              - "GET list page 1 → next_cursor"
+              - "GET list page 2 via next_cursor → no overlap; deterministic order"
+      runtime_probes:
+        - name: deprecation_headers
+          when: "endpoint marked deprecated in catalog"
+          expect:
+            headers: [Deprecation, Sunset, Link]
+      doc_checks:
+        examples:
+          min_per_endpoint: 3
+          include_pagination: true
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: GOVERNANCE AND LIFECYCLE
+  content: |
+    governance:
+      registry:
+        source_of_truth: standards/machine-readable/CTG-001.yaml
+        required_fields:
+          - owner
+          - stability
+          - version
+          - lifecycle
+      review:
+        approvers:
+          - API Governance
+          - Platform Engineering
+        checklist:
+          - "OpenAPI passes spectral rules"
+          - "Contract tests green"
+          - "Catalog entry updated"
+          - "Docs published"
+      change_management:
+        breaking_change_requires:
+          - major_version_bump
+          - comms_plan
+          - deprecation_headers
+          - sunset_date
+        automation:
+          ci_gates:
+            - openapi_lint
+            - breaking_change_detector
+            - contract_tests
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: RUNTIME OPERATIONS
+  content: |
+    runtime_operations:
+      purpose: |
+        All services exposing HTTP APIs MUST implement standardized operational endpoints
+        for health monitoring, readiness checks, and observability integration.
+      endpoints:
+        health:
+          path: /health
+          method: GET
+          auth_required: false
+          purpose: Basic health check for load balancers
+          response:
+            healthy:
+              status: 200
+              body:
+                status: healthy
+                timestamp: "2025-11-26T12:00:00Z"
+            unhealthy:
+              status: 503
+              body:
+                status: unhealthy
+                timestamp: "2025-11-26T12:00:00Z"
+                reason: "Database connection failed"
+          sla:
+            response_time_ms: 50
+            availability: 99.99%
+        ready:
+          path: /ready
+          method: GET
+          auth_required: false
+          purpose: Kubernetes readiness probe
+          response:
+            ready:
+              status: 200
+              body:
+                ready: true
+                checks:
+                  database: true
+                  cache: true
+                  dependencies: true
+            not_ready:
+              status: 503
+              body:
+                ready: false
+                checks:
+                  database: false
+                  cache: true
+                  dependencies: true
+          sla:
+            response_time_ms: 100
+            check_timeout_ms: 5000
+        live:
+          path: /live
+          method: GET
+          auth_required: false
+          purpose: Kubernetes liveness probe
+          response:
+            alive:
+              status: 200
+              body:
+                alive: true
+                uptime_seconds: 86400
+            dead:
+              status: 503
+          sla:
+            response_time_ms: 10
+        metrics:
+          path: /metrics
+          method: GET
+          auth_required: true
+          auth_scope: internal
+          purpose: Prometheus metrics endpoint
+          format: prometheus_text
+          required_metrics:
+            - http_requests_total
+            - http_request_duration_seconds
+            - http_requests_in_flight
+            - process_cpu_seconds_total
+            - process_resident_memory_bytes
+          labels:
+            required:
+              - method
+              - endpoint
+              - status_code
+            optional:
+              - tenant_id
+              - api_version
+        info:
+          path: /info
+          method: GET
+          auth_required: true
+          auth_scope: internal
+          purpose: Service metadata endpoint
+          response:
+            body:
+              service: order-service
+              version: "1.2.3"
+              build_sha: "abc123def"
+              environment: production
+              standards:
+                - API-001
+                - API-002
+                - SEC-002
+  requirements:
+    - id: API-002-R17.1
+      rule_type: requirement
+      content: All services MUST implement /health, /ready, and /live endpoints
+    - id: API-002-R17.2
+      rule_type: requirement
+      content: Health endpoints MUST NOT require authentication
+    - id: API-002-R17.3
+      rule_type: requirement
+      content: Metrics endpoint MUST require internal authentication
+    - id: API-002-R17.4
+      rule_type: requirement
+      content: All probes MUST respond within SLA timeouts
+  tables: []
+  attachments: []
+  cross_references:
+    - target: SEC-002
+      section: "§4"
+      description: Runtime access controls
+  subsections: []
+- title: API SURFACE LOCKING
+  content: |
+    surface_locking:
+      purpose: |
+        API contracts at GA stability MUST be frozen to prevent breaking changes.
+        This section defines the contract versioning and freeze protocol.
+      contract_versioning:
+        schema_registry:
+          location: standards/machine-readable/api-contracts/
+          format: OpenAPI 3.1
+          versioning: semver
+        contract_definition:
+          includes:
+            - endpoint_paths
+            - http_methods
+            - request_schemas
+            - response_schemas
+            - header_requirements
+            - error_codes
+            - status_codes
+          excludes:
+            - implementation_details
+            - internal_headers
+            - performance_characteristics
+      freeze_protocol:
+        stability_levels:
+          experimental:
+            breaking_changes_allowed: true
+            notice_required: false
+            documentation: optional
+          beta:
+            breaking_changes_allowed: true
+            notice_required: true
+            notice_period_days: 30
+            documentation: required
+          ga:
+            breaking_changes_allowed: false
+            notice_required: true
+            notice_period_days: 180
+            documentation: required
+            audit_required: true
+        promotion_requirements:
+          experimental_to_beta:
+            - openapi_spec_complete
+            - basic_contract_tests
+            - security_review_scheduled
+          beta_to_ga:
+            - contract_tests_100_percent
+            - security_review_passed
+            - performance_baseline_established
+            - documentation_complete
+            - api_governance_approval
+      allowed_changes_ga:
+        - add_optional_request_field
+        - add_response_field
+        - add_new_endpoint
+        - add_new_http_method
+        - relax_validation_constraint
+        - add_enum_value_with_unknown_handling
+      forbidden_changes_ga:
+        - remove_endpoint
+        - remove_field
+        - change_field_type
+        - add_required_field
+        - change_uri_structure
+        - remove_http_method
+        - change_authentication_requirement
+        - change_error_code_semantics
+      breaking_change_process:
+        steps:
+          - create_new_major_version
+          - implement_parallel_support
+          - announce_deprecation
+          - set_sunset_date
+          - migrate_consumers
+          - retire_old_version
+        minimum_parallel_support_days: 180
+  requirements:
+    - id: API-002-R18.1
+      rule_type: requirement
+      content: GA APIs MUST NOT introduce breaking changes without major version bump
+    - id: API-002-R18.2
+      rule_type: requirement
+      content: All API changes MUST be tracked in contract registry
+    - id: API-002-R18.3
+      rule_type: requirement
+      content: Breaking changes MUST follow the breaking change process
+    - id: API-002-R18.4
+      rule_type: requirement
+      content: Contract tests MUST be 100% for GA promotion
+  tables: []
+  attachments: []
+  cross_references:
+    - target: CTG-001
+      description: API catalog and registry
+  subsections: []
+- title: SECURITY INTEGRATION
+  content: |
+    security_integration:
+      purpose: |
+        All API endpoints MUST integrate with security controls defined in SEC-002
+        and encryption requirements from ENC-001.
+      tls_requirements:
+        reference: ENC-001 §6
+        minimum_version: "1.3"
+        cipher_suites:
+          - TLS_AES_256_GCM_SHA384
+          - TLS_CHACHA20_POLY1305_SHA256
+          - TLS_AES_128_GCM_SHA256
+        certificate_requirements:
+          min_key_size: 2048
+          signature_algorithm: SHA256withRSA
+          validity_max_days: 398
+        hsts:
+          enabled: true
+          max_age_seconds: 31536000
+          include_subdomains: true
+          preload: true
+      rate_limiting:
+        reference: SEC-002 §4.3
+        default_limits:
+          anonymous:
+            requests_per_minute: 60
+            burst: 10
+          authenticated:
+            requests_per_minute: 1000
+            burst: 100
+          service_account:
+            requests_per_minute: 10000
+            burst: 1000
+        headers:
+          - X-RateLimit-Limit
+          - X-RateLimit-Remaining
+          - X-RateLimit-Reset
+          - Retry-After
+        response_on_exceed:
+          status: 429
+          body:
+            error:
+              code: rate_limit_exceeded
+              message: Too many requests
+              retryable: true
+              retry_after: 60
+      authentication_integration:
+        reference: SEC-002 §4.1
+        supported_methods:
+          - bearer_token
+          - api_key
+          - mtls
+        token_validation:
+          issuer_verification: required
+          audience_verification: required
+          expiry_check: required
+          signature_verification: required
+        api_key_requirements:
+          min_length: 32
+          rotation_period_days: 90
+          hash_algorithm: SHA-256
+      audit_logging:
+        reference: SEC-002 §8
+        required_fields:
+          - timestamp
+          - request_id
+          - client_id
+          - endpoint
+          - method
+          - status_code
+          - response_time_ms
+          - user_agent
+          - source_ip
+        sensitive_field_handling: redact
+        retention_days: 90
+  requirements:
+    - id: API-002-R19.1
+      rule_type: requirement
+      content: All API traffic MUST use TLS 1.3
+    - id: API-002-R19.2
+      rule_type: requirement
+      content: Rate limiting MUST be implemented for all endpoints
+    - id: API-002-R19.3
+      rule_type: requirement
+      content: All authenticated endpoints MUST validate tokens per SEC-002
+    - id: API-002-R19.4
+      rule_type: requirement
+      content: API access MUST be logged per audit requirements
+  tables: []
+  attachments: []
+  cross_references:
+    - target: ENC-001
+      section: "§6"
+      description: TLS configuration requirements
+    - target: SEC-002
+      section: "§4"
+      description: Runtime access controls
+    - target: SEC-002
+      section: "§8"
+      description: SIEM integration and audit logging
+  subsections: []
+- title: RESILIENCE PATTERNS
+  content: |
+    resilience_patterns:
+      purpose: |
+        APIs MUST implement resilience patterns to ensure graceful degradation
+        and prevent cascading failures.
+      circuit_breaker:
+        implementation: required
+        states:
+          closed:
+            description: Normal operation
+            failure_threshold: 5
+            window_seconds: 60
+          open:
+            description: Failing fast
+            timeout_seconds: 30
+            response:
+              status: 503
+              body:
+                error:
+                  code: service_unavailable
+                  message: Service temporarily unavailable
+                  retryable: true
+          half_open:
+            description: Testing recovery
+            test_requests: 3
+            success_threshold: 2
+        metrics:
+          - circuit_breaker_state
+          - circuit_breaker_failures_total
+          - circuit_breaker_success_total
+      retry_policies:
+        client_guidance:
+          idempotent_methods:
+            - GET
+            - PUT
+            - DELETE
+            - HEAD
+            - OPTIONS
+          max_retries: 3
+          backoff:
+            type: exponential
+            initial_delay_ms: 100
+            max_delay_ms: 10000
+            multiplier: 2
+            jitter: true
+          retryable_status_codes:
+            - 408
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+          non_retryable_status_codes:
+            - 400
+            - 401
+            - 403
+            - 404
+            - 409
+            - 422
+        server_hints:
+          retry_after_header: required_on_429
+          idempotency_key_support: required_for_post
+      timeout_configuration:
+        reference: IO-002
+        defaults:
+          connect_timeout_ms: 5000
+          read_timeout_ms: 30000
+          write_timeout_ms: 30000
+          idle_timeout_ms: 60000
+        endpoint_specific:
+          health_probes:
+            read_timeout_ms: 100
+          bulk_operations:
+            read_timeout_ms: 120000
+            write_timeout_ms: 120000
+      graceful_degradation:
+        strategies:
+          - name: cache_fallback
+            description: Return cached data when upstream fails
+            staleness_max_seconds: 300
+          - name: default_response
+            description: Return safe default when non-critical service fails
+          - name: feature_toggle
+            description: Disable non-essential features under load
+        load_shedding:
+          enabled: true
+          threshold_percent: 90
+          priority_queues:
+            - critical
+            - normal
+            - background
+  requirements:
+    - id: API-002-R20.1
+      rule_type: requirement
+      content: Circuit breakers MUST be implemented for all external dependencies
+    - id: API-002-R20.2
+      rule_type: requirement
+      content: Retry policies MUST use exponential backoff with jitter
+    - id: API-002-R20.3
+      rule_type: requirement
+      content: Timeouts MUST be configured per IO-002 defaults
+    - id: API-002-R20.4
+      rule_type: requirement
+      content: Load shedding MUST be enabled for high-traffic endpoints
+  tables: []
+  attachments: []
+  cross_references:
+    - target: IO-002
+      description: Transport timeouts and retry configuration
+  subsections: []
+- title: ANTI-PATTERNS
+  content: |
+    anti_patterns:
+      purpose: |
+        Document common mistakes to avoid when implementing APIs.
+      forbidden_practices:
+        - id: AP-001
+          name: Verb in URI
+          description: Using verbs in resource paths
+          bad_example: "/api/getOrders"
+          good_example: "GET /api/orders"
+          severity: error
+        - id: AP-002
+          name: Inconsistent Casing
+          description: Mixing case styles in same API
+          bad_example: "/api/orderItems vs /api/order_items"
+          good_example: "/api/order-items (consistent kebab-case)"
+          severity: error
+        - id: AP-003
+          name: Nested Beyond 2 Levels
+          description: Deep resource nesting
+          bad_example: "/orders/{id}/items/{id}/variants/{id}/options"
+          good_example: "/orders/{id}/items or /variants/{id}"
+          severity: error
+        - id: AP-004
+          name: Breaking Change Without Version
+          description: Removing fields without version bump
+          severity: critical
+        - id: AP-005
+          name: Offset Pagination
+          description: Using offset/skip for large datasets
+          bad_example: "?offset=10000&limit=50"
+          good_example: "?cursor=abc123&limit=50"
+          severity: warning
+        - id: AP-006
+          name: Sensitive Data in URI
+          description: Including PII or secrets in URLs
+          bad_example: "/users?ssn=123-45-6789"
+          good_example: "POST /users/search with body"
+          severity: critical
+        - id: AP-007
+          name: Missing Idempotency Key
+          description: POST without idempotency support
+          severity: error
+        - id: AP-008
+          name: Ignoring Accept Header
+          description: Not respecting content negotiation
+          severity: warning
+        - id: AP-009
+          name: Unbounded List Response
+          description: Returning unlimited results
+          bad_example: "GET /orders returns all 1M orders"
+          good_example: "GET /orders returns paginated with max 200"
+          severity: critical
+        - id: AP-010
+          name: Synchronous Long Operations
+          description: Blocking on operations > 30s
+          bad_example: "POST /reports blocks for 5 minutes"
+          good_example: "POST /reports returns 202 with status URL"
+          severity: error
+  requirements:
+    - id: API-002-R21.1
+      rule_type: requirement
+      content: APIs MUST NOT use any practices marked as critical anti-patterns
+    - id: API-002-R21.2
+      rule_type: requirement
+      content: APIs SHOULD NOT use any practices marked as error anti-patterns
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: ACCEPTANCE CRITERIA EXTENDED
+  content: |
+    acceptance_criteria:
+      runtime_operations:
+        - criterion: Health endpoints implemented
+          verification: curl -s http://service/health returns 200
+        - criterion: Readiness probe functional
+          verification: Kubernetes readiness check passes
+        - criterion: Metrics exposed
+          verification: /metrics returns Prometheus format
+        - criterion: Probe response times within SLA
+          verification: p99 latency < configured threshold
+      surface_locking:
+        - criterion: Contract registered
+          verification: OpenAPI spec in registry
+        - criterion: Contract tests passing
+          verification: 100% contract test coverage for GA
+        - criterion: Version correctly applied
+          verification: Semver in spec matches deployment
+        - criterion: Breaking change detection
+          verification: CI gate blocks forbidden changes
+      security_integration:
+        - criterion: TLS 1.3 enforced
+          verification: SSL Labs grade A+
+        - criterion: Rate limiting active
+          verification: 429 returned on limit exceed
+        - criterion: Authentication working
+          verification: 401 on missing/invalid token
+        - criterion: Audit logs generated
+          verification: Requests appear in SIEM
+      resilience:
+        - criterion: Circuit breaker functional
+          verification: Opens after failure threshold
+        - criterion: Retry guidance provided
+          verification: Retry-After header on 429
+        - criterion: Graceful degradation tested
+          verification: Service recovers from dependency failure
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: COMPLIANCE MAPPING EXTENDED
+  content: |
+    compliance_mapping:
+      entries:
+        - requirement: Runtime health monitoring
+          standard: SEC-002
+          section: "§7"
+          description: Incident response requires health visibility
+        - requirement: TLS 1.3 enforcement
+          standard: ENC-001
+          section: "§6"
+          description: Transport layer encryption
+        - requirement: Rate limiting
+          standard: SEC-002
+          section: "§4.3"
+          description: Denial of service protection
+        - requirement: Audit logging
+          standard: SEC-002
+          section: "§8"
+          description: SIEM integration requirements
+        - requirement: Circuit breaker resilience
+          standard: IO-002
+          section: "§5"
+          description: Transport resilience patterns
+        - requirement: API versioning
+          standard: API-001
+          section: "§8"
+          description: Versioning strategy alignment
+        - requirement: Contract testing
+          standard: TST-001
+          section: "§4"
+          description: Integration testing requirements
+        - requirement: Key rotation for API keys
+          standard: ENC-001
+          section: "§4"
+          description: Key management lifecycle
+      nist_mapping:
+        - control: SC-8
+          description: Transmission Confidentiality and Integrity
+          implementation: TLS 1.3 requirement
+        - control: SC-23
+          description: Session Authenticity
+          implementation: Token validation and session management
+        - control: SI-4
+          description: Information System Monitoring
+          implementation: Audit logging and metrics
+        - control: CP-10
+          description: Information System Recovery
+          implementation: Circuit breaker and graceful degradation
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references:
+    - target: ENC-001
+      description: Encryption and key management
+    - target: SEC-002
+      description: Security operations
+    - target: NIST SP 800-53
+      description: Security controls framework
+  subsections: []
+xrefs:
+  - target: standards/machine-readable/SBL-001.yaml
+    type: internal
+  - target: standards/machine-readable/API-001.yaml
+    type: internal
+  - target: standards/machine-readable/IO-001.yaml
+    type: internal
+  - target: standards/machine-readable/IO-002.yaml
+    type: internal
+  - target: standards/machine-readable/FMT-001.yaml
+    type: internal
+  - target: standards/machine-readable/ERR-001.yaml
+    type: internal
+  - target: standards/machine-readable/VAL-001.yaml
+    type: internal
+  - target: standards/machine-readable/SCH-001.yaml
+    type: internal
+  - target: standards/machine-readable/SCHEMA-001.yaml
+    type: internal
+  - target: standards/machine-readable/PRM-001.yaml
+    type: internal
+  - target: standards/machine-readable/MID-001.yaml
+    type: internal
+  - target: standards/machine-readable/CTG-001.yaml
+    type: internal
+  - target: standards/machine-readable/XRF-001.yaml
+    type: internal
+  - target: standards/machine-readable/DOC-001-rules.yaml
+    type: internal
+  - target: standards/machine-readable/SEC-002.yaml
+    type: internal
+  - target: standards/machine-readable/ENC-001.yaml
+    type: internal
+  - target: standards/machine-readable/TST-001.yaml
+    type: internal
+  - target: standards/API-002.md
+    type: source

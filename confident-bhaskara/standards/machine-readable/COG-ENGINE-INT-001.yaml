@@ -1,0 +1,514 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: COG-ENGINE-INT-001
+  title: SYNARA ENGINE INTEGRATION STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-12-31
+  supersedes: None (New Standard)
+  author:
+    name: Synara Architecture Guild
+    role: Cognition Systems Authors
+  category: cognition
+  machine_readable_source: COG-ENGINE-INT-001.yaml
+  generated_at: "2025-12-31T11:45:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "All"
+    - standard: COG-002
+      min_version: "1.0"
+      description: Cognition Engine lifecycle
+      section: "All hooks"
+    - standard: COG-ORCH-001
+      min_version: "1.0"
+      description: Reasoning Orchestrator
+      section: "Session coordination"
+    - standard: COG-PATTERNS-001
+      min_version: "1.0"
+      description: Reasoning patterns
+      section: "Pattern recommendations"
+
+related_standards:
+  - standard: COG-002
+    version: ">= 1.0"
+    relationship: "extends - adds learning hooks to engine lifecycle"
+  - standard: COG-ORCH-001
+    version: ">= 1.0"
+    relationship: "uses - delegates to orchestrator for coordination"
+  - standard: COG-PATTERNS-001
+    version: ">= 1.0"
+    relationship: "uses - recommends patterns for phases"
+  - standard: COG-META-001
+    version: ">= 1.0"
+    relationship: "uses - queries meta-learner for recommendations"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    COG-ENGINE-INT-001 defines the Engine Integration layer: lifecycle hooks
+    that connect the Cognition Engine (COG-002) with the reasoning and learning
+    systems (COG-ORCH-001, COG-PATTERNS-001, COG-META-001).
+
+  subsections:
+    - title: Purpose
+      content: >
+        The Engine Integration provides:
+        - Lifecycle hooks for engine events (session, step, phase)
+        - Phase-to-context mapping for appropriate pattern selection
+        - Enhanced steps with learning recommendations
+        - Integrated feedback recording for continuous improvement
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Engine integration MUST hook into all major engine lifecycle events.
+          normative: true
+        - id: REQ-1.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Hooks MUST be non-blocking to avoid engine performance degradation.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - Cognition Engine execution sessions
+          - Step-level reasoning enhancement
+          - Phase transitions and context updates
+          - Runtime learning feedback
+        excludes:
+          - Engine state machine implementation
+          - Pattern implementation details
+          - Orchestrator internals
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    COG-ENGINE-INT-001 references the following standards.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["COG-002", ">=1.0", "Cognition Engine lifecycle"]
+            - ["COG-ORCH-001", ">=1.0", "Reasoning Orchestrator"]
+            - ["COG-PATTERNS-001", ">=1.0", "Reasoning patterns"]
+            - ["COG-META-001", ">=1.0", "Meta-learning system"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Key terms used in COG-ENGINE-INT-001.
+
+  subsections:
+    - title: Integration Concepts
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["EngineIntegration", "Coordination layer between engine and reasoning systems."]
+            - ["EnhancedStep", "Step with learning recommendations attached."]
+            - ["ReasoningPhase", "Engine phase (ANALYSIS, HYPOTHESIS_GENERATION, etc.)."]
+            - ["ContextType", "Environmental classification for pattern selection."]
+            - ["Lifecycle Hook", "Callback invoked at engine lifecycle points."]
+            - ["Phase Mapping", "Translation from ReasoningPhase to ContextType."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. LIFECYCLE HOOKS
+# -------------------------------------------------------------------
+- title: LIFECYCLE HOOKS
+  content: >
+    The integration provides hooks for all major engine lifecycle events.
+
+  subsections:
+    - title: Session Hooks
+      content: |
+        on_session_start(session_id: str, domain: str, initial_context: Dict):
+        - Start orchestrator session
+        - Select strategy via Thompson sampling
+        - Initialize phase context
+        - Return: strategy, context_type, recommendations
+
+        on_session_complete(session_id: str, success: bool, metrics: Dict):
+        - End orchestrator session
+        - Process feedback batch
+        - Check L3 emergence
+        - Queue dream consolidation
+        - Return: summary with learned patterns
+
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: on_session_start MUST be called before any step operations.
+          normative: true
+        - id: REQ-4.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: on_session_complete MUST be called even on session failure.
+          normative: true
+
+    - title: Step Hooks
+      content: |
+        on_step_begin(session_id: str, step: Step):
+        - Get pattern recommendations for step
+        - Estimate confidence gain
+        - Suggest thinking vs acting
+        - Return: EnhancedStep with recommendations
+
+        on_step_complete(session_id: str, step: Step, result: StepResult):
+        - Record feedback to orchestrator
+        - Update beliefs based on outcome
+        - Track skill chain
+        - Return: updated_beliefs
+
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Step hooks MUST record feedback for learning.
+          normative: true
+        - id: REQ-4.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Step hooks MUST be non-blocking (async or fast).
+          normative: true
+
+    - title: Phase Hooks
+      content: |
+        on_phase_transition(session_id: str, from_phase: ReasoningPhase, to_phase: ReasoningPhase):
+        - Update context type based on phase mapping
+        - Detect bottlenecks if phase took too long
+        - Recommend patterns for new phase
+        - Return: new_context_type, recommended_patterns
+
+      requirements:
+        - id: REQ-4.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Phase transitions MUST update context type.
+          normative: true
+        - id: REQ-4.3-2
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Phase transitions SHOULD detect bottlenecks for introspection.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. PHASE-CONTEXT MAPPING
+# -------------------------------------------------------------------
+- title: PHASE-CONTEXT MAPPING
+  content: >
+    Maps engine reasoning phases to context types for appropriate pattern selection.
+
+  subsections:
+    - title: Phase to Context Mapping
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [ReasoningPhase, ContextType, Rationale]
+          rows:
+            - ["ANALYSIS", "HIGH_UNCERTAINTY", "Understanding problem, many unknowns"]
+            - ["HYPOTHESIS_GENERATION", "EXPLORATION", "Creative hypothesis generation"]
+            - ["EVIDENCE_COLLECTION", "EXPLORATION", "Gathering information"]
+            - ["VALIDATION", "LOW_UNCERTAINTY", "Confirming/refuting hypotheses"]
+            - ["CONCLUSION", "EXPLOITATION", "Using validated knowledge"]
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Phase mapping MUST be used to set context type on transitions.
+          normative: true
+
+    - title: Phase to Pattern Mapping
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [ReasoningPhase, Recommended Patterns, Rationale]
+          rows:
+            - ["ANALYSIS", "[abductive, causal]", "Root cause analysis, explanation"]
+            - ["HYPOTHESIS_GENERATION", "[compositional, analogical, abductive]", "Creative generation"]
+            - ["EVIDENCE_COLLECTION", "[causal, counterfactual]", "Understanding evidence"]
+            - ["VALIDATION", "[falsification, dialectical]", "Testing hypotheses"]
+            - ["CONCLUSION", "[abductive, causal]", "Final synthesis"]
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Pattern recommendations SHOULD align with phase characteristics.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. ENHANCED STEPS
+# -------------------------------------------------------------------
+- title: ENHANCED STEPS
+  content: >
+    Steps enhanced with learning recommendations.
+
+  subsections:
+    - title: EnhancedStep Structure
+      content: |
+        EnhancedStep extends Step with:
+        - recommended_patterns: List[PatternType] - patterns to consider
+        - estimated_confidence_gain: float - expected confidence improvement
+        - thinking_vs_acting: str - "invest_in_thinking" or "proceed_to_action"
+        - meta_recommendations: Dict - additional meta-learner advice
+
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: EnhancedStep MUST include estimated_confidence_gain.
+          normative: true
+        - id: REQ-6.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: thinking_vs_acting MUST follow energy cost model (COG-004 sec17.3).
+          normative: true
+
+    - title: Confidence Gain Estimation
+      content: >
+        Estimated confidence gain is computed from:
+        - Current belief certainty
+        - Pattern success rate for context
+        - Expected evidence value
+
+        Formula: gain = (1 - current_certainty) * pattern_success_rate * evidence_value
+
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Confidence gain estimation SHOULD use Welford statistics.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. FEEDBACK RECORDING
+# -------------------------------------------------------------------
+- title: FEEDBACK RECORDING
+  content: >
+    Recording step outcomes for continuous learning improvement.
+
+  subsections:
+    - title: Feedback Capture
+      content: |
+        On step completion:
+        1. Determine outcome type:
+           - TRUE_POSITIVE: Predicted success, actual success
+           - FALSE_POSITIVE: Predicted success, actual failure
+           - FALSE_NEGATIVE: Predicted failure, actual success
+           - TRUE_NEGATIVE: Predicted failure, actual failure
+        2. Apply asymmetric learning rates (COG-004):
+           - TP: 0.15 (moderate reinforcement)
+           - FP: 0.05 (cautious unlearning)
+           - FN: 0.20 (aggressive correction)
+           - TN: 0.03 (minimal adjustment)
+        3. Record to orchestrator for batch processing
+
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Feedback MUST use asymmetric learning rates per COG-004.
+          normative: true
+        - id: REQ-7.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All step completions MUST record feedback.
+          normative: true
+
+    - title: Belief Updates
+      content: >
+        Beliefs are updated via orchestrator.update_beliefs():
+        - Key: belief identifier (domain-specific)
+        - Value: observation value
+        - Outcome type: TP/FP/FN/TN for learning rate selection
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 8. BOTTLENECK DETECTION
+# -------------------------------------------------------------------
+- title: BOTTLENECK DETECTION
+  content: >
+    Detecting performance bottlenecks during execution.
+
+  subsections:
+    - title: Phase Duration Tracking
+      content: |
+        Track duration of each phase:
+        - If phase exceeds expected duration (2x average), flag bottleneck
+        - Generate recommendation based on phase:
+          - HYPOTHESIS_GENERATION slow → suggest COMPOSITIONAL strategy
+          - EVIDENCE_COLLECTION slow → suggest caching/parallel collection
+          - VALIDATION slow → suggest FALSIFICATION_FIRST
+
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Bottleneck detection SHOULD generate actionable recommendations.
+          normative: true
+
+    - title: Resource Monitoring
+      content: >
+        Monitor resource usage during steps:
+        - Pattern application count
+        - Belief update frequency
+        - Event emission rate
+
+        Flag resource exhaustion if limits approached.
+
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Integration MUST respect max_patterns_per_session limit.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. INVARIANTS
+# -------------------------------------------------------------------
+- title: INVARIANTS
+  content: >
+    System invariants that MUST be maintained for integration correctness.
+
+  subsections:
+    - title: Engine Integration Invariants
+      content: ""
+      tables:
+        - schema_type: invariants
+          columns: [ID, Description, Enforcement]
+          rows:
+            - ["ENGINE-INT-INV-001", "Session start MUST precede any step operations", "active_integrations check in all step methods"]
+            - ["ENGINE-INT-INV-002", "Phase transitions MUST update context type", "PHASE_CONTEXT_MAP lookup in on_phase_transition()"]
+            - ["ENGINE-INT-INV-003", "All step completions MUST record feedback", "_record_step_feedback() called in on_step_complete()"]
+            - ["ENGINE-INT-INV-004", "Hooks MUST be non-blocking", "Async implementation or fast synchronous"]
+            - ["ENGINE-INT-INV-005", "Session complete MUST be called even on failure", "try/finally pattern in engine execution"]
+            - ["ENGINE-INT-INV-006", "Asymmetric learning rates MUST be applied", "Per COG-004 TP/FP/FN/TN rates"]
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All invariants MUST be enforced at runtime.
+          normative: true
+
+# -------------------------------------------------------------------
+# 10. INTEGRATION PATTERNS
+# -------------------------------------------------------------------
+- title: INTEGRATION PATTERNS
+  content: >
+    Recommended patterns for integrating with the engine.
+
+  subsections:
+    - title: Basic Integration
+      content: |
+        ```python
+        integration = get_engine_integration()
+
+        # Session start
+        await integration.on_session_start(session_id, domain, context)
+
+        try:
+            for step in steps:
+                # Step begin
+                enhanced = await integration.on_step_begin(session_id, step)
+
+                # Execute with recommendations
+                result = await execute_step(step, enhanced.recommended_patterns)
+
+                # Step complete
+                await integration.on_step_complete(session_id, step, result)
+
+        finally:
+            # Session complete (always called)
+            await integration.on_session_complete(session_id, success, metrics)
+        ```
+
+      requirements: []
+
+    - title: Phase-Aware Integration
+      content: |
+        ```python
+        # Track phase transitions
+        current_phase = ReasoningPhase.ANALYSIS
+
+        for step in steps:
+            new_phase = determine_phase(step)
+            if new_phase != current_phase:
+                await integration.on_phase_transition(
+                    session_id, current_phase, new_phase
+                )
+                current_phase = new_phase
+
+            # Continue with step...
+        ```
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE CONFIG
+# -------------------------------------------------------------------
+
+engine_integration_config_schema:
+  version: "1.0"
+  fields:
+    - name: enable_step_hooks
+      type: boolean
+      default: true
+      description: Enable step-level hooks.
+    - name: enable_phase_hooks
+      type: boolean
+      default: true
+      description: Enable phase transition hooks.
+    - name: enable_bottleneck_detection
+      type: boolean
+      default: true
+      description: Enable bottleneck detection.
+    - name: bottleneck_threshold_multiplier
+      type: number
+      default: 2.0
+      min: 1.5
+      max: 5.0
+      description: Multiplier for average duration to trigger bottleneck.
+    - name: async_hooks
+      type: boolean
+      default: true
+      description: Use async hooks for non-blocking execution.
+    - name: feedback_immediate
+      type: boolean
+      default: false
+      description: Process feedback immediately vs batch.
+
+xrefs:
+  - target: COG-002
+    type: internal
+    description: "Cognition Engine - lifecycle integration"
+  - target: COG-ORCH-001
+    type: internal
+    description: "Orchestrator - session coordination"
+  - target: COG-PATTERNS-001
+    type: internal
+    description: "Patterns - phase recommendations"
+  - target: COG-META-001
+    type: internal
+    description: "Meta-Learning - recommendation queries"

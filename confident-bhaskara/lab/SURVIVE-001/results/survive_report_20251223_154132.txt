@@ -1,0 +1,58 @@
+======================================================================
+SURVIVE-001: Desert Island Survival Trial Report
+======================================================================
+Trial ID: SURVIVE-001-20251223_154132
+Duration: 0.1 seconds
+
+OVERALL RESULTS:
+  Total Games: 5
+  Survivals: 0
+  Survival Rate: 0.0%
+
+SLO SUMMARY:
+  Total SLOs: 11
+  Passing: 4
+  Warning: 1
+  Failing: 6
+  Pass Rate: 36.4%
+
+
+==================================================
+PHASE: Basic Survival
+==================================================
+  Games: 5
+  Survival Rate: 0.0%
+  Avg Days Survived: 318.2
+
+  LEARNING METRICS:
+    Avg Skills Learned: 5.60
+    Avg Time to First Skill: 63.8 days
+    Hypothesis Efficiency: 77.2%
+    Learning/Exploit Ratio: 11.9%
+
+  COGNITIVE METRICS:
+    Reflex Fire Rate: 95.7%
+    L2 Usage Rate: 0.0%
+    Avg CTG Depth: 2.65
+
+  L3 BEHAVIOR INDICATORS:
+    Days Below Optimal Comfort: 185.8
+    Actions Declined (Positive Reward): 0.0
+    Deliberate Inactivity: 11.6
+    Winter Preparedness: 0.0%
+    Risk Avoidance at Low Health: 0.0%
+    Meals Skipped (avg): 0.0
+    Meal Skip Rate: 0.0%
+
+  SLO RESULTS:
+    [FAIL] survival_rate: 0.000 (target: >= 0.50)
+    [FAIL] avg_days_survived: 318.200 (target: >= 900)
+    [PASS] avg_skills_learned: 5.600 (target: >= 3)
+    [PASS] hypothesis_efficiency: 0.772 (target: >= 0.30)
+    [PASS] time_to_first_skill: 63.800 (target: <= 300)
+    [FAIL] l2_usage_rate: 0.000 (target: >= 0.40)
+    [PASS] reflex_fire_rate: 0.957 (target: >= 0.30)
+    [FAIL] avg_ctg_depth: 2.646 (target: >= 5)
+    [FAIL] winter_preparedness: 0.000 (target: >= 0.50)
+    [FAIL] risk_avoidance_correlation: 0.000 (target: >= 0.60)
+    [WARN] learning_investment: 0.119 (target: >= 0.15)

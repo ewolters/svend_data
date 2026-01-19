@@ -1,0 +1,1348 @@
+# WFL-001: Advanced Workflow Engine & Decision Automation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+metadata:
+  standard_id: WFL-001
+  title: "Advanced Workflow Engine & Decision Automation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author: "Claude (Enterprise Architecture)"
+  machine_readable: WFL-001.yaml
+
+# =============================================================================
+# SECTION 1: SCOPE
+# =============================================================================
+
+scope:
+  purpose: >
+    Define architecture, data models, and operational patterns for Synara's
+    Advanced Workflow Engine with Decision Automation capabilities.
+
+  capabilities:
+    - "Visual workflow definition with YAML/JSON serialization"
+    - "Token-based state machine execution"
+    - "Rule-based and ML-assisted decision automation"
+    - "Human-in-the-loop GOV-001 integration"
+    - "Parallel and conditional branching"
+    - "Timer and event-driven triggers"
+    - "SLA monitoring with escalation"
+
+  out_of_scope:
+    - "Low-level event routing (see EVT-001)"
+    - "Governance rule evaluation (see GOV-001)"
+    - "Causal trace persistence (see CTG-001)"
+
+# =============================================================================
+# SECTION 2: COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: GOV-001
+      min_version: "1.1"
+      section: "§6-7"
+      description: "Approval workflows, escalation patterns"
+    - standard: GOV-002
+      min_version: "1.0"
+      section: "§models"
+      description: "ApprovalRequest integration"
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§4-8"
+      description: "Event taxonomy, workflow events"
+    - standard: CTG-001
+      min_version: "2.0"
+      section: "§4, §9"
+      description: "Causal node schema, lineage"
+    - standard: CTG-002
+      min_version: "1.0"
+      section: "§4-5"
+      description: "CTG Django models"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-6"
+      description: "Audit logging, retention"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5-6"
+      description: "Security architecture, tenant isolation"
+    - standard: SDK-001
+      min_version: "1.0"
+      section: "§3"
+      description: "SynaraEntity base model"
+    - standard: REF-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Reflex trigger patterns"
+    - standard: VIZ-001
+      min_version: "1.0"
+      section: "§3-6"
+      description: "Workflow visualization"
+
+  external:
+    - standard: "BPMN 2.0"
+      section: "Specification"
+      requirement: "Business process modeling alignment"
+    - standard: "ISO 9001:2015"
+      section: "§8.5.1"
+      requirement: "Process control requirements"
+    - standard: "ISO 27001:2022"
+      section: "A.8.32"
+      requirement: "Change management processes"
+    - standard: "21 CFR Part 11"
+      section: "§11.10"
+      requirement: "Electronic records, audit trails"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC8.1"
+      requirement: "Change management controls"
+
+# =============================================================================
+# SECTION 3: TERMINOLOGY
+# =============================================================================
+
+terminology:
+  core_terms:
+    - term: Workflow Definition
+      definition: "Template defining nodes, edges, and execution semantics"
+    - term: Workflow Instance
+      definition: "Runtime execution of a workflow definition"
+    - term: Node
+      definition: "Discrete step in workflow (task, decision, gateway, event)"
+    - term: Edge
+      definition: "Connection between nodes defining execution flow"
+    - term: Token
+      definition: "Execution marker tracking workflow progress"
+    - term: Decision Node
+      definition: "Automated or human decision point with branching"
+    - term: Gateway
+      definition: "Control flow node (parallel split, join, exclusive choice)"
+    - term: SLA
+      definition: "Service Level Agreement defining time bounds"
+
+  decision_terms:
+    - term: Decision Table
+      definition: "Matrix of conditions and actions for rule-based decisions"
+    - term: Decision Tree
+      definition: "Hierarchical decision structure with branching"
+    - term: Confidence Threshold
+      definition: "Minimum confidence for automated decision"
+    - term: Escalation Trigger
+      definition: "Condition causing human review requirement"
+    - term: Auto-Approval
+      definition: "Automated approval when confidence exceeds threshold"
+
+# =============================================================================
+# SECTION 4: NODE TYPES
+# =============================================================================
+
+node_types:
+  - type: START
+    description: "Workflow entry point"
+    bpmn_equivalent: "Start Event"
+    can_have_incoming: false
+    can_have_outgoing: true
+    max_outgoing: 1
+
+  - type: END
+    description: "Workflow termination"
+    bpmn_equivalent: "End Event"
+    can_have_incoming: true
+    can_have_outgoing: false
+
+  - type: TASK
+    description: "Manual human task"
+    bpmn_equivalent: "User Task"
+    can_have_incoming: true
+    can_have_outgoing: true
+    requires_assignee: true
+
+  - type: SERVICE
+    description: "Automated service call"
+    bpmn_equivalent: "Service Task"
+    can_have_incoming: true
+    can_have_outgoing: true
+    requires_service_config: true
+
+  - type: DECISION
+    description: "Automated/manual decision"
+    bpmn_equivalent: "Business Rule Task"
+    can_have_incoming: true
+    can_have_outgoing: true
+    requires_decision_config: true
+
+  - type: APPROVAL
+    description: "GOV-001 approval integration"
+    bpmn_equivalent: "User Task"
+    can_have_incoming: true
+    can_have_outgoing: true
+    requires_approval_chain: true
+
+  - type: GATEWAY_XOR
+    description: "Exclusive choice (one path)"
+    bpmn_equivalent: "Exclusive Gateway"
+    can_have_incoming: true
+    can_have_outgoing: true
+    min_outgoing: 2
+    requires_default_path: true
+
+  - type: GATEWAY_AND
+    description: "Parallel split/join"
+    bpmn_equivalent: "Parallel Gateway"
+    can_have_incoming: true
+    can_have_outgoing: true
+    is_split_join: true
+
+  - type: GATEWAY_OR
+    description: "Inclusive gateway"
+    bpmn_equivalent: "Inclusive Gateway"
+    can_have_incoming: true
+    can_have_outgoing: true
+    min_outgoing: 2
+
+  - type: TIMER
+    description: "Time-based wait"
+    bpmn_equivalent: "Timer Event"
+    can_have_incoming: true
+    can_have_outgoing: true
+    requires_duration: true
+
+  - type: SIGNAL
+    description: "Event-triggered wait"
+    bpmn_equivalent: "Signal Event"
+    can_have_incoming: true
+    can_have_outgoing: true
+    requires_signal_config: true
+
+  - type: SUBPROCESS
+    description: "Nested workflow"
+    bpmn_equivalent: "Call Activity"
+    can_have_incoming: true
+    can_have_outgoing: true
+    requires_subprocess_ref: true
+
+# =============================================================================
+# SECTION 5: DATA MODELS
+# =============================================================================
+
+models:
+  - name: WorkflowDefinition
+    description: "Workflow template definition"
+    section: "§5.1"
+    django_model: syn.workflow.models.WorkflowDefinition
+    fields:
+      - name: id
+        type: UUID
+        primary_key: true
+      - name: tenant_id
+        type: UUID
+        indexed: true
+        description: "SEC-001 tenant isolation"
+      - name: name
+        type: CharField
+        max_length: 200
+      - name: slug
+        type: SlugField
+        max_length: 100
+        unique_with: tenant_id
+      - name: version
+        type: CharField
+        max_length: 20
+        description: "Semantic version"
+      - name: description
+        type: TextField
+        blank: true
+      - name: category
+        type: CharField
+        max_length: 50
+        choices: [change_control, capa, deviation, audit, incident, custom]
+      - name: definition_json
+        type: JSONField
+        description: "Full workflow definition (nodes, edges)"
+      - name: default_sla_hours
+        type: IntegerField
+        default: 72
+      - name: auto_start
+        type: BooleanField
+        default: false
+      - name: trigger_event
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: trigger_conditions
+        type: JSONField
+        default: dict
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [DRAFT, ACTIVE, DEPRECATED, ARCHIVED]
+        default: DRAFT
+      - name: effective_from
+        type: DateTimeField
+        null: true
+      - name: effective_until
+        type: DateTimeField
+        null: true
+      - name: requires_approval
+        type: BooleanField
+        default: false
+      - name: created_by_id
+        type: UUID
+        null: true
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+
+  - name: WorkflowInstance
+    description: "Runtime workflow execution"
+    section: "§5.2"
+    django_model: syn.workflow.models.WorkflowInstance
+    fields:
+      - name: id
+        type: UUID
+        primary_key: true
+      - name: tenant_id
+        type: UUID
+        indexed: true
+      - name: correlation_id
+        type: UUID
+        indexed: true
+        description: "CTG-001 lineage tracking"
+      - name: definition
+        type: ForeignKey
+        to: WorkflowDefinition
+        on_delete: PROTECT
+      - name: title
+        type: CharField
+        max_length: 200
+      - name: context
+        type: JSONField
+        default: dict
+        description: "Runtime variables"
+      - name: initiator_id
+        type: UUID
+        null: true
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [PENDING, RUNNING, PAUSED, COMPLETED, FAILED, CANCELLED, TERMINATED]
+        default: PENDING
+      - name: started_at
+        type: DateTimeField
+        null: true
+      - name: completed_at
+        type: DateTimeField
+        null: true
+      - name: sla_deadline
+        type: DateTimeField
+        null: true
+      - name: sla_status
+        type: CharField
+        max_length: 20
+        choices: [ON_TRACK, AT_RISK, BREACHED]
+        default: ON_TRACK
+      - name: current_nodes
+        type: JSONField
+        default: list
+      - name: completed_nodes
+        type: JSONField
+        default: list
+      - name: ctg_workflow_node_id
+        type: UUID
+        null: true
+        indexed: true
+      - name: error_message
+        type: TextField
+        blank: true
+      - name: retry_count
+        type: IntegerField
+        default: 0
+
+  - name: WorkflowToken
+    description: "Execution token tracking progress"
+    section: "§5.5"
+    django_model: syn.workflow.models.WorkflowToken
+    fields:
+      - name: id
+        type: UUID
+        primary_key: true
+      - name: tenant_id
+        type: UUID
+        indexed: true
+      - name: instance
+        type: ForeignKey
+        to: WorkflowInstance
+        on_delete: CASCADE
+      - name: current_node_id
+        type: CharField
+        max_length: 100
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [ACTIVE, WAITING, COMPLETED, FAILED]
+        default: ACTIVE
+      - name: parent_token
+        type: ForeignKey
+        to: self
+        null: true
+        on_delete: SET_NULL
+      - name: entered_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: local_context
+        type: JSONField
+        default: dict
+      - name: waiting_for
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: waiting_since
+        type: DateTimeField
+        null: true
+
+  - name: WorkflowTaskInstance
+    description: "Individual task execution record"
+    section: "§5.6"
+    django_model: syn.workflow.models.WorkflowTaskInstance
+    fields:
+      - name: id
+        type: UUID
+        primary_key: true
+      - name: tenant_id
+        type: UUID
+        indexed: true
+      - name: correlation_id
+        type: UUID
+        indexed: true
+      - name: instance
+        type: ForeignKey
+        to: WorkflowInstance
+        on_delete: CASCADE
+      - name: node_id
+        type: CharField
+        max_length: 100
+      - name: assignee_id
+        type: UUID
+        null: true
+        indexed: true
+      - name: assignee_type
+        type: CharField
+        max_length: 20
+        choices: [USER, GROUP, ROLE]
+      - name: assigned_at
+        type: DateTimeField
+        null: true
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [PENDING, IN_PROGRESS, COMPLETED, FAILED, SKIPPED, CANCELLED]
+        default: PENDING
+      - name: started_at
+        type: DateTimeField
+        null: true
+      - name: completed_at
+        type: DateTimeField
+        null: true
+      - name: completed_by_id
+        type: UUID
+        null: true
+      - name: input_data
+        type: JSONField
+        default: dict
+      - name: output_data
+        type: JSONField
+        default: dict
+      - name: due_date
+        type: DateTimeField
+        null: true
+      - name: is_overdue
+        type: BooleanField
+        default: false
+      - name: ctg_node_id
+        type: UUID
+        null: true
+        indexed: true
+
+  - name: DecisionRecord
+    description: "Automated decision audit record"
+    section: "§5.7"
+    django_model: syn.workflow.models.DecisionRecord
+    fields:
+      - name: id
+        type: UUID
+        primary_key: true
+      - name: tenant_id
+        type: UUID
+        indexed: true
+      - name: correlation_id
+        type: UUID
+        indexed: true
+      - name: instance
+        type: ForeignKey
+        to: WorkflowInstance
+        on_delete: CASCADE
+      - name: node_id
+        type: CharField
+        max_length: 100
+      - name: input_data
+        type: JSONField
+        default: dict
+      - name: decision_type
+        type: CharField
+        max_length: 20
+        choices: [TABLE, TREE, EXPRESSION, ML, MANUAL]
+      - name: decision_result
+        type: CharField
+        max_length: 100
+      - name: confidence_score
+        type: FloatField
+        null: true
+      - name: reasoning
+        type: JSONField
+        default: dict
+      - name: was_automated
+        type: BooleanField
+        default: true
+      - name: escalated_reason
+        type: TextField
+        blank: true
+      - name: ctg_node_id
+        type: UUID
+        null: true
+        indexed: true
+      - name: decided_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: decided_by
+        type: CharField
+        max_length: 255
+        description: "'system' or user ID"
+
+  - name: WorkflowSLAEvent
+    description: "SLA monitoring event"
+    section: "§5.8"
+    django_model: syn.workflow.models.WorkflowSLAEvent
+    fields:
+      - name: id
+        type: UUID
+        primary_key: true
+      - name: tenant_id
+        type: UUID
+        indexed: true
+      - name: instance
+        type: ForeignKey
+        to: WorkflowInstance
+        on_delete: CASCADE
+      - name: task_instance
+        type: ForeignKey
+        to: WorkflowTaskInstance
+        null: true
+        on_delete: SET_NULL
+      - name: event_type
+        type: CharField
+        max_length: 20
+        choices: [AT_RISK, BREACHED, RESOLVED]
+      - name: threshold_percent
+        type: IntegerField
+        description: "% of SLA consumed (75, 100)"
+      - name: sla_deadline
+        type: DateTimeField
+      - name: time_remaining_seconds
+        type: IntegerField
+      - name: notification_sent
+        type: JSONField
+        default: dict
+      - name: escalation_triggered
+        type: BooleanField
+        default: false
+      - name: occurred_at
+        type: DateTimeField
+        auto_now_add: true
+
+# =============================================================================
+# SECTION 6: DECISION AUTOMATION
+# =============================================================================
+
+decision_automation:
+  decision_types:
+    - type: TABLE
+      description: "Decision matrix with conditions/actions"
+      confidence_calculation: "Rule match certainty"
+
+    - type: TREE
+      description: "Hierarchical decision tree"
+      confidence_calculation: "Path confidence product"
+
+    - type: EXPRESSION
+      description: "Single expression evaluation"
+      confidence_calculation: "Expression result certainty"
+
+    - type: ML
+      description: "Machine learning model"
+      confidence_calculation: "Model confidence score"
+
+    - type: MANUAL
+      description: "Always requires human input"
+      confidence_calculation: "N/A"
+
+  confidence_thresholds:
+    auto_approve: 0.90
+    auto_deny: 0.95
+    escalate: 0.70
+    human_review: 0.0
+
+  decision_table_schema:
+    inputs:
+      - name: string
+      - type: string  # number, string, boolean, date
+    outputs:
+      - name: string
+      - type: string
+    rules:
+      - conditions: object  # {field: {op: operator, value: value}}
+        outputs: object     # {field: value}
+      - default: boolean    # Default rule
+
+  operators:
+    - op: eq
+      description: "Equal to"
+    - op: ne
+      description: "Not equal to"
+    - op: lt
+      description: "Less than"
+    - op: lte
+      description: "Less than or equal"
+    - op: gt
+      description: "Greater than"
+    - op: gte
+      description: "Greater than or equal"
+    - op: in
+      description: "In list"
+    - op: not_in
+      description: "Not in list"
+    - op: contains
+      description: "String contains"
+    - op: regex
+      description: "Regex match"
+
+# =============================================================================
+# SECTION 7: WORKFLOW EVENTS (EVT-001 Compliant)
+# =============================================================================
+
+events:
+  definition_events:
+    - event: workflow.definition.created
+      description: "New definition created"
+      payload: [definition_id, version, name]
+
+    - event: workflow.definition.updated
+      description: "Definition updated"
+      payload: [definition_id, version, changes]
+
+    - event: workflow.definition.activated
+      description: "Definition set active"
+      payload: [definition_id]
+
+    - event: workflow.definition.deprecated
+      description: "Definition deprecated"
+      payload: [definition_id, reason, replacement_id]
+
+  instance_events:
+    - event: workflow.instance.created
+      description: "New instance started"
+      payload: [instance_id, definition_id, initiator_id]
+
+    - event: workflow.instance.started
+      description: "Instance execution began"
+      payload: [instance_id]
+
+    - event: workflow.instance.paused
+      description: "Instance paused"
+      payload: [instance_id, reason, paused_by]
+
+    - event: workflow.instance.resumed
+      description: "Instance resumed"
+      payload: [instance_id, resumed_by]
+
+    - event: workflow.instance.completed
+      description: "Instance completed"
+      payload: [instance_id, outcome, duration_seconds]
+
+    - event: workflow.instance.failed
+      description: "Instance failed"
+      payload: [instance_id, error_message, failed_node]
+
+    - event: workflow.instance.cancelled
+      description: "Instance cancelled"
+      payload: [instance_id, cancelled_by, reason]
+
+    - event: workflow.instance.terminated
+      description: "Instance forcibly terminated"
+      payload: [instance_id, terminated_by, reason]
+
+  task_events:
+    - event: workflow.task.created
+      description: "Task created"
+      payload: [task_id, instance_id, node_id, assignee_type, assignee_value]
+
+    - event: workflow.task.assigned
+      description: "Task assigned"
+      payload: [task_id, assignee_id, assigned_by]
+
+    - event: workflow.task.claimed
+      description: "Task claimed by user"
+      payload: [task_id, claimed_by]
+
+    - event: workflow.task.started
+      description: "Task work began"
+      payload: [task_id, started_by]
+
+    - event: workflow.task.completed
+      description: "Task completed"
+      payload: [task_id, completed_by, output_data]
+
+    - event: workflow.task.failed
+      description: "Task failed"
+      payload: [task_id, error_message]
+
+    - event: workflow.task.reassigned
+      description: "Task reassigned"
+      payload: [task_id, from_assignee, to_assignee, reason]
+
+    - event: workflow.task.overdue
+      description: "Task past due date"
+      payload: [task_id, due_date, days_overdue]
+
+  decision_events:
+    - event: workflow.decision.made
+      description: "Decision rendered"
+      payload: [decision_id, instance_id, result, confidence, was_automated]
+
+    - event: workflow.decision.escalated
+      description: "Decision escalated to human"
+      payload: [decision_id, instance_id, reason, escalation_path]
+
+  sla_events:
+    - event: workflow.sla.at_risk
+      description: "SLA at 75% consumed"
+      payload: [instance_id, task_id, remaining_hours, deadline]
+
+    - event: workflow.sla.breached
+      description: "SLA deadline passed"
+      payload: [instance_id, task_id, breached_at, overdue_hours]
+
+    - event: workflow.sla.resolved
+      description: "SLA risk resolved"
+      payload: [instance_id, task_id, resolved_at]
+
+# =============================================================================
+# SECTION 8: CTG INTEGRATION
+# =============================================================================
+
+ctg_integration:
+  node_types:
+    - type: workflow.instance
+      description: "Root node for workflow instance"
+      parent: null
+      creates_lineage: true
+
+    - type: workflow.task
+      description: "Individual task execution"
+      parent: workflow.instance
+      evidence: [input_data, output_data]
+
+    - type: workflow.decision
+      description: "Automated/manual decision"
+      parent: workflow.instance
+      evidence: [input_data, decision_rules, result]
+
+    - type: workflow.sla
+      description: "SLA milestone event"
+      parent: workflow.instance
+      evidence: [threshold, deadline, status]
+
+    - type: workflow.error
+      description: "Execution error"
+      parent: workflow.instance
+      evidence: [error_message, stack_trace, context]
+
+  lineage_structure: |
+    [WorkflowInstance Node]
+    ├── [Task Node: Start]
+    ├── [Task Node: Review]
+    │   └── [Decision Node]
+    │       ├── [Evidence: Input Data]
+    │       └── [Evidence: Decision Rules]
+    ├── [Task Node: Approval]
+    │   └── [Judgment Node: GOV-001 Approval]
+    └── [Task Node: Complete]
+
+# =============================================================================
+# SECTION 9: API ENDPOINTS
+# =============================================================================
+
+api_endpoints:
+  definitions:
+    - method: GET
+      path: /api/v1/workflows/definitions/
+      description: "List workflow definitions"
+      permissions: [view_workflow_definition]
+
+    - method: POST
+      path: /api/v1/workflows/definitions/
+      description: "Create workflow definition"
+      permissions: [create_workflow_definition]
+
+    - method: GET
+      path: /api/v1/workflows/definitions/{id}/
+      description: "Get workflow definition"
+      permissions: [view_workflow_definition]
+
+    - method: PUT
+      path: /api/v1/workflows/definitions/{id}/
+      description: "Update workflow definition"
+      permissions: [edit_workflow_definition]
+
+    - method: POST
+      path: /api/v1/workflows/definitions/{id}/activate/
+      description: "Activate workflow definition"
+      permissions: [activate_workflow_definition]
+
+    - method: POST
+      path: /api/v1/workflows/definitions/{id}/deprecate/
+      description: "Deprecate workflow definition"
+      permissions: [deprecate_workflow_definition]
+
+    - method: POST
+      path: /api/v1/workflows/definitions/{id}/validate/
+      description: "Validate workflow definition"
+      permissions: [view_workflow_definition]
+
+  instances:
+    - method: GET
+      path: /api/v1/workflows/instances/
+      description: "List workflow instances"
+      permissions: [view_workflow_instance]
+
+    - method: POST
+      path: /api/v1/workflows/instances/
+      description: "Create workflow instance"
+      permissions: [create_workflow_instance]
+
+    - method: GET
+      path: /api/v1/workflows/instances/{id}/
+      description: "Get workflow instance"
+      permissions: [view_workflow_instance]
+
+    - method: POST
+      path: /api/v1/workflows/instances/{id}/start/
+      description: "Start workflow instance"
+      permissions: [manage_workflow_instance]
+
+    - method: POST
+      path: /api/v1/workflows/instances/{id}/pause/
+      description: "Pause workflow instance"
+      permissions: [manage_workflow_instance]
+
+    - method: POST
+      path: /api/v1/workflows/instances/{id}/resume/
+      description: "Resume workflow instance"
+      permissions: [manage_workflow_instance]
+
+    - method: POST
+      path: /api/v1/workflows/instances/{id}/cancel/
+      description: "Cancel workflow instance"
+      permissions: [manage_workflow_instance]
+
+    - method: GET
+      path: /api/v1/workflows/instances/{id}/tasks/
+      description: "List instance tasks"
+      permissions: [view_workflow_instance]
+
+    - method: GET
+      path: /api/v1/workflows/instances/{id}/history/
+      description: "Get execution history"
+      permissions: [view_workflow_instance]
+
+  tasks:
+    - method: GET
+      path: /api/v1/workflows/tasks/
+      description: "List user's tasks"
+      permissions: [view_workflow_task]
+
+    - method: GET
+      path: /api/v1/workflows/tasks/{id}/
+      description: "Get task details"
+      permissions: [view_workflow_task]
+
+    - method: POST
+      path: /api/v1/workflows/tasks/{id}/claim/
+      description: "Claim task"
+      permissions: [claim_workflow_task]
+
+    - method: POST
+      path: /api/v1/workflows/tasks/{id}/complete/
+      description: "Complete task"
+      permissions: [complete_workflow_task]
+
+    - method: POST
+      path: /api/v1/workflows/tasks/{id}/reassign/
+      description: "Reassign task"
+      permissions: [reassign_workflow_task]
+
+# =============================================================================
+# SECTION 10: INVARIANTS
+# =============================================================================
+
+invariants:
+  - id: WFL-001-INV-001
+    description: "Workflow tokens must always exist at valid nodes"
+    enforcement: "State machine validation"
+    severity: critical
+
+  - id: WFL-001-INV-002
+    description: "Parallel join must wait for all incoming tokens"
+    enforcement: "Gateway implementation"
+    severity: critical
+
+  - id: WFL-001-INV-003
+    description: "Decision confidence must be 0.0-1.0"
+    enforcement: "Model constraint"
+    severity: high
+
+  - id: WFL-001-INV-004
+    description: "SLA deadline must be future at instance creation"
+    enforcement: "Service validation"
+    severity: high
+
+  - id: WFL-001-INV-005
+    description: "Completed instances are immutable"
+    enforcement: "Model save override"
+    severity: critical
+
+  - id: WFL-001-INV-006
+    description: "Task completion requires output data"
+    enforcement: "Service validation"
+    severity: medium
+
+  - id: WFL-001-INV-007
+    description: "Decision escalation must create ApprovalRequest"
+    enforcement: "Service integration"
+    severity: high
+
+  - id: WFL-001-INV-008
+    description: "All tokens must reach END for completion"
+    enforcement: "Engine invariant"
+    severity: critical
+
+# =============================================================================
+# SECTION 11: STARTER REFLEXES
+# =============================================================================
+
+starter_reflexes:
+  - id: WFL-001-RF-001
+    name: "Task Assignment Notification"
+    section: "§11"
+    trigger: workflow.task.created
+    purpose: "Notify assignee of new task"
+    action: notification.send
+    confidence: 0.95
+    governance_category: workflow
+
+  - id: WFL-001-RF-002
+    name: "SLA Warning"
+    section: "§11"
+    trigger: workflow.sla.at_risk
+    purpose: "Alert stakeholders of SLA risk"
+    action: notification.send
+    confidence: 0.95
+    governance_category: workflow
+
+  - id: WFL-001-RF-003
+    name: "SLA Breach Escalation"
+    section: "§11"
+    trigger: workflow.sla.breached
+    purpose: "Escalate SLA breach to manager"
+    action: escalation.create
+    confidence: 0.99
+    governance_category: workflow
+
+  - id: WFL-001-RF-004
+    name: "Decision Escalation"
+    section: "§11"
+    trigger: workflow.decision.escalated
+    purpose: "Create approval request for escalated decision"
+    action: governance.create_approval
+    confidence: 0.99
+    governance_category: governance
+
+  - id: WFL-001-RF-005
+    name: "Instance Completion Notification"
+    section: "§11"
+    trigger: workflow.instance.completed
+    purpose: "Notify initiator of completion"
+    action: notification.send
+    confidence: 0.95
+    governance_category: workflow
+
+  - id: WFL-001-RF-006
+    name: "Task Overdue Reminder"
+    section: "§11"
+    trigger: workflow.task.overdue
+    purpose: "Send reminder for overdue task"
+    action: notification.send
+    confidence: 0.95
+    governance_category: workflow
+
+# =============================================================================
+# SECTION 12: ANTI-PATTERNS
+# =============================================================================
+
+anti_patterns:
+  - id: WFL-001-AP-001
+    name: "Infinite loops"
+    description: "Workflow cycles without exit condition"
+    rule: prohibited
+    severity: critical
+
+  - id: WFL-001-AP-002
+    name: "Missing END node"
+    description: "Workflows without termination point"
+    rule: prohibited
+    severity: critical
+
+  - id: WFL-001-AP-003
+    name: "Orphan nodes"
+    description: "Unreachable nodes in workflow"
+    rule: prohibited
+    severity: high
+
+  - id: WFL-001-AP-004
+    name: "Decision without default"
+    description: "XOR gateway without default path"
+    rule: prohibited
+    severity: high
+
+  - id: WFL-001-AP-005
+    name: "Hardcoded assignees"
+    description: "User IDs instead of roles"
+    rule: prohibited
+    severity: medium
+
+  - id: WFL-001-AP-006
+    name: "Token leakage"
+    description: "Tokens not reaching END node"
+    rule: prohibited
+    severity: critical
+
+# =============================================================================
+# SECTION 13: VISUALIZATION (VIZ-001 INTEGRATION)
+# =============================================================================
+
+visualization:
+  dashboards:
+    - id: workflow-designer
+      name: "Workflow Designer"
+      layout_type: canvas
+      widgets:
+        - widget_id: definition-canvas
+          viz_type: FlowChart
+          data_source: workflow.definition
+          grid: {x: 0, y: 0, w: 9, h: 6}
+
+        - widget_id: node-palette
+          viz_type: List
+          data_source: workflow.node_types
+          grid: {x: 9, y: 0, w: 3, h: 3}
+
+        - widget_id: property-panel
+          viz_type: Form
+          data_source: workflow.selected_node
+          grid: {x: 9, y: 3, w: 3, h: 3}
+
+    - id: workflow-monitor
+      name: "Workflow Monitor"
+      layout_type: grid
+      columns: 12
+      widgets:
+        - widget_id: active-instances
+          viz_type: Table
+          data_source: workflow.instances
+          grid: {x: 0, y: 0, w: 12, h: 3}
+
+        - widget_id: sla-gauge
+          viz_type: Gauge
+          data_source: workflow.sla_metrics
+          grid: {x: 0, y: 3, w: 4, h: 2}
+
+        - widget_id: task-status
+          viz_type: DonutChart
+          data_source: workflow.task_stats
+          grid: {x: 4, y: 3, w: 4, h: 2}
+
+        - widget_id: completion-trend
+          viz_type: LineChart
+          data_source: workflow.completion_trend
+          grid: {x: 8, y: 3, w: 4, h: 2}
+
+        - widget_id: task-queue
+          viz_type: Kanban
+          data_source: workflow.tasks
+          grid: {x: 0, y: 5, w: 12, h: 3}
+
+  data_sources:
+    - name: workflow.definition
+      handler_class: WorkflowDefinitionDataSource
+      handler_location: "syn/workflow/viz/sources.py"
+
+    - name: workflow.instances
+      handler_class: WorkflowInstanceDataSource
+      handler_location: "syn/workflow/viz/sources.py"
+
+    - name: workflow.tasks
+      handler_class: WorkflowTaskDataSource
+      handler_location: "syn/workflow/viz/sources.py"
+
+    - name: workflow.sla_metrics
+      handler_class: WorkflowSLADataSource
+      handler_location: "syn/workflow/viz/sources.py"
+
+# =============================================================================
+# SECTION 14: ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  implementation:
+    - criterion: "All node types implemented"
+      validation: "Unit tests per node type"
+
+    - criterion: "Decision automation operational"
+      validation: "Decision table execution tests"
+
+    - criterion: "GOV-001 integration complete"
+      validation: "Approval workflow integration tests"
+
+    - criterion: "CTG lineage tracking"
+      validation: "Lineage query tests"
+
+    - criterion: "SLA monitoring active"
+      validation: "Timer and deadline tests"
+
+    - criterion: "Event emission compliant"
+      validation: "EVT-001 validation tests"
+
+    - criterion: "Token management correct"
+      validation: "Parallel and conditional flow tests"
+
+  quality_gates:
+    - gate: "Test coverage"
+      requirement: "≥ 80% for workflow engine"
+      evidence: "Coverage report"
+
+    - gate: "Decision accuracy"
+      requirement: "Decision tables execute correctly"
+      evidence: "Decision unit tests"
+
+    - gate: "SLA precision"
+      requirement: "Timer accuracy ± 1 minute"
+      evidence: "Timer integration tests"
+
+    - gate: "Lineage completeness"
+      requirement: "100% CTG nodes created"
+      evidence: "CTG query tests"
+
+# =============================================================================
+# SECTION 15: COMPLIANCE MAPPING
+# =============================================================================
+
+compliance_mapping:
+  iso_9001:
+    - clause: "§8.5.1"
+      requirement: "Control of production"
+      implementation: "Workflow definitions document processes"
+
+    - clause: "§8.5.6"
+      requirement: "Control of changes"
+      implementation: "Change control workflow templates"
+
+    - clause: "§10.2"
+      requirement: "Nonconformity and corrective action"
+      implementation: "CAPA workflow templates"
+
+  iso_27001:
+    - control: "A.8.32"
+      requirement: "Change management"
+      implementation: "Approval workflows with GOV-001"
+
+    - control: "A.5.24"
+      requirement: "Information security incident"
+      implementation: "Incident workflow templates"
+
+  soc2:
+    - criteria: "CC8.1"
+      requirement: "Change management"
+      implementation: "Workflow approval chains"
+
+    - criteria: "CC7.4"
+      requirement: "Respond to incidents"
+      implementation: "Automated escalation via SLA"
+
+  cfr_part_11:
+    - section: "§11.10"
+      requirement: "Electronic records"
+      implementation: "DecisionRecord audit trail"
+
+    - section: "§11.50"
+      requirement: "Signature manifestations"
+      implementation: "GOV-001 ApprovalSignature integration"
+
+# =============================================================================
+# SECTION 16: REGISTRY EXTENSION (REG)
+# =============================================================================
+# Added: 2025-12-31
+# Patterns from: Camunda, Temporal, n8n, Airflow
+
+registry:
+  description: |
+    Pluggable registry system for workflow extensibility.
+    Enables custom activities, conditions, and template resolution
+    without modifying core WorkflowEngine code.
+
+  implementation_file: "syn/workflow/registry.py"
+
+  components:
+    activity_registry:
+      description: "Registry for custom workflow activities (like Camunda Service Task Delegates)"
+      class: "ActivityRegistry"
+      features:
+        - "Pluggable activity handlers"
+        - "Retry policies with exponential backoff"
+        - "Domain event emission for reflex integration"
+        - "UI metadata for workflow designer"
+        - "Function decorator for quick registration"
+      built_in_activities:
+        - name: "emit_domain_event"
+          description: "Emit domain event for reflex integration"
+          category: "integration"
+        - name: "wait_for_signal"
+          description: "Pause workflow until signal received"
+          category: "integration"
+        - name: "create_subworkflow"
+          description: "Create and start child workflow"
+          category: "automation"
+
+    condition_registry:
+      description: "Registry for custom condition evaluators"
+      class: "ConditionRegistry"
+      features:
+        - "Pluggable condition evaluators"
+        - "Confidence scoring"
+        - "Decision table (DMN-style) support"
+        - "Expression evaluation"
+      built_in_conditions:
+        - name: "expression"
+          description: "JSONPath-style expression evaluation"
+          type: "EXPRESSION"
+        - name: "table"
+          description: "DMN-style decision table"
+          type: "TABLE"
+
+    template_resolver:
+      description: "Resolves node configurations to templates"
+      class: "TemplateResolver"
+      template_types:
+        - type: "TASK"
+          source_model: "syn.task.TaskType"
+          config_field: "task_template_id"
+        - type: "FORM"
+          source_model: "syn.forms.FormSchema"
+          config_field: "form_template_id | form_schema_id"
+        - type: "APPROVAL"
+          source_model: "syn.governance.ApprovalChainTemplate"
+          config_field: "approval_template_id"
+        - type: "SERVICE"
+          source: "ActivityRegistry"
+          config_field: "activity_name"
+        - type: "NOTIFICATION"
+          source_model: "syn.notifications.NotificationTemplate"
+          config_field: "template_id"
+
+  invariants:
+    - id: WFL-REG-INV-001
+      description: "Registered activities cannot directly mutate WorkflowInstance state"
+      enforcement: "ActivityHandler returns data only, engine applies mutations"
+      severity: critical
+
+    - id: WFL-REG-INV-002
+      description: "Activities must emit domain events for reflex integration, not workflow events"
+      enforcement: "EmitDomainEventActivity pattern, no workflow.* events"
+      severity: critical
+
+    - id: WFL-REG-INV-003
+      description: "Template resolution must preserve tenant isolation"
+      enforcement: "TemplateResolver.resolve() receives tenant_id in context"
+      severity: high
+
+  usage_example: |
+    # Register a custom activity
+    from syn.workflow.registry import ActivityRegistry, ActivityHandler, ActivityMetadata
+
+    class SendSlackMessageActivity(ActivityHandler):
+        @property
+        def metadata(self):
+            return ActivityMetadata(
+                name="send_slack_message",
+                display_name="Send Slack Message",
+                description="Send a message to a Slack channel",
+                category=ActivityCategory.NOTIFICATION,
+                execution_mode=ActivityExecutionMode.SYNC,
+            )
+
+        def execute(self, input_data, context):
+            # Send message logic
+            return {"sent": True, "channel": input_data["channel"]}
+
+    ActivityRegistry.register(SendSlackMessageActivity())
+
+    # Or use decorator
+    @ActivityRegistry.register_function(
+        name="send_email",
+        display_name="Send Email",
+        description="Send an email notification",
+    )
+    def send_email(input_data, context):
+        return {"sent": True}
+
+# =============================================================================
+# SECTION 17: CROSS-REFERENCES
+# =============================================================================
+
+cross_references:
+  - source: "WFL-001 §5"
+    target: "SDK-001 §3"
+    relationship: "SynaraEntity base model"
+
+  - source: "WFL-001 §6"
+    target: "GOV-001 §6-7"
+    relationship: "Approval workflow integration"
+
+  - source: "WFL-001 §7"
+    target: "EVT-001 §4-8"
+    relationship: "Event taxonomy compliance"
+
+  - source: "WFL-001 §8"
+    target: "CTG-001 §4"
+    relationship: "Lineage node creation"
+
+  - source: "WFL-001 §9"
+    target: "API-001 §5"
+    relationship: "REST API patterns"
+
+  - source: "WFL-001 §13"
+    target: "VIZ-001 §3-6"
+    relationship: "Dashboard visualization"

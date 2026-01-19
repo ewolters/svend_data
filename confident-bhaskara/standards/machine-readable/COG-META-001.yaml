@@ -1,0 +1,407 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: COG-META-001
+  title: SYNARA META-LEARNING SYSTEM STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-12-31
+  supersedes: None (New Standard)
+  author:
+    name: Synara Architecture Guild
+    role: Cognition Systems Authors
+  category: cognition
+  machine_readable_source: COG-META-001.yaml
+  generated_at: "2025-12-31T11:33:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "§1–§16"
+    - standard: COG-002
+      min_version: "1.0"
+      description: Cognition Engine integration
+      section: "All"
+    - standard: COG-004
+      min_version: "1.0"
+      description: Bayesian belief learning (Welford, Thompson sampling)
+      section: "§4–§17"
+    - standard: COG-003
+      min_version: "1.0"
+      description: Hypothesis discovery patterns
+      section: "§4–§8"
+
+related_standards:
+  - standard: COG-002
+    version: "≥ 1.0"
+    relationship: "extends - adds meta-learning to cognition engine"
+  - standard: COG-003
+    version: "≥ 1.0"
+    relationship: "integrates - uses hypothesis patterns for meta-learning"
+  - standard: COG-004
+    version: "≥ 1.0"
+    relationship: "depends - uses Welford tracking, Thompson sampling"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    COG-META-001 defines the Meta-Learning System: advanced capabilities that
+    enable the reasoning system to learn how to learn more effectively, transfer
+    knowledge across domains, and optimize reasoning strategy selection.
+
+  subsections:
+    - title: Purpose
+      content: >
+        The Meta-Learning System provides:
+        - ReasoningStrategyLearner: Learns which reasoning strategies work best
+        - CrossDomainTransfer: Transfers beliefs between similar domains
+        - PerformanceIntrospector: Analyzes and optimizes cognitive performance
+        - HypothesisMetaLearner: Learns patterns about hypothesis success
+        - PrimitiveEffectivenessTracker: Tracks primitive performance by context
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Meta-learning components MUST use COG-004 Welford tracking for belief storage.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - All services performing multi-step reasoning
+          - Strategy selection for cognitive sessions
+          - Cross-domain knowledge bootstrapping
+          - Performance optimization of reasoning workflows
+        excludes:
+          - Single-call stateless primitive usage
+          - Non-cognitive learning (e.g., ML model training)
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    COG-META-001 builds on the cognition standards and Bayesian learning.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["COG-002", "≥1.0", "Cognition Engine runtime"]
+            - ["COG-003", "≥1.0", "Hypothesis discovery"]
+            - ["COG-004", "≥1.0", "Bayesian belief learning"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Key terms used in COG-META-001.
+
+  subsections:
+    - title: Meta-Learning Concepts
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Meta-Learning", "Learning to learn: optimizing the learning process itself."]
+            - ["Reasoning Strategy", "Approach to hypothesis generation and validation (exhaustive, greedy, falsification-first, etc.)."]
+            - ["Context Type", "Environmental classification affecting strategy selection (high_uncertainty, time_pressure, etc.)."]
+            - ["Domain Transfer", "Bootstrapping beliefs in a new domain from similar known domains."]
+            - ["L3 Emergence", "Transition from reactive to proactive/strategic behavior (COG-004 §17.8)."]
+            - ["Energy Cost Model", "Framework for thinking vs acting tradeoffs (COG-004 §17.3)."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. REASONING STRATEGY LEARNER
+# -------------------------------------------------------------------
+- title: REASONING STRATEGY LEARNER
+  content: >
+    Learns which reasoning strategies work best in which contexts.
+
+  subsections:
+    - title: Strategy Types
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Strategy, Description, Best For]
+          rows:
+            - ["EXHAUSTIVE", "Try all hypotheses", "Low time pressure, high stakes"]
+            - ["GREEDY", "Take first good match", "Time pressure, familiar domains"]
+            - ["BEAM_SEARCH", "Keep top-k candidates", "Moderate complexity"]
+            - ["MONTE_CARLO", "Random sampling", "Very large hypothesis spaces"]
+            - ["FALSIFICATION_FIRST", "Prioritize falsification (COG-003)", "Scientific reasoning"]
+            - ["COMPOSITIONAL", "Build complex from simple", "Novel domains"]
+            - ["ANALOGICAL", "Find similar past cases", "Transfer learning scenarios"]
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Strategy selection MUST use Thompson sampling for exploration/exploitation balance.
+          normative: true
+
+    - title: Context Types
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Context, Description, Typical Strategy]
+          rows:
+            - ["HIGH_UNCERTAINTY", "Many unknowns", "COMPOSITIONAL, MONTE_CARLO"]
+            - ["LOW_UNCERTAINTY", "Mostly known", "GREEDY"]
+            - ["TIME_PRESSURE", "Need fast decision", "GREEDY, BEAM_SEARCH"]
+            - ["HIGH_STAKES", "Errors are costly", "EXHAUSTIVE, FALSIFICATION"]
+            - ["EXPLORATION", "Learning new domain", "COMPOSITIONAL, ANALOGICAL"]
+            - ["EXPLOITATION", "Optimizing known domain", "GREEDY"]
+            - ["ADVERSARIAL", "Opponent present", "FALSIFICATION"]
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Context classification MUST be recorded with strategy outcomes for learning.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. CROSS-DOMAIN TRANSFER
+# -------------------------------------------------------------------
+- title: CROSS-DOMAIN TRANSFER
+  content: >
+    Transfer learned beliefs between similar domains for knowledge bootstrapping.
+
+  subsections:
+    - title: Transfer Principles
+      content: >
+        Per COG-004 §17.6:
+        - Awareness (knowing domain exists) transfers easily
+        - Competence (knowing how to act) requires validation
+        - Transfer confidence MUST be discounted based on domain similarity
+
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Cross-domain transfer MUST apply discount factor to prevent overconfident bootstrapping (max 0.8 confidence on transfer).
+          normative: true
+        - id: REQ-5.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Domain similarity MUST be computed using Jaccard similarity on feature sets with minimum threshold of 0.3.
+          normative: true
+
+    - title: Transfer Protocol
+      content: >
+        1. Compute domain similarity (Jaccard on features)
+        2. If similarity < 0.3, reject transfer
+        3. Apply discount to transferred beliefs:
+           - discounted_mean = 0.5 + (original_mean - 0.5) * discount_factor
+           - discounted_variance = original_variance / discount_factor
+        4. Initialize target domain with discounted beliefs
+
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Transfer history MUST be recorded for audit with timestamp, source, target, similarity, and discount factor.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. PERFORMANCE INTROSPECTION
+# -------------------------------------------------------------------
+- title: PERFORMANCE INTROSPECTION
+  content: >
+    Analyzes and optimizes cognitive performance through introspection.
+
+  subsections:
+    - title: Energy Cost Model
+      content: >
+        Per COG-004 §17.3: Thinking is 4-15x cheaper than acting.
+        The introspector advises whether to invest more in reasoning before action.
+
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Energy cost model MUST advise "invest in thinking" when certainty < 0.85.
+          normative: true
+
+    - title: Bottleneck Analysis
+      content: >
+        The introspector tracks reasoning phase timings and identifies bottlenecks:
+        - HYPOTHESIS_GENERATION: Consider COMPOSITIONAL strategy
+        - EVIDENCE_COLLECTION: Consider caching or parallel collection
+        - VALIDATION: Consider FALSIFICATION_FIRST for faster failure
+
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Performance introspection SHOULD generate actionable recommendations for bottleneck resolution.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. HYPOTHESIS META-LEARNER
+# -------------------------------------------------------------------
+- title: HYPOTHESIS META-LEARNER
+  content: >
+    Learns patterns about which types of hypotheses succeed.
+
+  subsections:
+    - title: Tracked Patterns
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Pattern, Description, Metric]
+          rows:
+            - ["Complexity vs Success", "Optimal hypothesis complexity", "Success rate by complexity level"]
+            - ["Composition Type", "AND, OR, function composition", "Success rate per type"]
+            - ["Evidence Requirements", "How much evidence needed", "Average evidence count for confirmation"]
+            - ["Confirmation Time", "Time to confirm/refute", "Average time per hypothesis type"]
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Hypothesis meta-learner MUST track success rates by complexity and composition type.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. PRIMITIVE EFFECTIVENESS TRACKER
+# -------------------------------------------------------------------
+- title: PRIMITIVE EFFECTIVENESS TRACKER
+  content: >
+    Tracks which primitives are effective in which contexts.
+
+  subsections:
+    - title: Tracking Dimensions
+      content: >
+        - Primitive × Context: Success rate for each primitive in each context
+        - Execution Time: Average and variance per primitive
+        - Failure Modes: Common failure reasons per primitive
+
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Primitive selection MUST use Thompson sampling when multiple candidates exist.
+          normative: true
+        - id: REQ-8.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Failure modes MUST be tracked to enable targeted improvement.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. INVARIANTS
+# -------------------------------------------------------------------
+- title: INVARIANTS
+  content: >
+    System invariants that MUST be maintained.
+
+  subsections:
+    - title: Meta-Learning Invariants
+      content: ""
+      tables:
+        - schema_type: invariants
+          columns: [ID, Description, Enforcement]
+          rows:
+            - ["META-INV-001", "Meta-learning components MUST use Welford tracking (per COG-004)", "WelfordTracker used in all belief storage"]
+            - ["META-INV-002", "Cross-domain transfer MUST discount beliefs (max 0.8 confidence)", "transfer_confidence = similarity * 0.8"]
+            - ["META-INV-003", "Thompson sampling required for exploration/exploitation balance", "All strategy selection uses thompson_sample()"]
+            - ["META-INV-004", "L3 emergence requires 3/4 indicators met", "Per COG-004 §17.8 thresholds"]
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All invariants MUST be enforced at runtime with validation.
+          normative: true
+
+# -------------------------------------------------------------------
+# 10. PERSISTENCE
+# -------------------------------------------------------------------
+- title: PERSISTENCE
+  content: >
+    Meta-learning state persistence requirements.
+
+  subsections:
+    - title: State Serialization
+      content: >
+        The MetaLearningCoordinator provides to_dict() and from_dict() for persistence.
+        State includes:
+        - Strategy beliefs and observation counts
+        - Hypothesis complexity and composition beliefs
+        - Primitive effectiveness by context
+        - L3 emergence indicators
+
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Meta-learning state SHOULD be persisted periodically (e.g., every 100 sessions).
+          normative: true
+        - id: REQ-10.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Persistence format MUST be JSON-compatible using WelfordTracker.to_dict() format.
+          normative: true
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE CONFIG
+# -------------------------------------------------------------------
+
+meta_learning_config_schema:
+  version: "1.0"
+  fields:
+    - name: enable_strategy_learning
+      type: boolean
+      default: true
+      description: Enable reasoning strategy learning.
+    - name: enable_domain_transfer
+      type: boolean
+      default: true
+      description: Enable cross-domain knowledge transfer.
+    - name: min_domain_similarity
+      type: number
+      default: 0.3
+      min: 0.0
+      max: 1.0
+      description: Minimum Jaccard similarity for domain transfer.
+    - name: transfer_discount_factor
+      type: number
+      default: 0.5
+      min: 0.1
+      max: 0.8
+      description: Discount factor applied to transferred beliefs.
+    - name: energy_certainty_threshold
+      type: number
+      default: 0.85
+      min: 0.5
+      max: 1.0
+      description: Certainty threshold for "proceed vs think more" decisions.
+    - name: persistence_interval_sessions
+      type: integer
+      default: 100
+      min: 10
+      description: Number of sessions between state persistence.
+
+xrefs:
+  - target: COG-002
+    type: internal
+    description: "Cognition Engine - meta-learning integration"
+  - target: COG-003
+    type: internal
+    description: "Hypothesis Discovery - pattern integration"
+  - target: COG-004
+    type: internal
+    description: "Bayesian Beliefs - Welford, Thompson sampling"
+  - target: PRM-001
+    type: internal
+    description: "Primitives - effectiveness tracking"

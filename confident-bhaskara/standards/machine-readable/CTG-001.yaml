@@ -1,0 +1,672 @@
+# CTG-001: Causal Trace Graph Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: CTG-001
+  title: "Causal Trace Graph Standard"
+  version: "2.0"
+  status: APPROVED
+  date: "2025-11-25"
+  supersedes: "CTG-001 v1.0"
+  author: "Synara Architecture Guild"
+  machine_readable: CTG-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§4, §8"
+      requirement: "Canonical Documentation Structure, Cross-Reference Syntax"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§1.1, §3.2"
+      requirement: "Cross-Reference Engine - Reference Validation"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§4, §4.2, §6, §9"
+      requirement: "Data Model Design - Field Standards, Audit Fields"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Systems Thinking - Standards Integration"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.9, §3.5"
+      requirement: "Biological Layering - Layer 9 Memory, CTG Integration"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§5, §7"
+      requirement: "Event Taxonomy - Event Structure, Correlation"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§5.2, §6"
+      requirement: "Security Architecture - Tenant Isolation, Audit Trails"
+    - standard: FLD-001
+      version: "≥ 1.0"
+      section: "§3.1, §4.1, §10.1"
+      requirement: "Field Naming Conventions"
+    - standard: AUD-001
+      version: "≥ 1.0"
+      section: "§3, §4"
+      requirement: "Audit Trail - Immutable Records"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.12.4.1, A.12.4.2"
+      requirement: "Event Logging, Log Protection"
+    - standard: "ISO 9001:2015"
+      section: "§7.5, §8.5.2"
+      requirement: "Documented Information, Traceability"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2, CC8.1"
+      requirement: "System Monitoring, Change Management"
+
+split_architecture:
+  pattern: "dyad"
+  family_id: "CTG"
+  members:
+    - id: "CTG-001"
+      role: "Conceptual Standard"
+      scope: "Architecture, graph structure, causal types, lineage rules"
+    - id: "CTG-002"
+      role: "Implementation Standard"
+      scope: "Django models, reflexes, events, queries"
+  delineation:
+    CTG-001: "WHAT the CTG is, WHY it matters for traceability"
+    CTG-002: "HOW to implement CTG in Django/Synara"
+
+related_standards:
+  - standard: CTG-002
+    version: "≥ 1.0"
+    relationship: "implementation standard (models, reflexes, events)"
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "Layer 9 memory integration"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex execution edges"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "event structure"
+  - standard: COG-001
+    version: "≥ 1.0"
+    relationship: "cognitive session nodes"
+  - standard: PRM-001
+    version: "≥ 1.0"
+    relationship: "primitive execution nodes"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "domain-scoped trust graphs"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is the Causal Trace Graph?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+      - number: "1.4"
+        title: "CTG in the Synara Architecture"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Synara Cross-Cutting Standards"
+        type: normative
+      - number: "2.3"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core CTG Concepts"
+        type: normative
+      - number: "3.2"
+        title: "Node Classification"
+        type: normative
+      - number: "3.3"
+        title: "Edge Classification"
+        type: normative
+      - number: "3.4"
+        title: "Graph Operations"
+        type: normative
+
+  - number: 4
+    title: "CTG NODE SCHEMA"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Required Node Attributes"
+        type: normative
+      - number: "4.2"
+        title: "Required Metadata Fields"
+        type: normative
+      - number: "4.3"
+        title: "Node ID Generation"
+        type: normative
+      - number: "4.4"
+        title: "Node Type Enumeration"
+        type: normative
+      - number: "4.5"
+        title: "Django Model Definition"
+        type: normative
+
+  - number: 5
+    title: "CTG EDGE SCHEMA"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "Required Edge Attributes"
+        type: normative
+      - number: "5.2"
+        title: "Edge Integrity Constraints"
+        type: normative
+      - number: "5.3"
+        title: "Django Model Definition"
+        type: normative
+
+  - number: 6
+    title: "CAUSAL TYPE TAXONOMY"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Type Definitions"
+        type: normative
+      - number: "6.2"
+        title: "Type Selection Guidelines"
+        type: informative
+      - number: "6.3"
+        title: "Type Evolution Rules"
+        type: normative
+
+  - number: 7
+    title: "TEMPORAL ORDERING RULES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "7.1"
+        title: "Chronological Integrity"
+        type: normative
+      - number: "7.2"
+        title: "Correlation Sequence Ordering"
+        type: normative
+      - number: "7.3"
+        title: "Clock Synchronization"
+        type: normative
+
+  - number: 8
+    title: "ATTRIBUTE CANONICALIZATION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Naming Conventions"
+        type: normative
+      - number: "8.2"
+        title: "Required Fields Summary"
+        type: normative
+      - number: "8.3"
+        title: "Enumeration Casing"
+        type: normative
+      - number: "8.4"
+        title: "JSON Canonicalization"
+        type: normative
+
+  - number: 9
+    title: "LINEAGE PROPAGATION LAWS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.1"
+        title: "Correlation ID Inheritance"
+        type: normative
+      - number: "9.2"
+        title: "Parent Correlation Rules"
+        type: normative
+      - number: "9.3"
+        title: "Metadata Forwarding"
+        type: normative
+      - number: "9.4"
+        title: "Conflict Resolution"
+        type: normative
+
+  - number: 10
+    title: "CTG INTEGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "SBL-001 Layer 9 Integration"
+        type: normative
+      - number: "10.2"
+        title: "REF-001 Reflex Execution Integration"
+        type: normative
+      - number: "10.3"
+        title: "COG-001 Cognitive Session Integration"
+        type: normative
+      - number: "10.4"
+        title: "ORG-001 Domain-Scoped CTG Integration"
+        type: normative
+        rule: mandatory
+        cross_references:
+          - standard: ORG-001
+            section: "§4"
+            description: "OrgDomain Model"
+          - standard: ORG-001
+            section: "§5"
+            description: "Materialized Path Architecture"
+          - standard: ORG-001
+            section: "§7"
+            description: "Domain Membership Model"
+          - standard: SEC-001
+            section: "§9.8"
+            description: "Domain-Linked Security Patterns"
+          - standard: FED-001
+            section: "§11"
+            description: "Federation Trust Boundaries"
+
+  - number: 11
+    title: "VERSIONING RULES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "11.1"
+        title: "Schema Versioning"
+        type: normative
+      - number: "11.2"
+        title: "Breaking Change Triggers"
+        type: normative
+      - number: "11.3"
+        title: "Node-Level Versioning"
+        type: normative
+      - number: "11.4"
+        title: "Migration Requirements"
+        type: normative
+
+  - number: 12
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 13
+    title: "TESTING"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Schema Validation Tests"
+        type: normative
+      - number: "13.2"
+        title: "Causal Type Compliance Tests"
+        type: normative
+      - number: "13.3"
+        title: "Temporal Ordering Tests"
+        type: normative
+      - number: "13.4"
+        title: "Lineage Propagation Tests"
+        type: normative
+      - number: "13.5"
+        title: "XRF-001 Integration Tests"
+        type: normative
+
+  - number: 14
+    title: "MIGRATION PATH"
+    type: informative
+
+  - number: 15
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 16
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 17
+    title: "CAUSAL LEARNING INTEGRATION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "17.1"
+        title: "Purpose"
+        type: informative
+      - number: "17.2"
+        title: "Causal Learning Architecture"
+        type: normative
+      - number: "17.3"
+        title: "CTG Node Schema for Learning"
+        type: normative
+        rule: mandatory
+      - number: "17.4"
+        title: "Pivotal Score Computation"
+        type: normative
+      - number: "17.5"
+        title: "Counterfactual Probing Protocol"
+        type: normative
+      - number: "17.6"
+        title: "Belief Update with Causal Weights"
+        type: normative
+        rule: mandatory
+      - number: "17.7"
+        title: "Integration with BOOT-001"
+        type: normative
+        rule: mandatory
+      - number: "17.8"
+        title: "Edge Types for Learning"
+        type: normative
+        rule: mandatory
+      - number: "17.9"
+        title: "Reference Implementation"
+        type: informative
+      - number: "17.10"
+        title: "Acceptance Criteria"
+        type: normative
+        rule: mandatory
+    cross_references:
+      - standard: BOOT-001
+        section: "§5"
+        description: "Beta Distribution Belief Updates"
+      - standard: COG-003
+        section: "§11"
+        description: "CTG Integration"
+
+# Node types
+node_types:
+  - type: "event"
+    description: "Cortex.publish() events"
+    created_at: "Layer 9 (Memory)"
+
+  - type: "execution"
+    description: "Primitive/reflex executions"
+    created_at: "Layer 7 (Executor)"
+
+  - type: "evidence"
+    description: "Audit evidence records"
+    created_at: "CGS-1001 evidence pipeline"
+
+  - type: "judgment"
+    description: "Governance evaluations"
+    created_at: "Layer 2 (Governance)"
+
+  - type: "session"
+    description: "Cognitive session boundaries"
+    created_at: "COG-001 session lifecycle"
+
+# Causal types
+causal_types:
+  - type: "temporal"
+    code: "temporal"
+    description: "Source occurred before target with causal influence"
+
+  - type: "logical"
+    code: "logical"
+    description: "Source logically implies or supports target"
+
+  - type: "reflexive"
+    code: "reflexive"
+    description: "Target triggered by reflex matching source"
+
+  - type: "governance"
+    code: "governance"
+    description: "Target influenced by governance evaluation"
+
+  - type: "material"
+    code: "material"
+    description: "Source provided data consumed by target"
+
+  - type: "calculation"
+    code: "calculation"
+    description: "Target is computed result from source inputs"
+
+  - type: "state_transition"
+    code: "state_transition"
+    description: "Target represents state change from source"
+
+# Node schema
+node_schema:
+  required_fields:
+    - field: "id"
+      type: "UUIDv7"
+      description: "Globally unique identifier with temporal ordering"
+
+    - field: "type"
+      type: "string enum"
+      description: "Node classification (event, execution, evidence, judgment, session)"
+
+    - field: "event_name"
+      type: "string"
+      description: "EVT-001 compliant event name"
+
+    - field: "timestamp"
+      type: "datetime(tz)"
+      description: "ISO-8601 timestamp with timezone"
+
+    - field: "payload"
+      type: "JSON"
+      description: "Event-specific data per EVT-001 payload schema"
+
+    - field: "metadata"
+      type: "JSON"
+      description: "Provenance and context information"
+
+    - field: "version"
+      type: "integer"
+      description: "Node schema version (monotonic increment)"
+
+    - field: "tenant_id"
+      type: "UUID"
+      description: "Multi-tenant isolation identifier"
+
+  required_metadata:
+    - field: "correlation_id"
+      type: "UUIDv7"
+      required: true
+
+    - field: "parent_correlation_id"
+      type: "UUIDv7"
+      required: "conditional (null for root nodes)"
+
+    - field: "producer_service"
+      type: "string"
+      required: true
+
+    - field: "schema_version"
+      type: "string"
+      required: true
+
+    - field: "environment"
+      type: "string"
+      required: true
+
+    - field: "trace_id"
+      type: "string"
+      required: false
+
+# Edge schema
+edge_schema:
+  required_fields:
+    - field: "id"
+      type: "UUIDv7"
+      description: "Globally unique edge identifier"
+
+    - field: "source_node_id"
+      type: "UUID"
+      description: "Reference to source CTG node"
+
+    - field: "target_node_id"
+      type: "UUID"
+      description: "Reference to target CTG node"
+
+    - field: "causal_type"
+      type: "string enum"
+      description: "Type of causal relationship"
+
+    - field: "timestamp"
+      type: "datetime(tz)"
+      description: "When relationship was established"
+
+    - field: "tenant_id"
+      type: "UUID"
+      description: "Multi-tenant isolation"
+
+  optional_fields:
+    - field: "weight"
+      type: "float"
+      description: "Strength/confidence (0.0-1.0)"
+
+    - field: "metadata"
+      type: "JSON"
+      description: "Edge-specific context"
+
+# Temporal ordering rules
+temporal_ordering:
+  constraints:
+    - "For temporal edges: Δt = target.timestamp - source.timestamp ≥ 0"
+    - "Edge timestamp MUST NOT precede source node timestamp"
+    - "Graphs MUST NOT contain backward time edges"
+    - "Correlation sequence timestamps MUST be non-decreasing"
+  clock_sync:
+    drift_tolerance: "≤ 100ms"
+    precision: "microsecond"
+
+# Anti-patterns
+anti_patterns:
+  - id: "CTG-001-AP-001"
+    name: "Non-UUID Identifiers"
+    description: "Using sequential integers instead of UUIDv7"
+    rule: prohibited
+
+  - id: "CTG-001-AP-002"
+    name: "Undefined Causal Types"
+    description: "Using causal types not in the taxonomy"
+    rule: prohibited
+
+  - id: "CTG-001-AP-003"
+    name: "Orphaned Lineage"
+    description: "Creating edges without correlation propagation"
+    rule: prohibited
+
+  - id: "CTG-001-AP-004"
+    name: "Silent Payload Mutation"
+    description: "Modifying node payload without version increment"
+    rule: prohibited
+
+  - id: "CTG-001-AP-005"
+    name: "Backward Time Edges"
+    description: "Creating edges where target precedes source"
+    rule: prohibited
+
+  - id: "CTG-001-AP-006"
+    name: "Cross-Tenant References"
+    description: "Creating edges between nodes of different tenants"
+    rule: prohibited
+
+  - id: "CTG-001-AP-007"
+    name: "Mixed-Case Causal Types"
+    description: "Using non-lowercase causal type values"
+    rule: prohibited
+
+  - id: "CTG-001-AP-008"
+    name: "CTG Node Reuse (Mutating Immutable Snapshots)"
+    description: "Reusing or mutating existing CTG nodes instead of creating new append-only nodes"
+    section: "§12.8"
+    rule: prohibited
+    invariant_violated: "SYS-200 INV-004"
+    severity: critical
+
+  - id: "CTG-001-AP-009"
+    name: "Unbounded Lineage Queries"
+    description: "Lineage traversal queries exceeding 10,000 nodes without pagination or depth limits"
+    section: "§12.9"
+    rule: prohibited
+    severity: high
+
+# Lineage query bounds
+lineage_query_bounds:
+  max_depth_default: 100
+  max_depth_absolute: 1000
+  max_nodes_per_query: 10000
+  default_page_size: 100
+  governance_override_required: ">10,000 nodes"
+
+  use_case_limits:
+    - use_case: "UI display"
+      max_depth: 100
+      max_nodes: 1000
+      pagination: "20/page"
+
+    - use_case: "Audit report"
+      max_depth: 500
+      max_nodes: 10000
+      pagination: "100/page"
+
+    - use_case: "Debugging/investigation"
+      max_depth: 1000
+      max_nodes: 10000
+      pagination: "50/page"
+
+    - use_case: "Compliance export"
+      max_depth: 1000
+      max_nodes: 10000
+      pagination: "streaming"
+
+  enforcement:
+    - method: "Query Analyzer"
+      description: "Pre-execution check for unbounded WHERE clauses"
+    - method: "ORM Constraint"
+      description: "Auto-inject LIMIT on CTGNode queries"
+    - method: "Database Timeout"
+      description: "30-second statement_timeout on CTG queries"
+    - method: "Alert"
+      description: "Queries approaching 10k nodes trigger warning"
+    - method: "Governance"
+      description: ">10k node queries require architecture approval"
+
+# Cross-references
+cross_references:
+  - source: "CTG-001 §4"
+    target: "DAT-001 §4.2"
+    relationship: "Audit field requirements"
+
+  - source: "CTG-001 §5"
+    target: "DAT-001 §6"
+    relationship: "ForeignKey relationships"
+
+  - source: "CTG-001 §9"
+    target: "EVT-001 §7.2"
+    relationship: "Correlation ID propagation"
+
+  - source: "CTG-001 §10.1"
+    target: "SBL-001 §6.9"
+    relationship: "Layer 9 memory integration"
+
+  - source: "CTG-001 §10.2"
+    target: "REF-001 §9"
+    relationship: "Reflex execution audit"
+
+  - source: "CTG-001 §10.3"
+    target: "COG-001 §4"
+    relationship: "Cognitive session nodes"
+
+  - source: "CTG-001 §12.9"
+    target: "REF-001 §12.5"
+    relationship: "Memory bounds alignment"
+
+  - source: "CTG-001 §12.9"
+    target: "SEC-001 §9.7"
+    relationship: "Cache security patterns"

@@ -1,0 +1,453 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: TST-001
+  title: CORE TESTING ARCHITECTURE STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara QA Council
+    role: Test Architecture Maintainers
+  category: testing
+  machine_readable_source: standards/TST-001.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "§1–§16"
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Biological Layering - Layer coverage and pipeline testing
+      section: "§6, §9"
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Primitive Architecture - unit and integration test obligations
+      section: "§4, §7, §9"
+    - standard: REF-001
+      min_version: "1.0"
+      description: Reflex orchestration tests
+      section: "§10"
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/Output contract validation at test boundaries
+      section: "§3–§6"
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Tenant isolation and auth-related tests
+      section: "§5–§7"
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Governance tests and evidence
+      section: "Clause 6–8"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    TST-001 defines the core testing architecture for Synara: how tests are
+    structured, organized, named, categorized, and enforced across all modules
+    and biological layers. It provides a common testing language and layout
+    that TST-002 (Fixtures), TST-003 (Mocking), PRF-001 (Performance), CMP-001
+    (Compliance), and TST-004 (CI/CD) build on.
+
+  subsections:
+    - title: Purpose
+      content: >
+        Ensure that every feature, primitive, reflex, and pipeline path ships
+        with consistent, deterministic, and maintainable tests that are easy to
+        discover, execute, and extend.
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Every production code path MUST be covered by at least one test.
+          normative: true
+
+    - title: Scope
+      content: >
+        Applies to all tests in the `syn/` tree, including unit, integration,
+        regression, deterministic replay, pipeline, and governance tests. Does
+        NOT define specific fixture implementations, mocking rules, performance
+        benchmarks, or CI infrastructure — these are delegated to TST-002,
+        TST-003, PRF-001, CMP-001, and TST-004 respectively.
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. STANDARDS INTEGRATION
+# -------------------------------------------------------------------
+- title: STANDARDS INTEGRATION
+  content: >
+    TST-001 sits at the center of Synara’s testing ecosystem and coordinates
+    with other standards.
+
+  subsections:
+    - title: Foundation Standards
+      content: >
+        TST-001 inherits biological layer requirements from SBL-001 and test
+        coverage expectations from DOC-001 and CGS-1001.
+
+      cross_references:
+        - target: SBL-001 §9
+          type: internal
+        - target: DOC-001 §11
+          type: internal
+        - target: CGS-1001 Clause 8
+          type: internal
+      requirements: []
+
+    - title: Component Standards
+      content: >
+        Tests must validate primitive contracts (PRM-001), reflex behavior
+        (REF-001), event format and naming (EVT-001), and I/O contracts
+        (IO-001) following the structures mandated by those standards.
+
+      cross_references:
+        - target: PRM-001
+          type: internal
+        - target: REF-001
+          type: internal
+        - target: IO-001
+          type: internal
+      requirements:
+        - id: REQ-2.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Test plans MUST explicitly reference the standards they validate (e.g., PRM-001, REF-001).
+          normative: true
+
+# -------------------------------------------------------------------
+# 3. TEST CLASSIFICATION
+# -------------------------------------------------------------------
+- title: TEST CLASSIFICATION
+  content: >
+    All tests in Synara are classified into well-defined types to ensure
+    consistent expectations, coverage metrics, and execution semantics.
+
+  subsections:
+    - title: Test Types
+      content:
+        unit:
+          description: "Tests a single function/primitive/reflex in isolation."
+          characteristics:
+            - in-memory_only
+            - no_external_io
+            - no_network
+        integration:
+          description: "Exercises multiple components or layers together."
+          characteristics:
+            - real_database
+            - real_cortex_or_subset
+        regression:
+          description: "Protects against re-introduction of known bugs."
+          characteristics:
+            - pinned_inputs_outputs
+        deterministic:
+          description: "Explicitly tests determinism and replay stability."
+          characteristics:
+            - repeated_runs_same_result
+        pipeline:
+          description: "Full SBL-001 pipeline tests across multiple layers."
+          characteristics:
+            - full_path_1_to_10
+
+      requirements:
+        - id: REQ-3.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Every test MUST be assigned a single primary test type.
+          normative: true
+        - id: REQ-3.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All unit tests MUST avoid external network or file-system effects.
+          normative: true
+
+# -------------------------------------------------------------------
+# 4. DIRECTORY STRUCTURE
+# -------------------------------------------------------------------
+- title: DIRECTORY STRUCTURE
+  content: >
+    Tests MUST mirror implementation structure using a distributed pattern,
+    with root-level shared resources.
+
+  subsections:
+    - title: Canonical Layout
+      content:
+        root_tests_dir: "syn/tests/"
+        module_pattern: "syn/<module>/tests/"
+        examples:
+          engine:
+            code_dir: "syn/engine/"
+            test_dir: "syn/engine/tests/"
+          primitives:
+            code_dir: "syn/primitives/"
+            test_dir: "syn/primitives/tests/"
+
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Test directories MUST follow the `<module>/tests/` pattern.
+          normative: true
+
+    - title: File Layout
+      content:
+        root_level:
+          - "syn/tests/conftest.py"
+          - "syn/tests/integration/"
+          - "syn/tests/compliance/"
+          - "syn/tests/performance/"
+        module_level:
+          - "syn/<module>/tests/conftest.py"
+          - "syn/<module>/tests/test_<topic>.py"
+
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Root-level tests MUST be reserved for cross-module scenarios (integration, compliance, performance).
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. NAMING & STRUCTURE
+# -------------------------------------------------------------------
+- title: NAMING & STRUCTURE
+  content: >
+    File, class, and function naming conventions are standardized to keep the
+    suite navigable and tool-friendly.
+
+  subsections:
+    - title: File Naming
+      content:
+        pattern: "test_<module_or_feature>.py"
+        examples:
+          - "test_hypothalamus.py"
+          - "test_cortex.py"
+          - "test_primitives_base.py"
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Test files MUST be named `test_<name>.py`.
+          normative: true
+
+    - title: Class & Function Naming
+      content:
+        class_pattern: "Test<ClassOrFeature>"
+        function_pattern: "test_<behavior_under_test>"
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Test functions MUST start with `test_` and describe behavior, not implementation details.
+          normative: true
+        - id: REQ-5.2-2
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Test class names SHOULD mirror the class or feature under test (e.g., TestCortex).
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. LAYER & MODULE COVERAGE EXPECTATIONS
+# -------------------------------------------------------------------
+- title: LAYER & MODULE COVERAGE EXPECTATIONS
+  content: >
+    Each biological layer and core module must meet specific coverage
+    expectations, enforced by CI but defined architecturally here.
+
+  subsections:
+    - title: Layer Coverage
+      content:
+        layer1_hypothalamus: "unit + pipeline tests"
+        layer2_governance: "unit + governance integration tests"
+        layers3_10: "unit + selected integration tests by criticality"
+
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Each SBL layer MUST have a dedicated test module validating its responsibilities.
+          normative: true
+
+    - title: Module Coverage
+      content:
+        primitives: "unit tests per primitive, plus contract tests"
+        cortex: "event emission + routing tests"
+        governance: "decision + escalation tests"
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All new modules MUST add a corresponding tests/ directory with minimal unit tests before merge.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. TEST INVARIANTS & BEHAVIOR
+# -------------------------------------------------------------------
+- title: TEST INVARIANTS & BEHAVIOR
+  content: >
+    Core behavioral rules that all tests must adhere to (determinism,
+    isolation, reproducibility).
+
+  subsections:
+    - title: Determinism
+      content:
+        - no_random_without_seed
+        - frozen_time_for_time_dependent
+        - idempotent_replay
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Tests MUST produce identical results on repeated runs with the same code and environment.
+          normative: true
+
+    - title: Isolation
+      content:
+        - db_isolation
+        - no_shared_mutable_state
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT depend on implicit global state between test runs.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Canonical list of test anti-patterns and their prohibition.
+
+  subsections:
+    - title: Test Design Anti-Patterns
+      content:
+        - testing_private_methods
+        - no_assertions
+        - multiple_behaviors_per_test
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT validate implementation details by calling private methods.
+          normative: true
+        - id: REQ-8.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Every test MUST contain at least one assertion checking observable behavior.
+          normative: true
+
+    - title: Isolation Anti-Patterns
+      content:
+        - shared_global_state
+        - test_order_dependencies
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT rely on execution order (must pass under random ordering).
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. MIGRATION PATH
+# -------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Guidance for migrating existing projects to TST-001 compliance.
+
+  subsections:
+    - title: Phases
+      content:
+        phase1:
+          description: "Normalize directory structure and naming."
+        phase2:
+          description: "Introduce canonical fixtures (TST-002) and mocking (TST-003)."
+        phase3:
+          description: "Add CI enforcement (TST-004) and performance tests (PRF-001)."
+
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Migration SHOULD be performed incrementally by module.
+          normative: true
+
+# -------------------------------------------------------------------
+# 10. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    TST-001 is considered implemented in a codebase when these criteria are met.
+
+  subsections:
+    - title: Structural
+      content:
+        - all_modules_have_tests_dirs
+        - naming_conventions_applied
+        - root_tests_dir_exists
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All modules MUST have corresponding tests/ directories before release.
+          normative: true
+
+    - title: Behavioral
+      content:
+        - deterministic_test_runs
+        - no_order_dependencies
+        - no_global_state_leaks
+      requirements:
+        - id: REQ-10.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Test suite MUST pass under random ordering and parallel execution.
+          normative: true
+
+# -------------------------------------------------------------------
+# 11. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    Mapping between TST-001 responsibilities and external/internal standards.
+
+  subsections:
+    - title: DOC-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Requirement, Section, Implementation, Evidence]
+          rows:
+            - ["Section structure", "§1–§4", "TST-001 sections align with DOC-001 template", "Standards review"]
+            - ["Acceptance criteria", "§10", "Explicit pass/fail conditions for test architecture", "CI configuration"]
+      requirements: []
+
+    - title: SBL-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [SBL Layer, Section, Requirement, Test Focus]
+          rows:
+            - ["Layer 1–10", "§6", "Dedicated tests per layer", "Module-specific test suites"]
+      requirements: []
+
+xrefs:
+  - target: SBL-001
+    type: internal
+  - target: PRM-001
+    type: internal
+  - target: REF-001
+    type: internal
+  - target: IO-001
+    type: internal
+  - target: SEC-001
+    type: internal
+  - target: CGS-1001
+    type: internal

@@ -1,0 +1,269 @@
+# LLM-001: Large Language Model Integration Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: LLM-001
+  title: "Large Language Model Integration Standard"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-11-19"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: LLM-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§5.7"
+      requirement: "Biological Layering - Layer 7 Primitive Execution"
+    - standard: COG-001
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "Cognition Module - Reasoning Modes, Graph Architecture"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4.1, §7.1"
+      requirement: "Primitive Architecture - Pure Functions, Schema Validation"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§4.2"
+      requirement: "Input/Output Contract - Schema Validation"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§3.1.2, §4.2"
+      requirement: "Security Architecture - Tenant Isolation, API Key Management"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "§5.2"
+      requirement: "Governance - Policy Evaluation"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Event Taxonomy - Domain Events"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4.3"
+      requirement: "Reflex Orchestration - Pattern Matching"
+    - standard: MAT-001
+      version: "≥ 1.0"
+      section: "§7.4"
+      requirement: "Mathematical Reasoning - Bayesian Confidence"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§8"
+      requirement: "Cross-Reference Engine - Reference Validation"
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§5.3, §7.8"
+      requirement: "Documentation Structure - Machine Readability"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.9.4.1"
+      requirement: "Information Access Restriction"
+    - standard: "ISO 27001:2022"
+      section: "A.14.2.2"
+      requirement: "Secure System Development"
+    - standard: "SOC 2"
+      section: "CC6.1"
+      requirement: "Logical and Physical Access Controls"
+
+related_standards:
+  - standard: PRM-001
+    version: "≥ 1.0"
+    relationship: "primitive architecture"
+  - standard: COG-001
+    version: "≥ 1.0"
+    relationship: "cognition module"
+  - standard: CGS-1001
+    version: "≥ 2025-RC3"
+    relationship: "governance gating"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is an LLM Primitive?"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "LLM PRIMITIVE ARCHITECTURE"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "PROMPT LIBRARY"
+    type: normative
+
+  - number: 6
+    title: "COGNITIVE ASSISTANT MODES"
+    type: normative
+
+  - number: 7
+    title: "SECURITY AND SAFETY"
+    type: normative
+    rule: mandatory
+
+  - number: 8
+    title: "PERFORMANCE AND COST OPTIMIZATION"
+    type: normative
+
+  - number: 9
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# LLM primitive requirements
+llm_primitive_requirements:
+  - requirement: "Pure Function Contract"
+    description: "Given identical inputs + temperature=0 → deterministic outputs"
+
+  - requirement: "Schema Validation"
+    description: "Pydantic V2 schemas validate inputs/outputs"
+
+  - requirement: "Tenant Isolation"
+    description: "API keys scoped to tenant_id"
+
+  - requirement: "Confidence Scoring"
+    description: "Every output includes Bayesian confidence"
+
+  - requirement: "Governance Gating"
+    description: "LLM actions validated at Layer 2"
+
+  - requirement: "Audit Trail"
+    description: "Every invocation persisted to CTG"
+
+  - requirement: "Error Handling"
+    description: "Graceful degradation on API failures"
+
+  - requirement: "Cost Tracking"
+    description: "Token usage logged per tenant_id"
+
+# Supported providers
+supported_providers:
+  - provider: anthropic
+    models:
+      - "claude-3-opus"
+      - "claude-3-sonnet"
+      - "claude-3-haiku"
+    default: "claude-3-sonnet"
+
+  - provider: openai
+    models:
+      - "gpt-4-turbo"
+      - "gpt-4"
+      - "gpt-3.5-turbo"
+    default: "gpt-4-turbo"
+
+  - provider: local
+    models:
+      - "llama-3-70b"
+      - "mistral-7b"
+    default: null
+
+# Cognitive assistant modes
+assistant_modes:
+  - mode: "intent_translation"
+    description: "Natural language → structured plan"
+    governance: required
+
+  - mode: "hypothesis_generation"
+    description: "Generate hypotheses for COG-001 graph"
+    governance: required
+
+  - mode: "evidence_synthesis"
+    description: "Synthesize conclusions from evidence"
+    governance: required
+
+  - mode: "code_generation"
+    description: "Generate code from specifications"
+    governance: required
+
+  - mode: "documentation"
+    description: "Generate documentation"
+    governance: optional
+
+# Safety constraints
+safety_constraints:
+  - constraint: "No Direct Execution"
+    description: "LLM outputs never execute without governance"
+
+  - constraint: "Prompt Injection Prevention"
+    description: "Input sanitization required"
+
+  - constraint: "Data Exfiltration Prevention"
+    description: "No PII in prompts"
+
+  - constraint: "Hallucination Detection"
+    description: "Confidence scoring on all outputs"
+
+# Anti-patterns
+anti_patterns:
+  - id: "LLM-001-AP-001"
+    name: "Direct Execution"
+    description: "Executing LLM output without governance"
+    rule: prohibited
+
+  - id: "LLM-001-AP-002"
+    name: "PII in Prompts"
+    description: "Including sensitive data in prompts"
+    rule: prohibited
+
+  - id: "LLM-001-AP-003"
+    name: "Unbounded Context"
+    description: "No token limit on context window"
+    rule: prohibited
+
+  - id: "LLM-001-AP-004"
+    name: "Missing Confidence"
+    description: "LLM outputs without confidence scoring"
+    rule: prohibited
+
+  - id: "LLM-001-AP-005"
+    name: "Shared API Keys"
+    description: "Using same API key across tenants"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "LLM-001 §4"
+    target: "PRM-001 §6"
+    relationship: "Primitive execution contract"
+
+  - source: "LLM-001 §4"
+    target: "SBL-001 §5.7"
+    relationship: "Layer 7 execution"
+
+  - source: "LLM-001 §7"
+    target: "CGS-1001 §5.2"
+    relationship: "Governance gating"
+
+  - source: "LLM-001 §7"
+    target: "SEC-001 §4.2"
+    relationship: "API key management"

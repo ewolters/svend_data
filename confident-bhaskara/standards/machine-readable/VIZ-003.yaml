@@ -1,0 +1,414 @@
+# VIZ-003: Cognitive Visualization Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-08
+
+schema_version: VIZ-003-v1.0
+
+metadata:
+  code: VIZ-003
+  title: "Cognitive Visualization Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-08"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: visualization
+  machine_readable_source: VIZ-003.md
+  generated_at: "2025-12-08T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: VIZ-001
+      min_version: "1.0"
+      section: "§1-11"
+      description: "Core visualization architecture"
+    - standard: VIZ-002
+      min_version: "1.0"
+      section: "§1-12"
+      description: "Implementation patterns"
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4-7"
+      description: "Documentation structure"
+    - standard: DOC-002
+      min_version: "1.0"
+      section: "§4-5"
+      description: "Cross-reference patterns"
+    - standard: COG-001
+      min_version: "1.0"
+      section: "§3-5"
+      description: "Cognition engine integration"
+    - standard: CTG-001
+      min_version: "1.0"
+      section: "§4-6"
+      description: "Trace graph structure"
+    - standard: LIM-001
+      min_version: "1.0"
+      section: "§3-4"
+      description: "Limbic state model"
+    - standard: GOV-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Governance integration"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Tenant isolation"
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: "Documented information"
+    - framework: "WCAG 2.1 AA"
+      reference: "w3.org/WAI/WCAG21"
+      description: "Accessibility compliance"
+    - framework: "IEEE 2894-2024"
+      reference: "Explainable AI"
+      description: "XAI visualization patterns"
+    - framework: "NIST AI RMF"
+      reference: "ai-rmf-1.0"
+      description: "Risk visualization"
+
+cognitive_primitives:
+  base_class:
+    location: "syn/viz/cog/primitives/base.py"
+    class_name: CogVizPrimitive
+    extends: VizPrimitive
+    required_fields:
+      - cognition_id
+      - trace_id
+      - layer_id
+      - temporal_window_ms
+      - realtime_enabled
+      - explanation_method
+      - confidence_threshold
+  taxonomy:
+    - name: NeuralMap
+      category: neural
+      use_case: "Layer activation visualization"
+      data_shape: "{layer: str, activations: [[float]]}"
+    - name: WeightMatrix
+      category: neural
+      use_case: "Weight/parameter heatmap"
+      data_shape: "{layer: str, weights: [[float]]}"
+    - name: GradientFlow
+      category: neural
+      use_case: "Backprop gradient magnitude"
+      data_shape: "{layer: str, gradients: [[float]]}"
+    - name: AttentionHeatmap
+      category: attention
+      use_case: "Transformer attention patterns"
+      data_shape: "{heads: [{q: int, k: int, v: float}]}"
+    - name: AttentionRiver
+      category: attention
+      use_case: "Multi-head attention flow"
+      data_shape: "{layers: [{head: int, flow: [...]}]}"
+    - name: ConfidenceGauge
+      category: confidence
+      use_case: "Single prediction confidence"
+      data_shape: "{value: float, calibrated: float}"
+    - name: UncertaintyBand
+      category: confidence
+      use_case: "Prediction interval display"
+      data_shape: "{mean: float, lower: float, upper: float}"
+    - name: CalibrationCurve
+      category: confidence
+      use_case: "Model calibration plot"
+      data_shape: "[(predicted, actual, count), ...]"
+    - name: SHAPWaterfall
+      category: explainability
+      use_case: "Feature attribution cascade"
+      data_shape: "[(feature, contribution), ...]"
+    - name: LIMEBar
+      category: explainability
+      use_case: "Local interpretable explanation"
+      data_shape: "[(feature, weight, direction), ...]"
+    - name: DecisionTree
+      category: explainability
+      use_case: "Decision path visualization"
+      data_shape: "{nodes: [...], edges: [...]}"
+    - name: CTGTrace
+      category: trace
+      use_case: "Cognition trace graph"
+      data_shape: "CTGTraceData per CTG-001"
+    - name: LimbicState
+      category: limbic
+      use_case: "Affective state indicator"
+      data_shape: "LimbicStateData per LIM-001"
+    - name: GovernanceFlow
+      category: governance
+      use_case: "Policy decision audit"
+      data_shape: "{decisions: [...], policies: [...]}"
+    - name: ReflexArc
+      category: reflex
+      use_case: "Reflex trigger visualization"
+      data_shape: "{trigger: str, response: str, latency_ms: int}"
+
+neural_visualization:
+  module_location: "syn/viz/cog/neural/"
+  components:
+    - name: activations
+      file: "activations.py"
+      class: ActivationRenderer
+      features:
+        - dense_layer_heatmap
+        - conv2d_feature_maps
+        - attention_activations
+      colormaps:
+        - viridis
+        - plasma
+        - inferno
+        - cividis
+        - diverging
+    - name: weights
+      file: "weights.py"
+      class: WeightMatrixRenderer
+      features:
+        - dense_weights
+        - conv2d_kernels
+        - embedding_layers
+        - outlier_highlighting
+        - statistics_overlay
+    - name: gradients
+      file: "gradients.py"
+      class: GradientFlowRenderer
+    - name: topology
+      file: "topology.py"
+      class: NetworkTopologyRenderer
+    - name: inspector
+      file: "inspector.py"
+      class: LayerInspector
+
+attention_visualization:
+  module_location: "syn/viz/cog/attention/"
+  components:
+    - name: heatmap
+      file: "heatmap.py"
+      class: AttentionHeatmapRenderer
+      aggregation_methods:
+        - mean
+        - max
+        - min
+        - head_select
+        - rollout
+      reference: "Abnar & Zuidema (2020) - Quantifying Attention Flow"
+    - name: river
+      file: "river.py"
+      class: AttentionRiverRenderer
+      extends: "VIZ-002 §2.2 Sankey patterns"
+    - name: heads
+      file: "heads.py"
+      class: HeadVisualizationRenderer
+    - name: aggregation
+      file: "aggregation.py"
+      class: AttentionAggregator
+
+confidence_visualization:
+  module_location: "syn/viz/cog/confidence/"
+  components:
+    - name: gauge
+      file: "gauge.py"
+      class: ConfidenceGaugeRenderer
+      extends: "VIZ-001 §3.2 Gauge primitive"
+      features:
+        - raw_confidence
+        - calibrated_confidence
+        - threshold_indicators
+    - name: band
+      file: "band.py"
+      class: UncertaintyBandRenderer
+    - name: calibration
+      file: "calibration.py"
+      class: CalibrationCurveRenderer
+      metrics:
+        - expected_calibration_error
+        - reliability_diagram
+    - name: ensemble
+      file: "ensemble.py"
+      class: EnsembleDisagreementRenderer
+
+explainability_visualization:
+  module_location: "syn/viz/cog/explainability/"
+  components:
+    - name: shap
+      file: "shap.py"
+      class: SHAPWaterfallRenderer
+      extends: "VIZ-002 §2.5 Waterfall patterns"
+      features:
+        - waterfall_chart
+        - force_plot
+        - summary_plot
+    - name: lime
+      file: "lime.py"
+      class: LIMEBarRenderer
+    - name: attention
+      file: "attention.py"
+      class: AttentionExplanationRenderer
+    - name: decision_tree
+      file: "decision_tree.py"
+      class: DecisionTreeRenderer
+      algorithm: "Reingold-Tilford tree layout"
+    - name: counterfactual
+      file: "counterfactual.py"
+      class: CounterfactualRenderer
+
+ctg_trace_visualization:
+  module_location: "syn/viz/cog/trace/"
+  components:
+    - name: graph
+      file: "graph.py"
+      class: CTGTraceRenderer
+      node_types:
+        - input
+        - embedding
+        - attention
+        - ffn
+        - output
+        - decision
+        - reflex
+        - limbic
+        - governance
+      features:
+        - dag_layout
+        - temporal_ordering
+        - duration_sizing
+        - critical_path_highlighting
+    - name: timeline
+      file: "timeline.py"
+      class: TraceTimelineRenderer
+      algorithm: "Greedy interval scheduling"
+    - name: flamegraph
+      file: "flamegraph.py"
+      class: FlamegraphRenderer
+    - name: diff
+      file: "diff.py"
+      class: TraceDiffRenderer
+
+limbic_visualization:
+  module_location: "syn/viz/cog/limbic/"
+  components:
+    - name: radar
+      file: "radar.py"
+      class: LimbicRadarRenderer
+      dimensions:
+        - valence
+        - arousal
+        - dominance
+        - certainty
+        - urgency
+    - name: timeline
+      file: "timeline.py"
+      class: LimbicTimelineRenderer
+    - name: valence
+      file: "valence.py"
+      class: ValenceArousalRenderer
+      model: "Circumplex model of affect"
+      quadrants:
+        top_left: "Distressed"
+        top_right: "Excited"
+        bottom_left: "Depressed"
+        bottom_right: "Content"
+    - name: bias
+      file: "bias.py"
+      class: BiasIndicatorRenderer
+
+governance_visualization:
+  module_location: "syn/viz/cog/governance/"
+  components:
+    - name: flow
+      file: "flow.py"
+      class: GovernanceFlowRenderer
+      decision_types:
+        - allow
+        - deny
+        - escalate
+        - audit
+        - warn
+    - name: audit
+      file: "audit.py"
+      class: AuditTrailRenderer
+    - name: policy
+      file: "policy.py"
+      class: PolicyMatrixRenderer
+    - name: compliance
+      file: "compliance.py"
+      class: ComplianceScorecardRenderer
+
+realtime:
+  websocket:
+    location: "syn/viz/cog/realtime/"
+    endpoint: "ws://host/ws/cog-viz/{cognition_id}/"
+    event_types:
+      - layer_activation
+      - attention
+      - decision
+      - limbic_state
+    features:
+      - event_subscription
+      - live_updates
+      - bidirectional_messaging
+
+api:
+  base_url: "/api/v1/cog-viz/"
+  endpoints:
+    - method: GET
+      path: "/neural/{cognition_id}/"
+      description: "Get neural state visualization"
+      permission: "cog:read"
+    - method: GET
+      path: "/attention/{cognition_id}/"
+      description: "Get attention visualization"
+      permission: "cog:read"
+    - method: GET
+      path: "/trace/{trace_id}/"
+      description: "Get CTG trace visualization"
+      permission: "cog:read"
+    - method: GET
+      path: "/limbic/{cognition_id}/"
+      description: "Get limbic state visualization"
+      permission: "cog:read"
+    - method: GET
+      path: "/governance/{decision_id}/"
+      description: "Get governance flow"
+      permission: "gov:read"
+    - method: GET
+      path: "/explainability/{cognition_id}/"
+      description: "Get explainability visualization"
+      permission: "cog:read"
+    - method: POST
+      path: "/export/"
+      description: "Export cognitive visualization"
+      permission: "cog:export"
+  websocket:
+    endpoint: "ws://host/ws/cog-viz/{cognition_id}/"
+    permission: "cog:read"
+
+permissions:
+  - code: "cog:read"
+    description: "View cognitive visualizations"
+  - code: "cog:export"
+    description: "Export cognitive visualizations"
+  - code: "gov:read"
+    description: "View governance decision flows"
+  - code: "cog:debug"
+    description: "Access detailed layer/weight views (admin)"
+
+module_structure:
+  base: "syn/viz/cog/"
+  directories:
+    - primitives
+    - neural
+    - attention
+    - confidence
+    - explainability
+    - trace
+    - limbic
+    - governance
+    - realtime
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-08"
+    changes: "Initial specification: cognitive primitives, neural visualization, attention, confidence, explainability, CTG traces, limbic state, governance flows, real-time updates, API"
+    author: "Claude"

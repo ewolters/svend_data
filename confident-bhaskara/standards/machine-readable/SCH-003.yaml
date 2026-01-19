@@ -1,0 +1,391 @@
+# SCH-003: Worker Pool Architecture Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-08
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: SCH-003
+  title: "Worker Pool Architecture Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-08"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: cognitive-scheduler
+  module_location: syn/sched/execution/
+  machine_readable_source: SCH-003.md
+  generated_at: "2025-12-08T12:00:00Z"
+
+dependencies:
+  required:
+    - code: SCH-001
+      version: ">=2.0"
+      reason: "CognitiveScheduler foundation"
+    - code: SCH-002
+      version: ">=1.0"
+      reason: "Task model definitions"
+    - code: SEC-001
+      version: ">=1.0"
+      reason: "Security architecture"
+  optional:
+    - code: GOV-001
+      version: ">=1.0"
+      reason: "Governance integration"
+
+# Architecture Components
+architecture:
+  flow: |
+    CognitiveScheduler
+           ↓
+    ExecutionQueue (in-memory priority queue)
+           ↓
+    WorkerPool
+       ├── WorkerGroup[CPU_BOUND]  → TaskExecutor[] → Handler
+       ├── WorkerGroup[IO_BOUND]   → TaskExecutor[] → Handler
+       ├── WorkerGroup[MIXED]      → TaskExecutor[] → Handler
+       └── WorkerGroup[LIGHTWEIGHT]→ TaskExecutor[] → Handler
+
+  components:
+    - name: ExecutionQueue
+      module: syn.sched.execution.queue
+      class: ExecutionQueue
+      description: "In-memory priority queue with batching"
+      features:
+        - "Heap-based O(log n) priority queue"
+        - "Per-resource-class sub-queues"
+        - "Tenant fairness limits"
+        - "Circuit breaker awareness"
+        - "Batch fetching from database"
+
+    - name: WorkerPool
+      module: syn.sched.execution.worker_pool
+      class: WorkerPool
+      description: "Main worker pool orchestrator"
+      features:
+        - "Multiple worker groups by resource class"
+        - "Auto-scaling based on utilization"
+        - "Health monitoring and recycling"
+        - "Graceful shutdown with draining"
+        - "Unified metrics collection"
+
+    - name: WorkerGroup
+      module: syn.sched.execution.worker_pool
+      class: WorkerGroup
+      description: "Group of workers for a resource class"
+      features:
+        - "Worker count within min/max bounds"
+        - "Utilization-based scaling"
+        - "Worker recycling after N tasks"
+        - "Health monitoring via heartbeats"
+
+    - name: TaskExecutor
+      module: syn.sched.execution.executor
+      class: TaskExecutor
+      description: "Isolated task execution engine"
+      features:
+        - "Process or thread isolation"
+        - "Resource monitoring (memory, CPU)"
+        - "Timeout enforcement"
+        - "Graceful cancellation"
+        - "Execution context propagation"
+
+# Resource Classes
+resource_classes:
+  CPU_BOUND:
+    value: "cpu_bound"
+    description: "Compute-intensive tasks"
+    default_config:
+      min_workers: 1
+      max_workers: 4
+      default_workers: 2
+      max_concurrent_per_worker: 1
+      memory_limit_mb: 1024
+      timeout_multiplier: 2.0
+      process_isolation: true
+      recycle_after_tasks: 500
+    patterns:
+      - "compute"
+      - "process"
+      - "transform"
+      - "encrypt"
+      - "decrypt"
+      - "ml."
+      - "ai."
+      - "algorithm"
+
+  IO_BOUND:
+    value: "io_bound"
+    description: "Network/disk waiting tasks"
+    default_config:
+      min_workers: 2
+      max_workers: 20
+      default_workers: 4
+      max_concurrent_per_worker: 10
+      memory_limit_mb: 256
+      timeout_multiplier: 1.5
+      process_isolation: true
+      recycle_after_tasks: 2000
+    patterns:
+      - "fetch"
+      - "http"
+      - "api"
+      - "db."
+      - "query"
+      - "database"
+      - "webhook"
+      - "email"
+      - "notification"
+
+  MIXED:
+    value: "mixed"
+    description: "Tasks with both CPU and I/O phases"
+    default_config:
+      min_workers: 1
+      max_workers: 8
+      default_workers: 2
+      max_concurrent_per_worker: 3
+      memory_limit_mb: 512
+      timeout_multiplier: 1.5
+      process_isolation: true
+      recycle_after_tasks: 1000
+    patterns: []  # Default when no pattern matches
+
+  LIGHTWEIGHT:
+    value: "lightweight"
+    description: "Quick operations with minimal resources"
+    default_config:
+      min_workers: 1
+      max_workers: 50
+      default_workers: 4
+      max_concurrent_per_worker: 50
+      memory_limit_mb: 128
+      timeout_multiplier: 0.5
+      process_isolation: false
+      recycle_after_tasks: 10000
+    patterns:
+      - "emit"
+      - "metric"
+      - "log"
+      - "cache"
+      - "ping"
+      - "heartbeat"
+      - "status"
+
+# Data Models
+data_models:
+  QueuedTask:
+    description: "Task wrapper for priority queue ordering"
+    module: syn.sched.execution.queue
+    fields:
+      - name: sort_key
+        type: Tuple[float, float, str]
+        description: "Priority ordering key"
+      - name: task_id
+        type: UUID
+        description: "Unique task identifier"
+      - name: task_name
+        type: str
+        description: "Handler name"
+      - name: tenant_id
+        type: Optional[UUID]
+        description: "Tenant isolation"
+      - name: queue
+        type: str
+        description: "Target queue"
+      - name: payload
+        type: Dict[str, Any]
+        description: "Task arguments"
+      - name: priority_score
+        type: float
+        description: "Cognitive priority score"
+      - name: resource_class
+        type: ResourceClass
+        description: "Resource classification"
+      - name: created_at
+        type: datetime
+        description: "Creation timestamp"
+
+  ExecutionContext:
+    description: "Context passed to task handler"
+    module: syn.sched.execution.executor
+    fields:
+      - name: task_id
+        type: UUID
+      - name: task_name
+        type: str
+      - name: correlation_id
+        type: Optional[UUID]
+      - name: tenant_id
+        type: Optional[UUID]
+      - name: attempt
+        type: int
+      - name: max_attempts
+        type: int
+      - name: worker_id
+        type: str
+      - name: deadline
+        type: Optional[datetime]
+      - name: timeout_seconds
+        type: int
+      - name: memory_limit_mb
+        type: int
+      - name: resource_class
+        type: ResourceClass
+
+  ExecutionResult:
+    description: "Result of task execution"
+    module: syn.sched.execution.executor
+    fields:
+      - name: task_id
+        type: UUID
+      - name: status
+        type: ExecutionStatus
+        enum: [PENDING, RUNNING, SUCCESS, FAILURE, TIMEOUT, CANCELLED, MEMORY_EXCEEDED]
+      - name: result
+        type: Optional[Any]
+      - name: error_message
+        type: Optional[str]
+      - name: error_type
+        type: Optional[str]
+      - name: duration_ms
+        type: float
+      - name: memory_peak_mb
+        type: float
+      - name: cpu_time_ms
+        type: float
+      - name: worker_id
+        type: str
+      - name: attempt
+        type: int
+
+  WorkerPoolMetrics:
+    description: "Metrics for the worker pool"
+    module: syn.sched.execution.worker_pool
+    fields:
+      - name: total_workers
+        type: int
+      - name: active_workers
+        type: int
+      - name: idle_workers
+        type: int
+      - name: workers_by_class
+        type: Dict[str, int]
+      - name: tasks_completed
+        type: int
+      - name: tasks_failed
+        type: int
+      - name: tasks_timed_out
+        type: int
+      - name: utilization
+        type: float
+      - name: queue_depth
+        type: int
+      - name: scale_up_count
+        type: int
+      - name: scale_down_count
+        type: int
+
+# Auto-Scaling Configuration
+auto_scaling:
+  enabled: true
+  interval_seconds: 30
+  thresholds:
+    scale_up: 0.8  # Scale up at 80% utilization
+    scale_down: 0.2  # Scale down at 20% utilization
+  cooldown:
+    cpu_bound: 120
+    io_bound: 30
+    mixed: 60
+    lightweight: 15
+
+# Invariants
+invariants:
+  - id: INV-WP-001
+    name: "Resource Class Assignment"
+    description: "All tasks MUST have a resource class assigned"
+    severity: HIGH
+    enforcement: runtime_check
+    example: |
+      task = QueuedTask.from_cognitive_task(db_task)
+      assert task.resource_class is not None
+
+  - id: INV-WP-002
+    name: "Worker Count Bounds"
+    description: "Worker count MUST stay within min/max bounds"
+    severity: HIGH
+    enforcement: runtime_check
+    invariant: "min_workers <= current_workers <= max_workers"
+
+  - id: INV-WP-003
+    name: "Execution Context Required"
+    description: "All task handlers MUST receive ExecutionContext"
+    severity: CRITICAL
+    enforcement: type_check
+    example: |
+      def handler(payload: dict, context: ExecutionContext) -> dict:
+          return {"status": "ok"}
+
+# Events
+events:
+  emitted:
+    - name: scheduler.task.completed
+      description: "Task completed successfully"
+      payload:
+        - task_id
+        - duration_ms
+        - worker_id
+        - attempt
+
+    - name: scheduler.task.failed
+      description: "Task failed"
+      payload:
+        - task_id
+        - error_type
+        - worker_id
+        - attempt
+
+    - name: scheduler.worker.scaled
+      description: "Worker group scaled"
+      payload:
+        - resource_class
+        - previous_count
+        - new_count
+        - reason
+
+    - name: scheduler.worker.recycled
+      description: "Worker recycled"
+      payload:
+        - worker_id
+        - tasks_completed
+        - reason
+
+# Comparison with Celery
+comparison:
+  celery:
+    concurrency_limits: "Manual prefetch config"
+    retry_delays: "Celery config (static)"
+    process_isolation: "prefork pool"
+    circuit_breakers: "External library required"
+    memory_containment: "Limited"
+    cpu_io_separation: "Manual queue routing"
+    scaling: "celery autoscale"
+    dependencies: "RabbitMQ or Redis"
+
+  synara_worker_pool:
+    concurrency_limits: "Per-resource-class quotas (automatic)"
+    retry_delays: "Cognitive backoff with jitter"
+    process_isolation: "Native subprocess isolation"
+    circuit_breakers: "Built-in at dispatch level"
+    memory_containment: "Per-worker memory limits + recycling"
+    cpu_io_separation: "Automatic resource classification"
+    scaling: "Utilization-based auto-scaling"
+    dependencies: "Zero external dependencies"
+
+# Version History
+version_history:
+  - version: "1.0"
+    date: "2025-12-08"
+    author: Claude
+    changes: "Initial release - Worker Pool Architecture"

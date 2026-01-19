@@ -1,0 +1,1838 @@
+metadata:
+  code: SYS-100
+  title: SYNARA ABSTRACT SYSTEM ARCHITECTURE
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-19
+  supersedes: None (Foundation Document)
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Documentation Structure - Mandatory Sections, Machine Readability,
+      Formatting
+    section: §4.1, §5.2, §7
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Governance Architecture
+    section: Clause 04
+  - standard: SST-001
+    min_version: '1.0'
+    description: Systems Thinking - Standards Integration
+    section: §2
+  - standard: ISO 27001:2022
+    description: Information Security Management
+    section: A.9.2 (User Access Management), A.12.4.1 (Event Logging)
+  - standard: ISO 9001:2015
+    description: Quality Management Systems
+    section: §7.5 (Documented Information Control), §8.5 (Production Process Control)
+  - standard: SOC 2 (2023 TSC)
+    description: Trust Service Criteria
+    section: CC6.1 (Access Controls), CC7.2 (System Monitoring)
+  machine_readable_source: SYS-100.md
+  generated_at: 2025-11-19 00:00:00+00:00
+sections:
+- title: SCOPE AND PURPOSE
+  content: Defines Synara's pure cognitive platform architecture - layered system
+    design independent of domain-specific applications
+  subsections:
+  - title: Purpose
+    content: 'SYS-100 defines Synara''s pure cognitive platform architecture - the
+      layered system design
+
+      independent of any domain-specific application (QMS, finance, defense, research,
+      etc.).
+
+      Establishes fundamental layer stack, responsibilities, boundaries, integration
+      contracts,
+
+      extension points, and code generation patterns.
+
+      '
+    requirements:
+    - id: REQ-1.1-1
+      rule_type: mandatory
+      rfc2119_keyword: PRINCIPLE
+      content: Synara is a general-purpose distributed intelligence substrate. Domain
+        logic is a plugin, not a foundation
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCG-001
+      type: external
+      description: Code generation patterns integration
+  - title: Scope
+    content: 'Applies to: All Synara platform implementations across domains, Layer
+      0-4 architectural patterns,
+
+      Code generation templates, Cross-layer integration patterns, Deployment and
+      scaling strategies.
+
+      Does NOT apply to: Domain-specific business logic, Third-party integrations,
+      Client-side frontend
+
+      frameworks, Infrastructure provider-specific details.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: Standards and documents referenced by SYS-100
+  subsections:
+  - title: Synara Standards
+    content: Normative references to internal Synara standards
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+      description: Biological Layering Standard - 10-Layer Pipeline
+    - target: SST-001
+      type: external
+      description: Systems Thinking Standard
+    - target: CGS-1001
+      type: external
+      description: Cognitive Governance Systems
+    - target: AUD-001
+      type: external
+      description: Audit Trail Standard
+    - target: DAT-001
+      type: external
+      description: Data Model Design Standard
+    - target: DB-001
+      type: external
+      description: Database Architecture Standard
+  - title: ISO Standards
+    content: External ISO standards for security, quality, and compliance
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: ISO 27001:2022
+      type: external
+      description: Information Security Management
+    - target: ISO 9001:2015
+      type: external
+      description: Quality Management Systems
+    - target: SOC 2 (2023 TSC)
+      type: external
+      description: Trust Service Criteria
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: Core definitions and implementation architecture
+  subsections:
+  - title: Core Architectural Terms
+    content: 'Layer: Horizontal separation of concerns (0-4 from infrastructure to
+      applications)
+
+      Kernel (Layer 1): Core nervous system implementing event routing, governance,
+      CTG, reflexes, primitives
+
+      Event: Immutable message (domain.entity.action) with unique correlation_id
+
+      Correlation ID: UUID-v4 linking related events in causal chain
+
+      CTG (Continuous Trust Graph): Append-only, immutable graph of EventTrace nodes
+
+      Reflex: Pattern-matching rule (trigger_event + condition → primitive)
+
+      Primitive: Pure function with Pydantic-validated InputSchema/OutputSchema
+
+      Governance Layer: SBL-001 Layer 2 evaluating GovernanceRules before execution
+
+      Tenant: Isolated organizational context preventing cross-tenant leakage
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: EVT-001
+      type: external
+    - target: PRM-001
+      type: external
+    - target: REF-001
+      type: external
+  - title: Layer-Specific Terms
+    content: 'Supporting Systems (Layer 2): Reusable infrastructure modules (Forms,
+      Org, Binder, Storage, ChangeControl)
+
+      Cognition Engine (Layer 3): Abstract reasoning substrate for hypothesis generation
+      and causal analysis
+
+      Application (Layer 4): Domain-specific plugin providing semantic meaning for
+      abstract structures
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: COG-001
+      type: external
+  - title: Data Structure Terms
+    content: 'FormSchemaVersion: JSON Schema-defined form template with conditional
+      rules
+
+      BinderDocument: Versioned, content-hashed, digitally-signed immutable record
+
+      OrgDomain: Self-referential hierarchical node with materialized path optimization
+
+      CognitiveNode: Abstract representational entity with confidence score
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: Prohibited patterns with enforcement mechanisms
+  subsections:
+  - title: Layer Violations
+    content: Application hardcoding kernel internals
+    requirements:
+    - id: REQ-15.1-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Applications MUST NOT hardcode kernel internals
+      normative: true
+    - id: REQ-15.1-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Applications MUST NOT import kernel layer modules directly (except
+        cortex import Cortex)
+      normative: true
+    - id: REQ-15.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Applications MUST use public Cortex API exclusively
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: DRF-001
+      type: external
+      description: Drift detection enforcement
+  - title: Coupling Anti-Patterns
+    content: Kernel containing domain-specific logic, direct cross-layer model imports,
+      bypassing governance layer
+    requirements:
+    - id: REQ-15.2-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Kernel MUST NOT contain domain-specific logic
+      normative: true
+    - id: REQ-15.2-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Kernel MUST NOT reference domain entities (qms, finance, ncr, trade)
+      normative: true
+    - id: REQ-15.2-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Applications MUST NOT import kernel models directly (use events)
+      normative: true
+    - id: REQ-15.2-4
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Primitives MUST NOT be executed directly (bypass governance)
+      normative: true
+    - id: REQ-15.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All primitive executions MUST flow through Cortex.publish()
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: State Management Anti-Patterns
+    content: Mutable shared state, direct database writes without events
+    requirements:
+    - id: REQ-15.3-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Systems MUST NOT use global mutable state (creates race conditions)
+      normative: true
+    - id: REQ-15.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: State updates MUST use immutable events (event-sourced confidence updates)
+      normative: true
+    - id: REQ-15.3-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Database writes MUST NOT occur without corresponding events (bypasses
+        audit trail)
+      normative: true
+    - id: REQ-15.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All mutations MUST emit events via Cortex.publish()
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Performance Anti-Patterns
+    content: Synchronous blocking in event pipeline
+    requirements:
+    - id: REQ-15.4-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Primitives MUST NOT use synchronous blocking I/O in event pipeline
+      normative: true
+    - id: REQ-15.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: I/O primitives MUST use async I/O (httpx) or background jobs
+      normative: true
+    - id: REQ-15.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Performance tests MUST fail if p95 latency >100ms
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Security Anti-Patterns
+    content: Missing tenant isolation in queries
+    requirements:
+    - id: REQ-15.5-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Queries MUST NOT omit tenant_id filter (creates data leakage vulnerability)
+      normative: true
+    - id: REQ-15.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All queries MUST filter by tenant_id explicitly
+      normative: true
+    - id: REQ-15.5-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tenant-scoped managers MUST be used for automatic filtering
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SEC-001
+      type: external
+      description: Tenant Isolation
+    - target: DRF-001
+      type: external
+      description: Drift detection for missing tenant_id
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: Mapping to internal standards, ISO 27001, SOC 2, ISO 9001, 21 CFR Part
+    11, GDPR
+  subsections:
+  - title: Internal Standards
+    content: SBL-001, SST-001, CGS-1001, SEC-001, EVT-001, DOC-001 mapping
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance
+      columns:
+      - Standard
+      - Requirement
+      - SYS-100 Implementation
+      - Evidence
+      rows:
+      - - SBL-001 §6
+        - 10-layer biological pipeline
+        - §8 Layer 1 - Kernel (10-layer pipeline)
+        - syn/synara/cortex/layers/
+      - - SST-001 §3.1
+        - Hierarchical formation
+        - §4 Layer Architecture (5-layer stack)
+        - SYS-100.md:281-308
+      - - CGS-1001 Clause 04
+        - Governance layer architecture
+        - §8.2 Governance Layer (preflight evaluation)
+        - syn/synara/cortex/governance.py
+      - - SEC-001 §5.2.1
+        - Tenant isolation via tenant_id
+        - §4.2 Layer Invariants (multi-tenancy all layers)
+        - Database queries with tenant_id
+      - - EVT-001 §4
+        - Event taxonomy (domain.entity.action)
+        - §8.2 Event Bus (event_name structure)
+        - Event naming validation
+      - - DOC-001 v2.0
+        - Anti-Patterns, Acceptance Criteria, 4-column Compliance
+        - §15 Anti-Patterns, §18 Acceptance Criteria, §19 Compliance
+        - This section
+    cross_references: []
+  - title: ISO 27001:2022 - Information Security
+    content: User access management, event logging, log protection, asset management
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance
+      columns:
+      - Control
+      - Requirement
+      - SYS-100 Implementation
+      - Evidence
+      rows:
+      - - A.9.2
+        - User access management
+        - Layer 1 Governance preflight checks
+        - syn/synara/cortex/governance.py::evaluate()
+      - - A.9.4
+        - Secret information management
+        - Layer 0 Infrastructure (secrets encryption)
+        - Django SECRET_KEY, environment variables
+      - - A.12.4.1
+        - Event logging
+        - Layer 1 EventTrace + Layer 2 ChangeControlLog
+        - EventTrace table, ChangeControlLog table
+      - - A.12.4.2
+        - Log protection
+        - CTG immutability (append-only EventTrace)
+        - EventTrace.created_at (auto_now_add), no updates
+      - - A.8.1
+        - Asset management
+        - Layer 2 BinderDocument versioning
+        - BinderDocument table with version tracking
+    cross_references: []
+  - title: SOC 2 (2023 TSC) - Trust Service Criteria
+    content: Access controls, authorization, monitoring, change management, risk mitigation
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance
+      columns:
+      - Control
+      - Requirement
+      - SYS-100 Implementation
+      - Evidence
+      rows:
+      - - CC6.1
+        - Logical and physical access controls
+        - Layer 1 tenant_id isolation + Layer 2 OrgDomain hierarchy
+        - tenant_id in all models, Django authentication
+      - - CC6.2
+        - Authorization prior to access
+        - Layer 1 Governance layer (preflight evaluation)
+        - GovernanceRule evaluation before execution
+      - - CC7.2
+        - System monitoring
+        - Layer 1 & 2 EventTrace + ChangeControlLog
+        - Real-time event logging, quarterly health reports
+      - - CC8.1
+        - Change management
+        - Layer 2 ChangeControlLog for all mutations
+        - ChangeControlLog table tracks all changes
+      - - CC9.1
+        - Risk mitigation
+        - Layer 1 Governance risk assessment via Bayesian confidence
+        - Reflex.confidence, Primitive.confidence fields
+    cross_references: []
+  - title: ISO 9001:2015 - Quality Management
+    content: Documented information control, production process control, nonconformity,
+      monitoring
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance
+      columns:
+      - Control
+      - Requirement
+      - SYS-100 Implementation
+      - Evidence
+      rows:
+      - - §7.5
+        - Documented information control
+        - Layer 2 BinderDocument versioning + content hashing
+        - BinderDocument.content_hash, version field
+      - - §8.5
+        - Production process control
+        - Layer 1 Reflex orchestration (automated workflows)
+        - Reflex → Primitive execution chain
+      - - §10.2
+        - Nonconformity and corrective action
+        - Layer 1 & 3 Bayesian learning + Cognition
+        - confidence updates, CognitiveSession root cause
+      - - §9.1
+        - Monitoring and measurement
+        - Layer 2 ChangeControlLog + health dashboards
+        - Quarterly health reports, metrics tracking
+    cross_references: []
+  - title: 21 CFR Part 11 - Electronic Records (FDA)
+    content: System validation, audit trail, electronic signatures
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance
+      columns:
+      - Control
+      - Requirement
+      - SYS-100 Implementation
+      - Evidence
+      rows:
+      - - §11.10(a)
+        - System validation
+        - 'Layer 1-4 testing strategy (§16: >95% kernel coverage)'
+        - 'Test suite: syn/synara/tests/'
+      - - §11.10(c)
+        - Audit trail for changes
+        - Layer 2 ChangeControlLog (immutable change records)
+        - ChangeControlLog table, log_id UUID PK
+      - - §11.10(e)
+        - Electronic signatures
+        - Layer 2 BinderSignature (digital signatures with meaning)
+        - BinderSignature.signature_hash, meaning field
+      - - §11.50
+        - Signature non-repudiation
+        - Layer 2 cryptographic hash (SHA-256)
+        - BinderSignature.signature_hash verification
+      - - §11.70
+        - Signature linking to records
+        - Layer 2 BinderDocument ↔ BinderSignature FK
+        - BinderSignature.document ForeignKey
+    cross_references: []
+  - title: GDPR - Data Privacy Regulation
+    content: Data minimization, right to erasure, records of processing, security,
+      data protection by design
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: compliance
+      columns:
+      - Article
+      - Requirement
+      - SYS-100 Implementation
+      - Evidence
+      rows:
+      - - Art. 5
+        - Data minimization and purpose limitation
+        - Layer 0-2 collect minimum data, tenant-scoped
+        - Database schema design, tenant_id isolation
+      - - Art. 17
+        - Right to erasure
+        - Layer 2 soft delete (is_deleted, deleted_at) + hard delete option
+        - is_deleted flag, deleted_at timestamp
+      - - Art. 30
+        - Records of processing activities
+        - Layer 2 ChangeControlLog (complete audit trail)
+        - ChangeControlLog table, 7-year retention
+      - - Art. 32
+        - Security of processing
+        - Layer 1 tenant isolation + encryption at rest
+        - tenant_id queries, Django encryption
+      - - Art. 25
+        - Data protection by design
+        - Layer 0-4 security-first architecture
+        - Tenant isolation, governance layer, immutable CTG
+    cross_references: []
+  - title: Evidence Repository
+    content: Evidence types, locations, retention, update frequency
+    requirements: []
+    subsections: []
+    tables:
+    - schema_type: evidence
+      columns:
+      - Evidence Type
+      - Location
+      - Retention
+      - Update Frequency
+      rows:
+      - - EventTrace Table
+        - PostgreSQL events table
+        - 7 years
+        - Real-time (auto_now_add)
+      - - ChangeControlLog Table
+        - PostgreSQL change_control_log table
+        - 7 years
+        - Real-time (on mutation)
+      - - BinderDocument Table
+        - PostgreSQL binder_documents table
+        - Permanent (versioned)
+        - On document changes
+      - - Health Metrics Dashboard
+        - /standards/health/ reports
+        - 3 years
+        - Quarterly
+      - - Test Coverage Reports
+        - CI/CD artifacts
+        - 1 year
+        - Per commit
+      - - Security Audit Logs
+        - EventTrace + ChangeControlLog
+        - 7 years
+        - Real-time
+      - - Governance Judgments
+        - GovernanceJudgment table
+        - 7 years
+        - Per governance evaluation
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: Existing systems to Synara, new application development
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: Measurable criteria for each layer
+  subsections:
+  - title: Layer 0 Infrastructure (Week 1)
+    content: Infrastructure operational criteria
+    requirements:
+    - id: REQ-18.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: PostgreSQL database MUST achieve ≥99.9% uptime, <50ms query latency
+        (p95)
+      normative: true
+    - id: REQ-18.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Redis cache MUST achieve ≥99.5% uptime, <5ms latency (p95)
+      normative: true
+    - id: REQ-18.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Docker containers MUST be healthy with restart count <5/week
+      normative: true
+    - id: REQ-18.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Storage backend MUST be accessible with <100ms write latency
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Layer 1 Kernel (Week 2-4)
+    content: Kernel fully functional criteria
+    requirements:
+    - id: REQ-18.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event Bus MUST process ≥10,000 events/day with <10ms publish latency
+        (p95)
+      normative: true
+    - id: REQ-18.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance Layer MUST evaluate 100% of events with ≥99% governance
+        success rate
+      normative: true
+    - id: REQ-18.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG Persistence MUST record 100% events in CTG with zero data loss
+      normative: true
+    - id: REQ-18.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex Matching MUST have ≥50 reflexes registered with ≥95% match success
+        rate
+      normative: true
+    - id: REQ-18.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitive Execution MUST have ≥40 primitives available with <50ms execution
+        time (p95)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Layer 2 Supporting Systems (Week 5-6)
+    content: Supporting systems operational criteria
+    requirements:
+    - id: REQ-18.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Forms Engine MUST have ≥20 form schemas deployed with ≥99% validation
+        success
+      normative: true
+    - id: REQ-18.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Org Hierarchy MUST have ≥5 OrgDomain levels with <10ms hierarchy query
+        time
+      normative: true
+    - id: REQ-18.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Binder System MUST have ≥100 documents created with 100% content hash
+        validation
+      normative: true
+    - id: REQ-18.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Change Control MUST have ≥1,000 ChangeControlLog entries with zero
+        missed mutations
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Layer 3 Cognition (Week 7-8)
+    content: Cognition engine operational criteria
+    requirements:
+    - id: REQ-18.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cognitive Sessions MUST have ≥10 sessions created with ≥80% completion
+        rate
+      normative: true
+    - id: REQ-18.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Node/Edge Graph MUST have ≥100 nodes created, ≥200 edges, graph traversal
+        <50ms
+      normative: true
+    - id: REQ-18.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Causal Reasoning MUST return causal chain queries in <100ms
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Layer 4 Applications (Week 9-12)
+    content: Application layer deployed criteria
+    requirements:
+    - id: REQ-18.5-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Applications MUST have ≥1 application deployed with domain models
+      normative: true
+    - id: REQ-18.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Application events MUST follow EVT-001 (domain.entity.action)
+      normative: true
+    - id: REQ-18.5-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Applications MUST have ≥10 domain-specific reflexes deployed
+      normative: true
+    - id: REQ-18.5-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Applications MUST have ≥5 REST API endpoints with <200ms response time
+        (p95)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Testing and Quality (Continuous)
+    content: Test coverage and quality standards
+    requirements:
+    - id: REQ-18.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CI/CD Pipeline MUST have 100% of commits pass CI with <10 min build
+        time
+      normative: true
+    - id: REQ-18.6-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Performance Tests MUST meet all SLA targets (latency, throughput, uptime)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Security and Compliance (Quarterly)
+    content: Security and compliance validation criteria
+    requirements:
+    - id: REQ-18.7-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tenant Isolation MUST have 100% of queries include tenant_id filter
+      normative: true
+    - id: REQ-18.7-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance Coverage MUST have ≥99% of events evaluated by governance
+        layer
+      normative: true
+    - id: REQ-18.7-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit Trail Completeness MUST have 100% of mutations logged in ChangeControlLog
+      normative: true
+    - id: REQ-18.7-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Penetration Testing MUST have zero critical/high vulnerabilities, <5
+        medium
+      normative: true
+    - id: REQ-18.7-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Compliance Scoring MUST achieve ≥95% compliance score across ISO 27001,
+        SOC 2, GDPR
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Performance and Scalability (Ongoing)
+    content: System performance SLA criteria
+    requirements:
+    - id: REQ-18.8-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event Throughput MUST achieve ≥10,000 events/day sustained, peak ≥50,000/day
+      normative: true
+    - id: REQ-18.8-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event Latency MUST be <10ms publish latency (p95), <50ms end-to-end
+        (p95)
+      normative: true
+    - id: REQ-18.8-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database Performance MUST achieve <50ms query time (p95), ≥99.9% uptime
+      normative: true
+    - id: REQ-18.8-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Horizontal Scaling MUST show linear throughput increase with worker
+        count
+      normative: true
+    - id: REQ-18.8-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Resource Usage MUST be <80% CPU/memory utilization under peak load
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ARCHITECTURAL PHILOSOPHY
+  content: Biological fidelity and layer invariants
+  subsections:
+  - title: Biological Fidelity
+    content: 'Synara''s architecture mirrors biological nervous systems with 5 layers:
+
+      Infrastructure (Tissue/Blood) → Kernel (Spinal Cord/Brainstem) → Supporting
+      Systems (Organs) →
+
+      Cognition (Cerebral Cortex) → Applications (Learned Behaviors)
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+    - target: CGS-1001
+      type: external
+  - title: Layer Invariants
+    content: Mandatory and prohibited layer behaviors
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layers MUST respect dependency hierarchy (lower layers never depend
+        on higher)
+      normative: true
+    - id: REQ-4.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Layers MUST maintain immutable contracts between layers
+      normative: true
+    - id: REQ-4.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All changes MUST be processed through event bus
+      normative: true
+    - id: REQ-4.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Systems MUST record complete audit trails per AUD-001 §3
+      normative: true
+    - id: REQ-4.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All layers MUST support multi-tenancy (tenant_id isolation per SEC-001
+        §5.2.1)
+      normative: true
+    - id: REQ-4.2-6
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Domain logic MUST NOT exist in kernel or supporting systems
+      normative: true
+    - id: REQ-4.2-7
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Cross-layer direct coupling MUST NOT occur (use events per EVT-001)
+      normative: true
+    - id: REQ-4.2-8
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Systems MUST NOT bypass governance evaluation (Layer 2 always evaluates
+        per CGS-1001)
+      normative: true
+    - id: REQ-4.2-9
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Shared state MUST NOT be mutated destructively (append-only CTG per
+        AUD-001)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: AUD-001
+      type: external
+    - target: SEC-001
+      type: external
+    - target: EVT-001
+      type: external
+    - target: CGS-1001
+      type: external
+  - title: Extended Architectural Invariants
+    content: Database transactions, event ordering, retry semantics, error propagation,
+      memory bounds, concurrency limits, TTL
+    requirements:
+    - id: REQ-4.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Each reflex execution MUST occur within a single database transaction
+      normative: true
+    - id: REQ-4.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Transaction isolation level MUST be READ COMMITTED (PostgreSQL default)
+      normative: true
+    - id: REQ-4.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Maximum transaction duration MUST be 30 seconds (enforced via statement_timeout)
+      normative: true
+    - id: REQ-4.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Transactions spanning multiple primitives MUST use savepoints for partial
+        rollback
+      normative: true
+    - id: REQ-4.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Failed primitive executions MUST retry with exponential backoff (2s,
+        4s, 8s, 16s, 32s)
+      normative: true
+    - id: REQ-4.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All retries MUST be logged to CTG with failure reason
+      normative: true
+    - id: REQ-4.3-7
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Permanent errors (validation failure, missing tenant_id) MUST NOT retry
+      normative: true
+    - id: REQ-4.3-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All errors MUST be logged to CTG or application logs (no silent failures)
+      normative: true
+    - id: REQ-4.3-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Lineage queries MUST be limited to 10,000 nodes maximum
+      normative: true
+    - id: REQ-4.3-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Query timeout MUST be 5 seconds (configurable via QUERY_TIMEOUT setting)
+      normative: true
+    - id: REQ-4.3-11
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Graph traversal depth limit MUST be 100 levels (prevents infinite recursion)
+      normative: true
+    - id: REQ-4.3-12
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Pagination MUST be required for result sets > 1,000 events
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: configuration
+      columns:
+      - Parameter
+      - Value
+      - Description
+      rows:
+      - - Max concurrent workers
+        - 100 per instance
+        - Event processing concurrency
+      - - Event throughput baseline
+        - 10,000 events/day
+        - Expected daily volume
+      - - Event throughput peak
+        - 1,000,000 events/day
+        - Peak with horizontal scaling
+      - - Database connections
+        - 20 per worker
+        - PgBouncer pooling
+      - - Redis connections
+        - 10 per worker
+        - Cache connection pool
+      - - CTG write throughput
+        - 5,000 events/second
+        - Sustained write capacity
+      - - EventTrace cache TTL
+        - 5 minutes
+        - Hot events during execution
+      - - Reflex pattern cache TTL
+        - 15 minutes
+        - Invalidated on model update
+      - - Governance rule cache TTL
+        - 10 minutes
+        - Invalidated on rule change
+      - - Tenant context cache TTL
+        - 1 hour
+        - Per-request tenant resolution
+    cross_references:
+    - target: DB-001
+      type: external
+      description: Transaction Management, Connection Pooling
+    - target: CEL-001
+      type: external
+      description: Retry Strategy
+  - title: Design Philosophy
+    content: 'Depth > Width > Height
+
+      Depth: Multi-layer processing sophistication (competitive advantage)
+
+      Width: Feature variety (commodity)
+
+      Height: Number of implementations (commodity)
+
+      Synara''s moat is architectural depth - the synaptic density of the layer stack.
+
+      '
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: STANDARDS INTEGRATION
+  content: Root of canonical standards hierarchy
+  subsections:
+  - title: Derived Architecture Standards
+    content: Standards implementing or extending SYS-100 architecture
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+      description: Implements Layer 1 (Kernel) detailed in SYS-100 §5
+    - target: EVT-001
+      type: external
+      description: Implements event contract from SYS-100 §5.1.1
+    - target: REF-001
+      type: external
+      description: Implements Reflex System from SYS-100 §5.1.4
+    - target: PRM-001
+      type: external
+      description: Implements Primitive System from SYS-100 §5.1.5
+    - target: IO-001
+      type: external
+      description: Implements I/O boundary contract from SYS-100 §7.1.5
+  - title: Governance Standards
+    content: CGS-1001 mapping to SYS-100 architecture
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: CGS-1001
+      type: external
+      description: Clause 04 - Governance Architecture, Clause 06 - Evidence Automation
+  - title: Supporting Standards
+    content: SCG-001, SEC-001, SST-001, TST-001 integration
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SCG-001
+      type: external
+      description: Generates SYS-100 compliant code across all layers
+    - target: SEC-001
+      type: external
+      description: Implements security controls across all layers
+    - target: SST-001
+      type: external
+      description: Provides methodology foundation for decomposition
+    - target: TST-001
+      type: external
+      description: Defines testing requirements across all layers
+  requirements: []
+  tables: []
+  cross_references: []
+- title: LAYER ARCHITECTURE
+  content: 5-layer stack from infrastructure to applications
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: LAYER 0 - INFRASTRUCTURE
+  content: Physical and logical foundation for all Synara components
+  subsections:
+  - title: Purpose
+    content: Foundation layer providing Django, PostgreSQL, Redis, Docker, Storage
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Components
+    content: Application Framework (Django 5.0+, Python 3.11+), Data Persistence (PostgreSQL,
+      Redis, Object storage), Container Platform (Docker, Kubernetes-ready), Networking
+      (HTTPS/TLS)
+    requirements:
+    - id: REQ-7.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Application framework MUST use Django 5.0+ with Python 3.11+
+      normative: true
+    - id: REQ-7.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Data persistence MUST use PostgreSQL for relational data with JSONB
+        support
+      normative: true
+    - id: REQ-7.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Caching and pub/sub MUST use Redis
+      normative: true
+    - id: REQ-7.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Transport MUST be encrypted via HTTPS/TLS
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Deployment Patterns
+    content: Development (docker-compose) and Production (Kubernetes) deployment strategies
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: LAYER 1 - KERNEL (SBL-001)
+  content: Nervous system - event routing, governance, causality tracking, reflexive
+    execution
+  subsections:
+  - title: Purpose
+    content: Core nervous system implementing event routing, governance, CTG, reflexes,
+      primitives via SBL-001 10-layer pipeline
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: SBL-001
+      type: external
+  - title: Core Subsystems
+    content: Event Bus (Cortex), Governance Layer, CTG, Reflex System, Primitive System,
+      SBL-001 10-Layer Pipeline
+    requirements:
+    - id: REQ-8.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event Bus MUST accept events from any source and generate correlation
+        IDs
+      normative: true
+    - id: REQ-8.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event Bus MUST route through 10-layer biological pipeline
+      normative: true
+    - id: REQ-8.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event Bus MUST maintain idempotency via correlation_id deduplication
+      normative: true
+    - id: REQ-8.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance Layer MUST evaluate policy rules before execution
+      normative: true
+    - id: REQ-8.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'Governance Layer MUST render judgments: ALLOW/BLOCK/ESCALATE/REVIEW'
+      normative: true
+    - id: REQ-8.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance Layer MUST track Bayesian confidence for adaptive rule refinement
+      normative: true
+    - id: REQ-8.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG MUST record all events as immutable nodes
+      normative: true
+    - id: REQ-8.2-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG MUST link events via causality edges (parent_id → correlation_id)
+      normative: true
+    - id: REQ-8.2-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG MUST enable temporal queries and counterfactual reasoning
+      normative: true
+    - id: REQ-8.2-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex System MUST perform pattern matching (event → action)
+      normative: true
+    - id: REQ-8.2-11
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex System MUST evaluate conditions using JSONLogic
+      normative: true
+    - id: REQ-8.2-12
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Reflex System MUST support automatic event chaining via next_emission
+      normative: true
+    - id: REQ-8.2-13
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitive System MUST execute pure functions with deterministic behavior
+      normative: true
+    - id: REQ-8.2-14
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitive System MUST validate input via Pydantic InputSchema
+      normative: true
+    - id: REQ-8.2-15
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitive System MUST validate output via Pydantic OutputSchema
+      normative: true
+    - id: REQ-8.2-16
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Primitive System MUST isolate side effects (all I/O through context)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references:
+    - target: EVT-001
+      type: external
+    - target: REF-001
+      type: external
+    - target: PRM-001
+      type: external
+  - title: Kernel Guarantees
+    content: Immutable event traces, governance evaluation, tenant isolation, causality
+      preservation, idempotency, Bayesian learning, audit trail
+    requirements:
+    - id: REQ-8.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Every event MUST create immutable EventTrace
+      normative: true
+    - id: REQ-8.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Governance MUST evaluate before execution
+      normative: true
+    - id: REQ-8.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Tenant isolation MUST be enforced at layer 4
+      normative: true
+    - id: REQ-8.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Complete causality MUST be preserved via parent_id
+      normative: true
+    - id: REQ-8.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Idempotency MUST be enforced via correlation_id deduplication
+      normative: true
+    - id: REQ-8.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Bayesian learning MUST update confidence automatically
+      normative: true
+    - id: REQ-8.3-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Audit trail MUST be complete at layer 9
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: LAYER 2 - SUPPORTING SYSTEMS (SYS-400)
+  content: Reusable infrastructure modules with zero domain semantics
+  subsections:
+  - title: Purpose
+    content: Provides structured data, hierarchy, immutability with zero domain semantics
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Subsystems
+    content: Forms Engine, Organizational Hierarchy, Binder, Storage Abstraction,
+      Change Control Log
+    requirements:
+    - id: REQ-9.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Forms Engine MUST provide JSON Schema-defined forms with multi-version
+        support
+      normative: true
+    - id: REQ-9.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Forms Engine MUST validate via JSONSchema + JSONLogic
+      normative: true
+    - id: REQ-9.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Forms Engine MUST support status workflow (draft/submitted/approved/rejected)
+      normative: true
+    - id: REQ-9.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Organizational Hierarchy MUST use materialized path optimization for
+        fast queries
+      normative: true
+    - id: REQ-9.2-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Organizational Hierarchy MUST prevent circular references
+      normative: true
+    - id: REQ-9.2-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Binder MUST provide content hashing (SHA-256) for tamper detection
+      normative: true
+    - id: REQ-9.2-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Binder MUST support digital signatures with meaning attribution (authored/reviewed/approved)
+      normative: true
+    - id: REQ-9.2-8
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Binder MUST provide versioned document storage
+      normative: true
+    - id: REQ-9.2-9
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Change Control Log MUST record all system modifications with UUID primary
+        keys
+      normative: true
+    - id: REQ-9.2-10
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Change Control Log MUST provide JSON snapshots (before/after state)
+      normative: true
+    - id: REQ-9.2-11
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Change Control Log MUST link governance judgment
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Supporting Systems Contracts
+    content: Event emission, tenant isolation, governance integration
+    requirements:
+    - id: REQ-9.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All supporting systems MUST emit events to kernel (forms.instance.created,
+        org.domain.created, etc.)
+      normative: true
+    - id: REQ-9.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All supporting systems models MUST include optional tenant_id FK for
+        SaaS deployment
+      normative: true
+    - id: REQ-9.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All supporting systems state changes MUST trigger governance evaluation
+        via events
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: LAYER 3 - COGNITION ENGINE (COG-001)
+  content: Abstract reasoning substrate - domain-agnostic
+  subsections:
+  - title: Purpose
+    content: Abstract reasoning substrate for hypothesis generation, inference, and
+      causal analysis
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references:
+    - target: COG-001
+      type: external
+  - title: Core Abstractions
+    content: CognitiveSession, CognitiveNode, CognitiveEdge, CognitiveEvidence, CognitiveConclusion
+    requirements:
+    - id: REQ-10.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cognitive Sessions MUST contain session_type, status, tenant_id, domain
+      normative: true
+    - id: REQ-10.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cognitive Nodes MUST be typed (hypothesis/evidence/conclusion/constraint)
+        with confidence scores
+      normative: true
+    - id: REQ-10.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cognitive Edges MUST define relationships (causes/supports/contradicts/precedes)
+        with strength and confidence
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Cognitive Primitives
+    content: Session management, graph construction, causal reasoning, inferential
+      reasoning, diagnostic reasoning, narrative generation, metacognitive
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Cognitive Reflexes
+    content: Lifecycle events and integration reflexes
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Cognitive Governance
+    content: Integrity rules and bias detection
+    requirements:
+    - id: REQ-10.5-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Cognitive graphs MUST NOT contain cyclic reasoning paths
+      normative: true
+    - id: REQ-10.5-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All hypotheses MUST have supporting evidence
+      normative: true
+    - id: REQ-10.5-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Contradictions MUST be resolved or documented
+      normative: true
+    - id: REQ-10.5-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Alternative explanations MUST be considered
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Abstraction Guarantees
+    content: Domain-agnostic cognition, abstract evidence/conclusions, extensible
+      node/edge types
+    requirements:
+    - id: REQ-10.6-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cognition engine MUST be domain-agnostic (no domain semantics)
+      normative: true
+    - id: REQ-10.6-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All inputs MUST be abstract evidence and observations
+      normative: true
+    - id: REQ-10.6-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All outputs MUST be abstract conclusions and recommendations
+      normative: true
+    - id: REQ-10.6-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Node/edge types MUST be extensible via application layer
+      normative: true
+    - id: REQ-10.6-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Cognition MUST integrate with CTG for causal grounding
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: LAYER 4 - APPLICATIONS (Domain-Specific)
+  content: Domain logic plugins
+  subsections:
+  - title: Purpose
+    content: Domain logic plugs into Synara's substrate, defining semantic meaning
+      for abstract structures
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Application Architecture
+    content: Domain models, event definitions, reflex library, cognitive semantics,
+      UI/UX, governance rules
+    requirements:
+    - id: REQ-11.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Each application MUST provide domain models for semantic entities
+      normative: true
+    - id: REQ-11.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Each application MUST define domain-specific event taxonomy
+      normative: true
+    - id: REQ-11.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Each application MUST implement reflex library for workflow automation
+      normative: true
+    - id: REQ-11.2-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Each application MUST define cognitive semantics (node/edge types meaning)
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Example Applications
+    content: Manufacturing QMS, Financial Trading, Defense Planning
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Application Plugin Contract
+    content: Required components and integration points
+    requirements:
+    - id: REQ-11.4-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Applications MUST be structured as standard Django apps
+      normative: true
+    - id: REQ-11.4-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Applications MUST emit events to kernel via Cortex.publish()
+      normative: true
+    - id: REQ-11.4-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Applications MUST log all changes via ChangeControlLog
+      normative: true
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+- title: CROSS-LAYER CONTRACTS
+  content: Event flow, data flow, audit flow
+  requirements:
+  - id: REQ-12-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: 'Event flow MUST proceed: Application → Kernel → Governance → Reflexes
+      → Primitives → Supporting Systems → Cognition → Application'
+    normative: true
+  - id: REQ-12-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: All changes MUST be recorded in ChangeControlLog (Layer 2)
+    normative: true
+  - id: REQ-12-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: All events MUST be recorded in EventTrace (Layer 1 CTG)
+    normative: true
+  - id: REQ-12-4
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: ChangeControlLog and EventTrace MUST link via correlation_id
+    normative: true
+  subsections: []
+  tables: []
+  cross_references: []
+- title: EXTENSION POINTS
+  content: Custom primitives, governance rules, cognitive node types, storage backends
+  requirements:
+  - id: REQ-13-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Applications MUST be able to register domain-specific primitives
+    normative: true
+  - id: REQ-13-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Applications MUST be able to define domain-specific governance rules
+    normative: true
+  - id: REQ-13-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Applications MUST be able to extend cognitive node types
+    normative: true
+  - id: REQ-13-4
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Applications MUST be able to implement custom storage backends
+    normative: true
+  subsections: []
+  tables: []
+  cross_references: []
+- title: DEPLOYMENT ARCHITECTURE
+  content: Development, production, scaling strategy
+  subsections:
+  - title: Development
+    content: docker-compose with postgres, redis, synara_app
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Production
+    content: Kubernetes with StatefulSets, Deployments, Services, Ingress, PersistentVolumes
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Scaling Strategy
+    content: Horizontal scaling (API servers, Celery workers, database replicas, Redis
+      cluster), Vertical scaling (Cognition workers, PostgreSQL, Redis), Caching strategy,
+      Data partitioning, Throughput limits, Multi-region deployment, Monitoring and
+      alerts
+    requirements:
+    - id: REQ-14.3-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'API servers MUST auto-scale based on request load (target: 70% CPU
+        utilization)'
+      normative: true
+    - id: REQ-14.3-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: 'Celery workers MUST auto-scale based on queue depth (target: <100
+        pending tasks)'
+      normative: true
+    - id: REQ-14.3-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Database read replicas MUST maintain replication lag <500ms
+      normative: true
+    - id: REQ-14.3-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: EventTrace table MUST be partitioned by created_at (monthly partitions)
+      normative: true
+    - id: REQ-14.3-5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: ReflexExecution table MUST be partitioned by tenant_id (multi-tenant
+        isolation)
+      normative: true
+    - id: REQ-14.3-6
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Event bus MUST support 10,000 events/day baseline, 1,000,000 events/day
+        peak
+      normative: true
+    - id: REQ-14.3-7
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: API gateway MUST support 10,000 requests/minute (600K requests/hour)
+      normative: true
+    subsections: []
+    tables:
+    - schema_type: configuration
+      columns:
+      - Component
+      - Min Instances
+      - Max Instances
+      - Scaling Metric
+      rows:
+      - - API Servers
+        - '2'
+        - '20'
+        - 70% CPU utilization
+      - - Event Workers
+        - '5'
+        - '100'
+        - Queue depth <100
+      - - Background Workers
+        - '2'
+        - '20'
+        - Queue depth
+      - - Database Replicas
+        - '2'
+        - '5'
+        - Replication lag <500ms
+      - - Redis Nodes
+        - '3'
+        - N/A
+        - Master + 2 replicas
+    cross_references:
+    - target: DB-001
+      type: external
+      description: Connection Pooling, Replication Topology
+    - target: CEL-001
+      type: external
+      description: Task Patterns
+  requirements: []
+  tables: []
+  cross_references: []
+- title: TESTING
+  content: Layer-specific testing requirements
+  requirements:
+  - id: REQ-16-1
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Layer 1 (Kernel) MUST achieve >95% unit test coverage, >90% integration
+      coverage
+    normative: true
+  - id: REQ-16-2
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Layer 2 (Supporting Systems) MUST achieve >90% unit test coverage, >85%
+      integration coverage
+    normative: true
+  - id: REQ-16-3
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Layer 3 (Cognition) MUST achieve >93% unit test coverage, >88% integration
+      coverage
+    normative: true
+  - id: REQ-16-4
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: Layer 4 (Applications) MUST achieve >85% unit test coverage, >80% integration
+      coverage
+    normative: true
+  subsections: []
+  tables: []
+  cross_references:
+  - target: TST-001
+    type: external
+    description: Testing Standard
+- title: FUTURE ROADMAP
+  content: Layer enhancements planned
+  subsections:
+  - title: Layer 1 Enhancements
+    content: Federation Mesh, Dream Engine, Working Memory, Event Replay
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Layer 2 Enhancements
+    content: Advanced Workflows, Multi-format Export, Real-time Collaboration, Blockchain
+      Anchoring
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Layer 3 Enhancements
+    content: Probabilistic Reasoning, Analogical Transfer, Distributed Cognition,
+      Explainability Engine
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  - title: Layer 4 Enhancements
+    content: Low-Code Builder, Marketplace, Mobile SDKs, Voice Interface
+    requirements: []
+    subsections: []
+    tables: []
+    cross_references: []
+  requirements: []
+  tables: []
+  cross_references: []
+schema_version: '1.0'
+xrefs: []

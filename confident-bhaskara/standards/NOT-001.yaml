@@ -1,0 +1,577 @@
+# NOT-001: Notification System Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-12-10
+
+metadata:
+  standard_id: NOT-001
+  title: "Notification System Standard"
+  version: "1.0.0"
+  status: DRAFT
+  date: "2025-12-10"
+  author: "Claude (Systems Architect)"
+  machine_readable: NOT-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Cross-Reference Patterns"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Biological Layering"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§3-5"
+      requirement: "Event Taxonomy"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§5.2, §6.1"
+      requirement: "Security - Multi-tenant, PII"
+
+related_standards:
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "notification events follow event taxonomy"
+  - standard: SIG-001
+    version: "≥ 1.0"
+    relationship: "signal handlers trigger notifications"
+  - standard: TEL-001
+    version: "≥ 1.0"
+    relationship: "alert integration"
+  - standard: UIX-001
+    version: "≥ 1.1"
+    relationship: "notification UI components"
+  - standard: UIX-002
+    version: "≥ 1.0"
+    relationship: "toast/badge components"
+  - standard: UCONF-001
+    version: "≥ 1.0"
+    relationship: "user preferences storage"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "tenant context"
+  - standard: AUD-001
+    version: "≥ 1.0"
+    relationship: "audit trail"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex-triggered notifications"
+
+# Core Design Principles
+principles:
+  P1_user_control:
+    name: "User Control"
+    description: "Users MUST be able to control notification frequency, channels, and types"
+  P2_tenant_customization:
+    name: "Tenant Customization"
+    description: "Tenants MUST be able to define custom notification types and templates"
+  P3_channel_abstraction:
+    name: "Channel Abstraction"
+    description: "Notification logic MUST be decoupled from delivery channels"
+  P4_event_driven:
+    name: "Event-Driven"
+    description: "Notifications MUST be triggered by EVT-001 compliant events"
+  P5_graceful_degradation:
+    name: "Graceful Degradation"
+    description: "Channel failures MUST NOT block notification creation"
+  P6_audit_compliance:
+    name: "Audit Compliance"
+    description: "All notifications MUST be auditable for regulated industries"
+
+# Schema Definitions
+schema:
+  version: "1.0"
+
+  # Notification Categories
+  notification_category:
+    type: enum
+    values:
+      - key: task
+        label: "Task Notifications"
+      - key: risk
+        label: "Risk Alerts"
+      - key: compliance
+        label: "Compliance Notifications"
+      - key: governance
+        label: "Governance Notifications"
+      - key: system
+        label: "System Notifications"
+      - key: security
+        label: "Security Alerts"
+      - key: mention
+        label: "Mentions"
+      - key: comment
+        label: "Comments"
+      - key: digest
+        label: "Digest Summaries"
+
+  # Notification Priority
+  notification_priority:
+    type: enum
+    values:
+      - key: low
+        label: "Low"
+        behavior: "Informational, can be batched"
+      - key: normal
+        label: "Normal"
+        behavior: "Standard delivery"
+      - key: high
+        label: "High"
+        behavior: "Immediate delivery, visual emphasis"
+      - key: urgent
+        label: "Urgent"
+        behavior: "Bypass quiet hours, requires action"
+
+  # Notification Channels
+  notification_channel:
+    type: enum
+    values:
+      - key: in_app
+        label: "In-App"
+        description: "Notification center, toasts"
+        dependencies: []
+      - key: email
+        label: "Email"
+        description: "SMTP/provider delivery"
+        dependencies: ["django-anymail"]
+      - key: sms
+        label: "SMS"
+        description: "Twilio/provider"
+        dependencies: ["twilio"]
+      - key: push
+        label: "Push"
+        description: "FCM/APNs"
+        dependencies: ["firebase-admin", "pyapns2"]
+      - key: webhook
+        label: "Webhook"
+        description: "Custom HTTP endpoint"
+        dependencies: ["requests"]
+      - key: slack
+        label: "Slack"
+        description: "Slack integration"
+        dependencies: ["slack-sdk"]
+      - key: teams
+        label: "Microsoft Teams"
+        description: "Teams integration"
+        dependencies: ["pymsteams"]
+
+  # Notification Frequency
+  notification_frequency:
+    type: enum
+    values:
+      - key: immediate
+        label: "Immediate"
+        behavior: "Send as soon as created"
+      - key: hourly
+        label: "Hourly Batch"
+        behavior: "Batch and send hourly"
+      - key: daily
+        label: "Daily Digest"
+        behavior: "Include in daily digest"
+      - key: weekly
+        label: "Weekly Digest"
+        behavior: "Include in weekly digest"
+      - key: off
+        label: "Off"
+        behavior: "Do not deliver via this channel"
+
+# System-Defined Notification Types
+system_notification_types:
+  # Task notifications
+  - key: task.assigned
+    category: task
+    name: "Task Assigned"
+    title_template: "Task assigned: {task_title}"
+    message_template: "{assigner_name} assigned you to '{task_title}'"
+    default_channels: [in_app, email]
+    default_priority: normal
+    allow_user_disable: true
+
+  - key: task.updated
+    category: task
+    name: "Task Updated"
+    title_template: "Task updated: {task_title}"
+    message_template: "'{task_title}' was updated"
+    default_channels: [in_app]
+    default_priority: low
+    allow_user_disable: true
+
+  - key: task.due_soon
+    category: task
+    name: "Task Due Soon"
+    title_template: "Due soon: {task_title}"
+    message_template: "'{task_title}' is due {due_date}"
+    default_channels: [in_app, email]
+    default_priority: high
+    allow_user_disable: true
+
+  - key: task.overdue
+    category: task
+    name: "Task Overdue"
+    title_template: "Overdue: {task_title}"
+    message_template: "'{task_title}' is overdue (was due {due_date})"
+    default_channels: [in_app, email]
+    default_priority: high
+    allow_user_disable: true
+
+  - key: task.completed
+    category: task
+    name: "Task Completed"
+    title_template: "Completed: {task_title}"
+    message_template: "'{task_title}' was marked complete"
+    default_channels: [in_app]
+    default_priority: low
+    allow_user_disable: true
+
+  # Risk notifications
+  - key: risk.threshold_exceeded
+    category: risk
+    name: "Risk Threshold Exceeded"
+    title_template: "Risk alert: {risk_title}"
+    message_template: "Risk '{risk_title}' exceeded threshold (RPN: {rpn})"
+    default_channels: [in_app, email]
+    default_priority: high
+    allow_user_disable: false
+
+  - key: risk.new
+    category: risk
+    name: "New Risk Identified"
+    title_template: "New risk: {risk_title}"
+    message_template: "New risk identified: '{risk_title}'"
+    default_channels: [in_app]
+    default_priority: normal
+    allow_user_disable: true
+
+  # Compliance notifications
+  - key: compliance.violation
+    category: compliance
+    name: "Compliance Violation"
+    title_template: "Compliance violation"
+    message_template: "Compliance violation detected: {violation_details}"
+    default_channels: [in_app, email]
+    default_priority: urgent
+    allow_user_disable: false
+    bypass_quiet_hours: true
+
+  - key: compliance.audit_due
+    category: compliance
+    name: "Audit Due"
+    title_template: "Audit due: {audit_name}"
+    message_template: "Audit '{audit_name}' is due {due_date}"
+    default_channels: [in_app, email]
+    default_priority: high
+    allow_user_disable: true
+
+  # Governance notifications
+  - key: governance.rule_triggered
+    category: governance
+    name: "Governance Rule Triggered"
+    title_template: "Rule triggered: {rule_name}"
+    message_template: "Governance rule '{rule_name}' was triggered"
+    default_channels: [in_app]
+    default_priority: normal
+    allow_user_disable: true
+
+  - key: governance.approval_required
+    category: governance
+    name: "Approval Required"
+    title_template: "Approval needed: {item_title}"
+    message_template: "Your approval is needed for '{item_title}'"
+    default_channels: [in_app, email]
+    default_priority: high
+    allow_user_disable: false
+
+  # Mention/comment notifications
+  - key: mention.user
+    category: mention
+    name: "User Mention"
+    title_template: "You were mentioned"
+    message_template: "{mentioner_name} mentioned you in {context}"
+    default_channels: [in_app, email]
+    default_priority: normal
+    allow_user_disable: true
+
+  - key: task.comment
+    category: comment
+    name: "Task Comment"
+    title_template: "New comment on {task_title}"
+    message_template: "{commenter_name} commented on '{task_title}'"
+    default_channels: [in_app]
+    default_priority: low
+    allow_user_disable: true
+
+  # System notifications
+  - key: system.announcement
+    category: system
+    name: "System Announcement"
+    title_template: "{announcement_title}"
+    message_template: "{announcement_message}"
+    default_channels: [in_app]
+    default_priority: normal
+    allow_user_disable: true
+
+  - key: system.maintenance
+    category: system
+    name: "Maintenance Notice"
+    title_template: "Scheduled maintenance"
+    message_template: "Maintenance scheduled for {maintenance_time}"
+    default_channels: [in_app, email]
+    default_priority: high
+    allow_user_disable: false
+
+  # Security notifications
+  - key: security.login_new_device
+    category: security
+    name: "New Device Login"
+    title_template: "New device login"
+    message_template: "Your account was accessed from a new device"
+    default_channels: [in_app, email]
+    default_priority: high
+    allow_user_disable: false
+    bypass_quiet_hours: true
+
+  - key: security.password_changed
+    category: security
+    name: "Password Changed"
+    title_template: "Password changed"
+    message_template: "Your password was changed successfully"
+    default_channels: [email]
+    default_priority: high
+    allow_user_disable: false
+    bypass_quiet_hours: true
+
+  # Digest notifications
+  - key: digest.daily
+    category: digest
+    name: "Daily Digest"
+    title_template: "Your daily digest"
+    message_template: "Here's what happened today"
+    default_channels: [email]
+    default_priority: low
+    allow_user_disable: true
+
+  - key: digest.weekly
+    category: digest
+    name: "Weekly Digest"
+    title_template: "Your weekly digest"
+    message_template: "Here's your week in review"
+    default_channels: [email]
+    default_priority: low
+    allow_user_disable: true
+
+# Event Schema (EVT-001 Compliant)
+events:
+  notification.created:
+    domain: notification
+    entity: notification
+    action: created
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      user_id: { type: uuid, required: true }
+      notification_type: { type: string, required: true }
+      category: { type: string, required: true }
+      priority: { type: string, required: true }
+      channels_requested: { type: "array[string]", required: true }
+      correlation_id: { type: uuid, required: false }
+      source_event: { type: string, required: false }
+      tenant_id: { type: uuid, required: true }
+
+  notification.delivered:
+    domain: notification
+    entity: notification
+    action: delivered
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      channel: { type: string, required: true }
+      success: { type: boolean, required: true }
+      external_id: { type: string, required: false }
+      error: { type: string, required: false }
+
+  notification.read:
+    domain: notification
+    entity: notification
+    action: read
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      user_id: { type: uuid, required: true }
+      read_at: { type: datetime, required: true }
+
+  notification.dismissed:
+    domain: notification
+    entity: notification
+    action: dismissed
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      user_id: { type: uuid, required: true }
+      dismissed_at: { type: datetime, required: true }
+
+# API Endpoints (API-001 Compliant)
+api_endpoints:
+  - method: GET
+    path: /api/v1/notifications/
+    description: "List notifications"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/{id}/
+    description: "Get notification detail"
+    auth_required: true
+
+  - method: POST
+    path: /api/v1/notifications/{id}/read/
+    description: "Mark as read"
+    auth_required: true
+
+  - method: POST
+    path: /api/v1/notifications/{id}/dismiss/
+    description: "Dismiss notification"
+    auth_required: true
+
+  - method: POST
+    path: /api/v1/notifications/read-all/
+    description: "Mark all as read"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/unread-count/
+    description: "Get unread count"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/preferences/
+    description: "Get user preferences"
+    auth_required: true
+
+  - method: PUT
+    path: /api/v1/notifications/preferences/
+    description: "Update preferences"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/settings/
+    description: "Get global settings"
+    auth_required: true
+
+  - method: PUT
+    path: /api/v1/notifications/settings/
+    description: "Update global settings"
+    auth_required: true
+
+# Real-time Endpoints
+realtime_endpoints:
+  websocket:
+    path: /ws/notifications/
+    description: "Real-time notification stream"
+    protocol: WebSocket
+
+  sse:
+    path: /api/v1/notifications/stream/
+    description: "Server-sent events alternative"
+    protocol: SSE
+
+# Tenant Configuration Defaults
+tenant_defaults:
+  retention_days: 90
+  email_enabled: true
+  sms_enabled: false
+  push_enabled: false
+  digest_enabled: true
+  max_notifications_per_hour: 100
+  max_emails_per_day: 50
+
+# User Settings Defaults
+user_settings_defaults:
+  notifications_enabled: true
+  email_enabled: true
+  push_enabled: true
+  sms_enabled: false
+  quiet_hours_enabled: false
+  quiet_hours_start: "22:00"
+  quiet_hours_end: "08:00"
+  quiet_hours_timezone: UTC
+  dnd_enabled: false
+  desktop_notifications: true
+  desktop_sound: true
+  show_badge_count: true
+  digest_frequency: none
+
+# Preference Resolution Order
+preference_resolution:
+  order:
+    - step: 1
+      check: "global notifications_enabled"
+      action: "if False, block all"
+    - step: 2
+      check: "channel-specific global toggle"
+      action: "if disabled, skip channel"
+    - step: 3
+      check: "quiet hours / DND"
+      action: "if active and not urgent, defer"
+    - step: 4
+      check: "notification_type specific preference"
+      action: "use if exists"
+    - step: 5
+      check: "category preference"
+      action: "fallback if no type preference"
+    - step: 6
+      check: "NotificationType.default_channels"
+      action: "final fallback"
+    - step: 7
+      check: "frequency batching rules"
+      action: "apply batching if configured"
+
+# Data Retention Policy
+retention:
+  default_days: 90
+  minimum_days: 30
+  maximum_days: 365
+  cleanup_schedule: "daily at 03:00 UTC"
+
+# Implementation Phases
+implementation:
+  phase_1:
+    name: "Foundation"
+    items:
+      - "Create syn/notification/ Django app"
+      - "Implement Notification model (§3.1)"
+      - "Implement NotificationType model (§4.1)"
+      - "Seed system notification types (§4.2)"
+      - "Implement UserNotificationSettings model (§5.1)"
+      - "Implement UserNotificationPreference model (§5.1)"
+      - "Create NotificationService (§6.1)"
+      - "Implement InAppChannelProvider (§7.2)"
+      - "Create REST API endpoints (§10.1)"
+
+  phase_2:
+    name: "Email Delivery"
+    items:
+      - "Add django-anymail dependency"
+      - "Implement EmailChannelProvider (§7.2)"
+      - "Create email templates"
+      - "Implement digest aggregation"
+
+  phase_3:
+    name: "Real-time UI"
+    items:
+      - "Add Django Channels or SSE"
+      - "Implement notification bell with badge"
+      - "Create toast component"
+      - "Implement notification center dropdown"
+
+  phase_4:
+    name: "Additional Channels"
+    optional: true
+    items:
+      - "SMS via Twilio"
+      - "Push notifications"
+      - "Slack/Teams webhooks"

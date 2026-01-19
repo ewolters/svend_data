@@ -1,0 +1,1509 @@
+# FORM-001: User-Defined Forms Generator Standard
+# Machine-Readable Specification
+# Version: 3.0.0
+
+metadata:
+  standard_id: FORM-001
+  title: User-Defined Forms Generator Standard
+  version: 3.0.0
+  status: active
+  classification: conceptual_framework
+  effective_date: "2025-12-12"
+  review_cycle: annual
+
+dependencies:
+  internal:
+    - MOD-001  # Django Model Standard
+    - DAT-001  # Field Naming and Typing Standard
+    - DAT-002  # Timestamped Model Standard
+    - EVT-001  # Event Architecture Standard
+    - EVT-002  # Event Implementation Standard
+    - SEC-001  # Security Architecture Standard
+    - SEC-002  # Security Implementation Standard
+    - VAL-001  # Validation Standard
+    - SER-001  # Pydantic Serializer Standard
+    - API-002  # API Implementation Standard
+    - BIND-001 # Document Binder Control System
+    - REF-002  # Reflex Implementation Standard
+  external:
+    - JSON Schema Draft 2020-12
+    - ISO 27001 A.6.1.2
+    - SOC 2 CC7.2
+    - 21 CFR Part 11
+
+field_types:
+  text:
+    json_type: string
+    description: Single-line text input
+    validation:
+      - minLength
+      - maxLength
+      - pattern
+    ui_component: input[type=text]
+
+  textarea:
+    json_type: string
+    description: Multi-line text area
+    validation:
+      - minLength
+      - maxLength
+    ui_component: textarea
+    config:
+      - rows
+
+  number:
+    json_type: number
+    description: Numeric input
+    validation:
+      - minimum
+      - maximum
+      - step
+    ui_component: input[type=number]
+
+  email:
+    json_type: string
+    format: email
+    description: Email address with validation
+    validation:
+      - pattern
+    ui_component: input[type=email]
+
+  phone:
+    json_type: string
+    description: Phone number with country patterns
+    validation:
+      - pattern
+    config:
+      - country_code
+    ui_component: input[type=tel]
+
+  url:
+    json_type: string
+    format: uri
+    description: URL with validation
+    validation:
+      - pattern
+    ui_component: input[type=url]
+
+  date:
+    json_type: string
+    format: date
+    description: Date picker
+    validation:
+      - minDate
+      - maxDate
+    ui_component: input[type=date]
+
+  datetime:
+    json_type: string
+    format: datetime
+    description: Date and time picker
+    validation:
+      - minDatetime
+      - maxDatetime
+    ui_component: input[type=datetime-local]
+
+  select:
+    json_type: string
+    description: Single selection dropdown
+    validation:
+      - enum
+    config:
+      - options
+      - placeholder
+    ui_component: select
+
+  multiselect:
+    json_type: array
+    description: Multiple selection
+    validation:
+      - minSelections
+      - maxSelections
+    config:
+      - options
+    ui_component: select[multiple]
+
+  boolean:
+    json_type: boolean
+    description: Checkbox toggle
+    config:
+      - default
+    ui_component: input[type=checkbox]
+
+  radio:
+    json_type: string
+    description: Radio button group
+    config:
+      - options
+    ui_component: input[type=radio]
+
+  checkbox_group:
+    json_type: array
+    description: Multiple checkboxes
+    validation:
+      - minSelections
+      - maxSelections
+    config:
+      - options
+    ui_component: checkbox_group
+
+  file:
+    json_type: string
+    format: binary
+    description: File upload
+    validation:
+      - allowedTypes
+      - maxSizeMB
+    config:
+      - multiple
+    ui_component: input[type=file]
+
+  signature:
+    json_type: string
+    format: binary
+    description: Digital signature capture
+    validation:
+      - minStrokes
+    config:
+      - width
+      - height
+    ui_component: canvas
+    compliance:
+      - 21 CFR Part 11
+
+  score:
+    json_type: integer
+    description: Rating/score input
+    validation:
+      - minimum
+      - maximum
+    config:
+      - step
+      - display_type  # stars, slider, buttons
+    ui_component: score_input
+
+  relation:
+    json_type: string
+    description: Foreign key to another model
+    config:
+      - related_model
+      - display_field
+      - filter_field
+      - filter_value
+      - multiple
+    ui_component: async_select
+
+  json:
+    json_type: object
+    description: JSON data editor
+    config:
+      - schema
+      - editor_mode  # tree, code, form
+    ui_component: json_editor
+
+  # ===== EXPANDED FIELD TYPES (v3.0.0) =====
+
+  # Text Input Types
+  password:
+    json_type: string
+    format: password
+    description: Password input with masking
+    ui_component: input[type=password]
+
+  search:
+    json_type: string
+    description: Search input with clear button
+    ui_component: input[type=search]
+
+  # Number Types
+  integer:
+    json_type: integer
+    description: Integer-only input
+    validation:
+      - minimum
+      - maximum
+    ui_component: input[type=number]
+
+  decimal:
+    json_type: number
+    description: Decimal number input
+    config:
+      - precision
+    ui_component: input[type=number]
+
+  currency:
+    json_type: number
+    format: currency
+    description: Currency amount with formatting
+    config:
+      - currency_code
+      - locale
+    ui_component: currency_input
+
+  percentage:
+    json_type: number
+    description: Percentage input (0-100)
+    validation:
+      - minimum: 0
+      - maximum: 100
+    ui_component: percentage_input
+
+  range:
+    json_type: number
+    description: Slider range input
+    config:
+      - min
+      - max
+      - step
+    ui_component: input[type=range]
+
+  # Date/Time Types
+  time:
+    json_type: string
+    format: time
+    description: Time picker
+    ui_component: input[type=time]
+
+  week:
+    json_type: string
+    format: week
+    description: Week picker
+    ui_component: input[type=week]
+
+  month:
+    json_type: string
+    format: month
+    description: Month picker
+    ui_component: input[type=month]
+
+  daterange:
+    json_type: object
+    description: Date range picker
+    subfields:
+      - start
+      - end
+    ui_component: daterange_picker
+
+  duration:
+    json_type: string
+    format: duration
+    description: Duration input (ISO 8601)
+    ui_component: duration_input
+
+  # Selection Types
+  toggle:
+    json_type: boolean
+    description: Toggle switch
+    ui_component: toggle_switch
+
+  buttongroup:
+    json_type: string
+    description: Button group selector
+    config:
+      - options
+    ui_component: button_group
+
+  # Rich Dropdown Types
+  dropdown:
+    json_type: string
+    description: Custom dropdown with styling
+    config:
+      - options
+      - searchable
+      - clearable
+      - placeholder
+    ui_component: custom_dropdown
+
+  autocomplete:
+    json_type: string
+    description: Autocomplete input
+    config:
+      - options_source
+      - min_chars
+      - debounce_ms
+    ui_component: autocomplete_input
+
+  combobox:
+    json_type: string
+    description: Editable dropdown (combobox)
+    config:
+      - options
+      - allow_custom
+    ui_component: combobox
+
+  cascading:
+    json_type: array
+    description: Cascading/dependent dropdowns
+    config:
+      - levels
+      - options_source
+    ui_component: cascading_select
+
+  grouped_select:
+    json_type: string
+    description: Grouped options select
+    config:
+      - options
+      - group_field
+    ui_component: grouped_select
+
+  searchable_select:
+    json_type: string
+    description: Searchable select with filtering
+    config:
+      - options
+      - search_fields
+    ui_component: searchable_select
+
+  tags_input:
+    json_type: array
+    description: Tags/chips input (multi-value)
+    config:
+      - options
+      - allow_custom
+      - max_tags
+    ui_component: tags_input
+
+  # File/Media Types
+  image:
+    json_type: string
+    format: uri
+    description: Image upload with preview
+    config:
+      - max_size_mb
+      - allowed_types
+      - crop
+    ui_component: image_upload
+
+  gallery:
+    json_type: array
+    description: Multiple image gallery
+    config:
+      - max_images
+      - sortable
+    ui_component: image_gallery
+
+  document:
+    json_type: string
+    format: uri
+    description: Document upload
+    config:
+      - allowed_types
+      - max_size_mb
+    ui_component: document_upload
+
+  video:
+    json_type: string
+    format: uri
+    description: Video upload
+    config:
+      - max_size_mb
+      - allowed_types
+    ui_component: video_upload
+
+  audio:
+    json_type: string
+    format: uri
+    description: Audio upload
+    config:
+      - max_size_mb
+      - allowed_types
+    ui_component: audio_upload
+
+  dropzone:
+    json_type: array
+    description: Drag & drop file zone
+    config:
+      - multiple
+      - max_files
+      - max_size_mb
+    ui_component: dropzone
+
+  # Signature/Verification Types
+  initials:
+    json_type: string
+    description: Initials capture
+    ui_component: initials_capture
+
+  captcha:
+    json_type: string
+    description: CAPTCHA verification
+    config:
+      - provider
+    ui_component: captcha
+
+  otp:
+    json_type: string
+    description: One-time password input
+    config:
+      - digits
+    ui_component: otp_input
+
+  # Score/Rating Types
+  stars:
+    json_type: integer
+    description: Star rating (1-5)
+    config:
+      - max_stars
+      - half_stars
+    ui_component: star_rating
+
+  thumbs:
+    json_type: string
+    description: Thumbs up/down
+    ui_component: thumbs_rating
+
+  scale:
+    json_type: integer
+    description: Likert scale
+    config:
+      - points
+      - labels
+    ui_component: likert_scale
+
+  nps:
+    json_type: integer
+    description: Net Promoter Score (0-10)
+    ui_component: nps_score
+
+  slider:
+    json_type: number
+    description: Slider rating
+    config:
+      - min
+      - max
+      - step
+    ui_component: slider_rating
+
+  # Data/Relation Types
+  lookup:
+    json_type: string
+    description: Data lookup/search
+    config:
+      - source
+      - display_template
+    ui_component: lookup_field
+
+  code:
+    json_type: string
+    description: Code editor
+    config:
+      - language
+      - theme
+    ui_component: code_editor
+
+  markdown:
+    json_type: string
+    description: Markdown editor
+    config:
+      - toolbar
+      - preview
+    ui_component: markdown_editor
+
+  # Address/Location Types
+  location:
+    json_type: object
+    description: GPS location
+    subfields:
+      - lat
+      - lng
+    ui_component: location_picker
+
+  map_picker:
+    json_type: object
+    description: Map location picker
+    config:
+      - zoom
+      - center
+    ui_component: map_picker
+
+  country:
+    json_type: string
+    description: Country selector
+    config:
+      - include
+      - exclude
+    ui_component: country_select
+
+  state:
+    json_type: string
+    description: State/region selector
+    config:
+      - country_field
+    ui_component: state_select
+
+  # Specialized Types
+  color:
+    json_type: string
+    format: color
+    description: Color picker
+    config:
+      - format  # hex, rgb, hsl
+    ui_component: color_picker
+
+  icon:
+    json_type: string
+    description: Icon selector
+    config:
+      - icon_set
+    ui_component: icon_picker
+
+  avatar:
+    json_type: string
+    format: uri
+    description: Avatar selector/upload
+    ui_component: avatar_picker
+
+  barcode:
+    json_type: string
+    description: Barcode scanner
+    config:
+      - formats
+    ui_component: barcode_scanner
+
+  qr_code:
+    json_type: string
+    description: QR code scanner
+    ui_component: qr_scanner
+
+  sketch:
+    json_type: string
+    description: Sketch pad
+    config:
+      - width
+      - height
+      - tools
+    ui_component: sketch_pad
+
+  rich_text:
+    json_type: string
+    contentMediaType: text/html
+    description: Rich text (WYSIWYG) editor
+    config:
+      - toolbar
+      - plugins
+    ui_component: rich_text_editor
+
+  html:
+    json_type: string
+    description: HTML editor
+    ui_component: html_editor
+
+  # Display-Only Types
+  heading:
+    json_type: null
+    description: Section heading
+    config:
+      - level  # h1-h6
+      - text
+    ui_component: heading
+
+  paragraph:
+    json_type: null
+    description: Paragraph text
+    config:
+      - text
+    ui_component: paragraph
+
+  divider:
+    json_type: null
+    description: Horizontal divider
+    ui_component: divider
+
+  spacer:
+    json_type: null
+    description: Vertical spacer
+    config:
+      - height
+    ui_component: spacer
+
+  alert:
+    json_type: null
+    description: Alert message
+    config:
+      - type  # info, warning, error, success
+      - message
+    ui_component: alert
+
+  info:
+    json_type: null
+    description: Info panel
+    config:
+      - content
+    ui_component: info_panel
+
+  computed:
+    json_type: string
+    description: Computed value (read-only)
+    config:
+      - expression
+      - dependencies
+    ui_component: computed_field
+
+  hidden:
+    json_type: string
+    description: Hidden field
+    ui_component: input[type=hidden]
+
+composite_types:
+  # =========================================================================
+  # COMPOSITE/LAYOUT TYPES (9) - FORM-001 §composite_types
+  # =========================================================================
+  group:
+    description: Field group container
+    config:
+      - fields
+      - label
+      - collapsible
+      - defaultCollapsed
+    ui_component: fieldgroup
+
+  fieldset:
+    description: Fieldset with legend
+    config:
+      - fields
+      - legend
+      - disabled
+    ui_component: fieldset
+
+  repeater:
+    description: Dynamic array of field groups
+    validation:
+      - minItems
+      - maxItems
+    config:
+      - fields
+      - item_label
+      - addButtonText
+      - removeButtonText
+    ui_component: repeater
+
+  grid:
+    description: Grid layout container
+    config:
+      - columns
+      - gap
+      - fields
+    ui_component: grid_layout
+
+  columns:
+    description: Column layout container
+    config:
+      - columnCount
+      - columnWidths
+      - gap
+      - fields
+    ui_component: column_layout
+
+  tabs:
+    description: Tabbed section container
+    config:
+      - tabs  # array of {label, fields}
+      - defaultTab
+    ui_component: tabs_container
+
+  accordion:
+    description: Accordion section container
+    config:
+      - sections  # array of {label, fields}
+      - allowMultiple
+      - defaultExpanded
+    ui_component: accordion_container
+
+  stepper:
+    description: Step wizard container
+    config:
+      - steps  # array of {label, fields, validation}
+      - linear
+      - showStepNumbers
+    ui_component: stepper_wizard
+
+  card:
+    description: Card container
+    config:
+      - fields
+      - title
+      - subtitle
+      - collapsible
+    ui_component: card_container
+
+  # =========================================================================
+  # ADDRESS/LOCATION TYPES (5) - FORM-001 §composite_types.address
+  # =========================================================================
+  address:
+    description: Composite address fields
+    subfields:
+      - street1
+      - street2
+      - city
+      - state
+      - postal_code
+      - country
+    config:
+      - country_list
+      - required_fields
+    ui_component: address_composite
+
+# =========================================================================
+# FIELD TYPE SUMMARY (87 total types matching FieldTypes enum)
+# =========================================================================
+field_type_summary:
+  total_count: 87
+  categories:
+    text_inputs:
+      count: 7
+      types: [text, textarea, password, email, phone, url, search]
+    number_inputs:
+      count: 6
+      types: [number, integer, decimal, currency, percentage, range]
+    date_time:
+      count: 7
+      types: [date, time, datetime, week, month, daterange, duration]
+    selection:
+      count: 8
+      types: [select, multiselect, radio, checkbox, checkbox_group, toggle, boolean, buttongroup]
+    rich_dropdowns:
+      count: 7
+      types: [dropdown, autocomplete, combobox, cascading, grouped_select, searchable_select, tags_input]
+    file_media:
+      count: 7
+      types: [file, image, gallery, document, video, audio, dropzone]
+    verification:
+      count: 4
+      types: [signature, initials, captcha, otp]
+    ratings:
+      count: 6
+      types: [score, stars, thumbs, scale, nps, slider]
+    data_relations:
+      count: 5
+      types: [relation, lookup, json, code, markdown]
+    layout:
+      count: 9
+      types: [group, fieldset, repeater, grid, columns, tabs, accordion, stepper, card]
+    location:
+      count: 5
+      types: [address, location, map_picker, country, state]
+    specialized:
+      count: 8
+      types: [color, icon, avatar, barcode, qr_code, sketch, rich_text, html]
+    display:
+      count: 8
+      types: [heading, paragraph, divider, spacer, alert, info, computed, hidden]
+
+  canonical_source: "syn/forms/schema_forms.py::FieldTypes"
+  ui_source: "syn/forms/views.py::FormDesignerView.field_types"
+
+validation:
+  schema_validation:
+    engine: jsonschema
+    version: draft-2020-12
+    rules:
+      - type
+      - required
+      - minimum
+      - maximum
+      - minLength
+      - maxLength
+      - pattern
+      - format
+      - enum
+      - minItems
+      - maxItems
+      - uniqueItems
+
+  conditional_logic:
+    engine: ConditionalLogicEngine
+    operators:
+      eq: equals
+      ne: not_equals
+      gt: greater_than
+      lt: less_than
+      gte: greater_or_equal
+      lte: less_or_equal
+      contains: contains
+      not_contains: not_contains
+      in: in_list
+      not_in: not_in_list
+      is_empty: is_empty
+      not_empty: not_empty
+      regex_match: regex_match
+      starts_with: starts_with
+      ends_with: ends_with
+
+    rule_types:
+      visibility:
+        description: Control field visibility
+        conditions: [AND, OR]
+      required:
+        description: Conditional required fields
+        conditions: [AND, OR]
+      enabled:
+        description: Enable/disable fields
+        conditions: [AND, OR]
+      conditional_validation:
+        description: Dynamic validation rules
+        conditions: [AND, OR]
+
+# Form Types (Polymorphic Taxonomy) - Section 9
+form_types:
+  registry: FormTypeRegistry
+  table: forms_formtype_registry
+  inherits: TenantScopedModel
+  seed_values:
+    - code: audit
+      label: Audit
+      requires_assignment: true
+      requires_scheduling: true
+      default_due_days: 30
+    - code: inspection
+      label: Inspection
+      requires_assignment: true
+      requires_scheduling: true
+      default_due_days: 7
+    - code: checklist
+      label: Checklist
+      requires_assignment: false
+      requires_scheduling: true
+      default_due_days: 1
+    - code: assessment
+      label: Assessment
+      requires_assignment: true
+      requires_scheduling: false
+      default_due_days: 14
+    - code: survey
+      label: Survey
+      requires_assignment: false
+      requires_scheduling: false
+      default_due_days: 0
+    - code: form
+      label: General Form
+      requires_assignment: false
+      requires_scheduling: false
+      default_due_days: 0
+
+# Form Templates - Section 10
+templates:
+  model: FormTemplate
+  table: forms_formtemplate
+  inherits: SecureBaseModel
+  features:
+    - type_association  # Links to FormTypeRegistry
+    - schema_versioning  # References FormSchemaVersion
+    - publication_workflow
+    - notification_config
+  methods:
+    - upgrade_schema
+    - create_instance
+
+# Form Assignments - Section 11
+assignments:
+  model: FormAssignment
+  table: forms_formassignment
+  inherits: SecureBaseModel
+  statuses:
+    assigned:
+      description: Form assigned, awaiting acceptance
+      transitions: [accepted, overdue, cancelled]
+    accepted:
+      description: User accepted assignment
+      transitions: [in_progress, overdue, cancelled]
+    in_progress:
+      description: User actively working on form
+      transitions: [completed, overdue]
+    completed:
+      description: Form completed and submitted
+      transitions: []  # terminal
+    overdue:
+      description: Past due date without completion
+      transitions: [completed, escalated, cancelled]
+    escalated:
+      description: Escalated to manager/supervisor
+      transitions: [completed, cancelled]
+    cancelled:
+      description: Assignment cancelled
+      transitions: []  # terminal
+  priorities: [low, normal, high, urgent]
+
+# Form Scheduling - Section 12
+schedules:
+  model: FormSchedule
+  table: forms_formschedule
+  inherits: SecureBaseModel
+  schedule_types:
+    - daily
+    - weekly
+    - monthly
+    - quarterly
+    - annual
+    - cron
+  assignee_types:
+    - user  # Fixed user
+    - role  # Role-based
+    - rotation  # Round-robin
+    - dynamic  # Rule-based resolution
+
+lifecycle:
+  statuses:
+    draft:
+      description: Form saved but not submitted
+      transitions: [submitted]
+    submitted:
+      description: Form submitted for review
+      transitions: [approved, rejected]
+    approved:
+      description: Form approved by reviewer
+      transitions: []
+      actions:
+        - create_binder_document
+    rejected:
+      description: Form rejected with feedback
+      transitions: [draft]
+
+  draft_management:
+    model: FormDraft
+    features:
+      - autosave
+      - unique_per_user_schema
+      - convert_to_instance
+
+events:
+  template:
+    - name: forms.template.created
+      trigger: New form template created
+      payload: [template_id, name, type]
+    - name: forms.template.updated
+      trigger: Template configuration modified
+      payload: [template_id, changes]
+    - name: forms.template.published
+      trigger: Template published for use
+      payload: [template_id, published_by]
+    - name: forms.template.schema_upgraded
+      trigger: Schema version changed
+      payload: [template_id, old_ver, new_ver]
+    - name: forms.template.deprecated
+      trigger: Template marked deprecated
+      payload: [template_id, reason]
+
+  assignment:
+    - name: forms.assignment.created
+      trigger: Form assigned to user
+      payload: [assignment_id, user_id, due_date]
+    - name: forms.assignment.accepted
+      trigger: User accepted assignment
+      payload: [assignment_id, accepted_at]
+    - name: forms.assignment.started
+      trigger: User started working on form
+      payload: [assignment_id, started_at]
+    - name: forms.assignment.completed
+      trigger: User completed assignment
+      payload: [assignment_id, completed_at]
+    - name: forms.assignment.overdue
+      trigger: Assignment past due date
+      payload: [assignment_id, days_overdue]
+    - name: forms.assignment.escalated
+      trigger: Overdue assignment escalated
+      payload: [assignment_id, escalated_to]
+    - name: forms.assignment.cancelled
+      trigger: Assignment cancelled
+      payload: [assignment_id, reason]
+    - name: forms.assignment.reminder
+      trigger: Due date reminder sent
+      payload: [assignment_id, days_until_due]
+
+  schedule:
+    - name: forms.schedule.created
+      trigger: New schedule created
+      payload: [schedule_id, template_id]
+    - name: forms.schedule.updated
+      trigger: Schedule configuration changed
+      payload: [schedule_id, changes]
+    - name: forms.schedule.executed
+      trigger: Schedule triggered assignments
+      payload: [schedule_id, assignment_count]
+    - name: forms.schedule.paused
+      trigger: Schedule paused
+      payload: [schedule_id, paused_by]
+    - name: forms.schedule.resumed
+      trigger: Schedule resumed
+      payload: [schedule_id, resumed_by]
+    - name: forms.schedule.completed
+      trigger: Schedule reached end date
+      payload: [schedule_id, total_runs]
+
+  form_instance:
+    - name: forms.instance.created
+      trigger: New form instance created
+      payload: [instance_id, schema, data]
+    - name: forms.instance.updated
+      trigger: Form instance modified
+      payload: [instance_id, changes]
+    - name: forms.instance.submitted
+      trigger: Form submitted
+      payload: [instance_id, submitted_by]
+    - name: forms.instance.approved
+      trigger: Form instance approved
+      payload: [instance_id, approver]
+    - name: forms.instance.rejected
+      trigger: Form instance rejected
+      payload: [instance_id, reason]
+    - name: forms.instance.validation_failed
+      trigger: Validation errors occurred
+      payload: [instance_id, errors]
+
+permissions:
+  schema:
+    - forms.schema.create
+    - forms.schema.edit
+    - forms.schema.delete
+    - forms.schema.publish
+  instance:
+    - forms.instance.submit
+    - forms.instance.view
+    - forms.instance.approve
+    - forms.instance.export
+
+plugins:
+  types:
+    validator:
+      interface: ValidatorPlugin
+      method: validate(form_instance, context) -> (bool, list[str])
+    exporter:
+      interface: ExporterPlugin
+      methods:
+        - export(form_instance, options) -> bytes
+        - get_content_type() -> str
+        - get_file_extension() -> str
+    notifier:
+      interface: NotifierPlugin
+      method: notify(form_instance, event, context)
+    renderer:
+      interface: RendererPlugin
+      method: render(form_schema, context) -> str
+
+  builtin:
+    - name: EmailNotifierPlugin
+      type: notifier
+    - name: SlackNotifierPlugin
+      type: notifier
+    - name: ExcelExporterPlugin
+      type: exporter
+      format: xlsx
+    - name: JSONExporterPlugin
+      type: exporter
+      format: json
+    - name: HTMLRendererPlugin
+      type: renderer
+      format: html
+
+api:
+  base_path: /api/forms
+  endpoints:
+    - path: /schemas/
+      methods: [GET, POST]
+      description: List/create form schemas
+    - path: /schemas/{slug}/
+      methods: [GET]
+      description: Get schema details
+    - path: /schemas/{slug}/versions/
+      methods: [GET]
+      description: List schema versions
+    - path: /schemas/{slug}/submit/
+      methods: [POST]
+      description: Submit form instance
+    - path: /instances/
+      methods: [GET]
+      description: List form instances
+    - path: /instances/{id}/
+      methods: [GET]
+      description: Get instance details
+    - path: /instances/{id}/approve/
+      methods: [POST]
+      description: Approve instance
+    - path: /instances/{id}/reject/
+      methods: [POST]
+      description: Reject instance
+    - path: /instances/{id}/export/{format}/
+      methods: [GET]
+      description: Export instance
+    - path: /drafts/
+      methods: [GET]
+      description: List user's drafts
+    - path: /drafts/{key}/
+      methods: [PUT]
+      description: Save/update draft
+
+appearance:
+  layouts:
+    - vertical
+    - horizontal
+    - grid
+    - wizard
+    - tabs
+
+  field_sizes:
+    - xs
+    - sm
+    - md
+    - lg
+    - xl
+    - full
+
+  style_options:
+    labelPosition: [top, left, floating]
+    borderStyle: [rounded, square, underline]
+    variant: [outlined, filled, standard]
+
+  theming:
+    colors:
+      - primary
+      - secondary
+      - success
+      - warning
+      - error
+      - background
+      - surface
+      - text
+    typography:
+      - fontFamily
+      - fontSize
+    spacing:
+      - fieldGap
+      - sectionGap
+      - labelGap
+    borders:
+      - radius
+      - width
+      - color
+      - focusColor
+
+security:
+  data_protection:
+    field_encryption:
+      marker: x-synara-encrypted
+      algorithm: AES-256-GCM
+    data_masking:
+      patterns:
+        ssn: "XXX-XX-{last4}"
+        credit_card: "****-****-****-{last4}"
+        phone: "(***) ***-{last4}"
+        email: "{first}***@{domain}"
+
+  multi_tenancy:
+    isolation: tenant_id
+    scoping: domain_id
+
+  audit:
+    model: ChangeControlLog
+    captured_actions:
+      - schema_created
+      - schema_updated
+      - schema_published
+      - instance_submitted
+      - instance_approved
+      - instance_rejected
+      - instance_exported
+
+compliance:
+  iso_27001:
+    A.6.1.2: Role-based form permissions
+    A.9.2.3: Schema publish permissions
+    A.12.4.1: Cortex event emission
+    A.12.4.3: ChangeControlLog integration
+
+  soc_2:
+    CC6.1: Permission model
+    CC6.7: Schema versioning
+    CC7.2: Event-driven architecture
+    CC8.1: Change management
+
+  cfr_21_part_11:
+    "11.10(a)": JSON Schema validation
+    "11.10(e)": Audit trails
+    "11.50": Digital signature field
+    "11.70": Binder integration
+
+acceptance_criteria:
+  schema_management:
+    - id: FORM-AC1
+      criterion: Form schemas can be created with valid JSON Schema
+      test_method: unit_test
+    - id: FORM-AC2
+      criterion: Schema versions increment correctly
+      test_method: integration_test
+    - id: FORM-AC3
+      criterion: Published schemas are visible to authorized users
+      test_method: e2e_test
+    - id: FORM-AC4
+      criterion: Schema deletion is blocked when instances exist
+      test_method: unit_test
+
+  field_types:
+    - id: FORM-AC5
+      criterion: All 18 field types render correctly
+      test_method: component_test
+    - id: FORM-AC6
+      criterion: User-defined enums display custom options
+      test_method: integration_test
+    - id: FORM-AC7
+      criterion: Composite fields work correctly
+      test_method: e2e_test
+    - id: FORM-AC8
+      criterion: File uploads validate type and size
+      test_method: unit_test
+
+  validation:
+    - id: FORM-AC9
+      criterion: JSON Schema validation catches type errors
+      test_method: unit_test
+    - id: FORM-AC10
+      criterion: Conditional logic hides/shows fields correctly
+      test_method: component_test
+    - id: FORM-AC11
+      criterion: Cross-field validation rules are enforced
+      test_method: integration_test
+    - id: FORM-AC12
+      criterion: Custom validators are invoked on submission
+      test_method: unit_test
+
+  lifecycle:
+    - id: FORM-AC13
+      criterion: Drafts are saved and restored correctly
+      test_method: e2e_test
+    - id: FORM-AC14
+      criterion: Submitted forms trigger validation
+      test_method: integration_test
+    - id: FORM-AC15
+      criterion: Approved forms create Binder documents
+      test_method: integration_test
+    - id: FORM-AC16
+      criterion: Rejected forms can be revised and resubmitted
+      test_method: e2e_test
+
+  events:
+    - id: FORM-AC17
+      criterion: Form events are emitted to Cortex
+      test_method: integration_test
+    - id: FORM-AC18
+      criterion: Event payloads contain required fields
+      test_method: unit_test
+    - id: FORM-AC19
+      criterion: Reflex triggers fire on form submission
+      test_method: integration_test
+
+  security:
+    - id: FORM-AC20
+      criterion: Permission checks block unauthorized access
+      test_method: unit_test
+    - id: FORM-AC21
+      criterion: Encrypted fields are stored encrypted
+      test_method: integration_test
+    - id: FORM-AC22
+      criterion: Audit logs capture all form operations
+      test_method: integration_test
+    - id: FORM-AC23
+      criterion: Multi-tenant isolation prevents cross-tenant access
+      test_method: security_test
+
+# Marketplace Integration (SBL-001 + MKT-001)
+marketplace_integration:
+  description: |
+    Forms can write to application-specific tables from marketplace apps
+    purchased by tenants. All writes go through the Cortex event pipeline
+    per SBL-001 §6.7 (Executor).
+
+  write_config:
+    model: MarketplaceTableWriteConfig
+    table: forms_marketplace_write_config
+    features:
+      - license_verification  # MKT-001 §6
+      - field_mapping
+      - value_transforms
+      - cortex_event_emission
+
+    write_modes:
+      - insert   # Insert new record
+      - upsert   # Insert or update
+      - update   # Update existing
+
+    transforms:
+      - lowercase
+      - uppercase
+      - trim
+      - to_string
+      - to_int
+      - to_float
+      - json_dumps
+
+  dropdown_options:
+    model: DropdownOptionsRegistry
+    table: forms_dropdown_options_registry
+    source_types:
+      - static      # Inline static options
+      - model       # Django model query
+      - api         # External API
+      - marketplace # Marketplace app table
+      - reflex      # Reflex-generated
+      - computed    # Runtime computation
+
+    features:
+      - grouping
+      - search
+      - caching
+      - tenant_scoping
+
+# Form Layout System
+layout_system:
+  model: FormLayout
+  table: forms_formlayout
+
+  layout_types:
+    - vertical    # Stacked fields
+    - horizontal  # Side-by-side
+    - grid        # CSS grid layout
+    - wizard      # Multi-step wizard
+    - tabs        # Tabbed sections
+    - accordion   # Collapsible sections
+    - inline      # Inline form
+    - floating    # Floating labels
+    - card        # Card-based layout
+
+  field_sizes:
+    - xs    # Extra small (1/6)
+    - sm    # Small (1/4)
+    - md    # Medium (1/3)
+    - lg    # Large (1/2)
+    - xl    # Extra large (2/3)
+    - full  # Full width
+    - auto  # Auto size
+
+  label_positions:
+    - top      # Above field
+    - left     # Left of field
+    - right    # Right of field
+    - floating # Floating label
+    - hidden   # Screen reader only
+    - inline   # Inline with field
+
+  border_styles:
+    - rounded
+    - square
+    - underline
+    - none
+    - pill
+    - shadow
+
+  variants:
+    - outlined
+    - filled
+    - standard
+    - minimal
+    - bordered
+
+# Form Styling System
+styling_system:
+  model: FormStyling
+  table: forms_formstyling
+
+  theming:
+    colors:
+      primary: "#1E4D6B"
+      secondary: "#4A7C9B"
+      success: "#28A745"
+      warning: "#FFC107"
+      error: "#DC3545"
+      info: "#17A2B8"
+      background: "#FFFFFF"
+      surface: "#F8F9FA"
+      text: "#212529"
+      textSecondary: "#6C757D"
+      border: "#DEE2E6"
+      focus: "#80BDFF"
+
+    typography:
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+      baseFontSize: "16px"
+      labelFontSize: "14px"
+      helpFontSize: "12px"
+      headingFontWeight: 600
+      labelFontWeight: 500
+      lineHeight: 1.5
+
+    spacing:
+      fieldGap: "16px"
+      sectionGap: "32px"
+      labelGap: "8px"
+      inputPaddingX: "12px"
+      inputPaddingY: "8px"
+      containerPadding: "24px"
+
+    borders:
+      radius: "4px"
+      radiusLarge: "8px"
+      width: "1px"
+      color: "#DEE2E6"
+      focusColor: "#80BDFF"
+      focusWidth: "2px"
+      errorColor: "#DC3545"
+
+  features:
+    - css_variable_generation
+    - custom_css_overrides
+    - tenant_default_themes
+
+# Rich Form Generator Tool
+rich_form_generator:
+  module: syn.codex.translators.autoform.RichFormGenerator
+  description: |
+    Programmatic form generation with full layout, styling, and
+    marketplace integration support.
+
+  capabilities:
+    - 70+ field types
+    - Grid/flexbox layouts
+    - Custom theming
+    - Rich dropdowns (grouped, searchable, cascading)
+    - Marketplace table writes via Cortex
+    - Django model introspection
+
+  methods:
+    generate:
+      description: Create form from field definitions
+      params:
+        - name
+        - fields
+        - layout
+        - styling
+        - conditional_rules
+        - marketplace_write
+        - tags
+
+    generate_from_model:
+      description: Create form from Django model
+      params:
+        - model_class
+        - exclude_fields
+        - include_fields
+        - field_overrides
+        - layout_type
+
+revision_history:
+  - version: 1.0.0
+    date: "2025-11-28"
+    author: Synara Standards Committee
+    changes: Initial release
+  - version: 2.0.0
+    date: "2025-11-29"
+    author: Claude (Systems Architect)
+    changes: Add form types, templates, assignments, scheduling
+  - version: 3.0.0
+    date: "2025-12-12"
+    author: Claude (Systems Architect)
+    changes: |
+      - Expanded field types from 18 to 70+ (all HTML form elements)
+      - Added rich dropdown types (grouped, searchable, cascading, tags)
+      - Added FormLayout model with grid, wizard, tabs, accordion support
+      - Added FormStyling model with full theming (colors, typography, spacing)
+      - Added DropdownOptionsRegistry with static, model, API, marketplace sources
+      - Added MarketplaceTableWriteConfig for database writes through Cortex
+      - Added RichFormGenerator tool for programmatic form generation
+      - Added marketplace integration per SBL-001 and MKT-001 standards

@@ -1,0 +1,693 @@
+# REF-003: Reflex Application Lessons Learned
+# Machine-Readable Specification per DOC-002 ss5.1
+# Generated: 2025-12-22
+
+metadata:
+  standard_id: REF-003
+  title: "Reflex Application Lessons Learned"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-22"
+  supersedes: null
+  author: "Claude (Opus 4.5) + Human (Systems Architect)"
+  machine_readable: REF-003.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: ">= 3.0"
+      section: "ss4"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: ">= 1.0"
+      section: "ss5"
+      requirement: "Cross-Reference Patterns"
+    - standard: REF-001
+      version: ">= 1.1"
+      section: "ss4, ss5"
+      requirement: "Reflex Orchestration - Anatomy, Lifecycle"
+    - standard: REF-002
+      version: ">= 1.0"
+      section: "ss4, ss6"
+      requirement: "Reflex Implementation - Models, Registry"
+    - standard: COG-004
+      version: ">= 1.0"
+      section: "ss4, ss5"
+      requirement: "Bayesian Belief Learning - Welford, Asymmetric Rates"
+    - standard: TST-001
+      version: ">= 1.0"
+      section: "ss6"
+      requirement: "Testing Standard"
+    - standard: PRF-001
+      version: ">= 1.0"
+      section: "ss5"
+      requirement: "Performance Standard"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "ss8.5"
+      requirement: "Production Process Control"
+
+related_standards:
+  - standard: REF-001
+    version: ">= 1.1"
+    relationship: "orchestration foundation"
+  - standard: REF-002
+    version: ">= 1.0"
+    relationship: "implementation patterns"
+  - standard: COG-004
+    version: ">= 1.0"
+    relationship: "belief mathematics"
+  - standard: BOOT-001
+    version: ">= 1.0"
+    relationship: "learning theory"
+  - standard: PRM-001
+    version: ">= 1.1"
+    relationship: "primitive binding"
+  - standard: CTG-001
+    version: ">= 2.0"
+    relationship: "execution lineage"
+
+evidence_base:
+  experiments:
+    - id: CHECKERS-LEARN-001
+      location: "lab/CHECKERS-LEARN-001/"
+      description: "State space analysis, hierarchical beliefs"
+      key_metrics:
+        - "200 games, 13,600 moves"
+        - "V1: 29,552 beliefs, 0.146 obs/belief"
+        - "V2: 1,083 beliefs, 4.0 obs/belief"
+        - "27x state space reduction"
+        - "48x high-confidence improvement"
+
+    - id: INCIDENT-TRIAGE-001
+      location: "lab/INCIDENT-TRIAGE-001/"
+      description: "Causal-only baseline"
+      key_metrics:
+        - "Score: 44.34"
+        - "No reflex fire rate"
+        - "Rule-based comparison: 81.38"
+
+    - id: INCIDENT-TRIAGE-002
+      location: "lab/INCIDENT-TRIAGE-002/"
+      description: "Expert reflexes + causal"
+      key_metrics:
+        - "Score: 88.46 (+99.6% vs causal-only)"
+        - "72,302 total reflex fires"
+        - "98% reflex fire rate"
+        - "96-98% individual success rates"
+
+    - id: INCIDENT-TRIAGE-003
+      location: "lab/INCIDENT-TRIAGE-003/"
+      description: "Reflexes + learned priors"
+      key_metrics:
+        - "Score: 90.99"
+        - "100% reflex fire rate"
+        - "0 rules promoted (stable ontology)"
+
+    - id: INCIDENT-TRIAGE-004
+      location: "lab/INCIDENT-TRIAGE-004/"
+      description: "Distribution shift resilience"
+      key_metrics:
+        - "Normal: 65.36"
+        - "Security surge: 61.73 (-5.4%)"
+        - "Recovery: 61.78"
+        - "Adaptive, resilient"
+
+    - id: GO-LEARN-001
+      location: "lab/GO-LEARN-001/"
+      description: "Complex domain learning progression"
+      key_metrics:
+        - "basic -> causal -> adaptive -> coachable"
+        - "Iterative refinement"
+
+    - id: BOOTSTRAP-001
+      location: "lab/BOOTSTRAP-001/"
+      description: "Learning architecture theory"
+      key_metrics:
+        - "Three-phase architecture"
+        - "Phase 3 ontological risk identified"
+        - "Interpretability cost essential"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Why This Standard Exists"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+      - number: "2.3"
+        title: "Experimental Evidence"
+        type: informative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Learning Architecture Concepts"
+        type: normative
+      - number: "3.2"
+        title: "Pattern Concepts"
+        type: normative
+      - number: "3.3"
+        title: "Performance Concepts"
+        type: normative
+
+  - number: 4
+    title: "HIERARCHICAL BELIEF STRUCTURE"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "The State Space Explosion Problem"
+        type: informative
+      - number: "4.2"
+        title: "Hierarchical Belief Specification"
+        type: normative
+      - number: "4.3"
+        title: "Hierarchical Belief Implementation"
+        type: normative
+      - number: "4.4"
+        title: "Evidence: Hierarchical vs Flat Belief"
+        type: informative
+
+  - number: 5
+    title: "EXPERT STRUCTURE + LEARNED PARAMETERS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "The Learning Architecture Principle"
+        type: informative
+      - number: "5.2"
+        title: "Structure Design Specification"
+        type: normative
+      - number: "5.3"
+        title: "Parameter Learning Specification"
+        type: normative
+      - number: "5.4"
+        title: "Evidence: Expert Structure Advantage"
+        type: informative
+
+  - number: 6
+    title: "ANTI-PATTERNS (What NOT to Do)"
+    type: normative
+    rule: prohibited
+    subsections:
+      - number: "6.1"
+        title: "Anti-Pattern: Exact State Encoding Without Abstraction"
+        type: normative
+      - number: "6.2"
+        title: "Anti-Pattern: Free Ontological Learning"
+        type: normative
+      - number: "6.3"
+        title: "Anti-Pattern: Learning Without Domain Encoding"
+        type: normative
+      - number: "6.4"
+        title: "Anti-Pattern: Fixed High Exploration Rate"
+        type: normative
+      - number: "6.5"
+        title: "Anti-Pattern: Independent Scalar Beliefs"
+        type: normative
+      - number: "6.6"
+        title: "Summary: Anti-Pattern Quick Reference"
+        type: normative
+
+  - number: 7
+    title: "SUCCESS PATTERNS (What Works)"
+    type: normative
+    rule: recommended
+    subsections:
+      - number: "7.1"
+        title: "Pattern: Hierarchical Belief Structure"
+        type: normative
+      - number: "7.2"
+        title: "Pattern: Reflex-Based Decision Making at Scale"
+        type: normative
+      - number: "7.3"
+        title: "Pattern: Thompson Sampling for Exploration"
+        type: normative
+      - number: "7.4"
+        title: "Pattern: Stable Generalization with Reflexes"
+        type: normative
+      - number: "7.5"
+        title: "Pattern: Governance-Gated Structure Learning"
+        type: normative
+      - number: "7.6"
+        title: "Summary: Success Pattern Quick Reference"
+        type: normative
+
+  - number: 8
+    title: "PERFORMANCE BENCHMARKS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "8.1"
+        title: "Reflex System SLOs"
+        type: normative
+      - number: "8.2"
+        title: "Learning Efficiency SLOs"
+        type: normative
+
+  - number: 9
+    title: "EXPERIMENTAL HISTORY AND EVIDENCE"
+    type: informative
+    subsections:
+      - number: "9.1"
+        title: "CHECKERS-LEARN-001: State Space Analysis"
+        type: informative
+      - number: "9.2"
+        title: "INCIDENT-TRIAGE Series: Reflex Validation"
+        type: informative
+      - number: "9.3"
+        title: "BOOTSTRAP-001: Theoretical Foundations"
+        type: informative
+
+  - number: 10
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "10.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "10.2"
+        title: "Evidence Requirements"
+        type: normative
+
+  - number: 11
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "11.2"
+        title: "ISO 9001:2015"
+        type: normative
+
+  - number: 12
+    title: "FUTURE EXTENSIONS"
+    type: informative
+    subsections:
+      - number: "12.1"
+        title: "Planned Enhancements"
+        type: informative
+      - number: "12.2"
+        title: "Research Questions"
+        type: informative
+
+# =============================================================================
+# REQUIREMENTS REGISTRY
+# =============================================================================
+
+requirements:
+  # Section 4: Hierarchical Belief Structure
+  - id: REQ-4.2-1
+    section: "4.2"
+    rule: mandatory
+    text: "Reflex belief systems MUST use hierarchical state encoding with multiple abstraction levels."
+    evidence: "CHECKERS-LEARN-001"
+
+  - id: REQ-4.2-2
+    section: "4.2"
+    rule: mandatory
+    text: "The canonical hierarchy MUST be: L3 (Exact State), L2 (Feature Abstraction), L1 (Action Class), L0 (Prior)."
+    evidence: "CHECKERS-LEARN-001 V2"
+
+  - id: REQ-4.2-3
+    section: "4.2"
+    rule: mandatory
+    text: "Belief lookup MUST cascade from L3 -> L2 -> L1 -> L0 based on observation count thresholds."
+    evidence: "CHECKERS-LEARN-001 V2"
+
+  # Section 5: Expert Structure + Learned Parameters
+  - id: REQ-5.2-1
+    section: "5.2"
+    rule: mandatory
+    text: "Reflex trigger patterns MUST be designed by domain experts, not learned from data."
+    evidence: "INCIDENT-TRIAGE-002"
+
+  - id: REQ-5.2-2
+    section: "5.2"
+    rule: mandatory
+    text: "Reflex conditions MUST encode explicit domain rules, not statistical patterns."
+    evidence: "INCIDENT-TRIAGE-002"
+
+  - id: REQ-5.2-3
+    section: "5.2"
+    rule: prohibited
+    text: "Systems MUST NOT create new reflexes automatically without governance approval."
+    evidence: "BOOTSTRAP-001"
+
+  - id: REQ-5.2-4
+    section: "5.2"
+    rule: recommended
+    text: "Reflex hierarchies SHOULD mirror organizational domain expertise."
+    evidence: "INCIDENT-TRIAGE experiments"
+
+  - id: REQ-5.3-1
+    section: "5.3"
+    rule: mandatory
+    text: "Reflex confidence scores MUST be learned via Bayesian updates per COG-004."
+    evidence: "INCIDENT-TRIAGE-002/003"
+
+  - id: REQ-5.3-2
+    section: "5.3"
+    rule: mandatory
+    text: "Success/failure rates MUST be tracked per reflex."
+    evidence: "INCIDENT-TRIAGE-002"
+
+  - id: REQ-5.3-3
+    section: "5.3"
+    rule: recommended
+    text: "Systems SHOULD use asymmetric learning rates per COG-004 ss5."
+    evidence: "COG-004 reference"
+
+  - id: REQ-5.3-4
+    section: "5.3"
+    rule: mandatory
+    text: "All parameter updates MUST be logged to CTG for auditability."
+    evidence: "INCIDENT-TRIAGE-003"
+
+  # Section 6: Anti-Patterns
+  - id: REQ-6.1-1
+    section: "6.1"
+    rule: prohibited
+    text: "Systems MUST NOT use exact state encoding as the primary belief representation."
+    evidence: "CHECKERS-LEARN-001 V1 - 0.146 obs/belief"
+
+  - id: REQ-6.2-1
+    section: "6.2"
+    rule: prohibited
+    text: "Systems MUST NOT create new reflex patterns without governance approval."
+    evidence: "BOOTSTRAP-001 Phase 3 risk"
+
+  - id: REQ-6.2-2
+    section: "6.2"
+    rule: prohibited
+    text: "Systems MUST NOT mutate schema definitions during runtime."
+    evidence: "BOOTSTRAP-001 interpretability analysis"
+
+  - id: REQ-6.3-1
+    section: "6.3"
+    rule: prohibited
+    text: "Systems MUST NOT rely solely on statistical learning without expert domain knowledge."
+    evidence: "INCIDENT-TRIAGE-001: 44.34 vs 88.46"
+
+  - id: REQ-6.4-1
+    section: "6.4"
+    rule: recommended
+    text: "Systems SHOULD NOT maintain fixed high exploration rates throughout operation."
+    evidence: "CHECKERS-LEARN-001: 79% constant"
+
+  - id: REQ-6.5-1
+    section: "6.5"
+    rule: conditional
+    text: "For complex domains, systems SHOULD NOT use independent scalar beliefs."
+    evidence: "BOOTSTRAP-001 theory"
+
+  # Section 8: Performance Benchmarks
+  - id: REQ-8.1-1
+    section: "8.1"
+    rule: mandatory
+    text: "Production reflex systems MUST achieve >= 90% reflex fire rate."
+    evidence: "INCIDENT-TRIAGE-002/003: 98-100%"
+
+  - id: REQ-8.1-2
+    section: "8.1"
+    rule: mandatory
+    text: "Individual reflex success rates MUST exceed 95%."
+    evidence: "INCIDENT-TRIAGE-002: 96-98%"
+
+  - id: REQ-8.1-3
+    section: "8.1"
+    rule: recommended
+    text: "Generalization drop (training to test) SHOULD be <= 5%."
+    evidence: "INCIDENT-TRIAGE-002: 1.9%"
+
+  # Section 10: Evidence Requirements
+  - id: REQ-10.2-1
+    section: "10.2"
+    rule: mandatory
+    text: "New reflex domains MUST include hierarchical belief analysis, success rate measurements, and generalization tests."
+    evidence: "Standard methodology"
+
+  - id: REQ-10.2-2
+    section: "10.2"
+    rule: recommended
+    text: "Significant changes SHOULD reference experimental evidence from lab trials."
+    evidence: "Standard methodology"
+
+# =============================================================================
+# ANTI-PATTERNS REGISTRY
+# =============================================================================
+
+anti_patterns:
+  - id: AP-6.1
+    name: "Exact State Encoding Without Abstraction"
+    section: "6.1"
+    requirement: REQ-6.1-1
+    evidence: "CHECKERS-LEARN-001 V1"
+    symptoms:
+      - "State space grows exponentially with domain complexity"
+      - "Average observations per belief < 1.0"
+      - "High-confidence beliefs < 1%"
+    fix: "Use hierarchical beliefs per ss4"
+    enforcement: "Code review, static analysis for state encoding patterns"
+
+  - id: AP-6.2
+    name: "Free Ontological Learning"
+    section: "6.2"
+    requirement: REQ-6.2-1
+    evidence: "BOOTSTRAP-001"
+    symptoms:
+      - "Automatic reflex creation"
+      - "Schema mutations during runtime"
+      - "Interpretability loss"
+    fix: "Governance gates on structure changes; only parameters learn"
+    enforcement: "GovernanceRule checks on Reflex creation"
+
+  - id: AP-6.3
+    name: "Learning Without Domain Encoding"
+    section: "6.3"
+    requirement: REQ-6.3-1
+    evidence: "INCIDENT-TRIAGE-001 vs 002"
+    symptoms:
+      - "Pure statistical pattern matching"
+      - "No domain expert involvement"
+      - "Low performance ceiling"
+    fix: "Encode expert patterns as reflexes; learn confidence"
+    enforcement: "Require domain expert review"
+
+  - id: AP-6.4
+    name: "Fixed High Exploration Rate"
+    section: "6.4"
+    requirement: REQ-6.4-1
+    evidence: "CHECKERS-LEARN-001"
+    symptoms:
+      - "Exploration rate > 50% at steady state"
+      - "Belief churn despite many observations"
+      - "Late-game/late-operation performance collapse"
+    fix: "Decay exploration as confidence builds"
+    enforcement: "Configuration review, monitoring"
+
+  - id: AP-6.5
+    name: "Independent Scalar Beliefs"
+    section: "6.5"
+    requirement: REQ-6.5-1
+    evidence: "BOOTSTRAP-001"
+    symptoms:
+      - "No correlation between related actions"
+      - "Cannot represent causal relationships"
+      - "Flat belief structure"
+    fix: "Use parametric distributions (Beta, Dirichlet)"
+    enforcement: "Architecture review for complex domains"
+
+# =============================================================================
+# SUCCESS PATTERNS REGISTRY
+# =============================================================================
+
+success_patterns:
+  - id: SP-7.1
+    name: "Hierarchical Belief Structure"
+    section: "7.1"
+    evidence: "CHECKERS-LEARN-001 V2"
+    key_metrics:
+      state_space_reduction: "27x"
+      high_confidence_beliefs: "22.3%"
+      sample_efficiency: "4.0 obs/belief"
+    implementation: "ss4.3"
+
+  - id: SP-7.2
+    name: "Reflex-Based Decision Making at Scale"
+    section: "7.2"
+    evidence: "INCIDENT-TRIAGE-002/003"
+    key_metrics:
+      total_reflex_fires: 72302
+      reflex_fire_rate: "98%"
+      individual_success_rate: "96-98%"
+    implementation: "REF-001, REF-002"
+
+  - id: SP-7.3
+    name: "Thompson Sampling for Exploration"
+    section: "7.3"
+    evidence: "CHECKERS-LEARN-001"
+    key_metrics:
+      exploitation_rate: "79%"
+      exploration_balance: "Correct Beta sampling"
+    implementation: "ss7.3 code example"
+
+  - id: SP-7.4
+    name: "Stable Generalization with Reflexes"
+    section: "7.4"
+    evidence: "INCIDENT-TRIAGE-002"
+    key_metrics:
+      training_score: 92.29
+      hard_generalization_score: 90.4
+      generalization_drop: "1.9%"
+    implementation: "Expert reflex design"
+
+  - id: SP-7.5
+    name: "Governance-Gated Structure Learning"
+    section: "7.5"
+    evidence: "INCIDENT-TRIAGE-003"
+    key_metrics:
+      rules_promoted: 0
+      ontology_stability: "100%"
+      ctg_tracing: "Complete"
+    implementation: "CTG logging, GovernanceRule"
+
+# =============================================================================
+# PERFORMANCE SLOs
+# =============================================================================
+
+slos:
+  reflex_system:
+    - metric: "Reflex Fire Rate"
+      target: ">= 90%"
+      evidence_value: "98-100%"
+      source: "INCIDENT-TRIAGE-002/003"
+      requirement: REQ-8.1-1
+
+    - metric: "Individual Success Rate"
+      target: ">= 95%"
+      evidence_value: "96-98%"
+      source: "INCIDENT-TRIAGE-002"
+      requirement: REQ-8.1-2
+
+    - metric: "State Space Reduction (L2/L3)"
+      target: ">= 10x"
+      evidence_value: "27x"
+      source: "CHECKERS-LEARN-001 V2"
+
+    - metric: "Sample Efficiency Improvement"
+      target: ">= 5x"
+      evidence_value: "27x"
+      source: "CHECKERS-LEARN-001 V2"
+
+    - metric: "High-Confidence Beliefs"
+      target: ">= 10%"
+      evidence_value: "22.3%"
+      source: "CHECKERS-LEARN-001 V2"
+
+    - metric: "Generalization Drop"
+      target: "<= 5%"
+      evidence_value: "1.9%"
+      source: "INCIDENT-TRIAGE-002"
+      requirement: REQ-8.1-3
+
+    - metric: "Prior Fallback Rate"
+      target: "<= 5%"
+      evidence_value: "1.4%"
+      source: "CHECKERS-LEARN-001 V2"
+
+  learning_efficiency:
+    - metric: "L2 Observations/Belief"
+      target: ">= 2.0"
+      evidence_value: "4.0"
+      source: "CHECKERS-LEARN-001 V2"
+
+    - metric: "L3 Usage Rate"
+      target: "<= 10%"
+      evidence_value: "0%"
+      source: "CHECKERS-LEARN-001 V2"
+
+    - metric: "L1 Fallback Rate"
+      target: "<= 50%"
+      evidence_value: "40%"
+      source: "CHECKERS-LEARN-001 V2"
+
+    - metric: "L0 Fallback Rate"
+      target: "<= 5%"
+      evidence_value: "1.4%"
+      source: "CHECKERS-LEARN-001 V2"
+
+    - metric: "Exploration Rate (steady state)"
+      target: "<= 20%"
+      evidence_value: "~21%"
+      source: "CHECKERS-LEARN-001 V2"
+
+# =============================================================================
+# CROSS-REFERENCES
+# =============================================================================
+
+cross_references:
+  cog_004:
+    - section: "ss4 Welford Online Variance"
+      ref_003_integration: "ss4 Hierarchical beliefs use Welford trackers"
+    - section: "ss5 Asymmetric Learning Rates"
+      ref_003_integration: "ss5.3 Parameter learning specification"
+
+  ref_001:
+    - section: "ss4 Reflex Anatomy"
+      ref_003_integration: "ss5 Expert structure design"
+    - section: "ss5 Execution Lifecycle"
+      ref_003_integration: "ss7 Success patterns"
+
+  ref_002:
+    - section: "ss6 ReflexRegistry"
+      ref_003_integration: "ss7.5 Governance-gated patterns"
+    - section: "ss9 Anti-Patterns"
+      ref_003_integration: "ss6 Extended anti-patterns"
+
+  boot_001:
+    - section: "Phase 3 Ontological Risk"
+      ref_003_integration: "ss6.2 Anti-pattern: Free ontological learning"
+    - section: "Energy Function Formulation"
+      ref_003_integration: "ss9.3 Theoretical foundations"
+
+# =============================================================================
+# REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-22"
+    author: "Claude (Opus 4.5)"
+    changes:
+      - "Initial release"
+      - "Documented hierarchical belief structure (ss4)"
+      - "Documented expert structure + learned parameters (ss5)"
+      - "Documented 5 anti-patterns from lab experiments (ss6)"
+      - "Documented 5 success patterns from lab experiments (ss7)"
+      - "Defined performance SLOs from evidence (ss8)"
+      - "Compiled experimental history from 7 lab studies (ss9)"

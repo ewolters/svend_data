@@ -1,0 +1,850 @@
+# UXC-001: Synara OS UI/UX Consolidation Standard
+# Machine-Readable Specification per DOC-001 SS5.3
+# Generated: 2025-12-12
+
+metadata:
+  standard_id: UXC-001
+  title: "Synara OS UI/UX Consolidation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  owner: "Eric Wolters"
+  theme: "The Life Aquatic"
+  machine_readable: UXC-001.yaml
+  influences:
+    - platform: "Slack"
+      patterns:
+        - "Channel-based navigation"
+        - "Real-time activity feeds"
+        - "Threaded conversations"
+        - "Quick emoji reactions"
+        - "Keyboard-first design"
+    - platform: "Microsoft Teams"
+      patterns:
+        - "Activity center"
+        - "Notification consolidation"
+        - "Card-based layouts"
+        - "Presence indicators"
+        - "Inline actions"
+    - platform: "ServiceNow"
+      patterns:
+        - "Unified dashboard"
+        - "Workflow visualization"
+        - "Approval queues"
+    - platform: "Salesforce"
+      patterns:
+        - "Record pages"
+        - "Related lists"
+        - "Activity timeline"
+
+compliance:
+  internal:
+    - standard: UIX-001
+      version: ">=2.0"
+      requirement: "User Interface Specification"
+    - standard: UIX-002
+      version: ">=1.0"
+      requirement: "Component Library"
+    - standard: SOL-001
+      version: ">=1.0"
+      requirement: "Synara OS Interlink Layer"
+    - standard: SOM-001
+      version: ">=1.0"
+      requirement: "Synara OS Meta-Model"
+    - standard: SKL-001
+      version: ">=1.0"
+      requirement: "Synara Kernel Loop"
+    - standard: EVT-001
+      version: ">=1.0"
+      requirement: "Event Taxonomy"
+    - standard: API-001
+      version: ">=1.0"
+      requirement: "REST API Design"
+  external:
+    - standard: "WCAG 2.1"
+      level: "AA"
+      requirement: "Web Content Accessibility"
+    - standard: "OpenAPI"
+      version: "3.0"
+      requirement: "API Specification"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# UNIFIED API SURFACE
+# ═══════════════════════════════════════════════════════════════════════════════
+
+api_endpoints:
+  base_path: "/api/v1/os"
+
+  events:
+    path: "/events/"
+    method: "GET"
+    description: "Unified filtered event stream across all subsystems"
+    query_parameters:
+      - name: domain
+        type: string
+        enum: [security, compliance, classification, workflow, reflex, marketplace, anomaly]
+        description: "Filter by event domain"
+      - name: since
+        type: string
+        format: iso8601
+        description: "Start timestamp"
+      - name: until
+        type: string
+        format: iso8601
+        description: "End timestamp"
+      - name: correlation_id
+        type: uuid
+        description: "Filter by correlation ID"
+      - name: severity
+        type: string
+        enum: [info, warning, error, critical]
+        description: "Filter by severity"
+      - name: limit
+        type: integer
+        default: 50
+        max: 500
+      - name: cursor
+        type: string
+        description: "Pagination cursor"
+    response:
+      events:
+        type: array
+        items:
+          event_id: uuid
+          event_name: string
+          domain: string
+          action: string
+          lifecycle: enum[started, completed, failed]
+          timestamp: iso8601
+          correlation_id: uuid
+          op_id: sha256
+          payload: object
+          classification_level: enum[public, internal, confidential, restricted]
+          risk_score: float
+          source_subsystem: string
+      cursor: string
+      total_count: integer
+
+  lineage:
+    path: "/lineage/{op_id}"
+    method: "GET"
+    description: "Unified CTG view across all subsystems"
+    path_parameters:
+      - name: op_id
+        type: sha256
+        required: true
+    response:
+      op_id: sha256
+      root_event: object
+      lineage: array
+      depth: integer
+      total_nodes: integer
+      classification_level: string
+
+  posture:
+    path: "/posture/"
+    method: "GET"
+    description: "Unified compliance + anomaly + classification posture"
+    response:
+      overall_score: float
+      last_updated: iso8601
+      compliance:
+        score: float
+        frameworks: array
+        open_findings: integer
+        critical_findings: integer
+      anomaly:
+        score: float
+        active_anomalies: integer
+        anomalies_24h: integer
+        severity_distribution: object
+      classification:
+        score: float
+        total_fields_classified: integer
+        unclassified_fields: integer
+        classification_distribution: object
+      risk_score: float
+
+  security:
+    path: "/security/"
+    method: "GET"
+    description: "Rate limits + classification + reflex blocks"
+    response:
+      rate_limits: object
+      classification: object
+      reflex_blocks: object
+      governance_decisions_24h: object
+
+  apps:
+    path: "/apps/"
+    method: "GET"
+    description: "Marketplace + SDK + certification"
+    response:
+      installed_apps: array
+      available_updates: integer
+      pending_certifications: integer
+      sdk_version: string
+      marketplace_stats: object
+
+  health:
+    path: "/health/"
+    method: "GET"
+    description: "System health and metrics"
+    response:
+      status: enum[healthy, degraded, unhealthy]
+      uptime_seconds: integer
+      subsystems: object
+      metrics: object
+
+  audit:
+    path: "/audit/"
+    method: "GET"
+    description: "Consolidated audit trail"
+    query_parameters:
+      - name: actor
+        type: string
+      - name: action
+        type: string
+      - name: resource_type
+        type: string
+      - name: since
+        type: iso8601
+      - name: limit
+        type: integer
+    response:
+      entries: array
+      cursor: string
+      total_count: integer
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DASHBOARD COMPONENTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+dashboard:
+  layout:
+    type: "3-panel"
+    panels:
+      - position: left
+        width: 280
+        collapsible: true
+        content: "navigation"
+      - position: center
+        width: flex
+        min_width: 600
+        content: "workspace"
+      - position: right
+        width: 360
+        collapsible: true
+        content: "inspector"
+
+  views:
+    - id: os-overview
+      title: "OS Overview"
+      path: "/os/"
+      components:
+        - type: posture_card
+          grid_span: 2
+        - type: health_grid
+          grid_span: 2
+        - type: event_feed
+          grid_span: 4
+        - type: activity_timeline
+          grid_span: 4
+
+    - id: os-events
+      title: "Event Stream"
+      path: "/os/events/"
+      components:
+        - type: event_filters
+          position: header
+        - type: event_feed
+          grid_span: 4
+          infinite_scroll: true
+
+    - id: os-lineage
+      title: "CTG Lineage"
+      path: "/os/lineage/"
+      components:
+        - type: lineage_search
+          position: header
+        - type: lineage_graph
+          grid_span: 4
+
+    - id: os-posture
+      title: "Posture Dashboard"
+      path: "/os/posture/"
+      components:
+        - type: posture_summary
+          grid_span: 4
+        - type: compliance_detail
+          grid_span: 2
+        - type: anomaly_detail
+          grid_span: 2
+        - type: classification_detail
+          grid_span: 4
+
+    - id: os-security
+      title: "Security Center"
+      path: "/os/security/"
+      components:
+        - type: security_summary
+          grid_span: 2
+        - type: rate_limits
+          grid_span: 2
+        - type: active_blocks
+          grid_span: 4
+
+    - id: os-apps
+      title: "Installed Apps"
+      path: "/os/apps/"
+      components:
+        - type: apps_grid
+          grid_span: 4
+        - type: marketplace_link
+          grid_span: 4
+
+    - id: os-audit
+      title: "Audit Trail"
+      path: "/os/audit/"
+      components:
+        - type: audit_filters
+          position: header
+        - type: audit_table
+          grid_span: 4
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# COMPONENT LIBRARY (Enterprise-Influenced)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+components:
+  # --- Core OS Components ---
+  os_posture_card:
+    id: os-posture-card
+    category: organism
+    description: "Unified posture score display"
+    influences: ["ServiceNow dashboard widgets", "Salesforce health cards"]
+    props:
+      posture_score: float
+      compliance_score: float
+      anomaly_score: float
+      classification_score: float
+      risk_score: float
+      last_updated: iso8601
+    css_class: "syn-card--os-posture"
+    accessibility:
+      role: region
+      aria_label: "System Posture Overview"
+
+  os_health_grid:
+    id: os-health-grid
+    category: organism
+    description: "Subsystem health status grid"
+    influences: ["Teams presence indicators", "ServiceNow health dashboard"]
+    props:
+      subsystems: array
+    css_class: "syn-grid--health"
+    accessibility:
+      role: grid
+      keyboard: arrow_keys
+
+  os_event_feed:
+    id: os-event-feed
+    category: organism
+    description: "Unified event stream with filtering"
+    influences: ["Slack activity feed", "Teams activity center"]
+    props:
+      events: array
+      refresh_interval: integer
+      domain: string
+      severity: string
+      limit: integer
+    css_class: "os-event-feed"
+    features:
+      - real_time_updates: true
+      - infinite_scroll: true
+      - filtering: true
+      - search: true
+    accessibility:
+      role: log
+      aria_live: polite
+
+  os_event_item:
+    id: os-event-item
+    category: molecule
+    description: "Single event in feed"
+    influences: ["Slack message", "Teams activity item"]
+    props:
+      event: object
+      show_thread: boolean
+      reactions_enabled: boolean
+    css_class: "os-event-item"
+    interactions:
+      - click: "Select event"
+      - hover: "Show quick actions"
+      - context_menu: "Event actions"
+
+  os_lineage_view:
+    id: os-lineage-view
+    category: organism
+    description: "CTG lineage graph visualization"
+    influences: ["Git graph visualizations", "ServiceNow workflow diagrams"]
+    props:
+      op_id: sha256
+      root_event: object
+      lineage: array
+      max_depth: integer
+    css_class: "os-lineage"
+    accessibility:
+      role: tree
+      keyboard: arrow_keys
+
+  os_activity_timeline:
+    id: os-activity-timeline
+    category: organism
+    description: "Vertical activity timeline (Salesforce-style)"
+    influences: ["Salesforce activity timeline", "Slack thread view"]
+    props:
+      activities: array
+      group_by: enum[day, hour, type]
+      show_avatars: boolean
+    css_class: "os-activity-timeline"
+    accessibility:
+      role: feed
+
+  os_notification_center:
+    id: os-notification-center
+    category: organism
+    description: "Consolidated notification hub (Teams-style)"
+    influences: ["Teams notification center", "Slack mentions"]
+    props:
+      notifications: array
+      unread_count: integer
+      filter_type: enum[all, mentions, reactions, approvals]
+    css_class: "os-notification-center"
+    features:
+      - badge_count: true
+      - mark_all_read: true
+      - filter_tabs: true
+
+  os_quick_actions:
+    id: os-quick-actions
+    category: molecule
+    description: "Slash command style quick actions"
+    influences: ["Slack slash commands", "Teams command bar"]
+    props:
+      actions: array
+    css_class: "os-quick-actions"
+    accessibility:
+      role: listbox
+      keyboard: arrow_keys
+
+  os_presence_indicator:
+    id: os-presence-indicator
+    category: atom
+    description: "User/system presence status"
+    influences: ["Teams presence", "Slack online status"]
+    props:
+      status: enum[online, away, busy, offline]
+      show_label: boolean
+    css_class: "os-presence"
+
+  os_reaction_bar:
+    id: os-reaction-bar
+    category: molecule
+    description: "Emoji reactions for events/messages"
+    influences: ["Slack reactions", "Teams reactions"]
+    props:
+      reactions: array
+      allow_add: boolean
+      max_display: integer
+    css_class: "os-reactions"
+
+  os_thread_view:
+    id: os-thread-view
+    category: organism
+    description: "Threaded conversation view"
+    influences: ["Slack threads", "Teams replies"]
+    props:
+      parent_message: object
+      replies: array
+      reply_count: integer
+      show_inline: boolean
+    css_class: "os-thread"
+
+  os_command_palette:
+    id: os-command-palette
+    category: organism
+    description: "Global command palette (Ctrl+K)"
+    influences: ["VS Code command palette", "Slack quick switcher", "Linear command menu"]
+    props:
+      commands: array
+      recent_items: array
+      search_query: string
+    css_class: "os-command-palette"
+    keyboard_shortcut: "Ctrl+K"
+    accessibility:
+      role: combobox
+      keyboard: arrow_keys
+
+  os_approval_card:
+    id: os-approval-card
+    category: molecule
+    description: "Pending approval action card"
+    influences: ["Teams approval cards", "ServiceNow approval tiles"]
+    props:
+      approval: object
+      requester: object
+      due_date: iso8601
+      priority: enum[low, medium, high, critical]
+    css_class: "os-approval-card"
+    actions:
+      - approve
+      - reject
+      - delegate
+      - comment
+
+  # --- Status Components ---
+  os_risk_badge:
+    id: os-risk-badge
+    category: atom
+    description: "Risk level indicator badge"
+    props:
+      risk_score: float
+      show_value: boolean
+    css_class: "os-risk-badge"
+    variants:
+      - low: "risk_score < 0.25"
+      - medium: "risk_score >= 0.25 and risk_score < 0.5"
+      - high: "risk_score >= 0.5 and risk_score < 0.75"
+      - critical: "risk_score >= 0.75"
+
+  os_status_indicator:
+    id: os-status-indicator
+    category: atom
+    description: "System status dot indicator"
+    props:
+      status: enum[healthy, degraded, unhealthy, unknown]
+      pulse: boolean
+    css_class: "os-status-indicator"
+
+  os_metric_gauge:
+    id: os-metric-gauge
+    category: atom
+    description: "Metric value display"
+    props:
+      value: number
+      label: string
+      format: enum[number, percent, duration]
+      trend: enum[up, down, stable]
+    css_class: "os-metric-gauge"
+    accessibility:
+      role: meter
+
+  # --- Chat Components (Synara Chat System) ---
+  chat_message:
+    id: chat-message
+    category: molecule
+    description: "Chat message bubble"
+    influences: ["Slack message", "Teams message"]
+    props:
+      message: object
+      sender: object
+      timestamp: iso8601
+      attachments: array
+      reactions: array
+      is_threaded: boolean
+    css_class: "chat-message"
+
+  chat_composer:
+    id: chat-composer
+    category: molecule
+    description: "Message input with rich formatting"
+    influences: ["Slack composer", "Teams message box"]
+    props:
+      placeholder: string
+      mentions_enabled: boolean
+      attachments_enabled: boolean
+      formatting_enabled: boolean
+    css_class: "chat-composer"
+    features:
+      - slash_commands: true
+      - emoji_picker: true
+      - file_upload: true
+      - mentions: true
+      - markdown: true
+
+  chat_channel_list:
+    id: chat-channel-list
+    category: organism
+    description: "Channel/conversation list"
+    influences: ["Slack channel sidebar", "Teams chat list"]
+    props:
+      channels: array
+      active_channel: string
+      show_unread_count: boolean
+    css_class: "chat-channel-list"
+
+  chat_member_list:
+    id: chat-member-list
+    category: molecule
+    description: "Channel members with presence"
+    influences: ["Slack member list", "Teams participant list"]
+    props:
+      members: array
+      show_presence: boolean
+    css_class: "chat-member-list"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DESIGN TOKENS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+design_tokens:
+  os_status:
+    healthy: "var(--color-indicator-green)"
+    degraded: "var(--color-indicator-yellow)"
+    unhealthy: "var(--color-indicator-red)"
+    unknown: "var(--color-fog)"
+
+  os_risk:
+    low: "var(--color-indicator-green)"
+    medium: "var(--color-indicator-yellow)"
+    high: "var(--color-indicator-orange)"
+    critical: "var(--color-indicator-red)"
+
+  os_domain:
+    security: "var(--color-indicator-red)"
+    compliance: "var(--color-belafonte-blue)"
+    classification: "var(--color-sand)"
+    workflow: "var(--color-indicator-green)"
+    reflex: "var(--color-aquatic-blue)"
+    marketplace: "var(--color-zissou-blue)"
+    anomaly: "var(--color-indicator-orange)"
+
+  os_presence:
+    online: "var(--color-indicator-green)"
+    away: "var(--color-indicator-yellow)"
+    busy: "var(--color-indicator-red)"
+    offline: "var(--color-fog)"
+
+  os_layout:
+    dashboard_gap: "var(--spacing-lg)"
+    card_min_height: "200px"
+    grid_columns: 4
+
+  os_typography:
+    metric_font_size: "var(--font-size-2xl)"
+    label_font_size: "var(--font-size-xs)"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# NAVIGATION
+# ═══════════════════════════════════════════════════════════════════════════════
+
+navigation:
+  os_nav:
+    - id: os-overview
+      label: "OS Overview"
+      icon: "grid"
+      path: "/os/"
+      keyboard_shortcut: "Alt+O"
+
+    - id: os-events
+      label: "Events"
+      icon: "activity"
+      path: "/os/events/"
+      keyboard_shortcut: "Alt+E"
+
+    - id: os-lineage
+      label: "Lineage"
+      icon: "git-branch"
+      path: "/os/lineage/"
+      keyboard_shortcut: "Alt+L"
+
+    - id: os-posture
+      label: "Posture"
+      icon: "shield-check"
+      path: "/os/posture/"
+      keyboard_shortcut: "Alt+P"
+
+    - id: os-security
+      label: "Security"
+      icon: "lock"
+      path: "/os/security/"
+
+    - id: os-apps
+      label: "Apps"
+      icon: "package"
+      path: "/os/apps/"
+      keyboard_shortcut: "Alt+A"
+
+    - id: os-audit
+      label: "Audit"
+      icon: "file-text"
+      path: "/os/audit/"
+
+  global_shortcuts:
+    - shortcut: "Ctrl+K"
+      action: "Open command palette"
+      description: "Global search and commands"
+    - shortcut: "Alt+N"
+      action: "Open notification center"
+      description: "View all notifications"
+    - shortcut: "Alt+G"
+      action: "Open CTG quick view"
+      description: "View current operation lineage"
+    - shortcut: "Alt+M"
+      action: "Toggle chat"
+      description: "Open/close chat panel"
+    - shortcut: "R"
+      action: "Refresh view"
+      description: "Refresh current dashboard"
+    - shortcut: "/"
+      action: "Focus search"
+      description: "Search within current view"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EVENT INTEGRATION
+# ═══════════════════════════════════════════════════════════════════════════════
+
+events:
+  ui_events:
+    dashboard:
+      - "os.dashboard.viewed"
+      - "os.dashboard.refreshed"
+      - "os.dashboard.widget.clicked"
+
+    event_feed:
+      - "os.events.filtered"
+      - "os.events.selected"
+      - "os.events.reaction.added"
+      - "os.events.thread.opened"
+
+    lineage:
+      - "os.lineage.viewed"
+      - "os.lineage.node.selected"
+      - "os.lineage.expanded"
+
+    posture:
+      - "os.posture.viewed"
+      - "os.posture.drilldown"
+
+    security:
+      - "os.security.viewed"
+      - "os.security.block.reviewed"
+
+    notifications:
+      - "os.notifications.opened"
+      - "os.notifications.marked_read"
+      - "os.notifications.dismissed"
+
+    chat:
+      - "os.chat.message.sent"
+      - "os.chat.message.received"
+      - "os.chat.channel.switched"
+      - "os.chat.reaction.added"
+
+    command_palette:
+      - "os.command.executed"
+      - "os.command.searched"
+
+  real_time:
+    websocket_path: "/api/v1/os/events/stream"
+    reconnect_strategy: "exponential_backoff"
+    max_reconnect_attempts: 10
+    heartbeat_interval_ms: 30000
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ACCESSIBILITY
+# ═══════════════════════════════════════════════════════════════════════════════
+
+accessibility:
+  wcag_level: "AA"
+
+  component_requirements:
+    os_dashboard:
+      role: main
+      keyboard: tab_navigation
+      screen_reader: landmarks
+
+    posture_card:
+      role: region
+      keyboard: arrow_keys
+      screen_reader: live_updates
+
+    health_grid:
+      role: grid
+      keyboard: arrow_keys
+      screen_reader: cell_announcements
+
+    event_feed:
+      role: log
+      aria_live: polite
+      keyboard: arrow_keys
+
+    lineage_view:
+      role: tree
+      keyboard: arrow_keys
+      screen_reader: expand_collapse
+
+    metric_gauge:
+      role: meter
+      screen_reader: value_announcement
+
+    command_palette:
+      role: combobox
+      keyboard: arrow_keys
+      screen_reader: selection_announcements
+
+    notification_center:
+      role: alertdialog
+      aria_live: assertive
+      keyboard: tab_navigation
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PERFORMANCE
+# ═══════════════════════════════════════════════════════════════════════════════
+
+performance:
+  targets:
+    os_dashboard_load: "<1s"
+    event_feed_update: "<100ms"
+    posture_update: "<200ms"
+    lineage_100_nodes: "<500ms"
+    health_grid_update: "<50ms"
+    command_palette_open: "<100ms"
+    chat_message_send: "<200ms"
+
+  optimization:
+    lazy_loading: true
+    debounce_ms: 300
+    cache_ttl_seconds: 30
+    virtualization_threshold: 100
+    websocket_preferred: true
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ACCEPTANCE CRITERIA
+# ═══════════════════════════════════════════════════════════════════════════════
+
+acceptance_criteria:
+  - "All API endpoints implemented"
+  - "All dashboard components created"
+  - "Extended CSS tokens added"
+  - "Component classes implemented"
+  - "TypeScript interfaces defined"
+  - "Navigation routes configured"
+  - "Event integration complete"
+  - "WCAG 2.1 AA compliance verified"
+  - "Performance targets met"
+  - "Unit test coverage >= 90%"
+  - "Integration tests passing"
+  - "Command palette functional"
+  - "Real-time updates working"
+  - "Chat integration complete"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# REVISION HISTORY
+# ═══════════════════════════════════════════════════════════════════════════════
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-12"
+    changes: "Initial specification for Phase 4 UI/UX Consolidation with Slack/Teams influences"

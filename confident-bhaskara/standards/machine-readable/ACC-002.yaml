@@ -1,0 +1,351 @@
+# =============================================================================
+# ACC-002.yaml - Color Blind Accessibility Standard (Machine-Readable)
+# =============================================================================
+# Version: 1.0
+# Created: 2025-12-16
+# Purpose: Machine-readable specification for color blind accessibility
+# Human-Readable: ACC-002.md
+# =============================================================================
+
+standard:
+  code: "ACC-002"
+  name: "Color Blind Accessibility Standard"
+  version: "1.0"
+  status: "APPROVED"
+  effective_date: "2025-12-16"
+  author: "Claude / Eric Wolters"
+
+  compliance:
+    external:
+      - name: "WCAG 2.1 AA"
+        sections: ["1.4.1", "1.4.3", "1.4.11"]
+      - name: "Section 508"
+        sections: ["1194.22(c)"]
+      - name: "ADA Title III"
+        sections: ["Public Accommodations"]
+    internal:
+      - standard: "UIX-001"
+        version: "2.0"
+        sections: ["17"]
+      - standard: "VIZ-001"
+        version: "2.0"
+        sections: ["3", "10"]
+      - standard: "DOC-001"
+        version: "3.0"
+
+# =============================================================================
+# SHAPE CUES (§3)
+# =============================================================================
+shape_cues:
+  severity_indicators:
+    good:
+      shape: "circle-check"
+      icon_unicode: "✔️"
+      unicode_codepoint: "U+2714"
+      aria_label: "Status: Good"
+      usage: "Success, healthy, within SLA"
+
+    warning:
+      shape: "triangle"
+      icon_unicode: "⚠️"
+      unicode_codepoint: "U+26A0"
+      aria_label: "Status: Warning"
+      usage: "Warning, approaching threshold"
+
+    critical:
+      shape: "diamond-x"
+      icon_unicode: "✖️"
+      unicode_codepoint: "U+2716"
+      aria_label: "Status: Critical"
+      usage: "Critical, breach, failure"
+
+    info:
+      shape: "circle-info"
+      icon_unicode: "ℹ️"
+      unicode_codepoint: "U+2139"
+      aria_label: "Status: Information"
+      usage: "Informational, neutral state"
+
+    in_progress:
+      shape: "circle-spin"
+      icon_unicode: "⏳"
+      unicode_codepoint: "U+23F3"
+      aria_label: "Status: In Progress"
+      usage: "Processing, loading"
+
+  icon_proximity_rule:
+    max_distance_px: 16
+    description: "Status icons MUST appear within 16px of associated value"
+
+# =============================================================================
+# COLOR PALETTES (§4)
+# =============================================================================
+color_palettes:
+  traditional:
+    good: "#10B981"      # Green
+    warning: "#F59E0B"   # Yellow
+    critical: "#EF4444"  # Red
+    info: "#6B7280"      # Gray
+
+  accessible:
+    good:
+      hex: "#1B76D1"
+      rgb: [27, 118, 209]
+      name: "Blue"
+      contrast_on_white: 5.2
+
+    warning:
+      hex: "#D18800"
+      rgb: [209, 136, 0]
+      name: "Amber"
+      contrast_on_white: 4.6
+
+    critical:
+      hex: "#A8246A"
+      rgb: [168, 36, 106]
+      name: "Violet/Berry"
+      contrast_on_white: 6.8
+
+    info:
+      hex: "#6B7280"
+      rgb: [107, 114, 128]
+      name: "Slate"
+      contrast_on_white: 5.0
+
+  high_contrast:
+    text_primary: "#111827"
+    text_secondary: "#374151"
+    border_color: "#1F2937"
+    stroke_width_normal: "2px"
+    stroke_width_emphasis: "3px"
+    stroke_width_critical: "4px"
+
+# =============================================================================
+# LINE PATTERNS (§5)
+# =============================================================================
+line_patterns:
+  actual_data:
+    name: "Solid"
+    pattern: "solid"
+    stroke_dasharray: "none"
+    usage: "Primary metric values"
+
+  target_sla:
+    name: "Dashed"
+    pattern: "dashed"
+    stroke_dasharray: "8,4"
+    usage: "Target thresholds"
+
+  breach_threshold:
+    name: "Dotted"
+    pattern: "dotted"
+    stroke_dasharray: "2,4"
+    usage: "Breach/critical thresholds"
+
+  min_max_bounds:
+    name: "Dash-Dot"
+    pattern: "dash-dot"
+    stroke_dasharray: "8,4,2,4"
+    usage: "Range boundaries"
+
+  forecast:
+    name: "Long Dash"
+    pattern: "long-dash"
+    stroke_dasharray: "12,6"
+    usage: "Predicted values"
+
+# =============================================================================
+# FILL PATTERNS (§5.3)
+# =============================================================================
+fill_patterns:
+  good:
+    name: "Solid"
+    pattern_type: "solid"
+    svg_pattern_id: null
+
+  warning:
+    name: "Diagonal Lines"
+    pattern_type: "diagonal"
+    svg_pattern_id: "pattern-diagonal"
+    svg_definition: |
+      <pattern id="pattern-diagonal" patternUnits="userSpaceOnUse"
+               width="8" height="8" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1"/>
+      </pattern>
+
+  critical:
+    name: "Cross-hatch"
+    pattern_type: "crosshatch"
+    svg_pattern_id: "pattern-crosshatch"
+    svg_definition: |
+      <pattern id="pattern-crosshatch" patternUnits="userSpaceOnUse" width="8" height="8">
+        <line x1="0" y1="0" x2="8" y2="8" stroke="currentColor" stroke-width="1"/>
+        <line x1="8" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1"/>
+      </pattern>
+
+# =============================================================================
+# TEXT STATUS LABELS (§6)
+# =============================================================================
+text_status:
+  format: "{value} — LEVEL: {STATUS}"
+
+  labels:
+    good: "GOOD"
+    warning: "WARNING"
+    critical: "CRITICAL"
+    info: "INFO"
+
+  trend_indicators:
+    up: "↑ UP"
+    down: "↓ DOWN"
+    stable: "→ STABLE"
+
+# =============================================================================
+# USER PREFERENCES (§7, §9)
+# =============================================================================
+user_preferences:
+  fields:
+    color_blind_mode:
+      type: "boolean"
+      default: false
+      description: "Enable color-blind-friendly palette and patterns"
+      css_class: "syn-accessible-mode"
+
+    high_contrast:
+      type: "boolean"
+      default: false
+      description: "Increase contrast for all UI elements"
+      css_class: "syn-high-contrast"
+
+    pattern_mode:
+      type: "boolean"
+      default: false
+      description: "Use patterns instead of colors for data differentiation"
+      css_class: "syn-pattern-mode"
+
+    always_show_status_text:
+      type: "boolean"
+      default: false
+      description: "Always display textual status labels (GOOD/WARNING/CRITICAL)"
+
+  api_endpoint: "/api/v1/user/preferences/accessibility/"
+
+# =============================================================================
+# ARIA REQUIREMENTS (§8)
+# =============================================================================
+aria_requirements:
+  svg_attributes:
+    - attribute: "role"
+      value: "img"
+      required: true
+
+    - attribute: "aria-label"
+      description: "Describes the visualization"
+      required: true
+
+    - attribute: "aria-describedby"
+      description: "Links to detailed description"
+      required: true
+
+  child_elements:
+    - element: "title"
+      description: "Short title for the visualization"
+      required: true
+
+    - element: "desc"
+      description: "Detailed description for screen readers"
+      required: true
+
+  announcement_formats:
+    gauge: "{Metric Name}: {value} {unit}. SLA target {target}. Status: {status}."
+    chart: "{Chart Type} showing {metric} over {time period}. {count} data points. Current value: {latest}. Trend: {trend}."
+    stat_card: "{Metric Name}: {value}. Status: {status}. Change: {delta} versus {comparison period}."
+
+  live_regions:
+    status_change:
+      aria_live: "polite"
+      aria_atomic: true
+
+    critical_status:
+      aria_live: "assertive"
+      aria_atomic: true
+
+# =============================================================================
+# TESTING REQUIREMENTS (§10.2)
+# =============================================================================
+testing:
+  manual:
+    - "Enable Color Blind Mode in preferences"
+    - "Verify all status indicators show shapes"
+    - "Verify all charts show pattern differentiation"
+    - "Test with screen reader (NVDA, VoiceOver)"
+    - "Verify grayscale mode (browser devtools)"
+
+  automated:
+    - tool: "axe-core"
+      requirement: "0 critical/serious violations"
+    - test: "Color contrast ratio validation"
+    - test: "ARIA attribute presence validation"
+    - test: "Pattern rendering verification"
+
+  simulation:
+    - tool: "Chrome DevTools"
+      path: "Rendering → Emulate vision deficiencies"
+      modes:
+        - "Deuteranopia"
+        - "Protanopia"
+        - "Tritanopia"
+
+# =============================================================================
+# COMPLIANCE CHECKLIST (§10.1)
+# =============================================================================
+compliance_checklist:
+  shape_cues:
+    - "Status indicators include shape (not just color)"
+    - "Icons appear within 16px of associated values"
+    - "Gauge zones have pattern differentiation"
+
+  color_palette:
+    - "Uses accessible palette when mode enabled"
+    - "All colors meet WCAG 2.1 AA contrast (4.5:1)"
+    - "Visualization readable in grayscale"
+
+  patterns:
+    - "Line types distinguishable by pattern"
+    - "Area fills use patterns in accessible mode"
+    - "Patterns defined in SVG defs"
+
+  text_labels:
+    - "Status text displayed (GOOD/WARNING/CRITICAL)"
+    - "Values include units and context"
+    - "Trend indicated with text (not just arrows)"
+
+  aria:
+    - "role='img' on SVG"
+    - "aria-label describes visualization"
+    - "title and desc present"
+    - "Live regions for dynamic updates"
+
+# =============================================================================
+# CROSS-REFERENCES
+# =============================================================================
+cross_references:
+  implements:
+    - "UIX-001 §17 (Accessibility Requirements)"
+    - "VIZ-001 §3 (Visualization Primitives)"
+    - "VIZ-001 §10 (Theming)"
+
+  related:
+    - "ACC-001 (Accountability - Cultural Foundation)"
+    - "SEC-001 §4 (Tenant Isolation for Preferences)"
+
+  affects:
+    - "syn/viz/primitives/*.py"
+    - "syn/viz/accessibility/*.py"
+    - "syn/ui/models.py (UserPreferences)"
+    - "syn/ui/templates/ui/settings/preferences.html"
+    - "syn/viz/static/css/accessible-mode.css"
+
+# =============================================================================
+# END OF ACC-002.yaml
+# =============================================================================

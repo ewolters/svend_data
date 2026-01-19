@@ -1,0 +1,363 @@
+metadata:
+  code: SYS-100
+  title: SYNARA ABSTRACT SYSTEM ARCHITECTURE
+  version: '2.1'
+  status: APPROVED
+  date: 2025-12-10
+  supersedes: SYS-100 v2.0 (Added App paradigm per SYS-500)
+  compliance:
+  - standard: DOC-001
+    min_version: '3.0'
+    description: Documentation Structure - Mandatory Sections, Machine Readability, Formatting
+    section: §4.1, §5.2, §7
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Governance Architecture
+    section: Clause 04
+  - standard: SST-001
+    min_version: '1.0'
+    description: Systems Thinking - Standards Integration
+    section: §2
+  - standard: ISO 27001:2022
+    description: Information Security Management
+    section: A.9.2, A.12.4.1
+  - standard: ISO 9001:2015
+    description: Quality Management Systems
+    section: §7.5, §8.5
+  - standard: SOC 2 (2023 TSC)
+    description: Trust Service Criteria
+    section: CC6.1, CC7.2
+  related_standards:
+  - standard: SYS-101
+    min_version: '1.0'
+    description: Layer Specifications
+  - standard: SYS-102
+    min_version: '1.0'
+    description: Deployment & Operations
+  - standard: SYS-500
+    min_version: '1.0'
+    description: App Package & Registry Standard
+  machine_readable_source: SYS-100.md
+  generated_at: 2025-12-10 00:00:00+00:00
+
+split_architecture:
+  description: SYS-100 v2.0 split into three focused standards
+  standards:
+  - code: SYS-100
+    focus: Foundation & Philosophy
+    content: Architecture, invariants, contracts, extensions
+  - code: SYS-101
+    focus: Layer Specifications
+    content: Detailed L0-L4 implementation requirements
+  - code: SYS-102
+    focus: Deployment & Operations
+    content: Deployment, testing, anti-patterns, compliance
+
+sections:
+- title: SCOPE AND PURPOSE
+  content: Defines Synara's pure cognitive platform architecture
+  subsections:
+  - title: Purpose
+    content: Foundation document for 5-layer architecture, philosophy, standards integration, contracts, extensions
+  - title: Scope
+    content: Applies to all Synara implementations; excludes domain logic (SYS-101), deployment (SYS-102)
+
+- title: NORMATIVE REFERENCES
+  content: Standards and documents referenced by SYS-100
+  cross_references:
+  - target: SYS-101
+    type: external
+    description: Layer specification details
+  - target: SYS-102
+    type: external
+    description: Deployment and operations
+  - target: SBL-001
+    type: external
+    description: Biological Layering Standard - 10-Layer Pipeline
+  - target: CGS-1001
+    type: external
+    description: Cognitive Governance Systems
+
+- title: TERMINOLOGY
+  content: Core definitions for layers, kernel, events, CTG, reflexes, primitives, governance, tenants
+
+- title: ARCHITECTURAL PHILOSOPHY
+  subsections:
+  - title: Biological Fidelity
+    content: 5-layer stack mirroring biological nervous systems
+  - title: Layer Invariants
+    requirements:
+    - id: REQ-4.2-1
+      rule_type: mandatory
+      content: Layers MUST respect dependency hierarchy (lower never depend on higher)
+    - id: REQ-4.2-2
+      rule_type: mandatory
+      content: All changes MUST be processed through event bus
+    - id: REQ-4.2-3
+      rule_type: prohibited
+      content: Domain logic MUST NOT exist in kernel or supporting systems
+    - id: REQ-4.2-4
+      rule_type: prohibited
+      content: Systems MUST NOT bypass governance evaluation
+  - title: Extended Architectural Invariants
+    content: Transaction boundaries, event ordering, retry semantics, memory bounds, concurrency limits
+
+- title: STANDARDS INTEGRATION
+  content: Root of canonical standards hierarchy
+  subsections:
+  - title: Derived Architecture Standards
+    cross_references:
+    - target: SBL-001
+      description: Implements Layer 1 (Kernel) in SYS-101 §5
+    - target: EVT-001
+      description: Implements event contract
+    - target: REF-001
+      description: Implements Reflex System
+    - target: PRM-001
+      description: Implements Primitive System
+  - title: Cross-Standard Integration Patterns
+    content: API request processing pattern, event-driven workflow pattern
+
+- title: LAYER ARCHITECTURE
+  content: Overview of 5-layer stack (detailed in SYS-101)
+  layers:
+  - number: 0
+    name: Infrastructure
+    purpose: Physical and logical foundation
+    specification: SYS-101 §4
+  - number: 1
+    name: Kernel (SBL-001)
+    purpose: Nervous system - events, governance, causality
+    specification: SYS-101 §5
+  - number: 2
+    name: Supporting Systems (SYS-400)
+    purpose: Reusable modules with zero domain semantics
+    specification: SYS-101 §6
+  - number: 3
+    name: Cognition Engine (COG-001)
+    purpose: Abstract reasoning substrate
+    specification: SYS-101 §7
+  - number: 4
+    name: Apps (SYS-500)
+    purpose: Packaged, sandboxed domain units
+    specification: SYS-101 §8, SYS-500
+
+- title: CROSS-LAYER CONTRACTS
+  content: Event flow, data flow, audit flow
+  requirements:
+  - id: REQ-7.1-1
+    rule_type: mandatory
+    content: Event flow MUST proceed through all layers in order
+  - id: REQ-7.2-1
+    rule_type: mandatory
+    content: All changes MUST be recorded in ChangeControlLog (Layer 2)
+  - id: REQ-7.3-1
+    rule_type: mandatory
+    content: All events MUST be recorded in EventTrace (Layer 1 CTG)
+
+- title: EXTENSION POINTS
+  content: App-based extension model per SYS-500. Custom primitives, governance rules, cognitive node types, storage backends
+  app_extension_model:
+    core_principle: "All platform extensions are delivered as Apps per SYS-500"
+    extension_types:
+      - type: Custom Primitives
+        delivery: App-bundled primitives/ folder
+        standard: SYS-500 §8
+      - type: Custom Reflexes
+        delivery: App-bundled reflexes/ folder
+        standard: SYS-500 §9
+      - type: Custom Forms
+        delivery: App-bundled forms/ folder
+        standard: SYS-500 §10.2
+      - type: UI Components
+        delivery: App-bundled ui/ folder
+        standard: SYS-500 §10
+    app_categories:
+      - category: system
+        installation: Pre-installed
+        capabilities: Full system access
+        example: com.synara.tasks
+      - category: verified
+        installation: Marketplace reviewed
+        capabilities: Declared only
+        example: com.vendor.analytics
+      - category: community
+        installation: Marketplace unreviewed
+        capabilities: Declared only
+        example: org.community.plugin
+      - category: custom
+        installation: Tenant-developed
+        capabilities: Declared only
+        example: com.tenant.custom
+  requirements:
+  - id: REQ-8-1
+    rule_type: mandatory
+    content: Apps MUST register domain-specific primitives via bundled definitions
+  - id: REQ-8-2
+    rule_type: mandatory
+    content: Apps MUST declare all capabilities in synapp.yaml manifest
+  - id: REQ-8-3
+    rule_type: mandatory
+    content: Apps MUST NOT access resources outside declared capabilities
+  subsections:
+  - title: User-Defined Process Composition
+    section_ref: "§8.6"
+    core_principle: "Users compose their own processes by combining elementary building blocks. Synara provides primitives; users define workflows."
+    fundamental_invariant: "Domain processes are NEVER hardcoded"
+    elementary_building_blocks:
+      event:
+        definition: "State change notification"
+        source: ECONF-001
+        composability: "Triggers reflexes"
+      primitive:
+        definition: "Pure function execution"
+        source: PCONF-001
+        composability: "Actions in reflexes"
+      reflex:
+        definition: "Event → Primitive → Next Event"
+        source: RCONF-001
+        composability: "Workflow steps"
+    reflex_chain_composition:
+      section_ref: "§8.6.2"
+      pattern: "Event → Primitive → Cascade Event"
+      description: "Each reflex listens for one event, executes one primitive, optionally emits one cascade event"
+    primitive_sources:
+      section_ref: "§8.6.3"
+      synara_core:
+        description: "Foundation primitives included with platform"
+        scope: "Events, governance, forms, documents"
+      marketplace:
+        description: "Third-party primitives available for purchase"
+        scope: "Domain-specific integrations"
+    reflex_editor:
+      section_ref: "§8.6.4"
+      purpose: "Visual UI enabling process composition"
+      workflow:
+        - step: 1
+          action: "Select trigger event (ECONF-001)"
+        - step: 2
+          action: "Choose primitive action (PCONF-001)"
+        - step: 3
+          action: "Define payload mapping"
+        - step: 4
+          action: "Configure cascade event (optional)"
+        - step: 5
+          action: "Set governance conditions"
+    requirements:
+    - id: REQ-8.6-1
+      rule_type: mandatory
+      content: All process steps MUST share correlation_id for CTG lineage
+    - id: REQ-8.6-2
+      rule_type: mandatory
+      content: Reflex chains MUST be user-configurable via Reflex Editor
+    - id: REQ-8.6-3
+      rule_type: mandatory
+      content: Process templates MUST be modifiable, not mandated
+    - id: REQ-8.6-4
+      rule_type: recommended
+      content: Primitives SHOULD be small and composable
+  - title: Polymorphic Taxonomy Principle
+    section_ref: "§8.7"
+    core_principle: "All user-facing taxonomies MUST be stored in tenant-scoped registries, NOT hardcoded enums"
+    pattern_reference: "MOD-001 §4"
+    fundamental_invariant: "Synara is extensible to any industry and any context"
+    registry_model_fields:
+      - code: "Immutable machine identifier"
+      - label: "User-customizable display label"
+      - display_order: "User-controllable ordering"
+      - is_active: "Soft delete support"
+      - tenant_id: "Multi-tenant isolation"
+    affected_standards:
+      - standard: "ORG-001 §3.3"
+        registries: [DomainTypeRegistry, MembershipTypeRegistry]
+      - standard: "TASK-001 §3.2"
+        registries: [TaskStatusRegistry, TaskPriorityRegistry, TaskTypeRegistry]
+      - standard: "ERM-001 §5.0"
+        registries: [PartyTypeRegistry, TierRegistry, StatusRegistry, ContactRoleRegistry, InteractionTypeRegistry, OutcomeRegistry, SentimentRegistry]
+    requirements:
+    - id: REQ-8.7-1
+      rule_type: mandatory
+      content: Domain concepts MUST NOT use hardcoded Enum or TextChoices classes
+    - id: REQ-8.7-2
+      rule_type: mandatory
+      content: All taxonomies MUST use database-backed registry models
+    - id: REQ-8.7-3
+      rule_type: mandatory
+      content: Standards define suggested seed data, not requirements
+    - id: REQ-8.7-4
+      rule_type: mandatory
+      content: Users MUST be able to add new values without code deployment
+
+- title: CANONICAL FOLDER ARCHITECTURE
+  section_ref: "§9"
+  content: Repository folder structure for SCG and tool path resolution
+  subsections:
+  - title: Repository Root Structure
+    section_ref: "§9.1"
+    folders:
+      standards: "Standards documentation"
+      syn: "Core platform and generated apps"
+      config: "Configuration files (events, primitives, reflexes, schemas, models)"
+      tests: "Test suites"
+      docs: "User documentation"
+      scripts: "Operational scripts"
+  - title: Configuration Folder Structure
+    section_ref: "§9.3"
+    config_paths:
+      events: { path: "config/events/", standard: ECONF-001 }
+      primitives: { path: "config/primitives/", standard: PCONF-001 }
+      reflexes: { path: "config/reflexes/", standard: RCONF-001 }
+      schemas: { path: "config/schemas/", standard: SCONF-001 }
+      models: { path: "config/models/", standard: MCONF-001 }
+  - title: Path Resolution
+    section_ref: "§9.5"
+    environment_variables:
+      SYNARA_ROOT: { default: ".", purpose: "Repository root" }
+      SYNARA_STANDARDS: { default: "standards/", purpose: "Standards folder" }
+      SYNARA_CONFIG: { default: "config/", purpose: "Configuration folder" }
+      SYNARA_OUTPUT: { default: "syn/", purpose: "Generated code output" }
+  - title: SCG Path References
+    section_ref: "§9.6"
+    scg_paths:
+      - { path: "standards/", purpose: "Read standard documents", reference: DOC-001 }
+      - { path: "standards/machine-readable/", purpose: "Read YAML specs", reference: DOC-002 }
+      - { path: "config/events/", purpose: "Read event definitions", reference: ECONF-001 }
+      - { path: "config/primitives/", purpose: "Read primitive definitions", reference: PCONF-001 }
+      - { path: "config/reflexes/", purpose: "Read reflex definitions", reference: RCONF-001 }
+      - { path: "config/schemas/", purpose: "Read schema definitions", reference: SCONF-001 }
+      - { path: "syn/", purpose: "Write generated code", reference: "SCG-001 §4.7" }
+
+schema_version: '1.0'
+xrefs:
+- target: SYS-101
+  sections: [§4, §5, §6, §7, §8]
+- target: SYS-102
+  sections: [§4, §5, §6, §7, §8, §9, §10]
+- target: SYS-500
+  sections: [§4, §5, §6, §7, §8, §9, §10, §11]
+  description: App Package & Registry Standard
+
+# App paradigm additions (v2.1)
+app_paradigm:
+  core_principles:
+    - "Synara is a cognitive operating system"
+    - "Domain logic lives in Apps - packaged, sandboxed, composable units"
+    - "Users build their own processes from primitives"
+  terminology:
+    app_package:
+      extension: ".synapp"
+      description: "ZIP archive containing synapp.yaml manifest and bundled resources"
+      standard: "SYS-500 §4"
+    app_manifest:
+      filename: "synapp.yaml"
+      description: "YAML file declaring App metadata, capabilities, entry points, dependencies"
+      standard: "SYS-500 §4.2"
+    app_registry:
+      description: "Database-backed catalog of installed Apps per tenant"
+      standard: "SYS-500 §5"
+    nexus:
+      description: "Unified desktop interface for SynaraOS"
+      standard: "UIX-001"
+    capability:
+      description: "Declared permission grant (events, data, primitives, system)"
+      standard: "SYS-500 §6"

@@ -1,0 +1,994 @@
+# ORG-001: Organizational Hierarchy Architecture Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-26
+
+metadata:
+  standard_id: ORG-001
+  title: Organizational Hierarchy Architecture Standard
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: ORG-001.yaml
+
+compliance:
+  internal:
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Standards hierarchy"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.7, §6.8"
+      requirement: "Layer 7 Primitives, Layer 8 Persistence"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Core Subsystems"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§5.2"
+      requirement: "Tenant isolation"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§6, §9"
+      requirement: "Relationships, Soft Delete"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Primitive execution model"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4.3"
+      requirement: "Domain events"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "§4"
+      requirement: "Rule evaluation"
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§5.3"
+      requirement: "Machine readability"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented information"
+    - standard: "ISO 27001:2022"
+      section: "A.9.2"
+      requirement: "User access management"
+
+related_standards:
+  - standard: SEC-002
+    version: "≥ 1.0"
+    relationship: "access control implementation"
+  - standard: DAT-001
+    version: "≥ 1.0"
+    relationship: "model design patterns"
+  - standard: PRM-001
+    version: "≥ 1.0"
+    relationship: "primitive execution"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "event taxonomy"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is an Organizational Domain?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Organizational Hierarchy Terms"
+        type: normative
+      - number: "3.2"
+        title: "Hierarchy Operation Terms"
+        type: normative
+
+  - number: 4
+    title: "ORGDOMAIN MODEL SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Model Definition"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Field Requirements Matrix"
+        type: normative
+      - number: "4.3"
+        title: "Model Methods"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "MATERIALIZED PATH ARCHITECTURE"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Path Format Specification"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Path-Based Query Patterns"
+        type: normative
+      - number: "5.3"
+        title: "Path Recalculation on Reparent"
+        type: normative
+        rule: mandatory
+
+  - number: 6
+    title: "HIERARCHY INVARIANTS"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Cycle Prevention"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Maximum Depth Constraint"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "Single Root Constraint"
+        type: normative
+        rule: recommended
+      - number: "6.4"
+        title: "Protected Domain Invariants"
+        type: normative
+        rule: mandatory
+
+  - number: 7
+    title: "DOMAIN MEMBERSHIP MODEL"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Membership Model Definition"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Membership Query Patterns"
+        type: normative
+
+  - number: 8
+    title: "PRIMITIVE PATTERNS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "create_org_domain Primitive"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "delete_org_domain Primitive"
+        type: normative
+        rule: mandatory
+      - number: "8.3"
+        title: "reparent_org_domain Primitive"
+        type: normative
+        rule: mandatory
+
+  - number: 9
+    title: "EVENT TAXONOMY"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Domain Lifecycle Events"
+        type: normative
+        rule: mandatory
+      - number: "9.2"
+        title: "Event Payload Schema"
+        type: normative
+
+  - number: 10
+    title: "IAM INTEGRATION"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Role Scoping to Domains"
+        type: normative
+      - number: "10.2"
+        title: "Permission Inheritance"
+        type: normative
+
+  - number: 11
+    title: "API CONTRACTS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Domain Management Endpoints"
+        type: normative
+        rule: mandatory
+      - number: "11.2"
+        title: "Request/Response Schemas"
+        type: normative
+
+  - number: 12
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Recursive Ancestor Queries"
+        type: normative
+        rule: prohibited
+      - number: "12.2"
+        title: "Direct Database Manipulation"
+        type: normative
+        rule: prohibited
+      - number: "12.3"
+        title: "Missing Cycle Detection"
+        type: normative
+        rule: prohibited
+      - number: "12.4"
+        title: "Unbounded Subtree Operations"
+        type: normative
+        rule: prohibited
+      - number: "12.5"
+        title: "Hard Delete of Domains"
+        type: normative
+        rule: prohibited
+      - number: "12.6"
+        title: "Cross-Tenant Domain Access"
+        type: normative
+        rule: prohibited
+      - number: "12.7"
+        title: "Stale Path Cache"
+        type: normative
+        rule: prohibited
+      - number: "12.8"
+        title: "Orphan Membership Drift"
+        type: normative
+        rule: prohibited
+      - number: "12.9"
+        title: "Permission Inheritance Bypass"
+        type: normative
+        rule: prohibited
+      - number: "12.10"
+        title: "Bulk Reparent Without Transaction"
+        type: normative
+        rule: prohibited
+      - number: "12.11"
+        title: "Domain Hopping Attack"
+        type: normative
+        rule: prohibited
+
+  - number: 13
+    title: "STARTER REFLEXES"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "User Domain Auto-Assignment"
+        type: normative
+      - number: "13.2"
+        title: "Domain Deletion Membership Handler"
+        type: normative
+      - number: "13.3"
+        title: "Domain Depth Threshold Alert"
+        type: normative
+      - number: "13.4"
+        title: "Inactive Domain Cleanup Scheduler"
+        type: normative
+      - number: "13.5"
+        title: "Cross-Domain Access Auditor"
+        type: normative
+      - number: "13.6"
+        title: "Domain Activity Health Monitor"
+        type: normative
+      - number: "13.7"
+        title: "Protected Domain Governance Gate"
+        type: normative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "14.2"
+        title: "Performance Benchmarks"
+        type: normative
+
+  - number: 15
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "15.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "15.2"
+        title: "ISO 27001:2022"
+        type: normative
+      - number: "15.3"
+        title: "SOC 2"
+        type: normative
+
+  - number: 16
+    title: "REVISION HISTORY"
+    type: informative
+
+# Domain model specification
+domain_model:
+  name: OrgDomain
+  table: org_domain
+  description: "Organizational hierarchy domain node"
+  fields:
+    - name: id
+      type: UUIDField
+      required: true
+      default: uuid4
+      constraints: ["primary_key"]
+    - name: tenant_id
+      type: UUIDField
+      required: true
+      constraints: ["foreign_key:Tenant"]
+      compliance: "SEC-001 §5.2.1"
+    - name: name
+      type: CharField
+      max_length: 255
+      required: true
+    - name: slug
+      type: SlugField
+      max_length: 255
+      required: true
+      constraints: ["regex:^[a-z0-9-]+$"]
+    - name: description
+      type: TextField
+      required: false
+      default: ""
+    - name: parent
+      type: ForeignKey
+      required: false
+      constraints: ["self_referential", "on_delete:PROTECT"]
+    - name: path
+      type: CharField
+      max_length: 1024
+      required: true
+      constraints: ["db_index"]
+      description: "Materialized path: /ancestor1/ancestor2/.../self/"
+    - name: depth
+      type: PositiveSmallIntegerField
+      required: true
+      default: 0
+      constraints: ["db_index", "max:10"]
+    - name: domain_type
+      type: ForeignKey
+      required: true
+      reference: DomainTypeRegistry
+      constraints: ["on_delete:PROTECT"]
+      compliance: "ORG-001 §3.3"
+    - name: metadata
+      type: JSONField
+      required: false
+      default: {}
+    - name: is_protected
+      type: BooleanField
+      required: true
+      default: false
+    - name: is_active
+      type: BooleanField
+      required: true
+      default: true
+      constraints: ["db_index"]
+      compliance: "DAT-001 §9"
+    - name: deleted_at
+      type: DateTimeField
+      required: false
+      compliance: "DAT-001 §9"
+    - name: created_at
+      type: DateTimeField
+      required: true
+      auto: true
+    - name: updated_at
+      type: DateTimeField
+      required: true
+      auto: true
+
+# Polymorphic Taxonomy (ORG-001 §3.3, MOD-001 §4 Registry Pattern)
+polymorphic_taxonomy:
+  _section: "ORG-001 §3.3"
+  pattern_reference: "MOD-001 §4"
+  core_principle: "All organizational taxonomies are user-defined via registries, not hardcoded enums"
+
+  registry_models:
+    - name: DomainTypeRegistry
+      purpose: "User-defined domain type classifications"
+      fields: [code, label, description, display_order, is_active, tenant_id]
+    - name: MembershipTypeRegistry
+      purpose: "User-defined membership type classifications"
+      fields: [code, label, description, display_order, is_active, tenant_id]
+
+# Domain type seed data (user-customizable labels)
+domain_types_seed_data:
+  _note: "Suggested seed data - labels are user-customizable"
+  registry: DomainTypeRegistry
+  entries:
+    - { code: division, label: "Division", description: "Top-level organizational division" }
+    - { code: department, label: "Department", description: "Department within division" }
+    - { code: team, label: "Team", description: "Working team within department" }
+    - { code: project, label: "Project", description: "Project-scoped domain" }
+    - { code: site, label: "Site", description: "Physical location domain" }
+    - { code: business_unit, label: "Business Unit", description: "Business unit for P&L" }
+
+# Membership model specification
+membership_model:
+  name: DomainMembership
+  table: org_domain_membership
+  description: "Binds users and objects to organizational domains"
+  fields:
+    - name: domain
+      type: ForeignKey
+      required: true
+      constraints: ["foreign_key:OrgDomain", "on_delete:CASCADE"]
+    - name: content_type
+      type: ForeignKey
+      required: true
+      constraints: ["foreign_key:ContentType", "on_delete:CASCADE"]
+    - name: object_id
+      type: UUIDField
+      required: true
+    - name: membership_type
+      type: ForeignKey
+      required: true
+      reference: MembershipTypeRegistry
+      constraints: ["on_delete:PROTECT"]
+      compliance: "ORG-001 §3.3"
+    - name: valid_from
+      type: DateTimeField
+      required: false
+    - name: valid_until
+      type: DateTimeField
+      required: false
+    - name: is_active
+      type: BooleanField
+      required: true
+      default: true
+
+# Membership type seed data (user-customizable labels)
+membership_types_seed_data:
+  _note: "Suggested seed data - labels are user-customizable"
+  registry: MembershipTypeRegistry
+  entries:
+    - { code: primary, label: "Primary", description: "Main organizational home" }
+    - { code: secondary, label: "Secondary", description: "Additional affiliation" }
+    - { code: project, label: "Project", description: "Project-based membership" }
+    - { code: temporary, label: "Temporary", description: "Time-bounded membership" }
+
+# Hierarchy constraints
+hierarchy_constraints:
+  max_depth: 10
+  path_format: "/{ancestor_id_1}/{ancestor_id_2}/.../{self_id}/"
+  path_max_length: 1024
+  cycle_prevention: mandatory
+  single_root: recommended
+
+# Primitives
+primitives:
+  - name: create_org_domain
+    description: "Create a new organizational domain"
+    compliance: "ORG-001 §8.1, PRM-001 §4.1.1"
+    params:
+      - name: name
+        type: string
+        required: true
+      - name: slug
+        type: string
+        required: true
+      - name: description
+        type: string
+        required: false
+      - name: parent_id
+        type: uuid
+        required: false
+      - name: domain_type
+        type: string
+        required: false
+        default: department
+      - name: metadata
+        type: object
+        required: false
+    validations:
+      - "Parent exists if provided"
+      - "Parent depth < MAX_HIERARCHY_DEPTH"
+      - "Slug unique per parent"
+    returns: "Intent (create)"
+
+  - name: delete_org_domain
+    description: "Soft delete an organizational domain"
+    compliance: "ORG-001 §8.2, DAT-001 §9"
+    params:
+      - name: domain_id
+        type: uuid
+        required: true
+      - name: cascade
+        type: boolean
+        required: false
+        default: false
+    validations:
+      - "Domain exists"
+      - "Protected domain requires governance approval"
+      - "No active children unless cascade=True"
+    returns: "Intent (soft_delete or soft_delete_subtree)"
+
+  - name: reparent_org_domain
+    description: "Move domain to new parent"
+    compliance: "ORG-001 §8.3, §6.1, §5.3"
+    params:
+      - name: domain_id
+        type: uuid
+        required: true
+      - name: new_parent_id
+        type: uuid
+        required: false
+        description: "null for root"
+    validations:
+      - "Domain exists"
+      - "No cycle would be created"
+      - "Resulting depth within bounds"
+      - "Protected domain requires governance approval"
+    returns: "Intent (reparent)"
+
+# Events
+events:
+  - name: org.domain.created
+    category: domain
+    payload:
+      - field: domain_id
+        type: uuid
+        required: true
+      - field: tenant_id
+        type: uuid
+        required: true
+      - field: name
+        type: string
+        required: true
+      - field: domain_type
+        type: string
+        required: true
+      - field: parent_id
+        type: uuid
+        required: false
+      - field: depth
+        type: integer
+        required: true
+      - field: path
+        type: string
+        required: true
+
+  - name: org.domain.updated
+    category: domain
+    payload:
+      - field: domain_id
+        type: uuid
+        required: true
+      - field: tenant_id
+        type: uuid
+        required: true
+      - field: changed_fields
+        type: array
+        required: true
+
+  - name: org.domain.reparented
+    category: domain
+    payload:
+      - field: domain_id
+        type: uuid
+        required: true
+      - field: tenant_id
+        type: uuid
+        required: true
+      - field: old_parent_id
+        type: uuid
+        required: false
+      - field: new_parent_id
+        type: uuid
+        required: false
+      - field: old_path
+        type: string
+        required: true
+      - field: new_path
+        type: string
+        required: true
+      - field: descendants_updated
+        type: integer
+        required: true
+
+  - name: org.domain.delete_requested
+    category: domain
+    payload:
+      - field: domain_id
+        type: uuid
+        required: true
+      - field: tenant_id
+        type: uuid
+        required: true
+      - field: cascade
+        type: boolean
+        required: true
+
+  - name: org.domain.restored
+    category: domain
+    payload:
+      - field: domain_id
+        type: uuid
+        required: true
+      - field: tenant_id
+        type: uuid
+        required: true
+
+  - name: org.membership.created
+    category: domain
+    payload:
+      - field: membership_id
+        type: uuid
+        required: true
+      - field: domain_id
+        type: uuid
+        required: true
+      - field: member_id
+        type: uuid
+        required: true
+      - field: member_type
+        type: string
+        required: true
+      - field: membership_type
+        type: string
+        required: true
+
+  - name: org.membership.removed
+    category: domain
+    payload:
+      - field: membership_id
+        type: uuid
+        required: true
+      - field: domain_id
+        type: uuid
+        required: true
+      - field: member_id
+        type: uuid
+        required: true
+
+# API endpoints
+api_endpoints:
+  - path: "/org/domains/"
+    method: GET
+    purpose: "List domains"
+    authentication: required
+    authorization: "domain.read"
+  - path: "/org/domains/"
+    method: POST
+    purpose: "Create domain"
+    authentication: required
+    authorization: "domain.create"
+    request_schema: CreateDomainRequest
+  - path: "/org/domains/{id}/"
+    method: GET
+    purpose: "Get domain"
+    authentication: required
+    authorization: "domain.read"
+  - path: "/org/domains/{id}/"
+    method: PATCH
+    purpose: "Update domain"
+    authentication: required
+    authorization: "domain.update"
+    request_schema: UpdateDomainRequest
+  - path: "/org/domains/{id}/delete/"
+    method: POST
+    purpose: "Soft delete"
+    authentication: required
+    authorization: "domain.delete"
+    request_schema: DeleteDomainRequest
+  - path: "/org/domains/{id}/reparent/"
+    method: POST
+    purpose: "Move domain"
+    authentication: required
+    authorization: "domain.reparent"
+    request_schema: ReparentDomainRequest
+  - path: "/org/domains/{id}/hierarchy/"
+    method: GET
+    purpose: "Get subtree"
+    authentication: required
+    authorization: "domain.read"
+  - path: "/org/domains/{id}/ancestors/"
+    method: GET
+    purpose: "Get ancestors"
+    authentication: required
+    authorization: "domain.read"
+  - path: "/org/domains/{id}/members/"
+    method: GET
+    purpose: "List members"
+    authentication: required
+    authorization: "domain.read"
+  - path: "/org/domains/{id}/members/"
+    method: POST
+    purpose: "Add member"
+    authentication: required
+    authorization: "domain.manage_members"
+    request_schema: AddMemberRequest
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "ORG-001-AP-001"
+    name: "Recursive Ancestor Queries"
+    description: "Using N+1 recursive queries instead of materialized path closure"
+    section: "§12.1"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "Code review"
+      - "DRF-001 drift detection"
+
+  - id: "ORG-001-AP-002"
+    name: "Direct Database Manipulation"
+    description: "Bypassing primitives for domain CRUD operations"
+    section: "§12.2"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "Pre-commit hooks detect .objects.create() patterns"
+      - "Code review"
+
+  - id: "ORG-001-AP-003"
+    name: "Missing Cycle Detection"
+    description: "Reparenting without validating cycle-free hierarchy"
+    section: "§12.3"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "reparent_org_domain primitive validates automatically"
+
+  - id: "ORG-001-AP-004"
+    name: "Unbounded Subtree Operations"
+    description: "Querying descendants without pagination limits"
+    section: "§12.4"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "Query analysis in CI"
+      - "Resource monitoring"
+
+  - id: "ORG-001-AP-005"
+    name: "Hard Delete of Domains"
+    description: "Using hard delete instead of soft delete pattern"
+    section: "§12.5"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "delete_org_domain primitive enforces soft delete"
+      - "Pre-commit hooks"
+
+  - id: "ORG-001-AP-006"
+    name: "Cross-Tenant Domain Access"
+    description: "Accessing domains without tenant filtering"
+    section: "§12.6"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "TenantQuerySetMixin"
+      - "Security linting"
+
+  - id: "ORG-001-AP-007"
+    name: "Stale Path Cache"
+    description: "Using cached domain paths without refresh after hierarchy changes"
+    section: "§12.7"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "Cache invalidation via org.domain.reparented event handler"
+      - "Path consistency checks"
+
+  - id: "ORG-001-AP-008"
+    name: "Orphan Membership Drift"
+    description: "Memberships referencing deleted or inactive domains"
+    section: "§12.8"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "DRF-001 drift scan for orphan memberships"
+      - "Integrity check reflex"
+
+  - id: "ORG-001-AP-009"
+    name: "Permission Inheritance Bypass"
+    description: "Checking permissions without domain hierarchy traversal"
+    section: "§12.9"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "IAM integration review"
+      - "Permission audit reflex"
+
+  - id: "ORG-001-AP-010"
+    name: "Bulk Reparent Without Transaction"
+    description: "Reparenting multiple domains without atomic transaction"
+    section: "§12.10"
+    rule: prohibited
+    severity: high
+    enforcement:
+      - "Code review for bulk domain operations"
+      - "Transaction boundary analysis"
+
+  - id: "ORG-001-AP-011"
+    name: "Domain Hopping Attack"
+    description: "Accessing resources via secondary domain to bypass primary restrictions"
+    section: "§12.11"
+    rule: prohibited
+    severity: critical
+    enforcement:
+      - "Audit reflex for cross-domain access patterns"
+      - "Governance rules for sensitive resource access"
+
+# Starter reflexes
+starter_reflexes:
+  - id: "ORG-001-RF-001"
+    name: "User Domain Auto-Assignment"
+    section: "§13.1"
+    trigger: "identity.user.created"
+    purpose: "Automatically assign new users to default organizational domain"
+    action: "create_domain_membership"
+    confidence: 0.95
+    governance_category: operational
+    requires_approval: false
+    compliance:
+      - "ISO 27001 A.9.2.1"
+
+  - id: "ORG-001-RF-002"
+    name: "Domain Deletion Membership Handler"
+    section: "§13.2"
+    trigger: "org.domain.delete_requested"
+    purpose: "Reassign memberships to parent domain before deletion completes"
+    action: "reassign_domain_memberships"
+    confidence: 0.90
+    governance_category: data_integrity
+    requires_approval: false
+    compliance:
+      - "DAT-001 §9"
+
+  - id: "ORG-001-RF-003"
+    name: "Domain Depth Threshold Alert"
+    section: "§13.3"
+    trigger: "org.domain.created"
+    purpose: "Alert when domain depth approaches maximum (threshold: 8 of 10)"
+    action: "emit_alert"
+    confidence: 0.99
+    governance_category: monitoring
+    requires_approval: false
+    compliance:
+      - "ORG-001 §6.2"
+
+  - id: "ORG-001-RF-004"
+    name: "Inactive Domain Cleanup Scheduler"
+    section: "§13.4"
+    trigger: "system.scheduler.daily"
+    purpose: "Archive domains inactive for >365 days"
+    action: "archive_inactive_domains"
+    confidence: 0.85
+    governance_category: maintenance
+    requires_approval: true
+    compliance:
+      - "DAT-001 §9"
+
+  - id: "ORG-001-RF-005"
+    name: "Cross-Domain Access Auditor"
+    section: "§13.5"
+    trigger: "security.resource.accessed"
+    purpose: "Audit and log cross-domain resource access patterns"
+    action: "log_audit_event"
+    confidence: 0.95
+    governance_category: security
+    requires_approval: false
+    compliance:
+      - "ISO 27001 A.12.4"
+      - "ORG-001 §12.11"
+
+  - id: "ORG-001-RF-006"
+    name: "Domain Activity Health Monitor"
+    section: "§13.6"
+    trigger: "system.scheduler.weekly"
+    purpose: "Generate domain health report with activity metrics"
+    action: "generate_domain_health_report"
+    confidence: 0.90
+    governance_category: reporting
+    requires_approval: false
+    compliance:
+      - "SOC 2 CC7.2"
+
+  - id: "ORG-001-RF-007"
+    name: "Protected Domain Governance Gate"
+    section: "§13.7"
+    trigger:
+      - "org.domain.reparent_requested"
+      - "org.domain.delete_requested"
+    purpose: "Require governance approval for protected domain modifications"
+    action: "create_governance_approval_request"
+    confidence: 0.99
+    governance_category: governance
+    requires_approval: false
+    compliance:
+      - "CGS-1001 §4"
+      - "ISO 27001 A.9.2.3"
+
+# Performance benchmarks
+performance_benchmarks:
+  - operation: "Get ancestors"
+    target_latency_ms: 10
+    notes: "Path-based O(1) lookup"
+  - operation: "Get descendants (1000 nodes)"
+    target_latency_ms: 100
+    max_subtree_size: 10000
+  - operation: "Create domain"
+    target_latency_ms: 50
+  - operation: "Reparent domain"
+    target_latency_ms: 500
+    max_descendants: 1000
+  - operation: "Membership query"
+    target_latency_ms: 20
+
+# Acceptance criteria
+acceptance_criteria:
+  - criterion: "OrgDomain Model"
+    metric: "All required fields present"
+    validation: "Schema inspection"
+  - criterion: "Materialized Path"
+    metric: "Path format validated"
+    validation: "Unit tests"
+  - criterion: "Depth Constraint"
+    metric: "Max 10 levels enforced"
+    validation: "Integration tests"
+  - criterion: "Cycle Prevention"
+    metric: "Cycles detected and rejected"
+    validation: "Unit tests"
+  - criterion: "Soft Delete"
+    metric: "No hard deletes in codebase"
+    validation: "DRF-001 scan"
+  - criterion: "Primitive Coverage"
+    metric: "All operations via primitives"
+    validation: "Code coverage"
+  - criterion: "Event Emission"
+    metric: "All lifecycle events emitted"
+    validation: "Event log audit"
+  - criterion: "Tenant Isolation"
+    metric: "All queries tenant-filtered"
+    validation: "Security scan"
+  - criterion: "API Contracts"
+    metric: "All endpoints documented"
+    validation: "OpenAPI validation"
+  - criterion: "Test Coverage"
+    metric: ">90% for org module"
+    validation: "Coverage report"
+
+# Revision history
+revision_history:
+  - version: "1.0"
+    date: "2025-11-26"
+    author: "Claude (Systems Architect)"
+    changes: "Initial release: OrgDomain, DomainMembership, primitives, events, IAM integration"
+    status: APPROVED
+
+  - version: "1.1"
+    date: "2025-11-26"
+    author: "Claude (Systems Architect)"
+    changes: "Added §12.7-12.11 anti-patterns, §13 Starter Reflexes (7 reflexes)"
+    status: APPROVED

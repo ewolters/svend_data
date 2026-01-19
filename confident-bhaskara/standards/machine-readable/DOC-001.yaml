@@ -1,0 +1,487 @@
+# DOC-001: Documentation Structure & Format Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: DOC-001
+  title: "Documentation Structure & Format Standard"
+  version: "3.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: "DOC-001 v2.2 (Split into DOC-001/002/003)"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: documentation
+  machine_readable_source: DOC-001.md
+  generated_at: "2025-11-27T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: SST-001
+      min_version: "1.0"
+      section: "§2"
+      description: "Standards hierarchy"
+    - standard: DOC-002
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Cross-reference syntax"
+    - standard: DOC-003
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Compliance validation"
+    - standard: DAT-001
+      min_version: "1.0"
+      section: "§18.1"
+      description: "Canonical triplet alignment"
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: "Documented information"
+    - framework: "ISO 9001:2015"
+      clause: "§4.4.2"
+      description: "Process documentation"
+    - framework: "ISO 27001:2022"
+      clause: "A.5.1"
+      description: "Policies for information security"
+    - framework: "Semantic Versioning 2.0.0"
+      reference: "semver.org"
+      description: "Version numbering"
+    - framework: "CommonMark 0.30"
+      reference: "commonmark.org"
+      description: "Markdown syntax"
+
+related_standards:
+  - standard: DOC-002
+    min_version: "1.1"
+    relationship: "cross-reference patterns"
+  - standard: DOC-003
+    min_version: "1.1"
+    relationship: "compliance validation"
+  - standard: XRF-001
+    min_version: "1.0"
+    relationship: "automated validation"
+
+# DOC Triad Split Architecture
+split_architecture:
+  doc_001:
+    focus: Structure & Format
+    content:
+      - Mandatory section structure
+      - Metadata requirements
+      - Section templates
+      - Formatting guidelines
+    key_sections: "§4-7"
+    applies_to:
+      - All technical standards
+      - Process standards
+      - Governance documents
+    does_not_apply_to:
+      - Cross-reference syntax (DOC-002)
+      - Compliance validation (DOC-003)
+      - Informal documentation
+
+  doc_002:
+    focus: Cross-References
+    content:
+      - § syntax and notation
+      - Machine-readable markers
+      - XRF-001 integration
+      - Canonical triplet alignment
+    key_sections: "§4-7"
+    applies_to:
+      - Internal cross-references
+      - External standard references
+      - Integration patterns
+    does_not_apply_to:
+      - Document structure (DOC-001)
+      - Compliance scoring (DOC-003)
+
+  doc_003:
+    focus: Compliance
+    content:
+      - Testing procedures
+      - Compliance scoring
+      - Migration paths
+      - External framework mapping
+      - Audit requirements
+    key_sections: "§4-8"
+    applies_to:
+      - Compliance validation
+      - Migration procedures
+      - Audit evidence
+    does_not_apply_to:
+      - Document formatting (DOC-001)
+      - Cross-reference syntax (DOC-002)
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is a Technical Standard?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+      - number: "1.4"
+        title: "Document Lifecycle"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Definitions"
+        type: normative
+
+  - number: 4
+    title: "MANDATORY SECTIONS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Required Section Structure"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Strongly Recommended Sections"
+        type: normative
+      - number: "4.3"
+        title: "Section Title Standardization"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "METADATA REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Required Header Fields"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Field Specifications"
+        type: normative
+      - number: "5.3"
+        title: "Version Numbering"
+        type: normative
+
+  - number: 6
+    title: "SECTION TEMPLATES"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Scope and Purpose Template"
+        type: normative
+      - number: "6.2"
+        title: "Anti-Patterns Template"
+        type: normative
+      - number: "6.3"
+        title: "Acceptance Criteria Template"
+        type: normative
+      - number: "6.4"
+        title: "Compliance Mapping Template"
+        type: normative
+
+  - number: 7
+    title: "FORMATTING GUIDELINES"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Code Examples (Check/X Pattern)"
+        type: normative
+      - number: "7.2"
+        title: "Table Formatting"
+        type: normative
+        rule: mandatory
+      - number: "7.3"
+        title: "ASCII Diagrams"
+        type: normative
+      - number: "7.4"
+        title: "Inline Compliance References"
+        type: normative
+
+  - number: 8
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Missing Mandatory Sections"
+        type: normative
+        rule: prohibited
+      - number: "8.2"
+        title: "Non-Canonical Section Titles"
+        type: normative
+        rule: prohibited
+      - number: "8.3"
+        title: "Missing Machine-Readable Markers"
+        type: normative
+        rule: prohibited
+
+  - number: 9
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Implementation Completeness"
+        type: normative
+
+  - number: 10
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "10.2"
+        title: "ISO 9001:2015"
+        type: normative
+      - number: "10.3"
+        title: "ISO 27001:2022"
+        type: normative
+
+# Document status lifecycle
+document_status_lifecycle:
+  - state: DRAFT
+    meaning: "Under development"
+    implementation_required: false
+    transitions_to:
+      - REVIEW
+      - REJECTED
+
+  - state: REVIEW
+    meaning: "Undergoing peer review"
+    implementation_required: false
+    transitions_to:
+      - APPROVED
+      - DRAFT
+      - REJECTED
+
+  - state: APPROVED
+    meaning: "Official standard"
+    implementation_required: true
+    transitions_to:
+      - REVISION
+      - DEPRECATED
+
+  - state: REVISION
+    meaning: "Approved but updating"
+    implementation_required: true
+    transitions_to:
+      - APPROVED
+
+  - state: DEPRECATED
+    meaning: "Being phased out"
+    implementation_required: false
+    transitions_to:
+      - SUPERSEDED
+
+  - state: SUPERSEDED
+    meaning: "Replaced by newer version"
+    implementation_required: false
+    transitions_to: []
+
+  - state: REJECTED
+    meaning: "Not adopted"
+    implementation_required: false
+    transitions_to: []
+
+# Mandatory section structure
+mandatory_sections:
+  - position: Header
+    section: Metadata
+    title: "(Unlabeled)"
+    purpose: "Version, status, compliance refs"
+    required: true
+
+  - position: "§1"
+    section: "SCOPE AND PURPOSE"
+    title: "SCOPE AND PURPOSE"
+    purpose: "What standard covers, core principle"
+    required: true
+
+  - position: "§2"
+    section: "NORMATIVE REFERENCES"
+    title: "NORMATIVE REFERENCES"
+    purpose: "Other standards this depends on"
+    required: true
+
+  - position: "§3"
+    section: "TERMINOLOGY"
+    title: "TERMINOLOGY"
+    purpose: "Domain-specific definitions"
+    required: true
+
+  - position: "§4+"
+    section: "(Domain-specific)"
+    title: "(Domain-specific)"
+    purpose: "Technical requirements"
+    required: true
+
+  - position: "§N-2"
+    section: "ANTI-PATTERNS"
+    title: "ANTI-PATTERNS"
+    purpose: "Forbidden patterns with examples"
+    required: true
+
+  - position: "§N-1"
+    section: "ACCEPTANCE CRITERIA"
+    title: "ACCEPTANCE CRITERIA"
+    purpose: "Measurable success metrics"
+    required: true
+
+  - position: "§N"
+    section: "COMPLIANCE MAPPING"
+    title: "COMPLIANCE MAPPING"
+    purpose: "ISO, SOC 2, NIST mapping"
+    required: true
+
+# Required metadata fields
+metadata_fields:
+  - field: Title
+    format: "[A-Z]{2,4}-[0-9]{3}: [TITLE]"
+    required: true
+    example: "DOC-001: DOCUMENTATION STRUCTURE"
+
+  - field: Version
+    format: "[0-9]+.[0-9]+ (semver)"
+    required: true
+    example: "3.0"
+
+  - field: Status
+    format: "Enum (DRAFT|REVIEW|APPROVED|DEPRECATED|SUPERSEDED)"
+    required: true
+    example: "APPROVED"
+
+  - field: Date
+    format: "YYYY-MM-DD"
+    required: true
+    example: "2025-11-25"
+
+  - field: Supersedes
+    format: "Previous version or 'None'"
+    required: true
+    example: "DOC-001 v2.2"
+
+  - field: Author
+    format: "Name or role"
+    required: true
+    example: "Claude (Systems Architect)"
+
+  - field: Compliance
+    format: "List of dependencies"
+    required: true
+    example: "- SST-001 >= 1.0"
+
+  - field: Machine-Readable
+    format: "YAML filename"
+    required: false
+    example: "DOC-001.yaml"
+
+# Canonical section titles (variants are forbidden)
+canonical_titles:
+  - canonical: "SCOPE AND PURPOSE"
+    forbidden:
+      - "PURPOSE & SCOPE"
+      - "INTRODUCTION"
+
+  - canonical: "NORMATIVE REFERENCES"
+    forbidden:
+      - "REFERENCES"
+      - "DEPENDENCIES"
+
+  - canonical: "TERMINOLOGY"
+    forbidden:
+      - "DEFINITIONS"
+      - "GLOSSARY"
+
+  - canonical: "ANTI-PATTERNS"
+    forbidden:
+      - "FORBIDDEN PATTERNS"
+      - "DON'T DO THIS"
+
+  - canonical: "ACCEPTANCE CRITERIA"
+    forbidden:
+      - "SUCCESS CRITERIA"
+      - "COMPLETION"
+
+  - canonical: "COMPLIANCE MAPPING"
+    forbidden:
+      - "REGULATORY MAPPING"
+      - "FRAMEWORKS"
+
+# Table schema types
+table_schema_types:
+  - type: compliance-mapping
+    purpose: "External framework mapping"
+
+  - type: type-enumeration
+    purpose: "Valid types/values"
+
+  - type: section-structure
+    purpose: "Document structure"
+
+  - type: acceptance-criteria
+    purpose: "Success metrics"
+
+  - type: metadata-fields
+    purpose: "Field definitions"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Mandatory Sections"
+      metric: "100% of §4.1 sections present"
+      validation: "Structure validation"
+
+    - criterion: "Canonical Titles"
+      metric: "All section titles match §4.3"
+      validation: "Title regex check"
+
+    - criterion: "Metadata Complete"
+      metric: "All §5.1 fields present"
+      validation: "Header parser"
+
+    - criterion: "Tables Marked"
+      metric: "100% of tables have markers"
+      validation: "Marker scan"
+
+    - criterion: "Code Examples"
+      metric: "Check/X pattern used"
+      validation: "Pattern detection"
+
+    - criterion: "Normative Blocks"
+      metric: "Requirements in normative markers"
+      validation: "Block parser"
+
+# Cross-references
+cross_references:
+  - source: "DOC-001 §4"
+    target: "XRF-001"
+    relationship: "Structure enables automated validation"
+
+  - source: "DOC-001 §5"
+    target: "DOC-003 §4"
+    relationship: "Metadata enables compliance tracking"
+
+  - source: "DOC-001 §7.2"
+    target: "DOC-002 §5.1"
+    relationship: "Table markers follow DOC-002 syntax"

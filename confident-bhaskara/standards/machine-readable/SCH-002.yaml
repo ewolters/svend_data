@@ -1,0 +1,362 @@
+# SCH-002: Cognitive Scheduler Advanced Operations
+# Machine-Readable Specification per DOC-001 §5.1
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: SCH-002
+  title: COGNITIVE SCHEDULER ADVANCED OPERATIONS
+  version: '1.1'
+  status: APPROVED
+  date: '2025-11-27'
+  supersedes: SCH-002 v1.0 (Added Standard Family Disambiguation)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: scheduler-operations
+  module_location: syn/sched/
+  standard_family:
+    name: Cognitive Scheduler
+    code_pattern: SCH-*
+    domain: Task orchestration, workers, scheduling
+    module: syn/sched/
+    not_related_to:
+      - family: Schema Framework
+        pattern: SCHEMA-*
+        reason: Different domain - SCHEMA handles data structures, SCH handles task scheduling
+  machine_readable_source: SCH-002.md
+  generated_at: '2025-11-27T12:00:00Z'
+  compliance:
+    - standard: DOC-001
+      min_version: '3.0'
+      description: Documentation Structure - Mandatory Sections
+      sections: ['§4']
+    - standard: SCH-001
+      min_version: '2.0'
+      description: Cognitive Scheduler Core
+    - standard: SEC-001
+      min_version: '1.0'
+      description: Security Architecture - Tenant Isolation
+      sections: ['§5.2']
+    - standard: ERR-001
+      min_version: '1.0'
+      description: Error Handling - Error Classification
+      sections: ['§4']
+    - standard: TEL-001
+      min_version: '1.0'
+      description: Telemetry - Metrics
+      sections: ['§5']
+    - framework: ISO 9001:2015
+      clause: '§9.5'
+      description: Production Process Control
+    - framework: SOC 2 (2023 TSC)
+      clause: CC7.2
+      description: Monitoring
+    - framework: NIST SP 800-53
+      clause: SC-5
+      description: Denial of Service Protection
+  related_standards:
+    - standard: SCH-001
+      min_version: '2.0'
+      description: Core - Architecture, Workers, Temporal
+    - standard: SCH-003
+      min_version: '1.0'
+      description: Cognitive Features - Prioritization, Governance, ML
+    - standard: LOG-001
+      min_version: '1.1'
+      description: General Logging
+    - standard: AUD-001
+      min_version: '1.1'
+      description: Audit Logging
+
+split_architecture:
+  sch_001:
+    focus: Core
+    content:
+      - Architecture & module structure
+      - Worker execution model
+      - Temporal scheduling patterns
+      - Testing patterns
+      - Celery migration
+  sch_002:
+    focus: Advanced Operations
+    content:
+      - Circuit breaker patterns
+      - Contention arbitration
+      - Reflex throttling
+      - Resource quotas
+      - High availability
+      - Exactly-once execution
+      - Dead letter queue (DLQ)
+      - Task cancellation
+      - Retry strategies
+      - Deployment & CLI
+  sch_003:
+    focus: Cognitive Intelligence
+    content:
+      - Priority scoring
+      - Governance integration
+      - Confidence-adaptive rate limiting
+      - DAG execution
+      - ML optimization
+
+core_concepts:
+  circuit_breaker:
+    definition: Pattern to prevent cascade failures by failing fast when external services are degraded
+    states:
+      - CLOSED (normal operation)
+      - OPEN (failing fast)
+      - HALF_OPEN (testing recovery)
+    parameters:
+      - failure_threshold
+      - recovery_timeout
+      - success_threshold
+  dead_letter_queue:
+    definition: Queue for tasks that have exhausted retry attempts
+    attributes:
+      - original_task
+      - failure_reason
+      - retry_history
+      - tenant_id
+  contention_arbitration:
+    definition: Mechanism to resolve resource conflicts between concurrent tasks
+    strategies:
+      - priority_based
+      - tenant_fairness
+      - deadline_aware
+
+circuit_breaker:
+  configuration:
+    failure_threshold: 5
+    recovery_timeout_seconds: 30
+    success_threshold: 3
+  per_service_config:
+    external_api:
+      failure_threshold: 3
+      recovery_timeout_seconds: 60
+    database:
+      failure_threshold: 10
+      recovery_timeout_seconds: 15
+  redis_state_keys:
+    state: 'synara:sched:circuit:{service}:state'
+    failures: 'synara:sched:circuit:{service}:failures'
+    last_failure: 'synara:sched:circuit:{service}:last_failure'
+
+contention:
+  arbitration_strategies:
+    priority_based:
+      description: Higher priority tasks win resource contention
+      tie_breaker: oldest_first
+    tenant_fairness:
+      description: Round-robin between tenants during contention
+      max_consecutive_per_tenant: 3
+    deadline_aware:
+      description: Tasks closest to deadline get priority
+      deadline_buffer_seconds: 60
+
+reflex_throttling:
+  purpose: Prevent cascade overload from reflex storms
+  cascade_budget:
+    max_depth: 5
+    max_tasks_per_depth:
+      depth_1: 100
+      depth_2: 50
+      depth_3: 25
+      depth_4: 10
+      depth_5: 5
+  rate_limits:
+    per_reflex_type:
+      default: 100/minute
+      critical: 500/minute
+      batch: 1000/minute
+
+resource_quotas:
+  tenant_quotas:
+    default:
+      max_concurrent_tasks: 100
+      max_queue_depth: 10000
+      max_cascade_depth: 5
+    premium:
+      max_concurrent_tasks: 500
+      max_queue_depth: 50000
+      max_cascade_depth: 10
+  enforcement:
+    rejection_strategy: queue_backpressure
+    notification_threshold: 0.8
+
+high_availability:
+  leader_election:
+    mechanism: redis_lock
+    lock_ttl_seconds: 30
+    heartbeat_interval_seconds: 10
+  worker_distribution:
+    strategy: consistent_hashing
+    rebalance_on_worker_change: true
+  state_replication:
+    redis_persistence: AOF
+    redis_cluster: true
+
+exactly_once:
+  deduplication:
+    mechanism: idempotency_key
+    storage: redis
+    ttl_seconds: 86400
+  transaction_pattern:
+    acquire_lock: true
+    execute_task: true
+    mark_complete: true
+    release_lock: true
+
+dead_letter_queue:
+  storage:
+    redis_key: 'synara:sched:dlq:{tenant_id}'
+    retention_days: 30
+  operations:
+    - inspect
+    - retry
+    - purge
+    - export
+  alerting:
+    threshold: 100
+    notification_channel: ops_alerts
+
+cancellation:
+  mechanisms:
+    - graceful (wait for checkpoint)
+    - immediate (interrupt execution)
+  propagation:
+    cancel_children: true
+    cancel_cascade: configurable
+  state_cleanup:
+    remove_from_queue: true
+    mark_cancelled: true
+    emit_event: true
+
+retry_strategies:
+  exponential_backoff:
+    base_delay_seconds: 1
+    max_delay_seconds: 3600
+    multiplier: 2
+    jitter: true
+  linear_backoff:
+    delay_increment_seconds: 60
+    max_attempts: 10
+  immediate_retry:
+    max_attempts: 3
+    delay_seconds: 0
+  per_error_type:
+    transient:
+      strategy: exponential_backoff
+      max_attempts: 5
+    permanent:
+      strategy: none
+      send_to_dlq: true
+
+deployment:
+  worker_scaling:
+    min_workers: 2
+    max_workers: 20
+    scale_trigger:
+      queue_depth_threshold: 1000
+      latency_p95_threshold_ms: 500
+  health_checks:
+    endpoints:
+      - /health/live
+      - /health/ready
+      - /health/scheduler
+    interval_seconds: 10
+
+cli:
+  commands:
+    - 'synara sched status'
+    - 'synara sched workers'
+    - 'synara sched queues'
+    - 'synara sched dlq list'
+    - 'synara sched dlq retry'
+    - 'synara sched task cancel'
+    - 'synara sched circuit status'
+    - 'synara sched circuit reset'
+
+sections:
+  - number: 1
+    title: Scope and Purpose
+    content:
+      - Standard purpose and scope definition
+  - number: 2
+    title: Normative References
+    content:
+      - Core dependencies
+  - number: 3
+    title: Terminology
+    content:
+      - Key concept definitions
+  - number: 4
+    title: Circuit Breaker Patterns
+    content:
+      - State machine
+      - Configuration
+      - Per-service settings
+  - number: 5
+    title: Contention Arbitration
+    content:
+      - Priority-based arbitration
+      - Tenant fairness
+      - Deadline awareness
+  - number: 6
+    title: Reflex Throttling
+    content:
+      - Cascade budget
+      - Rate limits
+  - number: 7
+    title: Resource Quotas
+    content:
+      - Tenant quotas
+      - Enforcement strategies
+  - number: 8
+    title: High Availability
+    content:
+      - Leader election
+      - Worker distribution
+      - State replication
+  - number: 9
+    title: Exactly-Once Execution
+    content:
+      - Deduplication
+      - Transaction pattern
+  - number: 10
+    title: Dead Letter Queue
+    content:
+      - DLQ management
+      - Retry operations
+  - number: 11
+    title: Task Cancellation
+    content:
+      - Cancellation mechanisms
+      - Cascade propagation
+  - number: 12
+    title: Retry Strategies
+    content:
+      - Backoff algorithms
+      - Per-error configuration
+  - number: 13
+    title: Deployment
+    content:
+      - Worker scaling
+      - Health checks
+  - number: 14
+    title: CLI Integration
+    content:
+      - Command reference
+  - number: 15
+    title: Anti-Patterns
+    content:
+      - Common mistakes to avoid
+  - number: 16
+    title: Acceptance Criteria
+    content:
+      - Quality gates
+  - number: 17
+    title: Compliance Mapping
+    content:
+      - ISO/SOC/NIST mapping

@@ -1,0 +1,546 @@
+# RISK-002: Risk Management Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: RISK-002
+  title: "Risk Management Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: RISK-002.yaml
+  parent_standard: RISK-001
+
+compliance:
+  internal:
+    - standard: RISK-001
+      version: "≥ 1.0"
+      section: "all"
+      requirement: "Conceptual foundation for implementation"
+    - standard: DOC-001
+      version: "≥ 2.2"
+      section: "§4, §8"
+      requirement: "Documentation structure, cross-reference syntax"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§1.1, §3.2"
+      requirement: "Cross-reference validation"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.7"
+      requirement: "Layer 7 primitives"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Reflex patterns"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§7"
+      requirement: "Pure function primitives"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Model patterns"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event naming"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2"
+      requirement: "Tenant isolation"
+    - standard: GOV-001
+      version: "≥ 1.1"
+      section: "§7"
+      requirement: "Escalation patterns"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Immutable records"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§10"
+      requirement: "Evidence nodes"
+
+related_standards:
+  - standard: RISK-001
+    version: "≥ 1.0"
+    relationship: "conceptual foundation (parent standard)"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex orchestration"
+  - standard: PRM-001
+    version: "≥ 1.0"
+    relationship: "primitive catalog"
+  - standard: GOV-001
+    version: "≥ 1.1"
+    relationship: "governance escalation"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "evidence lineage"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit trail"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+  - number: 2
+    title: "DJANGO MODEL IMPLEMENTATIONS"
+    type: normative
+  - number: 3
+    title: "SIGNAL HANDLERS"
+    type: normative
+  - number: 4
+    title: "REFLEX PRIMITIVES"
+    type: normative
+  - number: 5
+    title: "REFLEX OPERATIONS"
+    type: normative
+  - number: 6
+    title: "EVENT SPECIFICATIONS"
+    type: normative
+  - number: 7
+    title: "ADMIN INTERFACE"
+    type: normative
+  - number: 8
+    title: "INTEGRATION PATTERNS"
+    type: normative
+  - number: 9
+    title: "BACKGROUND TASKS"
+    type: normative
+  - number: 10
+    title: "TESTING REQUIREMENTS"
+    type: normative
+  - number: 11
+    title: "MIGRATION PATTERNS"
+    type: normative
+  - number: 12
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+# Implementation Files
+implementation_files:
+  models:
+    - path: "syn/risk/models.py"
+      models:
+        - name: "Risk"
+          fields:
+            - name: "id"
+              type: "UUIDField"
+              primary_key: true
+            - name: "tenant_id"
+              type: "UUIDField"
+              indexed: true
+              nullable: true
+            - name: "scope"
+              type: "CharField"
+              max_length: 20
+              choices: ["INTERNAL", "OPERATIONAL"]
+              default: "INTERNAL"
+            - name: "title"
+              type: "CharField"
+              max_length: 255
+            - name: "description"
+              type: "TextField"
+              nullable: true
+            - name: "category"
+              type: "CharField"
+              max_length: 100
+              default: "General"
+            - name: "frequency"
+              type: "SmallIntegerField"
+              validators: ["MinValue(1)", "MaxValue(10)"]
+              default: 1
+            - name: "severity"
+              type: "SmallIntegerField"
+              validators: ["MinValue(1)", "MaxValue(10)"]
+              default: 1
+            - name: "detection"
+              type: "SmallIntegerField"
+              validators: ["MinValue(1)", "MaxValue(10)"]
+              default: 1
+            - name: "rpn"
+              type: "IntegerField"
+              computed: true
+              formula: "frequency × severity × detection"
+            - name: "status"
+              type: "CharField"
+              max_length: 20
+              choices: ["OPEN", "MITIGATING", "ACCEPTED", "RETIRED", "CLOSED"]
+              default: "OPEN"
+            - name: "linked_ctg_correlation_id"
+              type: "UUIDField"
+              nullable: true
+              indexed: true
+            - name: "linked_control"
+              type: "ForeignKey"
+              to: "compliance.Control"
+              on_delete: "SET_NULL"
+              nullable: true
+            - name: "created_at"
+              type: "DateTimeField"
+              auto_now_add: true
+            - name: "updated_at"
+              type: "DateTimeField"
+              auto_now: true
+          methods:
+            - name: "clamp_scores"
+              description: "Clamp F/S/D to [1, 10]"
+            - name: "calculate_rpn"
+              description: "Calculate RPN = F × S × D"
+            - name: "to_event_payload"
+              description: "Convert to event payload dict"
+
+        - name: "Mitigation"
+          fields:
+            - name: "id"
+              type: "UUIDField"
+              primary_key: true
+            - name: "tenant_id"
+              type: "UUIDField"
+              indexed: true
+              nullable: true
+            - name: "risk"
+              type: "ForeignKey"
+              to: "Risk"
+              on_delete: "CASCADE"
+            - name: "action"
+              type: "CharField"
+              max_length: 255
+            - name: "owner"
+              type: "CharField"
+              max_length: 120
+              nullable: true
+            - name: "due_date"
+              type: "DateField"
+              nullable: true
+            - name: "effectiveness"
+              type: "SmallIntegerField"
+              validators: ["MinValue(1)", "MaxValue(10)"]
+              default: 5
+            - name: "status"
+              type: "CharField"
+              max_length: 20
+              choices: ["PLANNED", "IN_PROGRESS", "DONE", "FAILED"]
+              default: "PLANNED"
+            - name: "created_at"
+              type: "DateTimeField"
+              auto_now_add: true
+            - name: "updated_at"
+              type: "DateTimeField"
+              auto_now: true
+
+        - name: "RiskReview"
+          immutable: true
+          fields:
+            - name: "id"
+              type: "UUIDField"
+              primary_key: true
+            - name: "tenant_id"
+              type: "UUIDField"
+              indexed: true
+              nullable: true
+            - name: "risk"
+              type: "ForeignKey"
+              to: "Risk"
+              on_delete: "CASCADE"
+            - name: "reviewer"
+              type: "CharField"
+              max_length: 120
+            - name: "notes"
+              type: "TextField"
+              nullable: true
+            - name: "approved"
+              type: "BooleanField"
+              default: false
+            - name: "reviewed_at"
+              type: "DateTimeField"
+              auto_now_add: true
+
+  signals:
+    - path: "syn/risk/signals.py"
+      handlers:
+        - name: "risk_post_save_handler"
+          sender: "Risk"
+          signal: "post_save"
+          events_emitted:
+            - "risk.created"
+            - "risk.updated"
+            - "risk.rpn.recalculate_requested"
+            - "risk.high_rpn_detected"
+        - name: "mitigation_post_save_handler"
+          sender: "Mitigation"
+          signal: "post_save"
+          events_emitted:
+            - "risk.mitigation.completed"
+            - "risk.mitigation.failed"
+
+  primitives:
+    - path: "syn/risk/primitives/calculation.py"
+      functions:
+        - name: "calculate_risk_rpn"
+          type: "pure"
+          layer: 7
+          description: "Calculate RPN from F/S/D scores"
+          inputs: ["risk_id", "frequency", "severity", "detection"]
+          outputs: ["rpn", "updates", "model", "instance_id"]
+        - name: "validate_fmea_scores"
+          type: "governance"
+          description: "Validate scores are in [1, 10]"
+          inputs: ["frequency", "severity", "detection"]
+          outputs: ["valid", "errors", "scores"]
+    - path: "syn/risk/primitives/assessment.py"
+      functions:
+        - name: "assess_mitigation_impact"
+          type: "pure"
+          description: "Assess mitigation effectiveness impact"
+          inputs: ["current_detection", "effectiveness"]
+          outputs: ["recommended_reduction", "recommended_detection", "effectiveness_rating"]
+
+  reflexes:
+    - path: "syn/limbic/reflexes/fmea_primitives.py"
+      reflexes:
+        - name: "normalize_values"
+          trigger: "risk.created"
+          action: "Clamp F/S/D to [1, 10]"
+          properties: ["atomic", "idempotent"]
+        - name: "recalc_rpn"
+          trigger: "risk.updated"
+          action: "Recompute RPN = F × S × D"
+          properties: ["atomic", "deterministic", "idempotent"]
+        - name: "flag_high_rpn"
+          trigger: "risk.recalculated"
+          action: "Emit governance.risk_alerted if RPN >= 200"
+          properties: ["atomic", "idempotent"]
+        - name: "adjust_confidence"
+          triggers: ["risk.mitigated", "risk.failed"]
+          action: "Adjust detection score ±1"
+          properties: ["atomic"]
+        - name: "mark_closed"
+          triggers: ["risk.accepted", "risk.retired"]
+          action: "Set status = CLOSED, emit risk.closed"
+          properties: ["atomic"]
+        - name: "link_evidence"
+          triggers: ["risk.mitigated", "risk.failed"]
+          action: "Create/update EvidenceLink for linked_control"
+          properties: ["atomic"]
+
+# Reflex Registration Map
+reflex_registration:
+  "risk.created": ["normalize_values"]
+  "risk.updated": ["recalc_rpn"]
+  "risk.recalculated": ["flag_high_rpn"]
+  "risk.mitigated": ["adjust_confidence", "link_evidence"]
+  "risk.failed": ["adjust_confidence", "link_evidence"]
+  "risk.accepted": ["mark_closed"]
+  "risk.retired": ["mark_closed"]
+
+# Database Indexes
+indexes:
+  risk:
+    - name: "risk_tenant_rpn"
+      fields: ["tenant_id", "rpn"]
+    - name: "risk_scope_rpn"
+      fields: ["scope", "rpn"]
+    - name: "risk_tenant_scope_status"
+      fields: ["tenant_id", "scope", "status"]
+    - name: "risk_status_rpn"
+      fields: ["status", "rpn"]
+    - name: "risk_category_rpn"
+      fields: ["category", "rpn"]
+    - name: "risk_rpn_status"
+      fields: ["rpn", "status"]
+    - name: "risk_linked_control"
+      fields: ["linked_control"]
+    - name: "risk_linked_ctg_corr"
+      fields: ["linked_ctg_correlation_id"]
+  mitigation:
+    - name: "mitigation_risk_status"
+      fields: ["risk", "status"]
+    - name: "mitigation_tenant_risk"
+      fields: ["tenant_id", "risk"]
+    - name: "mitigation_status_due"
+      fields: ["status", "due_date"]
+    - name: "mitigation_owner_status"
+      fields: ["owner", "status"]
+    - name: "mitigation_tenant_status"
+      fields: ["tenant_id", "status"]
+  risk_review:
+    - name: "review_risk_date"
+      fields: ["risk", "reviewed_at"]
+    - name: "review_tenant_risk"
+      fields: ["tenant_id", "risk"]
+    - name: "review_approved_date"
+      fields: ["approved", "reviewed_at"]
+    - name: "review_tenant_approved"
+      fields: ["tenant_id", "approved"]
+    - name: "review_reviewer_date"
+      fields: ["reviewer", "reviewed_at"]
+
+# Event Specifications
+events:
+  - name: "risk.created"
+    trigger: "Risk record created"
+    payload:
+      required: ["risk_id", "tenant_id", "title", "rpn", "scope", "category", "status"]
+      optional: ["description", "linked_control_id", "linked_ctg_correlation_id"]
+  - name: "risk.updated"
+    trigger: "Risk record modified"
+    payload:
+      required: ["risk_id", "tenant_id", "title", "rpn", "scope", "category", "status"]
+  - name: "risk.rpn.recalculate_requested"
+    trigger: "Score change detected"
+    payload:
+      required: ["risk_id", "tenant_id", "frequency", "severity", "detection"]
+  - name: "risk.rpn.recalculated"
+    trigger: "RPN computation complete"
+    payload:
+      required: ["risk_id", "old_rpn", "new_rpn", "risk_level"]
+  - name: "risk.high_rpn_detected"
+    trigger: "RPN >= 200"
+    payload:
+      required: ["risk_id", "rpn", "threshold", "alert_reason"]
+  - name: "risk.mitigation.created"
+    trigger: "Mitigation added"
+    payload:
+      required: ["mitigation_id", "risk_id", "action", "owner"]
+  - name: "risk.mitigation.completed"
+    trigger: "Mitigation status DONE"
+    payload:
+      required: ["mitigation_id", "risk_id", "effectiveness"]
+  - name: "risk.mitigation.failed"
+    trigger: "Mitigation status FAILED"
+    payload:
+      required: ["mitigation_id", "risk_id", "action"]
+  - name: "risk.accepted"
+    trigger: "Risk formally accepted"
+    payload:
+      required: ["risk_id", "approver", "rationale"]
+  - name: "risk.retired"
+    trigger: "Risk retired"
+    payload:
+      required: ["risk_id", "retirement_reason"]
+  - name: "risk.closed"
+    trigger: "Risk closed"
+    payload:
+      required: ["risk_id", "final_rpn", "final_status"]
+  - name: "risk.review.created"
+    trigger: "Review record added"
+    payload:
+      required: ["review_id", "risk_id", "reviewer", "approved"]
+  - name: "governance.risk_alerted"
+    trigger: "High-RPN governance trigger"
+    payload:
+      required: ["risk_id", "rpn", "threshold", "escalation_path"]
+
+# Admin Configuration
+admin:
+  risk_admin:
+    list_display:
+      - "title"
+      - "scope"
+      - "category"
+      - "colored_frequency"
+      - "colored_severity"
+      - "colored_detection"
+      - "colored_rpn"
+      - "risk_level_badge"
+      - "status"
+      - "tenant_short"
+      - "updated_at"
+    list_filter: ["scope", "status", "category", "updated_at"]
+    search_fields: ["title", "description", "category", "tenant_id"]
+    readonly_fields: ["id", "rpn", "created_at", "updated_at"]
+    inlines: ["MitigationInline"]
+    color_coding:
+      rpn_critical: {threshold: 200, color: "#ff4444", emoji: "🔴"}
+      rpn_high: {threshold: 100, color: "#ff8800", emoji: "🟠"}
+      rpn_medium: {threshold: 50, color: "#ffcc00", emoji: "🟡"}
+      rpn_low: {threshold: 0, color: "#44aa44", emoji: "🟢"}
+  risk_review_admin:
+    immutable: true
+    has_change_permission: false
+    has_delete_permission: false
+
+# Integration Patterns
+integrations:
+  ctg:
+    field: "linked_ctg_correlation_id"
+    purpose: "Link risk to CTG causal trace for lineage queries"
+    reference: "CTG-001 §10"
+  compliance:
+    function: "ensure_evidence_link_for_risk"
+    evidence_type_logic: "CTG if linked_ctg_correlation_id else Audit"
+    evidence_ref_format: "risk:{risk_id}"
+    reference: "RISK-001 §9.2"
+  governance:
+    rule_id: "gov-risk-001"
+    trigger_event: "risk.high_rpn_detected"
+    condition: "rpn >= 200"
+    judgment: "ESCALATE"
+    reference: "GOV-001 §7"
+
+# Background Tasks
+tasks:
+  - name: "nightly_risk_health_check"
+    schedule: "Daily at 2 AM UTC"
+    description: "Recalculate RPN for all active risks"
+    event_emitted: "risk.rpn.recalculate_requested"
+    filters:
+      status: ["OPEN", "MITIGATING"]
+
+# Testing Requirements
+testing:
+  coverage:
+    models: "≥ 90%"
+    signals: "≥ 85%"
+    primitives: "≥ 95%"
+    reflexes: "≥ 90%"
+    admin: "≥ 80%"
+    overall: "≥ 90%"
+  required_tests:
+    - "RPN calculation (F × S × D)"
+    - "Score clamping (high and low bounds)"
+    - "High-RPN alert threshold (200)"
+    - "Mitigation effectiveness adjustment"
+    - "Append-only review immutability"
+    - "Tenant isolation filtering"
+    - "Event emission verification"
+    - "Reflex registration"
+
+# Acceptance Criteria
+acceptance_criteria:
+  - criterion: "Models deployed"
+    metric: "Risk, Mitigation, RiskReview tables exist"
+    validation: "Migration test"
+  - criterion: "Indexes created"
+    metric: "16+ indexes present"
+    validation: "Schema inspection"
+  - criterion: "Signals emitting"
+    metric: "All risk.* events fired"
+    validation: "Signal test"
+  - criterion: "Primitives functional"
+    metric: "3+ calculation primitives"
+    validation: "Unit test"
+  - criterion: "Reflexes registered"
+    metric: "6 reflexes in FMEA_REFLEX_MAP"
+    validation: "Registration test"
+  - criterion: "Admin configured"
+    metric: "Color-coded RPN display"
+    validation: "Visual inspection"
+  - criterion: "CTG integration"
+    metric: "linked_ctg_correlation_id works"
+    validation: "Integration test"
+  - criterion: "Compliance integration"
+    metric: "EvidenceLink created"
+    validation: "Integration test"
+  - criterion: "Governance integration"
+    metric: "High-RPN escalation"
+    validation: "GOV-001 test"
+  - criterion: "Test coverage"
+    metric: "≥ 90% overall"
+    validation: "Coverage report"

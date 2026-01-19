@@ -1,0 +1,467 @@
+# SCH-005: Scheduler Dashboard & Observability Standard
+# Machine-readable specification
+# Version: 1.0
+# Date: 2025-12-08
+
+standard:
+  id: SCH-005
+  title: Scheduler Dashboard & Observability Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-08"
+  author: Claude (Systems Architect)
+  module_location: syn/sched/dashboard/
+
+compliance:
+  requires:
+    - id: SCH-001
+      version: ">=2.0"
+      description: CognitiveScheduler Standard
+    - id: SCH-004
+      version: ">=1.0"
+      description: Backpressure & Auto-Throttling
+    - id: DOC-002
+      version: ">=1.0"
+      description: Documentation Standards
+    - id: SEC-001
+      version: ">=1.0"
+      description: Security Architecture
+
+architecture:
+  overview: |
+    SchedulerMetricsCollector → DashboardService → REST API / Django Admin
+  core_goal: Provide a window into Synara's temporal cortex
+
+  components:
+    metrics_collector:
+      location: syn/sched/dashboard/metrics.py
+      class: SchedulerMetricsCollector
+      description: Aggregates all scheduler metrics from models and services
+      methods:
+        - name: collect
+          returns: DashboardMetrics
+          description: Collect complete metrics snapshot
+        - name: get_queue_depths
+          returns: Dict[str, int]
+          description: Get current queue depths
+        - name: get_throttle_level
+          returns: str
+          description: Get current throttle level
+
+    dashboard_service:
+      location: syn/sched/dashboard/service.py
+      class: DashboardService
+      description: High-level dashboard API with caching and alerting
+      methods:
+        - name: get_metrics
+          params:
+            - name: use_cache
+              type: bool
+              default: true
+          returns: DashboardMetrics
+        - name: get_overview
+          returns: Dict[str, Any]
+        - name: get_queue_status
+          returns: Dict[str, Any]
+        - name: get_worker_status
+          returns: Dict[str, Any]
+        - name: get_throttle_status
+          returns: Dict[str, Any]
+        - name: get_schedule_status
+          returns: Dict[str, Any]
+        - name: get_circuit_status
+          returns: Dict[str, Any]
+        - name: get_dlq_status
+          returns: Dict[str, Any]
+        - name: get_active_alerts
+          returns: List[Alert]
+        - name: export_metrics
+          params:
+            - name: format
+              type: str
+              values: ["json", "prometheus"]
+          returns: Any
+
+    views:
+      location: syn/sched/dashboard/views.py
+      description: REST API endpoints and admin integration
+      endpoints: See api_endpoints section
+
+worker_states:
+  enum: WorkerState
+  values:
+    - name: ALIVE
+      value: alive
+      description: Worker is running
+    - name: BUSY
+      value: busy
+      description: Worker is executing a task
+    - name: IDLE
+      value: idle
+      description: Worker is waiting for tasks
+    - name: RESTARTING
+      value: restarting
+      description: Worker is restarting
+    - name: QUARANTINED
+      value: quarantined
+      description: Worker is quarantined due to errors
+    - name: DEAD
+      value: dead
+      description: Worker is not responding
+
+alert_severities:
+  - name: INFO
+    color: blue
+    description: Informational
+  - name: WARNING
+    color: yellow
+    description: Attention needed
+  - name: ERROR
+    color: orange
+    description: Error condition
+  - name: CRITICAL
+    color: red
+    description: Immediate action required
+
+metrics:
+  queue:
+    - name: queue_name
+      type: string
+    - name: depth
+      type: int
+    - name: pending
+      type: int
+    - name: scheduled
+      type: int
+    - name: running
+      type: int
+    - name: completed_last_hour
+      type: int
+    - name: failed_last_hour
+      type: int
+    - name: avg_wait_time_seconds
+      type: float
+    - name: oldest_task_age_seconds
+      type: float
+    - name: throughput_per_minute
+      type: float
+
+  worker:
+    - name: worker_id
+      type: string
+    - name: state
+      type: WorkerState
+    - name: resource_class
+      type: string
+    - name: current_task_id
+      type: Optional[uuid]
+    - name: tasks_completed
+      type: int
+    - name: tasks_failed
+      type: int
+    - name: uptime_seconds
+      type: float
+    - name: memory_mb
+      type: float
+    - name: cpu_percent
+      type: float
+
+  task_type:
+    - name: task_name
+      type: string
+    - name: total_executions
+      type: int
+    - name: success_rate
+      type: float
+    - name: avg_duration_ms
+      type: float
+    - name: p50_duration_ms
+      type: float
+    - name: p95_duration_ms
+      type: float
+    - name: p99_duration_ms
+      type: float
+
+  schedule:
+    - name: schedule_id
+      type: string
+    - name: name
+      type: string
+    - name: task_name
+      type: string
+    - name: enabled
+      type: bool
+    - name: last_run_at
+      type: Optional[datetime]
+    - name: next_run_at
+      type: Optional[datetime]
+    - name: run_count
+      type: int
+
+  circuit:
+    - name: service_name
+      type: string
+    - name: state
+      type: string
+      values: ["closed", "open", "half_open"]
+    - name: failure_count
+      type: int
+    - name: success_count
+      type: int
+    - name: failure_rate
+      type: float
+    - name: consecutive_failures
+      type: int
+
+  dlq:
+    - name: total_entries
+      type: int
+    - name: pending_entries
+      type: int
+    - name: resolved_entries
+      type: int
+    - name: growth_rate_per_hour
+      type: float
+    - name: entries_by_task
+      type: Dict[str, int]
+    - name: entries_by_error_type
+      type: Dict[str, int]
+
+  throttle:
+    - name: current_level
+      type: ThrottleLevel
+    - name: level_value
+      type: float
+    - name: confidence_penalty
+      type: float
+    - name: is_emergency
+      type: bool
+    - name: paused_schedules
+      type: bool
+    - name: decisions_total
+      type: int
+    - name: decisions_allowed
+      type: int
+    - name: decisions_denied
+      type: int
+
+api_endpoints:
+  - path: /api/scheduler/dashboard/
+    method: GET
+    auth: staff_member_required
+    description: Complete dashboard overview
+
+  - path: /api/scheduler/dashboard/queues/
+    method: GET
+    auth: staff_member_required
+    description: Queue status
+
+  - path: /api/scheduler/dashboard/workers/
+    method: GET
+    auth: staff_member_required
+    description: Worker status
+
+  - path: /api/scheduler/dashboard/schedules/
+    method: GET
+    auth: staff_member_required
+    description: Schedule status
+
+  - path: /api/scheduler/dashboard/circuits/
+    method: GET
+    auth: staff_member_required
+    description: Circuit breaker status
+
+  - path: /api/scheduler/dashboard/dlq/
+    method: GET
+    auth: staff_member_required
+    description: Dead Letter Queue status
+
+  - path: /api/scheduler/dashboard/throttle/
+    method: GET
+    auth: staff_member_required
+    description: Backpressure throttle status
+
+  - path: /api/scheduler/dashboard/tasks/
+    method: GET
+    auth: staff_member_required
+    description: Task type statistics
+
+  - path: /api/scheduler/dashboard/alerts/
+    method: GET
+    auth: staff_member_required
+    description: Active alerts and history
+
+  - path: /api/scheduler/dashboard/alerts/<id>/acknowledge/
+    method: POST
+    auth: staff_member_required
+    description: Acknowledge an alert
+
+  - path: /api/scheduler/dashboard/history/
+    method: GET
+    auth: staff_member_required
+    query_params:
+      - name: metric
+        type: string
+        default: queue_depth
+        values: [queue_depth, running_tasks, throttle_level, dlq_pending, success_rate]
+      - name: hours
+        type: int
+        default: 24
+    description: Historical metric data
+
+  - path: /api/scheduler/dashboard/metrics/
+    method: GET
+    auth: staff_member_required
+    description: Raw metrics (JSON)
+
+  - path: /api/scheduler/dashboard/metrics/prometheus
+    method: GET
+    auth: staff_member_required
+    content_type: text/plain
+    description: Metrics in Prometheus format
+
+default_config:
+  cache_ttl_seconds: 30
+  cache_key_prefix: "synara:dashboard"
+  queue_depth_warning: 500
+  queue_depth_critical: 900
+  dlq_warning: 50
+  dlq_critical: 100
+  throttle_warning_levels: ["MODERATE", "HEAVY"]
+  throttle_critical_levels: ["CRITICAL"]
+  worker_unhealthy_warning: 1
+  circuit_open_warning: 1
+  history_retention_hours: 168
+  history_resolution_minutes: 5
+
+default_alerts:
+  - id: queue_depth_warning
+    condition: "queue_depth >= 500"
+    severity: WARNING
+    title: Queue Depth Warning
+
+  - id: queue_depth_critical
+    condition: "queue_depth >= 900"
+    severity: CRITICAL
+    title: Queue Depth Critical
+
+  - id: dlq_warning
+    condition: "dlq_pending >= 50"
+    severity: WARNING
+    title: DLQ Warning
+
+  - id: dlq_critical
+    condition: "dlq_pending >= 100"
+    severity: CRITICAL
+    title: DLQ Critical
+
+  - id: throttle_warning
+    condition: "throttle_level in {MODERATE, HEAVY}"
+    severity: WARNING
+    title: Throttle Warning
+
+  - id: throttle_critical
+    condition: "throttle_level == CRITICAL"
+    severity: CRITICAL
+    title: Throttle Critical
+
+  - id: emergency
+    condition: "is_emergency == true"
+    severity: CRITICAL
+    title: Emergency
+
+  - id: workers_unhealthy
+    condition: "workers_unhealthy >= 1"
+    severity: WARNING
+    title: Unhealthy Workers
+
+  - id: circuits_open
+    condition: "circuits_open >= 1"
+    severity: WARNING
+    title: Circuits Open
+
+admin_models:
+  - model: CognitiveTask
+    actions:
+      - mark_cancelled
+      - retry_task
+      - move_to_dlq
+    list_display:
+      - short_id
+      - task_name
+      - state_badge
+      - priority_badge
+      - queue
+      - attempts
+      - created_at
+
+  - model: TaskExecution
+    list_display:
+      - short_id
+      - task_link
+      - attempt_number
+      - success_badge
+      - duration_display
+      - worker_id
+
+  - model: Schedule
+    actions:
+      - enable_schedules
+      - disable_schedules
+      - trigger_now
+    list_display:
+      - schedule_id
+      - name
+      - task_name
+      - enabled_badge
+      - expression
+      - last_run_at
+      - next_run_at
+
+  - model: DeadLetterEntry
+    actions:
+      - mark_resolved
+      - mark_retried
+      - mark_discarded
+    list_display:
+      - short_id
+      - task_name
+      - status_badge
+      - error_type
+      - failure_reason_short
+      - attempts
+
+  - model: CircuitBreakerState
+    actions:
+      - reset_circuits
+      - force_open
+      - force_close
+    list_display:
+      - service_name
+      - state_badge
+      - failure_count
+      - success_count
+      - failure_rate_display
+
+invariants:
+  - id: INV-OBS-001
+    name: Staff Authentication Required
+    description: All dashboard endpoints MUST require staff authentication
+
+  - id: INV-OBS-002
+    name: Cache Isolation
+    description: Dashboard cache keys MUST be prefixed with synara:dashboard:
+
+  - id: INV-OBS-003
+    name: Read-Only Operations
+    description: Metrics collection MUST NOT modify scheduler state
+
+  - id: INV-OBS-004
+    name: Graceful Degradation
+    description: Dashboard MUST display available data even if some sources fail
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-08"
+    author: Claude
+    changes: Initial release - Scheduler Dashboard & Observability

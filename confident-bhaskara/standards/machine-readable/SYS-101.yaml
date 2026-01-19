@@ -1,0 +1,206 @@
+metadata:
+  code: SYS-101
+  title: LAYER SPECIFICATIONS
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-25
+  supersedes: SYS-100 v1.0 §7-§11 (Layer Definitions)
+  compliance:
+  - standard: SYS-100
+    min_version: '2.0'
+    description: Abstract System Architecture - Core standard dependency
+  - standard: DOC-001
+    min_version: '3.0'
+    description: Documentation Structure - Mandatory Sections
+    section: §4
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering Standard - Layer 1 implementation
+  - standard: COG-001
+    min_version: '1.0'
+    description: Cognition Module - Layer 3 implementation
+  - standard: DAT-001
+    min_version: '1.0'
+    description: Canonical Triplet - Schema alignment
+    section: §18
+  - standard: ISO 27001:2022
+    description: User Access Management
+    section: A.9.2
+  - standard: ISO 9001:2015
+    description: Documented Information Control
+    section: §7.5
+  machine_readable_source: SYS-101.md
+  generated_at: 2025-11-25 00:00:00+00:00
+
+sections:
+- title: SCOPE AND PURPOSE
+  content: Detailed implementation requirements for each of the five architectural layers
+
+- title: NORMATIVE REFERENCES
+  cross_references:
+  - target: SYS-100
+    type: external
+    description: Foundation architecture document
+  - target: SBL-001
+    type: external
+    description: 10-Layer Pipeline implementation
+  - target: EVT-001
+    type: external
+    description: Event Taxonomy
+  - target: PRM-001
+    type: external
+    description: Primitive Contract
+  - target: COG-001
+    type: external
+    description: Cognition Module
+
+- title: TERMINOLOGY
+  content: Subsystem, Contract, Event Anatomy, Primitive Contract definitions
+
+- title: LAYER 0 - INFRASTRUCTURE
+  content: Physical and logical foundation
+  requirements:
+  - id: REQ-4.2-1
+    rule_type: mandatory
+    content: Application framework MUST use Django 5.0+ with Python 3.11+
+  - id: REQ-4.2-2
+    rule_type: mandatory
+    content: Data persistence MUST use PostgreSQL for relational data with JSONB support
+  - id: REQ-4.2-3
+    rule_type: mandatory
+    content: Caching and pub/sub MUST use Redis
+  - id: REQ-4.2-4
+    rule_type: mandatory
+    content: Transport MUST be encrypted via HTTPS/TLS
+  components:
+  - name: Application Framework
+    technologies: [Django 5.0+, Python 3.11+, WSGI/ASGI]
+  - name: Data Persistence
+    technologies: [PostgreSQL, Redis, Object storage]
+  - name: Container Platform
+    technologies: [Docker, Docker Compose, Kubernetes]
+
+- title: LAYER 1 - KERNEL (SBL-001)
+  content: Nervous system - event routing, governance, causality tracking
+  subsystems:
+  - name: Event Bus (Cortex)
+    responsibilities: [Accept events, Generate correlation IDs, Route through pipeline, Maintain idempotency]
+    requirements:
+    - id: REQ-5.2.1-1
+      rule_type: mandatory
+      content: Event Bus MUST accept events from any source and generate correlation IDs
+    - id: REQ-5.2.1-2
+      rule_type: mandatory
+      content: Event Bus MUST route through 10-layer biological pipeline
+  - name: Governance Layer
+    responsibilities: [Evaluate policy rules, Bayesian confidence tracking, ALLOW/BLOCK/ESCALATE/REVIEW decisions]
+    requirements:
+    - id: REQ-5.2.2-1
+      rule_type: mandatory
+      content: Governance Layer MUST evaluate policy rules before execution
+  - name: CTG (Continuous Trust Graph)
+    responsibilities: [Record events as immutable nodes, Link via causality edges, Enable temporal queries]
+    requirements:
+    - id: REQ-5.2.3-1
+      rule_type: mandatory
+      content: CTG MUST record all events as immutable nodes
+  - name: Reflex System
+    responsibilities: [Pattern matching, Condition evaluation, Primitive execution, Event chaining]
+    requirements:
+    - id: REQ-5.2.4-1
+      rule_type: mandatory
+      content: Reflex System MUST perform pattern matching (event → action)
+  - name: Primitive System
+    responsibilities: [Pure function execution, Input/output validation, Side-effect isolation]
+    requirements:
+    - id: REQ-5.2.5-1
+      rule_type: mandatory
+      content: Primitive System MUST execute pure functions with deterministic behavior
+  pipeline:
+    layers: [Hypothalamus, Governance, Sensory, ReflexMatcher, ConditionEval, PayloadMapper, Executor, Learning, Memory, Cascade]
+
+- title: LAYER 2 - SUPPORTING SYSTEMS (SYS-400)
+  content: Reusable infrastructure modules with zero domain semantics
+  subsystems:
+  - name: Forms Engine
+    purpose: Structured data capture with lifecycle management
+    requirements:
+    - id: REQ-6.2.1-1
+      rule_type: mandatory
+      content: Forms Engine MUST provide JSON Schema-defined forms with multi-version support
+  - name: Organizational Hierarchy
+    purpose: Abstract hierarchical structure
+    requirements:
+    - id: REQ-6.2.2-1
+      rule_type: mandatory
+      content: Organizational Hierarchy MUST use materialized path optimization
+  - name: Binder
+    purpose: Self-certifying immutable records
+    requirements:
+    - id: REQ-6.2.3-1
+      rule_type: mandatory
+      content: Binder MUST provide content hashing (SHA-256) for tamper detection
+  - name: Storage Abstraction
+    purpose: Unified interface for file/object storage
+  - name: Change Control Log
+    purpose: Universal audit trail
+    requirements:
+    - id: REQ-6.2.5-1
+      rule_type: mandatory
+      content: Change Control Log MUST record all system modifications
+
+- title: LAYER 3 - COGNITION ENGINE (COG-001)
+  content: Abstract reasoning substrate - domain-agnostic
+  abstractions:
+  - name: CognitiveSession
+    purpose: Container for reasoning workflow
+  - name: CognitiveNode
+    purpose: Abstract representational entity
+  - name: CognitiveEdge
+    purpose: Relationships between nodes
+  - name: CognitiveEvidence
+    purpose: External inputs
+  - name: CognitiveConclusion
+    purpose: Final outputs
+  requirements:
+  - id: REQ-7.2-1
+    rule_type: mandatory
+    content: Cognitive Sessions MUST contain session_type, status, tenant_id, domain
+  - id: REQ-7.6-1
+    rule_type: mandatory
+    content: Cognition engine MUST be domain-agnostic (no domain semantics)
+  - id: REQ-7.5-1
+    rule_type: prohibited
+    content: Cognitive graphs MUST NOT contain cyclic reasoning paths
+
+- title: LAYER 4 - APPLICATIONS
+  content: Domain logic plugins
+  requirements:
+  - id: REQ-8.2-1
+    rule_type: mandatory
+    content: Each application MUST provide domain models for semantic entities
+  - id: REQ-8.2-2
+    rule_type: mandatory
+    content: Each application MUST define domain-specific event taxonomy
+  - id: REQ-8.4-1
+    rule_type: mandatory
+    content: Applications MUST be structured as standard Django apps
+  - id: REQ-8.4-2
+    rule_type: mandatory
+    content: Applications MUST emit events to kernel via Cortex.publish()
+  example_applications:
+  - name: Manufacturing QMS
+    domain_models: [MaterialReceipt, ProductionEvent, CAPA, NCR, Countermeasure]
+  - name: Financial Trading
+    domain_models: [Trade, Signal, Position, RiskExposure, MarketEvent]
+  - name: Defense Planning
+    domain_models: [Mission, Scenario, Asset, Threat, Course_of_Action]
+
+schema_version: '1.0'
+xrefs:
+- target: SYS-100
+  sections: [§4, §5, §6, §7, §8]
+- target: SBL-001
+  sections: [§6]
+- target: COG-001
+  sections: [All]

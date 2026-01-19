@@ -1,0 +1,508 @@
+# I18N-001: Internationalization and Localization Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: I18N-001
+  title: "Internationalization and Localization Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: localization
+  machine_readable_source: standards/I18N-001.md
+  generated_at: "2025-12-12T00:00:00Z"
+
+compliance:
+  internal:
+    - standard: SBL-001
+      min_version: "2.0"
+      section: "§3.6"
+      description: "Biological Layering - Layer 6 PayloadMapper Integration"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§5"
+      description: "Security Architecture - Tenant Isolation"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Audit Logging - Translation Changes"
+    - standard: ORG-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Organization Hierarchy - Domain-Scoped Locales"
+    - standard: NOTIF-001
+      min_version: "1.0"
+      section: "§5"
+      description: "Notification localization"
+  external:
+    - framework: "ISO 27001:2022"
+      clause: "A.8.9"
+      description: "Configuration Management"
+    - framework: "ISO 9001:2015"
+      clause: "§7.4"
+      description: "Communication"
+    - framework: "GDPR"
+      clause: "Article 12"
+      description: "Transparent Information in Clear Language"
+    - framework: "ISO 639-1"
+      description: "Language codes"
+    - framework: "ISO 3166-1"
+      description: "Country codes"
+    - framework: "ISO 4217"
+      description: "Currency codes"
+    - framework: "CLDR"
+      description: "Common Locale Data Repository"
+
+related_standards:
+  - standard: I18N-002
+    min_version: "1.0"
+    relationship: "implementation patterns (future)"
+  - standard: EVT-001
+    min_version: "1.0"
+    relationship: "event message localization"
+  - standard: NOTIF-001
+    min_version: "1.0"
+    relationship: "notification localization"
+  - standard: UI-001
+    min_version: "1.0"
+    relationship: "user interface localization"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is Internationalization (i18n)?"
+        type: normative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+      - number: "1.4"
+        title: "Locale Lifecycle"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "DATA MODELS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Locale Model"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Translation Model"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "LocalizedContent Model"
+        type: normative
+      - number: "4.4"
+        title: "UserLocalePreference Model"
+        type: normative
+
+  - number: 5
+    title: "TRANSLATION MANAGEMENT"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Message Key Conventions"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Interpolation"
+        type: normative
+      - number: "5.3"
+        title: "Pluralization"
+        type: normative
+
+  - number: 6
+    title: "FORMAT LOCALIZATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Date and Time Formatting"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Number Formatting"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "Timezone Handling"
+        type: normative
+
+  - number: 7
+    title: "CONTENT LOCALIZATION"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Document Templates"
+        type: normative
+      - number: "7.2"
+        title: "Email Templates"
+        type: normative
+      - number: "7.3"
+        title: "Regulatory Document Localization"
+        type: normative
+
+  - number: 8
+    title: "EVENT AND NOTIFICATION LOCALIZATION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Event Message Localization"
+        type: normative
+      - number: "8.2"
+        title: "Notification Localization"
+        type: normative
+
+  - number: 9
+    title: "SDK INTEGRATION"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Translation API"
+        type: normative
+        rule: mandatory
+      - number: "9.2"
+        title: "Formatting API"
+        type: normative
+        rule: mandatory
+      - number: "9.3"
+        title: "Context Building"
+        type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# Locale Lifecycle States
+locale_lifecycle:
+  - state: DRAFT
+    meaning: "Under development"
+    usage: "Internal testing only"
+  - state: REVIEW
+    meaning: "Translation review"
+    usage: "QA and native speaker review"
+  - state: BETA
+    meaning: "Public beta"
+    usage: "Available with warning"
+  - state: ACTIVE
+    meaning: "Production ready"
+    usage: "Fully supported"
+  - state: DEPRECATED
+    meaning: "Being phased out"
+    usage: "Shows migration notice"
+  - state: ARCHIVED
+    meaning: "No longer available"
+    usage: "Hidden from selection"
+
+# Standard Locales
+standard_locales:
+  - code: "en-US"
+    language: "English (US)"
+    native_name: "English"
+    is_rtl: false
+  - code: "en-GB"
+    language: "English (UK)"
+    native_name: "English"
+    is_rtl: false
+  - code: "de-DE"
+    language: "German"
+    native_name: "Deutsch"
+    is_rtl: false
+  - code: "fr-FR"
+    language: "French"
+    native_name: "Français"
+    is_rtl: false
+  - code: "es-ES"
+    language: "Spanish"
+    native_name: "Español"
+    is_rtl: false
+  - code: "ja-JP"
+    language: "Japanese"
+    native_name: "日本語"
+    is_rtl: false
+  - code: "zh-CN"
+    language: "Chinese (Simplified)"
+    native_name: "简体中文"
+    is_rtl: false
+  - code: "ar-SA"
+    language: "Arabic"
+    native_name: "العربية"
+    is_rtl: true
+  - code: "he-IL"
+    language: "Hebrew"
+    native_name: "עברית"
+    is_rtl: true
+
+# Data Models
+data_models:
+  Locale:
+    description: "Locale definition with formatting preferences"
+    base_class: SynaraRegistry
+    standard_section: "§4.1"
+    fields:
+      - name: locale_code
+        type: CharField
+        max_length: 10
+        unique: true
+        indexed: true
+      - name: language_code
+        type: CharField
+        max_length: 3
+        description: "ISO 639-1/2"
+      - name: country_code
+        type: CharField
+        max_length: 2
+        blank: true
+        description: "ISO 3166-1"
+      - name: native_name
+        type: CharField
+        max_length: 100
+      - name: english_name
+        type: CharField
+        max_length: 100
+      - name: is_rtl
+        type: BooleanField
+        default: false
+      - name: date_format
+        type: CharField
+        max_length: 50
+      - name: time_format
+        type: CharField
+        max_length: 50
+      - name: currency_code
+        type: CharField
+        max_length: 3
+        description: "ISO 4217"
+      - name: fallback_locale
+        type: ForeignKey
+        to: self
+        nullable: true
+      - name: status
+        type: CharField
+        max_length: 20
+      - name: translation_coverage
+        type: FloatField
+        default: 0.0
+
+  Translation:
+    description: "Translated string for a message key"
+    base_class: SynaraEntity
+    standard_section: "§4.2"
+    fields:
+      - name: message_key
+        type: CharField
+        max_length: 255
+        indexed: true
+      - name: namespace
+        type: CharField
+        max_length: 100
+        default: "common"
+      - name: locale
+        type: ForeignKey
+        to: Locale
+      - name: value
+        type: TextField
+      - name: plural_forms
+        type: JSONField
+        nullable: true
+      - name: context
+        type: TextField
+        blank: true
+      - name: is_reviewed
+        type: BooleanField
+        default: false
+
+  LocalizedContent:
+    description: "Localized rich content"
+    base_class: SynaraEntity
+    standard_section: "§4.3"
+    fields:
+      - name: content_key
+        type: CharField
+        max_length: 255
+        indexed: true
+      - name: content_type
+        type: CharField
+        max_length: 50
+      - name: locale
+        type: ForeignKey
+        to: Locale
+      - name: subject
+        type: CharField
+        max_length: 500
+        blank: true
+      - name: body
+        type: TextField
+      - name: body_html
+        type: TextField
+        blank: true
+      - name: variables
+        type: JSONField
+        default: list
+
+  UserLocalePreference:
+    description: "User locale preferences"
+    base_class: SynaraEntity
+    standard_section: "§4.4"
+    fields:
+      - name: user_id
+        type: UUIDField
+        indexed: true
+      - name: preferred_locale
+        type: ForeignKey
+        to: Locale
+      - name: timezone
+        type: CharField
+        max_length: 50
+        default: "UTC"
+
+# Message Key Namespaces
+namespaces:
+  - namespace: common
+    purpose: "Shared UI elements"
+  - namespace: error
+    purpose: "Error messages"
+  - namespace: validation
+    purpose: "Validation messages"
+  - namespace: notification
+    purpose: "Notification content"
+  - namespace: email
+    purpose: "Email templates"
+  - namespace: document
+    purpose: "Document templates"
+
+# CLDR Plural Categories
+plural_categories:
+  - category: zero
+    description: "Zero quantity (0)"
+  - category: one
+    description: "Singular (1)"
+  - category: two
+    description: "Dual (2)"
+  - category: few
+    description: "Small numbers (varies by language)"
+  - category: many
+    description: "Large numbers (varies by language)"
+  - category: other
+    description: "Default/catch-all"
+
+# SDK Methods
+sdk_methods:
+  translation:
+    - method: t
+      signature: "t(key: str, variables: dict, context: LocaleContext) -> str"
+      description: "Translate message key with interpolation"
+    - method: t_plural
+      signature: "t_plural(key: str, count: int, context: LocaleContext) -> str"
+      description: "Translate with pluralization"
+    - method: has_translation
+      signature: "has_translation(key: str, context: LocaleContext) -> bool"
+      description: "Check if translation exists"
+    - method: get_namespace
+      signature: "get_namespace(namespace: str, context: LocaleContext) -> Dict[str, str]"
+      description: "Get all translations for namespace"
+
+  formatting:
+    - method: format_date
+      signature: "format_date(value: date, context: LocaleContext, style: str = 'medium') -> str"
+      description: "Format date according to locale"
+    - method: format_time
+      signature: "format_time(value: time, context: LocaleContext) -> str"
+      description: "Format time according to locale"
+    - method: format_datetime
+      signature: "format_datetime(value: datetime, context: LocaleContext) -> str"
+      description: "Format datetime according to locale"
+    - method: format_number
+      signature: "format_number(value: float, context: LocaleContext) -> str"
+      description: "Format number according to locale"
+    - method: format_currency
+      signature: "format_currency(value: float, currency: str, context: LocaleContext) -> str"
+      description: "Format currency according to locale"
+    - method: localize_datetime
+      signature: "localize_datetime(utc_dt: datetime, context: LocaleContext) -> datetime"
+      description: "Convert UTC to user timezone"
+
+# Anti-patterns
+anti_patterns:
+  - id: "I18N-001-AP-001"
+    name: "Hardcoded Strings"
+    description: "Hardcoded user-facing strings"
+    rule: prohibited
+    enforcement: "Static analysis, code review"
+
+  - id: "I18N-001-AP-002"
+    name: "Concatenated Translations"
+    description: "String concatenation for translations"
+    rule: prohibited
+    enforcement: "Linter rules, code review"
+
+  - id: "I18N-001-AP-003"
+    name: "Locale-Specific Formatting"
+    description: "Hardcoded date/number formats"
+    rule: prohibited
+    enforcement: "Static analysis for strftime/format calls"
+
+  - id: "I18N-001-AP-004"
+    name: "Missing Fallback Handling"
+    description: "No fallback for missing translations"
+    rule: prohibited
+    enforcement: "Try/catch review, logging alerts"
+
+# Acceptance Criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Data Models"
+      metric: "All 4 models implemented"
+      validation: "Model inspection"
+    - criterion: "Translation API"
+      metric: "SDK methods available"
+      validation: "API tests"
+    - criterion: "Format Localization"
+      metric: "Date/number/currency formatters"
+      validation: "Unit tests"
+    - criterion: "Fallback Chain"
+      metric: "Missing translations handled"
+      validation: "Integration tests"
+    - criterion: "RTL Support"
+      metric: "Right-to-left rendering"
+      validation: "UI tests"
+    - criterion: "Pluralization"
+      metric: "CLDR plural rules"
+      validation: "Unit tests"
+    - criterion: "Event Localization"
+      metric: "Event messages localizable"
+      validation: "Event system tests"
+    - criterion: "Coverage Tracking"
+      metric: "Translation coverage %"
+      validation: "Dashboard metric"

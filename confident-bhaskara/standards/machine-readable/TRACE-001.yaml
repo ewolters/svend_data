@@ -1,0 +1,200 @@
+# TRACE-001: OpenTelemetry Integration Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: TRACE-001
+  title: "OpenTelemetry Integration Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: observability
+  module_path: syn/telemetry/
+
+compliance:
+  internal:
+    - standard: SBL-001
+      min_version: "2.0"
+      description: "Biological Layering"
+    - standard: SEC-001
+      min_version: "1.0"
+      description: "Security Architecture"
+    - standard: TEL-001
+      min_version: "1.0"
+      description: "Telemetry Standard"
+    - standard: CTG-001
+      min_version: "2.0"
+      description: "Causal Trace Graph"
+  external:
+    - framework: "OpenTelemetry"
+      version: "1.x"
+      description: "CNCF observability standard"
+    - framework: "W3C Trace Context"
+      version: "1.0"
+      description: "Distributed trace propagation"
+
+# OpenTelemetry Pillars
+pillars:
+  traces:
+    description: "Request flow across services"
+    propagation: "W3C Trace Context"
+    exporter: "OTLP"
+
+  metrics:
+    description: "Quantitative measurements"
+    exporters:
+      - prometheus
+      - otlp
+
+  logs:
+    description: "Structured event records"
+    correlation: "trace_id, span_id"
+
+# Standard Span Attributes
+span_attributes:
+  - name: synara.tenant_id
+    type: string
+    description: "Tenant identifier"
+    required: true
+
+  - name: synara.user_id
+    type: string
+    description: "User identifier"
+    required: false
+
+  - name: synara.correlation_id
+    type: string
+    description: "CTG correlation ID"
+    required: false
+
+  - name: synara.entity_type
+    type: string
+    description: "Business entity type"
+    required: false
+
+  - name: synara.entity_id
+    type: string
+    description: "Business entity ID"
+    required: false
+
+  - name: synara.operation
+    type: string
+    description: "Operation name"
+    required: false
+
+# Standard Metrics
+metrics:
+  counters:
+    - name: synara.requests.total
+      description: "Total HTTP requests"
+      labels: [method, path, status_code]
+
+    - name: synara.errors.total
+      description: "Total errors encountered"
+      labels: [error_type, service]
+
+    - name: synara.db.queries.total
+      description: "Database queries executed"
+      labels: [query_type, table]
+
+    - name: synara.cache.hits
+      description: "Cache hits"
+      labels: [cache_name]
+
+    - name: synara.cache.misses
+      description: "Cache misses"
+      labels: [cache_name]
+
+  histograms:
+    - name: synara.request.duration
+      description: "Request duration"
+      unit: ms
+      buckets: [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
+
+    - name: synara.db.query.duration
+      description: "Database query duration"
+      unit: ms
+      buckets: [1, 5, 10, 25, 50, 100, 250, 500, 1000]
+
+  gauges:
+    - name: synara.active.users
+      description: "Currently active users"
+
+    - name: synara.queue.depth
+      description: "Task queue depth"
+
+# Environment Variables
+environment_variables:
+  - name: OTEL_SERVICE_NAME
+    description: "Service name for telemetry"
+    default: synara-api
+
+  - name: OTEL_SERVICE_VERSION
+    description: "Service version"
+    default: "1.0.0"
+
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    description: "OTLP collector endpoint"
+    default: "http://localhost:4317"
+
+  - name: OTEL_EXPORTER_OTLP_PROTOCOL
+    description: "OTLP protocol (grpc/http)"
+    default: grpc
+
+  - name: OTEL_TRACES_SAMPLER
+    description: "Sampling strategy"
+    default: parentbased_traceidratio
+
+  - name: OTEL_TRACES_SAMPLER_ARG
+    description: "Sampling rate (0.0-1.0)"
+    default: "0.1"
+
+# Supported Exporters
+exporters:
+  - name: jaeger
+    type: otlp
+    description: "Jaeger via OTLP"
+
+  - name: zipkin
+    type: zipkin
+    description: "Zipkin exporter"
+
+  - name: datadog
+    type: otlp
+    description: "Datadog via OTLP through agent"
+
+  - name: prometheus
+    type: prometheus
+    description: "Prometheus metrics endpoint"
+
+  - name: grafana
+    type: otlp
+    description: "Grafana via OTLP through agent"
+
+# Python Dependencies
+dependencies:
+  - opentelemetry-api
+  - opentelemetry-sdk
+  - opentelemetry-exporter-otlp
+  - opentelemetry-instrumentation-django
+  - opentelemetry-instrumentation-psycopg2
+  - opentelemetry-instrumentation-redis
+  - opentelemetry-instrumentation-requests
+  - opentelemetry-instrumentation-celery
+
+# Implementation Checklist
+implementation:
+  - "Install opentelemetry packages"
+  - "Configure TracerProvider"
+  - "Add Django instrumentation"
+  - "Add database instrumentation"
+  - "Configure OTLP exporter"
+  - "Add custom span decorators"
+  - "Configure metrics collection"
+  - "Add log correlation filter"
+  - "Set up trace context propagation"

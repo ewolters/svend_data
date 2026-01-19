@@ -1,0 +1,461 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: PRF-001
+  title: PERFORMANCE TESTING STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Performance Lab
+    role: Benchmark Framework Architects
+  category: performance
+  machine_readable_source: standards/PRF-001.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: PRM-002
+      min_version: "1.0"
+      description: Global + category primitive SLOs
+      section: "All"
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Determinism, execution pipeline, context contract
+      section: "§4–§7"
+    - standard: SCH-001
+      min_version: "1.0"
+      description: Worker concurrency, rate limits, resource constraints
+      section: "§7–§15"
+    - standard: TST-001
+      min_version: "1.0"
+      description: Core test architecture
+      section: "All"
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Timestamp, lineage, correlation invariants
+      section: "§4–§6"
+    - standard: IO-001
+      min_version: "1.0"
+      description: I/O schema boundaries for performance payloads
+      section: "§3–§6"
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Multi-layer execution model
+      section: "§6–§10"
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Governance latency & preflight performance
+      section: "Clause 6–8"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    PRF-001 establishes Synara’s authoritative performance testing framework.
+    It defines the methodology, metrics, SLO verification, concurrency behavior,
+    latency gates, regression thresholds, reflex-chain timing, CTG traversal
+    baselines, scheduler throughput, and deterministic replay variance limits
+    required to guarantee predictable, auditable, and regression-free execution
+    across all primitives and reflex pipelines.
+
+  subsections:
+    - title: Purpose
+      content: >
+        Performance testing ensures:
+        - primitives meet PRM-002 global & category SLOs  
+        - scheduler throughput remains stable under load  
+        - reflex → primitive → worker chain maintains deterministic timing  
+        - CTG traversal remains performant  
+        - governance preflight does not introduce unpredictable latency  
+        - p95/p99 latency floors never regress  
+        - performance regressions block deployment  
+
+      requirements:
+        - id: REQ-1.1-1
+          rfc2119_keyword: MUST
+          rule_type: mandatory
+          content: All performance-critical components MUST have PRF-001 compliant tests.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - all primitives (stdlib, catalog, marketplace)
+          - all reflex → primitive pipelines
+          - scheduler tasks
+          - governance preflight
+          - CTG writes/reads
+          - I/O transforms for events
+          - tenant-isolated workloads
+        excludes:
+          - ad-hoc profiling outside CI/CD
+          - synthetic benchmarks not tied to SLOs
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. METRICS & SLO DEFINITIONS
+# -------------------------------------------------------------------
+- title: METRICS & SLO DEFINITIONS
+  content: >
+    Defines the official metrics and SLO gates validated by performance tests.
+
+  subsections:
+    - title: Latency Metrics
+      content:
+        metrics:
+          p50_ms: "median latency"
+          p90_ms: "90th percentile latency"
+          p95_ms: "95th percentile latency"
+          p99_ms: "99th percentile latency"
+          warm_start_ms: "steady-state execution"
+          cold_start_ms: "first execution"
+          governance_gate_ms: "CGS-1001 preflight time"
+      requirements:
+        - id: REQ-2.1-1
+          rfc2119_keyword: MUST
+          content: Tests MUST compute latency percentiles across ≥200 runs.
+          normative: true
+
+    - title: SLO Thresholds
+      content:
+        primitive_slos:
+          global:
+            p95_ms: 30
+            p99_ms: 100
+          cold_start_penalty_ms: 15
+        reflex_chain_slos:
+          p95_ms: 50
+          p99_ms: 120
+        governance_slos:
+          max_preflight_ms: 8
+        ctg_slos:
+          traversal_ms: 5
+      requirements:
+        - id: REQ-2.2-1
+          rfc2119_keyword: MUST
+          content: Global primitive p95 MUST remain ≤30ms per PRM-002.
+          normative: true
+
+    - title: Error Rate Metrics
+      content:
+        allowed_failure_rate_percent: 0.1
+      requirements:
+        - id: REQ-2.3-1
+          rfc2119_keyword: MUST
+          content: Performance tests MUST report error rate separately from latency.
+          normative: true
+
+# -------------------------------------------------------------------
+# 3. TEST FIXTURE & ENVIRONMENT REQUIREMENTS
+# -------------------------------------------------------------------
+- title: TEST ENVIRONMENT
+  content: >
+    PRF-001 enforces strict consistency of the performance environment.
+
+  subsections:
+    - title: Environment Determinism
+      content:
+        invariants:
+          - fixed CPU allocation
+          - locked worker pool size
+          - consistent DB state
+          - stable event bus configuration
+      requirements:
+        - id: REQ-3.1-1
+          rfc2119_keyword: MUST
+          content: Performance tests MUST run in an isolated environment with fixed CPU quotas.
+          normative: true
+
+    - title: Worker Configuration
+      content:
+        worker_pool_size: 8
+        thread_model: "SCH-001 compliant concurrency"
+        event_loop: "asyncio or uvloop depending on module"
+      requirements:
+        - id: REQ-3.2-1
+          rfc2119_keyword: MUST
+          content: Scheduler worker count MUST match SCH-001 baseline for concurrency tests.
+          normative: true
+
+    - title: Data & State
+      content:
+        rules:
+          - no_mocks_allowed_for_critical_paths: true
+          - cold_start_runs_must_be_separated: true
+      requirements:
+        - id: REQ-3.3-1
+          rfc2119_keyword: MUST NOT
+          content: Performance tests MUST NOT mock DB, governance, or layer boundaries.
+          normative: true
+
+# -------------------------------------------------------------------
+# 4. TEST METHODOLOGY
+# -------------------------------------------------------------------
+- title: TEST METHODOLOGY
+  content: >
+    Defines the canonical process for performance evaluation.
+
+  subsections:
+    - title: Execution Phases
+      content:
+        phases:
+          - cold_start_phase
+          - warm_phase
+          - sustained_phase
+          - concurrency_phase
+          - stress_phase
+      requirements:
+        - id: REQ-4.1-1
+          rfc2119_keyword: MUST
+          content: Each performance test MUST include cold-start and warm-start measurements.
+          normative: true
+
+    - title: Run Counts
+      content:
+        unit_tests_runs: 200
+        pipeline_runs: 300
+        reflex_chain_runs: 400
+      requirements:
+        - id: REQ-4.2-1
+          rfc2119_keyword: MUST
+          content: Reflex-chain tests MUST run ≥400 iterations for stable percentiles.
+          normative: true
+
+    - title: Workload Profiles
+      content:
+        profiles:
+          - steady_state
+          - burst_load
+          - adversarial_load
+          - multi_tenant
+      requirements:
+        - id: REQ-4.3-1
+          rfc2119_keyword: MUST
+          content: Multi-tenant performance MUST be tested at 8+ concurrent tenants.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. CONCURRENCY & THROUGHPUT TESTING
+# -------------------------------------------------------------------
+- title: CONCURRENCY & THROUGHPUT TESTING
+  content: >
+    Validates scheduler behavior and reflex → primitive throughput under load.
+
+  subsections:
+    - title: Concurrency Levels
+      content:
+        levels: [1, 8, 32, 64]
+      requirements:
+        - id: REQ-5.1-1
+          rfc2119_keyword: MUST
+          content: Systems MUST maintain ≥70% throughput efficiency when concurrency doubles.
+          normative: true
+
+    - title: Worker Scaling Rules
+      content:
+        expected_throughput_qps_per_worker: 20
+        allowed_degradation_percent: 30
+      requirements:
+        - id: REQ-5.2-1
+          rfc2119_keyword: SHALL
+          content: Worker throughput SHOULD exceed 20 QPS for simple primitives.
+          normative: true
+
+    - title: Load Shedding Behavior
+      content:
+        expectations:
+          - graceful_degradation_under_load
+          - scheduler_must_not_deadlock
+      requirements:
+        - id: REQ-5.3-1
+          rfc2119_keyword: MUST
+          content: Scheduler MUST maintain forward progress under load (no deadlocks).
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. REFLEX → PRIMITIVE → SCHEDULER CHAIN TESTING
+# -------------------------------------------------------------------
+- title: CHAIN PERFORMANCE TESTING
+  content: >
+    Reflex-layer performance is a major real-world bottleneck. PRF-001 ensures
+    reflex → primitive → scheduler chains meet timing requirements.
+
+  subsections:
+    - title: Reflex Matching Performance
+      content:
+        slos:
+          p95_ms: 10
+          p99_ms: 20
+      requirements:
+        - id: REQ-6.1-1
+          rfc2119_keyword: MUST
+          content: Reflex matching MUST resolve in ≤10ms p95.
+          normative: true
+
+    - title: Primitive Execution
+      content:
+        slos_from_prm002: true
+      requirements:
+        - id: REQ-6.2-1
+          rfc2119_keyword: MUST
+          content: Primitive execution MUST meet PRM-002 category SLOs.
+          normative: true
+
+    - title: Scheduler Dispatch
+      content:
+        expected_delay_ms: 5
+      requirements:
+        - id: REQ-6.3-1
+          rfc2119_keyword: MUST
+          content: Scheduler dispatch latency MUST remain ≤5ms.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. CTG PERFORMANCE
+# -------------------------------------------------------------------
+- title: CTG PERFORMANCE
+  content: >
+    Causal Trace Graph (CTG) traversal is a critical latency path for governance,
+    auditing, and event correlation.
+
+  subsections:
+    - title: Traversal SLOs
+      content:
+        p95_traversal_ms: 5
+        p99_traversal_ms: 10
+      requirements:
+        - id: REQ-7.1-1
+          rfc2119_keyword: MUST
+          content: CTG traversal MUST remain ≤5ms p95 for typical depth (<15 nodes).
+          normative: true
+
+    - title: Write Path
+      content:
+        expected_latency_ms: 8
+      requirements:
+        - id: REQ-7.2-1
+          rfc2119_keyword: MUST
+          content: CTG write latency MUST NOT exceed 8ms for shallow DAGs.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. REPLAY & VARIANCE TESTING
+# -------------------------------------------------------------------
+- title: REPLAY & VARIANCE TESTING
+  content: >
+    PRM-001 determinism applies to performance as well: timing variance must
+    remain predictable.
+
+  subsections:
+    - title: Replay Tests
+      content:
+        required_runs: 100
+        variance_limit_percent: 20
+      requirements:
+        - id: REQ-8.1-1
+          rfc2119_keyword: MUST
+          content: Performance variance MUST remain ≤20% across repeated runs.
+          normative: true
+
+    - title: Variance Buckets
+      content:
+        bucket_definition: "stable, degraded, pathological"
+      requirements: []
+
+# -------------------------------------------------------------------
+# 9. REGRESSION GUARDRAILS
+# -------------------------------------------------------------------
+- title: REGRESSION GUARDRAILS
+  content: >
+    Performance regressions pose production risk and MUST block deployment.
+
+  subsections:
+    - title: Thresholds
+      content:
+        allowed_regression_percent: 10
+      requirements:
+        - id: REQ-9.1-1
+          rfc2119_keyword: MUST
+          content: Any >10% latency regression MUST block deployment.
+          normative: true
+
+    - title: Regression Evidence
+      content:
+        required:
+          - before_after_comparison
+          - diff_report
+          - p95_deviation
+      requirements: []
+
+# -------------------------------------------------------------------
+# 10. MIGRATION PATH
+# -------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Steps for upgrading to PRF-001-compliant performance tests.
+
+  subsections:
+    - title: Phases
+      content:
+        - "Phase 1: Introduce baseline latency tests for all primitives."
+        - "Phase 2: Add reflex-chain and pipeline SLO tests."
+        - "Phase 3: Add multi-tenant concurrency tests."
+        - "Phase 4: Enforce regression thresholds in CI."
+      requirements: []
+
+# -------------------------------------------------------------------
+# 11. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content:
+    - all_slo_tests_green
+    - no_regressions
+    - concurrency_scaling_validated
+    - ctg_performance_verified
+    - scheduler_latency_within_bounds
+    - governance_preflight_within_bounds
+    - replay_variance_within_limits
+
+# -------------------------------------------------------------------
+# 12. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    How PRF-001 aligns with core Synara and external standards.
+
+  subsections:
+    - title: PRM-002 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [SLO, Enforcement, Evidence]
+          rows:
+            - ["p95 ≤ 30ms", "Latency tests", "Performance reports"]
+            - ["Category overrides", "Per-category tests", "Benchmark logs"]
+
+    - title: SCH-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Scheduler Requirement, Enforcement, Evidence]
+          rows:
+            - ["Concurrency scaling", "Throughput tests", "QPS metrics"]
+            - ["Dispatch ≤5ms", "Dispatch latency tests", "Scheduler traces"]
+
+    - title: CGS-1001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Governance Rule, Enforcement, Evidence]
+          rows:
+            - ["Preflight latency", "Governance tests", "Policy timing logs"]
+
+xrefs:
+  - target: PRM-001
+  - target: PRM-002
+  - target: SCH-001
+  - target: TST-001
+  - target: IO-001
+  - target: EVT-001
+  - target: SBL-001
+  - target: CGS-1001

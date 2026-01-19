@@ -1,0 +1,584 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: IO-002
+  title: IO Behavior, Retries, Idempotency, and Rate Limits
+  version: '0.1.0'
+  status: DRAFT
+  date: '2025-11-22'
+  next_review_due: '2026-02-22'
+  change_type: new
+  stability: beta
+  owner: API Infrastructure
+  custodians:
+    - Platform Engineering
+    - SRE
+  approvers:
+    - Chief Architect
+    - Head of SRE
+  supersedes: []
+  superseded_by: []
+  category: io
+  tags:
+    - io
+    - retries
+    - rate-limit
+    - idempotency
+    - resilience
+  machine_readable_source: standards/IO-002.md
+  compliance:
+    - standard: DOC-001
+      min_version: '2.2'
+      description: Documentation Structure - Machine Readability
+    - standard: IO-001
+      min_version: '1.0'
+      description: Input/Output Contract Standard Alignment
+    - standard: SEC-002
+      min_version: '2.0'
+      description: Security Operations - Rate Limiting §4.3
+    - standard: ENC-001
+      min_version: '1.0'
+      description: Encryption Controls - TLS §6
+    - standard: XRF-001
+      min_version: '1.0'
+      description: Cross-Reference Integrity and Anchor Conventions
+  related_standards:
+    - standard: IO-001
+      version: "≥ 1.0"
+      relationship: "contract schema definitions"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      relationship: "rate limiting alignment"
+    - standard: ENC-001
+      version: "≥ 1.0"
+      relationship: "TLS requirements"
+sections:
+- title: SCOPE AND PURPOSE
+  anchor: io-002-scope-and-purpose
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: Purpose
+    anchor: io-002-purpose
+    content: >-
+      Provide consistent, predictable input/output behavior across HTTP services,
+      including timeouts, retries, idempotency, rate limiting, connection management,
+      streaming, compression, and failure semantics. These controls enable safe
+      automatic retries, minimize overload, and standardize client/server interaction.
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Scope
+    anchor: io-002-scope
+    content: |-
+      Included:
+      - All HTTP/HTTPS services exposed by Synara
+      - Intra-service HTTP calls (north/south and east/west)
+      - Reverse proxies and API gateways under Synara control
+
+      Excluded:
+      - Non-HTTP transports (covered in respective standards)
+      - Application-level business idempotency beyond request replay guarantees
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Non-Goals
+    anchor: io-002-non-goals
+    content: |-
+      - Define authentication mechanisms (see SEC-001)
+      - Define API naming/versioning (see API-002)
+      - Define error envelope content (see ERR-002)
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  anchor: io-002-normative-references
+  content: >-
+    Canonical references for related standards and supporting documents required
+    for IO-002 alignment.
+  requirements: []
+  tables: []
+  subsections: []
+  cross_references:
+    - target: IO-001
+      type: external
+    - target: API-001
+      type: external
+    - target: API-002
+      type: external
+    - target: FMT-001
+      type: external
+    - target: ERR-001
+      type: external
+    - target: PRM-001
+      type: external
+    - target: MID-001
+      type: external
+    - target: OBS-API-001
+      type: external
+    - target: CTG-001
+      type: external
+    - target: DOC-001-rules
+      type: external
+- title: TERMINOLOGY
+  anchor: io-002-terminology
+  content: >-
+    Definitions for IO behavior to ensure consistent interpretation across
+    services and documentation artifacts.
+  requirements: []
+  tables: []
+  subsections:
+  - title: Core Definitions
+    anchor: io-002-core-definitions
+    content: |-
+      - timeout: Maximum time allowed for an operation before aborting.
+      - deadline: Absolute time by which the server must complete the request.
+      - retry: Reattempt of a failed/ambiguous operation under policy constraints.
+      - idempotency_key: Opaque client-provided token binding a non-idempotent
+        request to a single result.
+      - rate_limit: Policy restricting the frequency of requests over windows,
+        communicated via headers.
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: PRINCIPLES
+  anchor: io-002-principles
+  content: >-
+    Guiding principles for IO behavior, retry safety, and observability.
+  requirements:
+    - id: P1
+      rule_type: guiding
+      rfc2119_keyword: MUST
+      content: Use short, consistent timeouts; communicate overload via headers and
+        canonical errors.
+      normative: true
+    - id: P2
+      rule_type: guiding
+      rfc2119_keyword: MUST
+      content: Retry only when safe; enforce idempotency for POST to prevent
+        duplication.
+      normative: true
+    - id: P3
+      rule_type: guiding
+      rfc2119_keyword: SHOULD
+      content: Prefer well-signaled throttling (429) and shedding to protect the
+        system.
+      normative: true
+    - id: P4
+      rule_type: guiding
+      rfc2119_keyword: MUST
+      content: Propagate request IDs and trace context on every hop for correlation.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: CONFORMANCE
+  anchor: io-002-conformance
+  content: >-
+    Conformance levels and measurement approaches for verifying IO-002 adherence.
+  requirements: []
+  tables: []
+  subsections:
+  - title: Levels
+    anchor: io-002-conformance-levels
+    content: ''
+    requirements:
+      - id: CONF-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Mandatory for all GA and Beta services.
+        normative: true
+      - id: CONF-2
+        rule_type: recommended
+        rfc2119_keyword: SHOULD
+        content: Deviation requires written rationale and risk acceptance.
+        normative: true
+      - id: CONF-3
+        rule_type: optional
+        rfc2119_keyword: MAY
+        content: Optional controls may be used when beneficial and documented.
+        normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Measurement
+    anchor: io-002-conformance-measurement
+    content: ''
+    requirements:
+      - id: CONF-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Contract tests, runtime probes, and OpenAPI linting must be used
+          to measure adherence.
+        normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: TRANSPORT AND PROTOCOL
+  anchor: io-002-transport-and-protocol
+  content: >-
+    Transport layer expectations for HTTP versions, TLS, connection management,
+    compression, and caching.
+  requirements: []
+  tables: []
+  subsections:
+  - title: Transport
+    anchor: io-002-transport
+    content: ''
+    requirements:
+      - id: TR-1
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Services must support HTTP/1.1 and HTTP/2 with ALPN negotiation;
+          HTTP/2 is recommended where available.
+        normative: true
+      - id: TR-2
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: TLS 1.2 or higher with modern cipher suites must be used; mutual TLS
+          may be offered optionally.
+        normative: true
+      - id: TR-3
+        rule_type: recommended
+        rfc2119_keyword: SHOULD
+        content: Refer to SEC-001 for cipher suite policy alignment.
+        normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Connection Management
+    anchor: io-002-connection-management
+    content: ''
+    requirements:
+      - id: TR-4
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Keepalive must be enabled with a server keepalive timeout of
+          120 seconds.
+        normative: true
+      - id: TR-5
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Clients must cap idle and total connections per host (10 idle, 100
+          total) and honor DNS TTLs with a 10–300 second window.
+        normative: true
+      - id: TR-6
+        rule_type: recommended
+        rfc2119_keyword: SHOULD
+        content: HTTP/2 settings should cap concurrent streams at 100 with 30 second
+          ping intervals.
+        normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: Compression and Caching
+    anchor: io-002-compression-and-caching
+    content: ''
+    requirements:
+      - id: TR-7
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Request and response compression using gzip or zstd must be
+          supported with a minimum payload size of 1024 bytes and Vary negotiation
+          on Accept-Encoding.
+        normative: true
+      - id: TR-8
+        rule_type: mandatory
+        rfc2119_keyword: MUST
+        content: Cache semantics must honor cache headers; GET and HEAD are the
+          default cacheable methods with ETag and Last-Modified support.
+        normative: true
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: TIMEOUTS AND DEADLINES
+  anchor: io-002-timeouts-and-deadlines
+  content: ''
+  requirements:
+    - id: TD-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Clients must default to connection, TLS handshake, request, read, and
+        write timeouts of 1s, 3s, and 10s respectively, while servers must default to
+        header, read, write, and idle timeouts of 5s, 5s, 5s, and 120s.
+      normative: true
+    - id: TD-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Deadline propagation must use the Syn-Deadline header with RFC3339 or
+        epoch millisecond formatting; negative remaining time must return 408 with the
+        canonical error.
+      normative: true
+    - id: TD-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Route-level timeout overrides may be used when documented.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: RETRIES AND BACKOFF
+  anchor: io-002-retries-and-backoff
+  content: ''
+  requirements:
+    - id: RB-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry policies by method must treat GET, PUT, DELETE as idempotent,
+        allow context-dependent PATCH, and require Idempotency-Key for POST while
+        retrying on 408, 429, 5xx, or network errors.
+      normative: true
+    - id: RB-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Exponential jitter backoff with 100 ms base, multiplier 2.0, jitter
+        ratio 0.2, and max 30,000 ms with up to 4 retries and total 5 attempts must be
+        enforced.
+      normative: true
+    - id: RB-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Hedging may be used selectively when p99 latency thresholds are
+        exceeded with minimum 200 ms spacing and no more than two inflight requests.
+      normative: true
+    - id: RB-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Retry-After headers must be honored with a 60,000 ms cap and overall
+        retry budgets limited to 120,000 ms.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: IDEMPOTENCY
+  anchor: io-002-idempotency
+  content: ''
+  requirements:
+    - id: IDEM-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: POST operations with side effects must require the Idempotency-Key
+        header using 26-character ULID format and enforce 24-hour retention with
+        payload-hash stickiness.
+      normative: true
+    - id: IDEM-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Key conflicts must return 409 for mismatched payloads and replies must
+        be byte-identical on replay except for the Date header.
+      normative: true
+    - id: IDEM-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Services should reject ambiguous retries without keys and prefer
+        automatic key usage when available.
+      normative: true
+    - id: IDEM-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Deduplication must operate service-locally with optional shared cache
+        and a minimum 24-hour window while emitting log fields for key usage, hits,
+        and payload hashes.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: RATE LIMITING AND QUOTAS
+  anchor: io-002-rate-limiting-and-quotas
+  content: ''
+  requirements:
+    - id: RL-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Limits must support per-minute or per-second windows with optional
+        soft limits and token-bucket burst capacity.
+      normative: true
+    - id: RL-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Rate limit headers (Syn-RateLimit-Limit, Syn-RateLimit-Remaining,
+        Syn-RateLimit-Reset, Retry-After) must be returned on 200, 201, 202, 204, and
+        429 responses.
+      normative: true
+    - id: RL-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Fairness keys should default to API key or OAuth client identifiers,
+        optionally per-user, and may bucket by path.
+      normative: true
+    - id: RL-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Clients receiving 429 must back off, respect Retry-After, and emit
+        telemetry.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: STREAMING AND CHUNKED IO
+  anchor: io-002-streaming-and-chunked-io
+  content: ''
+  requirements:
+    - id: STR-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Services should support SSE with optional WebSockets for streaming
+        scenarios.
+      normative: true
+    - id: STR-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Request body streaming must cap chunk sizes at 1,048,576 bytes with a
+        5,000 ms timeout between chunks; response streaming may use chunked encoding
+        for large payloads.
+      normative: true
+    - id: STR-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Backpressure must rely on flow-control windowing and servers must stop
+        producing promptly on client abort.
+      normative: true
+    - id: STR-4
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Optional checksum trailers such as Digest may be provided upon
+        completion.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: ERROR SEMANTICS
+  anchor: io-002-error-semantics
+  content: ''
+  requirements:
+    - id: ERR-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Canonical error envelopes are required with retryable statuses limited
+        to 408, 429, 500, 502, 503, and 504 and non-retryable statuses including 400,
+        401, 403, 404, 409, 410, and 422.
+      normative: true
+    - id: ERR-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Request correlation must use the Syn-Request-Id header, which is
+        required and echoed on responses.
+      normative: true
+    - id: ERR-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Mapping examples for overload (429), service unavailability (503), and
+        timeout (408) must align with io.rate_limited, io.service_unavailable, and
+        io.timeout codes.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references:
+    - target: ERR-001
+      type: external
+- title: OBSERVABILITY AND TRACING
+  anchor: io-002-observability-and-tracing
+  content: ''
+  requirements:
+    - id: OBS-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Trace context headers (traceparent, tracestate) must be propagated on
+        every hop.
+      normative: true
+    - id: OBS-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Logs must include request identifiers, HTTP metadata, retry context,
+        idempotency keys, rate limit metrics, and tracing identifiers with PII
+        redaction.
+      normative: true
+    - id: OBS-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Metrics must track request rate, error rate, durations, and byte sizes
+        with percentiles p50, p90, and p99.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references:
+    - target: OBS-API-001
+      type: external
+    - target: PRM-001
+      type: external
+- title: HEADER REQUIREMENTS
+  anchor: io-002-header-requirements
+  content: ''
+  requirements:
+    - id: HDR-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Requests must include Syn-Request-Id, traceparent, and Accept headers;
+        responses must include Syn-Request-Id and Content-Type.
+      normative: true
+    - id: HDR-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Compression negotiation must use Vary on Accept-Encoding.
+      normative: true
+    - id: HDR-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Deadlines must be communicated via the Syn-Deadline header.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: PROXY AND GATEWAY BEHAVIOR
+  anchor: io-002-proxy-and-gateway-behavior
+  content: ''
+  requirements:
+    - id: PRX-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Proxies must preserve Syn-Request-Id, traceparent, tracestate, and
+        Idempotency-Key headers and may add Via, X-Forwarded-For, and
+        X-Forwarded-Proto.
+      normative: true
+    - id: PRX-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Deadline budgets must pass through with 100 ms overhead subtracted for
+        proxy processing.
+      normative: true
+    - id: PRX-3
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Gateway retry policies should be conservative and respect service
+        Retry-After guidance; gateways should enforce route-level body size limits and
+        return canonical 413 errors when exceeded.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []
+- title: CLIENT RECOMMENDATIONS
+  anchor: io-002-client-recommendations
+  content: ''
+  requirements:
+    - id: CLT-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: SDKs should enable retries by default, optionally set idempotency keys
+        for POST, and automatically propagate trace context.
+      normative: true
+    - id: CLT-2
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: Clients should cap total request timeouts at 10,000 ms.
+      normative: true
+  tables: []
+  subsections: []
+  cross_references: []

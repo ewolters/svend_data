@@ -1,0 +1,975 @@
+metadata:
+  code: SCHEMA-001
+  title: SYNARA UNIVERSAL COGNITIVE SCHEMA FRAMEWORK
+  version: '1.2'
+  status: APPROVED
+  date: 2025-11-27
+  supersedes: SCHEMA-001 v1.1 (Added Standard Family Disambiguation §1.3)
+  author:
+    name: Claude
+    role: Systems Architect
+  standard_family:
+    name: Schema Framework
+    code_pattern: SCHEMA-*
+    domain: Data model definitions, validation rules
+    module: syn/schema/
+    not_related_to:
+      - family: Cognitive Scheduler
+        pattern: SCH-*
+        reason: Different domain - SCH handles task scheduling, SCHEMA handles data structures
+  dag_disambiguation:
+    this_standard:
+      dag_type: Schema Graph Model
+      section: §5
+      purpose: Data relationships between entities
+      example: NCR → Finding → CorrectiveAction
+    not_to_confuse_with:
+      standard: SCH-003
+      dag_type: Task DAG Execution
+      section: §8
+      purpose: Task dependencies for execution order
+      example: ValidateData → ProcessData → SendNotification
+    integration_point: SCHEMA-001 §8.3 produces task definitions → SCH-001 executes them
+  compliance:
+  - standard: DOC-001
+    min_version: '2.2'
+    description: Documentation Structure
+    section: §7.8
+  - standard: XRF-001
+    min_version: '1.0'
+    description: Cross-Reference Syntax
+    section: §4
+  - standard: COG-001
+    min_version: '1.0'
+    description: Cognitive Architecture - Confidence & Reasoning
+    section: §5, §6, §8
+  - standard: PRM-001
+    min_version: '1.0'
+    description: Primitive Architecture - Pure Functions
+    section: §4, §5
+  - standard: SCH-001
+    min_version: '1.0'
+    description: Scheduler - DAG Integration
+    section: §18
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Governance - Change Control
+    section: §6, §7
+  - standard: SEC-001
+    min_version: '2.0'
+    description: Security Architecture - Multi-Tenant Isolation, Governance Rules
+    section: §5.2, §6
+  - standard: SEC-002
+    min_version: '2.0'
+    description: Security Operations - Schema Access Control
+    section: §4
+  - standard: ENC-001
+    min_version: '1.0'
+    description: Encryption Controls - Field-Level Encryption
+    section: §5
+  - standard: DB-001
+    min_version: '1.1'
+    description: Database Patterns - Schema-Driven Indexes
+    section: §13
+  - standard: MOD-001
+    min_version: '1.0'
+    description: Model Lineage - Correlation Tracking
+    section: §4
+  - standard: POL-001
+    min_version: '1.0'
+    description: Policy Framework - Validation Rules
+    section: §8
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy - Schema Events
+    section: §4
+  - standard: AUD-001
+    min_version: '1.1'
+    description: Audit Logging - Schema Change Audit
+    section: §5
+  - framework: NIST SP 800-53 Rev. 5
+    clause: AC-3, AU-2
+    description: Access Enforcement, Event Logging
+  related_standards:
+  - standard: DB-001
+    version: "≥ 1.1"
+    relationship: "Schema storage, index alignment"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "Runtime access control"
+  - standard: ENC-001
+    version: "≥ 1.0"
+    relationship: "Encrypted field patterns"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "Schema operation audit"
+  - framework: JSON Schema Draft 2020-12
+    clause: RFC 8927
+    description: JSON Schema Core
+  - framework: ISO/IEC 11179-3:2013
+    clause: N/A
+    description: Metadata Registries
+  - framework: HL7 FHIR R5
+    clause: StructureDefinition
+    description: Healthcare Schema Definitions
+  - framework: OPC UA Part 5
+    clause: Information Model
+    description: Industrial Automation Schemas
+  - framework: ISO 9001:2015
+    clause: §7.5.3, §8.5.1, §10.2
+    description: Document Control, Process Control, Nonconformity
+  - framework: ISO 27001:2022
+    clause: A.8.1, A.8.3
+    description: Asset Classification, Media Handling
+  - framework: SOC 2 (2023 TSC)
+    clause: CC6.1, CC7.2
+    description: Access Control, Monitoring
+  - framework: HIPAA
+    clause: §164.312(a)(1)
+    description: PHI Access Control
+  module_location: syn/schema/
+  machine_readable_source: SCHEMA-001.md
+  generated_at: 2025-11-19 22:00:00+00:00
+core_concepts:
+  schema:
+    definition: Versioned, immutable definition of a data structure including structure,
+      constraints, semantics, and behavior
+    database_table: synara_schema
+    fields:
+    - name: schema_id
+      type: UUIDField
+      primary_key: true
+    - name: tenant_id
+      type: IntegerField
+      indexed: true
+      description: SEC-001 §5.2 tenant isolation
+    - name: version
+      type: CharField
+      max_length: 50
+      description: Semantic versioning MAJOR.MINOR.PATCH
+    - name: domain
+      type: CharField
+      max_length: 255
+      indexed: true
+      description: Domain namespace (qms, healthcare, manufacturing)
+    - name: entity
+      type: CharField
+      max_length: 255
+      indexed: true
+      description: Entity type (ncr, patient, workorder)
+    - name: definition
+      type: JSONField
+      description: Full schema definition in YAML format
+    - name: status
+      type: CharField
+      max_length: 50
+      choices:
+      - DRAFT
+      - REVIEW
+      - APPROVED
+      - ACTIVE
+      - DEPRECATED
+      - RETIRED
+    - name: created_at
+      type: DateTimeField
+      auto_now_add: true
+    - name: updated_at
+      type: DateTimeField
+      auto_now: true
+    - name: created_by
+      type: IntegerField
+      description: User ID of schema author
+    - name: governance_metadata
+      type: JSONField
+      description: CGS-1001 approval workflow metadata
+  schema_node:
+    definition: One field or entity in a schema graph
+    database_table: synara_schema_node
+    fields:
+    - name: node_id
+      type: UUIDField
+      primary_key: true
+    - name: schema_id
+      type: UUIDField
+      foreign_key: synara_schema.schema_id
+      indexed: true
+    - name: name
+      type: CharField
+      max_length: 255
+    - name: node_type
+      type: CharField
+      max_length: 50
+      choices:
+      - string
+      - integer
+      - float
+      - boolean
+      - datetime
+      - object
+      - array
+      - reference
+    - name: required
+      type: BooleanField
+      default: false
+    - name: default_value
+      type: JSONField
+      null: true
+    - name: constraints
+      type: JSONField
+      description: Validation constraints (min, max, regex, enum)
+    - name: metadata
+      type: JSONField
+      description: Display name, description, units, governance tags
+    - name: cognitive_metadata
+      type: JSONField
+      description: Confidence thresholds, reasoning workflows
+  schema_constraint:
+    definition: Validation rule for schema data
+    types:
+    - name: static
+      description: Type, required, min/max, enum, regex, uniqueness
+    - name: behavioral
+      description: Cross-field rules, composite validation
+    - name: cognitive
+      description: Confidence thresholds, anomaly detection
+  schema_behavior:
+    definition: Declarative rules for event emission, task generation, policy invocation
+    database_table: synara_schema_behavior
+    fields:
+    - name: behavior_id
+      type: UUIDField
+      primary_key: true
+    - name: schema_id
+      type: UUIDField
+      foreign_key: synara_schema.schema_id
+      indexed: true
+    - name: trigger_event
+      type: CharField
+      max_length: 255
+      choices:
+      - on_create
+      - on_update
+      - on_delete
+      - on_validate
+    - name: action_type
+      type: CharField
+      max_length: 50
+      choices:
+      - emit_event
+      - generate_task
+      - invoke_policy
+      - invoke_reasoning
+    - name: action_config
+      type: JSONField
+      description: Configuration for action (event name, task reflex, policy namespace)
+  schema_event:
+    definition: Events emitted by schema operations per EVT-001
+    event_patterns:
+    - pattern: schema.{domain}.registered
+      description: New schema registered
+    - pattern: schema.{domain}.validated
+      description: Data validated against schema
+    - pattern: schema.{domain}.violated
+      description: Validation failure
+    - pattern: schema.{domain}.versioned
+      description: New schema version created
+    - pattern: schema.{domain}.{entity}.created
+      description: Entity instance created
+    - pattern: schema.{domain}.{entity}.updated
+      description: Entity instance updated
+    - pattern: schema.{domain}.{entity}.deleted
+      description: Entity instance deleted
+  schema_binding:
+    definition: Links between schemas and Synara systems
+    binding_types:
+    - name: form_binding
+      target: VML-001
+      description: Auto-generate UI forms from schema
+    - name: policy_binding
+      target: POL-001
+      description: Auto-generate validation policies
+    - name: task_binding
+      target: SCH-001
+      description: Auto-generate DAG tasks
+    - name: workflow_binding
+      target: State Machine
+      description: Generate state machines from enum fields
+validation_engine:
+  layers:
+  - layer: 1
+    name: static_validation
+    description: Type checking, required fields, range/enum/regex constraints, foreign
+      key integrity
+    rules:
+    - rule: type_check
+      description: Validate field type matches schema definition
+    - rule: required_check
+      description: Validate all required fields are present
+    - rule: range_check
+      description: Validate numeric fields within min/max range
+    - rule: enum_check
+      description: Validate field value in allowed enum values
+    - rule: regex_check
+      description: Validate string field matches regex pattern
+    - rule: foreign_key_check
+      description: Validate reference fields point to valid entities
+  - layer: 2
+    name: behavioral_validation
+    description: Cross-field constraints, composite rules, state transition rules
+    rules:
+    - rule: cross_field_constraint
+      description: Validate if-then rules across multiple fields
+    - rule: composite_rule
+      description: Validate aggregate constraints (sum, avg, etc.)
+    - rule: state_transition
+      description: Validate state changes follow allowed transitions
+  - layer: 3
+    name: cognitive_validation
+    description: Confidence scoring, anomaly detection, reasoning workflow invocation
+    rules:
+    - rule: confidence_scoring
+      description: Calculate validation confidence per COG-001 §5
+      reference: COG-001 §5
+    - rule: anomaly_detection
+      description: Detect statistical anomalies vs historical data
+    - rule: reasoning_invocation
+      description: Invoke COG-001 reasoning workflows for complex validation
+      reference: COG-001 §6
+  validation_result:
+    fields:
+    - name: valid
+      type: boolean
+      description: Overall validation result
+    - name: confidence
+      type: float
+      description: Validation confidence score (0.0-1.0)
+    - name: errors
+      type: array
+      item_type: ValidationError
+      description: List of validation errors
+    - name: warnings
+      type: array
+      item_type: ValidationWarning
+      description: List of validation warnings
+    - name: cognitive_metadata
+      type: object
+      fields:
+      - name: reasoning_trace
+        type: string
+        description: Trace of reasoning workflow execution
+      - name: confidence_breakdown
+        type: object
+        description: Per-field confidence scores
+governance_integration:
+  lifecycle_states:
+  - state: DRAFT
+    description: Schema defined, not active
+  - state: REVIEW
+    description: Approval workflow triggered per CGS-1001 §6
+  - state: APPROVED
+    description: Schema ready for deployment
+  - state: ACTIVE
+    description: Schema in production use
+  - state: DEPRECATED
+    description: Schema marked for sunset
+  - state: RETIRED
+    description: Schema archived, no longer valid
+  approval_workflow:
+    triggers:
+    - governance_tag: PII
+      approver_role: data_privacy_officer
+    - governance_tag: PHI
+      approver_role: data_privacy_officer
+    - governance_tag: FINANCIAL
+      approver_role: compliance_officer
+    - governance_tag: SAFETY
+      approver_role: qa_manager
+  versioning_rules:
+  - type: MAJOR
+    trigger: Breaking changes (remove field, change type)
+    requires:
+    - migration_plan: true
+    - approval: true
+    - notification: true
+  - type: MINOR
+    trigger: Backward-compatible additions (new optional field)
+    requires:
+    - approval: false
+    - notification: true
+  - type: PATCH
+    trigger: Documentation, metadata only
+    requires:
+    - approval: false
+    - notification: false
+multi_tenant_model:
+  isolation:
+    tenant_id_field: tenant_id
+    global_tenant_id: 0
+    enforcement: SEC-001 §5.2
+  schema_access:
+  - type: global_schema
+    tenant_id: 0
+    access: read_only
+    description: Shared schemas available to all tenants
+  - type: forked_schema
+    tenant_id: '>0'
+    access: read_write
+    description: Tenant-specific fork of global schema
+  - type: private_schema
+    tenant_id: '>0'
+    access: read_write
+    description: Tenant-only schema
+schema_runtime:
+  hot_reload:
+    enabled: true
+    trigger: Schema version change event
+    restart_required: false
+  snapshotting:
+    enabled: true
+    fields:
+    - schema_definition
+    - timestamp
+    - author
+    - change_summary
+    immutability: true
+  temporal_constraints:
+    valid_from: datetime
+    valid_to: datetime
+    historical_validation: true
+    description: Validate data against schema version at time T
+advanced_semantics:
+  reasoning_hooks:
+    triggers:
+    - on_validation_failure
+    - on_anomaly_detected
+    - on_confidence_below_threshold
+    workflow_reference: syn.reasoning.{workflow_id}
+    confidence_threshold: 0.8
+  confidence_propagation:
+    formula: entity_confidence = min(required_field_confidences) * avg(optional_field_confidences)
+    reference: COG-001 §5
+  uncertainty_modeling:
+    value_range:
+      min: number
+      max: number
+      confidence: float
+    probability_distribution:
+      type: bayesian_prior
+requirements:
+- id: REQ-1
+  description: Schema registry stores versioned schema definitions
+  priority: MUST
+  reference: §5, §7
+- id: REQ-2
+  description: Three-layer validation engine (static, behavioral, cognitive)
+  priority: MUST
+  reference: §6
+- id: REQ-3
+  description: Tenant-isolated schema storage per SEC-001 §5.2
+  priority: MUST
+  reference: §10, SEC-001 §5.2
+- id: REQ-4
+  description: Auto-generate EVT-001 events for schema operations
+  priority: MUST
+  reference: §8.1, EVT-001 §4
+- id: REQ-5
+  description: Auto-generate POL-001 policies from schema constraints
+  priority: MUST
+  reference: §8.2, POL-001 §8
+- id: REQ-6
+  description: Auto-generate SCH-001 tasks from schema workflows
+  priority: MUST
+  reference: §8.3, SCH-001 §18
+- id: REQ-7
+  description: Hot reload schema changes without restart
+  priority: MUST
+  reference: §11.1
+- id: REQ-8
+  description: Schema versioning follows semantic versioning (MAJOR.MINOR.PATCH)
+  priority: MUST
+  reference: §5.3, §7
+- id: REQ-9
+  description: Breaking changes trigger CGS-1001 approval workflow
+  priority: MUST
+  reference: §7, CGS-1001 §6
+- id: REQ-10
+  description: Schemas support COG-001 confidence scoring
+  priority: MUST
+  reference: §6.1, §12, COG-001 §5
+- id: REQ-11
+  description: Import JSON Schema, FHIR, OPA schemas
+  priority: MUST
+  reference: §15
+- id: REQ-12
+  description: Export schemas to JSON Schema format
+  priority: MUST
+  reference: §4
+- id: REQ-13
+  description: Schema diff tool shows version changes
+  priority: MUST
+  reference: §7.3
+- id: REQ-14
+  description: Reasoning hooks invoke COG-001 workflows
+  priority: MUST
+  reference: §12.1, COG-001 §6
+- id: REQ-15
+  description: Field-level governance tags (PII, PHI, PROPRIETARY)
+  priority: MUST
+  reference: §4.2, §7.2
+- id: REQ-16
+  description: Temporal constraints (valid-from, valid-to)
+  priority: MUST
+  reference: §11.3
+- id: REQ-17
+  description: Schema-driven form generation (VML-001)
+  priority: MUST
+  reference: §9.1
+- id: REQ-18
+  description: Schema inheritance and composition
+  priority: MUST
+  reference: §5.2
+- id: REQ-19
+  description: Cross-schema references with foreign key validation
+  priority: MUST
+  reference: §5.2, §6.1
+- id: REQ-20
+  description: Historical validation (validate against past schema version)
+  priority: MUST
+  reference: §11.3
+testing_requirements:
+  schema_validation_tests:
+  - test_type: positive
+    description: Valid data passes validation
+  - test_type: negative
+    description: Invalid data fails validation
+  - test_type: boundary
+    description: Edge cases (min/max values)
+  - test_type: cognitive
+    description: Confidence score correctness
+  schema_diff_tests:
+  - test_type: backward_compatibility
+    description: MINOR/PATCH changes are backward compatible
+  - test_type: breaking_change_detection
+    description: MAJOR changes detected correctly
+  - test_type: migration_path
+    description: Migration from version N to N+1 succeeds
+migration_paths:
+- source_format: json_schema
+  import_command: synara schema import --format json-schema --file schema.json
+  reference: JSON Schema Draft 2020-12
+- source_format: fhir
+  import_command: synara schema import --format fhir --resource Patient
+  reference: HL7 FHIR R5 StructureDefinition
+- source_format: opa
+  import_command: synara schema import --format opa --policy policy.rego
+  reference: Open Policy Agent Rego
+- source_format: xml_schema
+  import_command: synara schema import --format xsd --file schema.xsd
+  reference: W3C XML Schema Definition
+compliance_mappings:
+  iso_9001_2015:
+  - clause: §7.5.3
+    requirement: Document Control
+    implementation: Schema versioning and change control
+  - clause: §8.5.1
+    requirement: Process Control
+    implementation: Schema-driven workflows
+  - clause: §10.2
+    requirement: Nonconformity
+    implementation: Schema validation for NCRs
+  iso_27001_2022:
+  - clause: A.8.1
+    requirement: Asset Classification
+    implementation: Schema governance tags (PII, PHI, PROPRIETARY)
+  - clause: A.8.3
+    requirement: Media Handling
+    implementation: Schema retention rules
+  soc2_2023:
+  - clause: CC6.1
+    requirement: Access Control
+    implementation: Schema-based permissions
+  - clause: CC7.2
+    requirement: Monitoring
+    implementation: Schema validation events
+  hipaa:
+  - clause: §164.312(a)(1)
+    requirement: Access Control
+    implementation: PHI schema tags for access control
+reference_implementations:
+  description: Production-ready schema examples demonstrating all SCHEMA-001 features
+  qms_ncr:
+    schema_id: syn.qms.ncr.v1
+    version: 1.0.0
+    domain: qms
+    entity: nonconformance_report
+    purpose: ISO 9001 compliant NCR with cognitive validation and governance
+    demonstrates:
+    - Static validation (regex, enum, min/max)
+    - Behavioral constraints (state machine, cross-field rules)
+    - Cognitive validation (severity classification, description quality)
+    - Governance tags (SAFETY)
+    - Auto-generated policies (critical_approval, closure_validation)
+    - Auto-generated tasks (notify_qa_manager, assign_capa_team)
+    - Auto-generated events (created, status_changed)
+    - Form generation with conditional sections
+    - Approval workflow integration
+    - 7-year retention per ISO 9001
+    field_count: 11
+    constraint_count: 3
+    reasoning_hooks: 2
+    file_path: examples/schemas/qms_ncr.yaml
+  healthcare_patient:
+    schema_id: syn.healthcare.patient.v1
+    version: 1.0.0
+    domain: healthcare
+    entity: patient
+    purpose: HL7 FHIR R5 compliant patient with HIPAA PHI protection
+    demonstrates:
+    - PII and PHI governance tags
+    - Encryption requirements for sensitive fields
+    - FHIR R5 interoperability (administrative-gender ValueSet)
+    - Behavioral constraints (deceased validation)
+    - Cognitive duplicate detection
+    - HIPAA audit logging (created, updated, accessed)
+    - Field-level masking policies
+    - Role-based access control
+    - Soft delete only policy
+    - Data quality metrics (completeness, accuracy, consistency)
+    field_count: 8
+    constraint_count: 2
+    compliance_frameworks:
+    - HIPAA
+    - HITECH
+    file_path: examples/schemas/healthcare_patient.yaml
+  manufacturing_work_order:
+    schema_id: syn.manufacturing.work_order.v1
+    version: 1.0.0
+    domain: manufacturing
+    entity: work_order
+    purpose: Production work order with quality metrics and equipment tracking
+    demonstrates:
+    - Calculated fields (yield_percentage)
+    - Cognitive fields (oee_score with reasoning workflow)
+    - Equipment and operator foreign keys
+    - Timing validation constraints
+    - Completion requirements (composite rule)
+    - Quality gate policies (yield threshold)
+    - Conditional reasoning hooks (on_yield_below_threshold)
+    - Anomaly detection on metrics
+    - Equipment monitoring task automation
+    - SLA-driven investigation tasks
+    field_count: 12
+    constraint_count: 4
+    reasoning_hooks: 2
+    anomaly_detection_metrics: 2
+    file_path: examples/schemas/manufacturing_work_order.yaml
+schema_versioning:
+  semantic_versioning:
+    format: MAJOR.MINOR.PATCH
+    standard_reference: CGS-1001 §6
+  version_increment_rules:
+    MAJOR:
+      trigger: breaking_changes
+      examples:
+      - Remove field
+      - Change field type
+      - Rename field
+      - Tighten constraint (increase min, decrease max, change regex)
+      - Remove enum value
+      - Change foreign key
+      - Change from optional to required
+      migration_required: true
+      migration_standard: MIG-001
+      approval_required: true
+      approval_standard: CGS-1001
+    MINOR:
+      trigger: backward_compatible_additions
+      examples:
+      - Add optional field
+      - Add enum value
+      - Relax constraint (decrease min, increase max)
+      - Add index
+      - Add reasoning hook
+      - Add event binding
+      - Add policy binding
+      migration_required: false
+      approval_required: conditional
+      approval_condition: Required if governance_tag in [PII, PHI, SAFETY, FINANCIAL]
+    PATCH:
+      trigger: non_functional_changes
+      examples:
+      - Update description
+      - Fix typo
+      - Update display_name
+      - Add comment
+      - Reformat YAML
+      - Update documentation
+      migration_required: false
+      approval_required: false
+  breaking_change_detection:
+    algorithm: "is_breaking(old_schema, new_schema):\n  # Field removals\n  if field\
+      \ in old_schema.fields and field not in new_schema.fields:\n    return MAJOR\n\
+      \n  # Type changes\n  if old_schema.field.type != new_schema.field.type:\n \
+      \   return MAJOR\n\n  # Required changes (optional → required)\n  if not old_schema.field.required\
+      \ and new_schema.field.required:\n    return MAJOR\n\n  # Constraint tightening\n\
+      \  if new_schema.constraint.min > old_schema.constraint.min:\n    return MAJOR\n\
+      \  if new_schema.constraint.max < old_schema.constraint.max:\n    return MAJOR\n\
+      \  if new_schema.constraint.regex != old_schema.constraint.regex:\n    return\
+      \ MAJOR\n\n  # Enum removals\n  if enum_value in old_schema.enum and enum_value\
+      \ not in new_schema.enum:\n    return MAJOR\n\n  # Foreign key changes\n  if\
+      \ old_schema.foreign_key != new_schema.foreign_key:\n    return MAJOR\n\n  return\
+      \ MINOR_OR_PATCH\n"
+    implementation: syn/schema/versioning/breaking_change_detector.py
+  version_compatibility:
+    forward_compatible: 1.x.x → 1.y.z (y>x)
+    forward_compatible_description: Old clients work with new schema
+    breaking: 1.x.x → 2.0.0
+    breaking_description: Old clients break, migration required
+    transparent: 1.x.x → 1.x.y (y>x)
+    transparent_description: Fully compatible, transparent upgrade
+  deprecation_lifecycle:
+    states:
+    - name: ACTIVE
+      description: Fully supported, default version
+      support_level: Full support
+      new_instances_allowed: true
+    - name: DEPRECATED
+      description: Supported with sunset notice, warnings emitted
+      support_level: Maintenance only
+      new_instances_allowed: true
+      warnings: Emit deprecation warnings on use
+      migration_path_required: true
+    - name: END_OF_LIFE
+      description: Sunset date reached, read-only
+      support_level: Read-only
+      new_instances_allowed: false
+      grace_period: 90 days
+      grace_period_description: 90 days to complete migration
+    - name: RETIRED
+      description: Archived, accessible for audit only
+      support_level: None (archived)
+      new_instances_allowed: false
+      read_only: true
+      access_restriction: Audit/compliance access only
+    transition_requirements:
+      ACTIVE_to_DEPRECATED:
+      - Publish migration path
+      - Set sunset date (minimum 180 days)
+      - Emit schema.deprecated event
+      DEPRECATED_to_EOL:
+      - Sunset date reached
+      - Block new instance creation
+      - Emit schema.end_of_life event
+      EOL_to_RETIRED:
+      - Grace period (90 days) elapsed
+      - All instances migrated or archived
+      - Move to archive storage
+      - Emit schema.retired event
+  schema_diff:
+    output_format: YAML
+    fields:
+    - version_change: MAJOR|MINOR|PATCH
+    - added_fields: List of new field names
+    - removed_fields: List of removed field names (triggers MAJOR)
+    - modified_fields:
+      - field: Field name
+      - change: type_changed|constraint_changed|required_changed
+      - old_value: Previous value
+      - new_value: New value
+    - compatibility: BREAKING|COMPATIBLE|TRANSPARENT
+    - migration_required: boolean
+    - estimated_impact: Number of records requiring migration
+    - migration_complexity: LOW|MEDIUM|HIGH
+    diff_command: synara schema diff --old v1.2.0 --new v2.0.0
+    implementation: syn/schema/versioning/schema_diff.py
+  rollback:
+    procedure:
+    - step: 1
+      action: Verify schemas are immutable (rollback = reactivate previous version)
+    - step: 2
+      action: Set active_version pointer to previous version ID
+    - step: 3
+      action: Emit schema.{domain}.rolled_back event per EVT-001
+    - step: 4
+      action: Validate no data exists that requires new version (safety check)
+    - step: 5
+      action: Mark current version as DEPRECATED with immediate sunset
+    safety_checks:
+    - check: data_compatibility
+      description: Ensure all existing data validates against rollback version
+      action_on_fail: BLOCK rollback, require manual intervention
+    - check: foreign_key_integrity
+      description: Verify all foreign key references remain valid
+      action_on_fail: BLOCK rollback
+    - check: policy_compatibility
+      description: Ensure POL-001 policies compatible with rollback version
+      action_on_fail: WARN and require approval
+    rollback_command: synara schema rollback --schema syn.qms.ncr.v1 --target-version
+      1.2.0
+    approval_required: true
+    approval_role: schema_admin
+    event_emission: schema.{domain}.rolled_back
+  cross_cutting_features:
+    tenant_isolation:
+    - All examples use tenant_id: 0 (global schemas)
+    - Tenants can fork for customization
+    versioning:
+    - All use semantic versioning (1.0.0)
+    - Examples show MAJOR version (breaking changes)
+    event_emission:
+    - QMS: created, status_changed
+    - Healthcare: created, updated, accessed (HIPAA audit)
+    - Manufacturing: status_changed, completed
+    policy_generation:
+    - QMS: 3 auto-generated policies from behavioral_constraints
+    - Healthcare: 2 access control policies
+    - Manufacturing: 1 quality gate policy
+    task_generation:
+    - QMS: 2 conditional tasks (notify, assign)
+    - Healthcare: 0 (event-driven only)
+    - Manufacturing: 2 conditional tasks (monitor, investigate)
+    cognitive_integration:
+    - QMS: 2 reasoning hooks (classify_severity, validate_description_quality)
+    - Healthcare: 1 reasoning hook (duplicate_patient_detection)
+    - Manufacturing: 2 reasoning hooks (calculate_oee, quality_analysis)
+    governance:
+    - QMS: SAFETY tag → qa_manager approval, 7-year retention
+    - Healthcare: PHI tag → data_privacy_officer approval, indefinite retention
+    - Manufacturing: Status-based approval (CANCELLED → production_manager), 10-year
+        retention
+schema_patterns:
+  state_machine:
+    example: QMS NCR
+    implementation: enum field + behavioral_constraints with TRANSITIONS
+    auto_generates: POL-001 policy for state validation
+  approval_workflow:
+    example: QMS NCR
+    trigger: governance_tag or field value (severity == 'CRITICAL')
+    implementation: approval_required boolean + approved_by foreign key
+    validation: Closure blocked until approved_by populated
+  conditional_fields:
+    example: QMS NCR, Healthcare Patient
+    syntax: 'required_when: ''condition_expression'''
+    enforcement: Behavioral constraint validates condition
+  calculated_fields:
+    example: Manufacturing Work Order
+    syntax: 'calculated: ''expression'''
+    implementation: Computed on save, stored for performance
+  foreign_keys:
+    examples: All three schemas
+    validation: Layer 1 (static) validates reference integrity
+    cascades: Defined in schema relationship metadata
+  governance_tags:
+    examples:
+    - SAFETY (QMS)
+    - PII, PHI (Healthcare)
+    effects:
+    - Triggers approval workflow
+    - Enables field-level encryption
+    - Controls access policies
+    - Determines retention period
+  reasoning_hooks:
+    trigger_types:
+    - on_create
+    - on_update
+    - on_validation_failure
+    - on_custom_condition
+    workflow_reference: syn.{domain}.{workflow_name}
+    confidence_threshold: 0.80-0.99 range
+  anomaly_detection:
+    example: Manufacturing Work Order
+    metrics: List of numeric fields to monitor
+    baseline_window: Time window for historical comparison
+    alert_threshold: Standard deviations from mean
+xrefs: []
+sections:
+- title: SCOPE AND PURPOSE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []

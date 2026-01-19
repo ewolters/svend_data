@@ -1,0 +1,634 @@
+# =============================================================================
+# BOOTSTRAP-001: Alternative Learning Architectures Analysis
+# =============================================================================
+# Date: 2025-12-19
+# Context: User seeks neural-network-level capability without ontological risk
+# Question: Is there a better approach than Phase 3 ontological induction?
+# =============================================================================
+
+metadata:
+  session_id: "BOOTSTRAP-001-20251219-ALTERNATIVES"
+  premise: |
+    User wants:
+    1. Reason through complexity (not pattern match)
+    2. Infer and update priors (learn from evidence)
+    3. Neural-network-level capability within domain
+    4. Avoid risks of ontological self-modification
+
+    Key insight: The risk in Phase 3 isn't LEARNING - it's UNCONTROLLED SCHEMA MUTATION.
+    Can we get the learning power without the ontological risk?
+
+# =============================================================================
+# CURRENT STATE ASSESSMENT
+# =============================================================================
+
+current_state:
+
+  what_exists:
+    confidence_model: "Scalar per node, EMA updates (α=0.1)"
+    update_formula: "c_new = α × evidence + (1-α) × c_old"
+    edge_weights: "Single scalar weight, not conditional probabilities"
+    distributions: "NONE - no parametric models"
+    inference: "NONE - no message passing, no belief propagation"
+
+  fundamental_limitation: |
+    The current system treats each node as INDEPENDENT.
+    There's no joint distribution, no conditional dependencies.
+
+    This means:
+    - Evidence at node A doesn't properly propagate to node B
+    - No modeling of "if A is true, B is more likely"
+    - No representation of uncertainty over MULTIPLE nodes jointly
+    - No capturing of correlational structure in the domain
+
+  what_this_prevents: |
+    - Cannot represent "A and B are mutually exclusive"
+    - Cannot represent "A causes B with probability 0.7"
+    - Cannot do explaining-away (observing B changes belief in A given C)
+    - Cannot propagate complex uncertainty through causal chains
+
+# =============================================================================
+# ALTERNATIVE 1: FULL BAYESIAN NETWORK
+# =============================================================================
+
+alternative_1:
+  name: "Full Bayesian Network with Fixed Structure"
+
+  description: |
+    Replace scalar confidence with proper Bayesian Network:
+    - Nodes have conditional probability tables (CPTs)
+    - Edges represent conditional dependencies
+    - Use standard inference algorithms (variable elimination, junction tree)
+
+    CRITICAL: Structure is FIXED by governance, only PARAMETERS learn.
+    This eliminates Phase 3 risk while enabling powerful inference.
+
+  mathematical_foundation:
+    joint_distribution: "P(X₁, X₂, ..., Xₙ) = ∏ P(Xᵢ | Parents(Xᵢ))"
+    inference: "Exact: Variable elimination, Junction tree. Approximate: Loopy BP, MCMC"
+    learning: "MLE or Bayesian parameter estimation from data"
+
+  what_this_enables:
+    - "Proper uncertainty propagation through causal chains"
+    - "Explaining away (diagnostic reasoning)"
+    - "Joint inference over multiple hypotheses"
+    - "Principled handling of missing evidence"
+    - "Sensitivity analysis (which evidence matters most)"
+
+  implementation_in_synara:
+    node_changes:
+      before: "confidence: float"
+      after: |
+        # For binary nodes
+        cpt: Dict[Tuple[bool, ...], float]  # P(X=true | parents)
+
+        # For discrete nodes with multiple states
+        cpt: Dict[Tuple[Any, ...], Dict[str, float]]  # Full CPT
+
+        # Marginal belief (computed via inference)
+        belief: Dict[str, float]  # P(X=state) for each state
+
+    edge_changes:
+      before: "weight: float"
+      after: |
+        # Edge weight becomes implicit in child's CPT
+        # Edge represents "parent influences child"
+        # Strength encoded in CPT values
+
+    new_primitives:
+      - name: "bn_set_evidence"
+        signature: "(node_id, observed_state) -> None"
+        purpose: "Clamp node to observed value"
+
+      - name: "bn_propagate"
+        signature: "(graph) -> Dict[node_id, belief_distribution]"
+        purpose: "Run belief propagation, return marginals"
+
+      - name: "bn_update_cpt"
+        signature: "(node_id, parent_config, observed_outcome) -> updated_cpt"
+        purpose: "Bayesian update of CPT from observation"
+
+      - name: "bn_query"
+        signature: "(query_nodes, evidence_nodes) -> P(query | evidence)"
+        purpose: "Conditional probability query"
+
+  risk_assessment:
+    ontological_risk: "ELIMINATED - structure is fixed"
+    parameter_risk: "LOW - CPTs bounded, updates are Bayesian"
+    governance_integration: "CPT updates can be governance-gated"
+    auditability: "Every CPT change logged to CTG"
+
+  effort_estimate: "120-160 hours"
+
+  limitations:
+    - "Discrete variables only (or need Gaussian BNs for continuous)"
+    - "Exponential CPT size with many parents"
+    - "Structure must be specified upfront"
+    - "May need domain expertise for initial structure"
+
+  verdict: "STRONG CANDIDATE - proven technology, eliminates ontological risk"
+
+# =============================================================================
+# ALTERNATIVE 2: FACTOR GRAPH WITH MESSAGE PASSING
+# =============================================================================
+
+alternative_2:
+  name: "Factor Graph with Sum-Product Message Passing"
+
+  description: |
+    More general than Bayesian Networks. Represents joint distribution as
+    product of factors. Enables loopy belief propagation on arbitrary graphs
+    including those with cycles.
+
+  mathematical_foundation:
+    joint_distribution: "P(X) ∝ ∏ fₐ(Xₐ)"
+    inference: "Sum-product algorithm (belief propagation)"
+    learning: "Expectation propagation, variational methods"
+
+  what_this_enables:
+    - "Everything Bayesian Networks can do"
+    - "Handles cycles in the graph (with loopy BP approximation)"
+    - "Natural representation of soft constraints"
+    - "Efficient message caching for incremental updates"
+    - "Modular factor composition"
+
+  key_advantage: |
+    The CTG is NOT a tree - it can have complex topology.
+    Factor graphs handle this naturally via loopy BP.
+
+  implementation_in_synara:
+    new_models:
+      Factor:
+        fields:
+          - "scope: List[NodeId]  # Which variables this factor touches"
+          - "potential: Dict[Tuple, float]  # Factor values"
+          - "type: str  # 'prior', 'likelihood', 'constraint'"
+
+      Message:
+        fields:
+          - "source: Union[NodeId, FactorId]"
+          - "target: Union[NodeId, FactorId]"
+          - "values: Dict[state, float]  # Unnormalized"
+          - "iteration: int"
+
+    new_primitives:
+      - name: "fg_add_factor"
+        signature: "(scope, potential_fn) -> FactorId"
+
+      - name: "fg_set_evidence"
+        signature: "(node_id, observed_state) -> None"
+
+      - name: "fg_propagate"
+        signature: "(max_iterations, convergence_threshold) -> beliefs"
+        purpose: "Run loopy BP until convergence"
+
+      - name: "fg_update_factor"
+        signature: "(factor_id, observation) -> updated_potential"
+        purpose: "Bayesian update of factor from data"
+
+  risk_assessment:
+    ontological_risk: "ELIMINATED - factor structure fixed"
+    convergence_risk: "MEDIUM - loopy BP may not converge"
+    governance_integration: "Factor updates governance-gated"
+
+  effort_estimate: "160-200 hours"
+
+  verdict: "POWERFUL but more complex than needed for most use cases"
+
+# =============================================================================
+# ALTERNATIVE 3: HIERARCHICAL BAYESIAN MODEL
+# =============================================================================
+
+alternative_3:
+  name: "Hierarchical Bayesian Model with Hyperparameter Learning"
+
+  description: |
+    Instead of learning STRUCTURE (ontology), learn HYPERPARAMETERS that
+    control the behavior of a fixed structure. This is like meta-learning
+    within a constrained space.
+
+  mathematical_foundation:
+    model: |
+      # Hyperparameters θ control the CPTs
+      θ ~ Prior(α)                    # Hyperprior
+      CPT_i | θ ~ Distribution(θ)     # CPTs drawn from θ
+      X | CPT ~ BayesNet(CPTs)        # Data from network
+
+    inference: |
+      # Hierarchical Bayes: learn θ from many instances
+      P(θ | Data) ∝ P(Data | θ) × P(θ)
+
+      # Then use θ to initialize CPTs for new problems
+
+  what_this_enables:
+    - "Meta-learning: system gets better at new problems"
+    - "Transfer learning: knowledge from domain A helps domain B"
+    - "Automatic calibration: hyperparameters tune to domain"
+    - "Uncertainty over model parameters (not just predictions)"
+
+  key_insight: |
+    Instead of changing the ONTOLOGY (node/edge types), we change the
+    HYPERPARAMETERS (priors, learning rates, regularization).
+
+    The system becomes "smarter" without changing its vocabulary.
+
+  implementation_in_synara:
+    hyperparameter_examples:
+      - "α (EMA learning rate) - currently fixed at 0.1"
+      - "Reliability weights per evidence type"
+      - "Prior confidence for new hypotheses"
+      - "Decay factor for vine rot propagation"
+      - "Threshold for flagging low confidence"
+      - "Domain-specific CPT priors"
+
+    new_primitives:
+      - name: "hb_collect_outcomes"
+        signature: "(domain, timeframe) -> outcome_dataset"
+        purpose: "Gather historical outcomes for hyperparameter learning"
+
+      - name: "hb_estimate_hyperparameters"
+        signature: "(outcome_dataset) -> updated_hyperparameters"
+        purpose: "Bayesian estimation of optimal hyperparameters"
+
+      - name: "hb_apply_hyperparameters"
+        signature: "(domain, hyperparameters) -> None"
+        purpose: "Update domain-specific hyperparameters"
+
+  risk_assessment:
+    ontological_risk: "ELIMINATED - no schema changes"
+    hyperparameter_risk: "LOW - bounded by governance"
+    governance_integration: "Hyperparameter ranges set by policy"
+    auditability: "All hyperparameter changes logged"
+
+  effort_estimate: "80-120 hours"
+
+  verdict: "ELEGANT - improves without structural changes"
+
+# =============================================================================
+# ALTERNATIVE 4: PROBABILISTIC PROGRAM (STRUCTURED GENERATIVE MODEL)
+# =============================================================================
+
+alternative_4:
+  name: "Probabilistic Programming with Fixed Program Structure"
+
+  description: |
+    Express the domain as a PROGRAM that generates observations.
+    The program structure is fixed (governance-controlled).
+    Learning updates the program's parameters via Bayesian inference.
+
+  mathematical_foundation:
+    model: |
+      def domain_model(params):
+          # Fixed program structure
+          cause = sample(Prior(params.cause_prior))
+          effect = sample(Conditional(cause, params.effect_given_cause))
+          observation = sample(Likelihood(effect, params.noise))
+          return observation
+
+      # Inference: given observations, infer params and latent variables
+      posterior = infer(domain_model, observations)
+
+  what_this_enables:
+    - "Rich generative models of complex domains"
+    - "Counterfactual reasoning (resample with interventions)"
+    - "Causal reasoning (do-calculus via program manipulation)"
+    - "Compositional model building"
+
+  key_advantage: |
+    The PROGRAM is the ontology. It's fixed, auditable, interpretable.
+    But the PARAMETERS of the program learn from data.
+
+    This is how you get neural-network-level flexibility with
+    interpretable, governed structure.
+
+  implementation_approach:
+    option_a: "Embed PyMC or NumPyro"
+    option_b: "Build DSL on top of existing primitives"
+    option_c: "Use existing primitives as probabilistic program steps"
+
+  risk_assessment:
+    ontological_risk: "ELIMINATED - program structure fixed"
+    expressiveness_risk: "Must design programs carefully"
+    performance_risk: "Inference can be slow"
+
+  effort_estimate: "200+ hours"
+
+  verdict: "MOST POWERFUL but highest implementation cost"
+
+# =============================================================================
+# ALTERNATIVE 5: NEURAL-SYMBOLIC HYBRID (BOUNDED)
+# =============================================================================
+
+alternative_5:
+  name: "Bounded Neural-Symbolic Hybrid"
+
+  description: |
+    Use neural networks for PATTERN RECOGNITION within fixed symbolic structure.
+    The symbolic layer (CTG, governance) provides:
+    - Auditable reasoning traces
+    - Hard constraints
+    - Interpretable structure
+
+    The neural layer provides:
+    - Pattern recognition on evidence
+    - Similarity computation
+    - Feature extraction
+
+    CRITICAL: Neural components are BOUNDED and GOVERNED.
+    They cannot modify the symbolic structure.
+
+  architecture:
+    symbolic_layer: "CTG, CognitiveSession, Governance - unchanged"
+    neural_layer:
+      - "Embedding model for evidence similarity"
+      - "Classification model for pattern detection"
+      - "Regression model for continuous parameters"
+
+    interaction: |
+      1. Evidence enters system
+      2. Neural layer extracts features/patterns
+      3. Features become inputs to Bayesian update
+      4. Symbolic layer performs inference
+      5. Results traced to CTG
+
+  what_this_enables:
+    - "Pattern recognition LLMs are good at"
+    - "Maintained auditability via symbolic wrapper"
+    - "Governed by existing CGS-1001 policies"
+    - "Neural components can be updated/retrained"
+
+  risk_assessment:
+    ontological_risk: "ELIMINATED - neural can't modify schema"
+    interpretability_risk: "MEDIUM - neural is black box"
+    governance_integration: "Neural outputs validated by symbolic layer"
+
+  effort_estimate: "160-240 hours"
+
+  verdict: "HYBRID POWER with clear separation of concerns"
+
+# =============================================================================
+# ALTERNATIVE 6: CONFIDENCE DISTRIBUTION (MINIMAL CHANGE)
+# =============================================================================
+
+alternative_6:
+  name: "Beta Distribution Confidence with Proper Propagation"
+
+  description: |
+    MINIMAL change to existing infrastructure:
+    Replace scalar confidence with Beta distribution parameters.
+    This enables proper uncertainty quantification and propagation.
+
+  mathematical_foundation:
+    current: "confidence: float  # Point estimate"
+    proposed: |
+      alpha: float  # Successes + prior
+      beta: float   # Failures + prior
+      # Confidence = alpha / (alpha + beta)  [posterior mean]
+      # Uncertainty = alpha * beta / ((alpha + beta)² * (alpha + beta + 1))  [variance]
+
+  what_this_enables:
+    - "Uncertainty quantification (not just point estimate)"
+    - "Proper Bayesian updating (conjugate prior)"
+    - "Distinguishes 'confident high' from 'uncertain high'"
+    - "Natural decay over time (increase beta for 'aging' evidence)"
+    - "Propagation with proper uncertainty combination"
+
+  key_insight: |
+    You ALREADY have alpha/beta fields on Reflex model!
+    They're just not being used properly.
+
+    Current usage: Track success/failure counts
+    Proposed: Full Beta-Bernoulli conjugate updating
+
+  propagation_formula: |
+    For vine rot with Beta distributions:
+
+    # Child fails with observation
+    child.beta += 1  # Increase failure count
+
+    # Propagate to parent (simplified)
+    parent.beta += decay * (child.beta - child_prior.beta)
+
+    # Confidence with uncertainty
+    confidence = child.alpha / (child.alpha + child.beta)
+    uncertainty = sqrt(confidence * (1-confidence) / (child.alpha + child.beta + 1))
+
+  implementation_in_synara:
+    model_changes:
+      CognitiveNode:
+        add_fields:
+          - "alpha: float = 1.0  # Prior successes"
+          - "beta: float = 1.0   # Prior failures"
+        computed:
+          - "confidence = alpha / (alpha + beta)"
+          - "uncertainty = sqrt(alpha * beta / ((alpha + beta)² * (alpha + beta + 1)))"
+          - "sample_size = alpha + beta - 2  # Effective observations"
+
+    new_primitives:
+      - name: "beta_update"
+        signature: "(node_id, success: bool) -> updated_distribution"
+        formula: "alpha += success; beta += (1 - success)"
+
+      - name: "beta_propagate"
+        signature: "(source_node, decay_factor) -> affected_nodes"
+        purpose: "Propagate Beta distribution changes with decay"
+
+      - name: "beta_confidence_interval"
+        signature: "(node_id, level) -> (lower, upper)"
+        purpose: "Credible interval for confidence"
+
+      - name: "beta_combine"
+        signature: "(node_ids) -> combined_distribution"
+        purpose: "Combine multiple Beta distributions"
+
+  risk_assessment:
+    ontological_risk: "ELIMINATED - no schema changes"
+    implementation_risk: "LOW - builds on existing fields"
+    governance_integration: "Alpha/beta bounds set by policy"
+
+  effort_estimate: "40-60 hours"
+
+  compatibility: |
+    FULLY COMPATIBLE with BOOTSTRAP-001 Phase 1.
+    This IS the proper implementation of vine rot propagation.
+    The breadcrumb_trail describes this implicitly.
+
+  verdict: "RECOMMENDED - minimal change, maximum impact, fits Phase 1"
+
+# =============================================================================
+# COMPARISON MATRIX
+# =============================================================================
+
+comparison:
+
+  headers:
+    - "Alternative"
+    - "Ontological Risk"
+    - "Learning Power"
+    - "Implementation Effort"
+    - "Infrastructure Compatibility"
+    - "Recommendation"
+
+  rows:
+    - alt: "Full Bayesian Network"
+      ontological_risk: "ELIMINATED"
+      learning_power: "HIGH"
+      effort: "120-160 hrs"
+      compatibility: "MEDIUM (new models needed)"
+      recommendation: "Phase 2 candidate"
+
+    - alt: "Factor Graph"
+      ontological_risk: "ELIMINATED"
+      learning_power: "VERY HIGH"
+      effort: "160-200 hrs"
+      compatibility: "MEDIUM"
+      recommendation: "Overkill for current needs"
+
+    - alt: "Hierarchical Bayes"
+      ontological_risk: "ELIMINATED"
+      learning_power: "HIGH (meta-learning)"
+      effort: "80-120 hrs"
+      compatibility: "HIGH"
+      recommendation: "Phase 2 candidate"
+
+    - alt: "Probabilistic Programming"
+      ontological_risk: "ELIMINATED"
+      learning_power: "VERY HIGH"
+      effort: "200+ hrs"
+      compatibility: "LOW"
+      recommendation: "Future consideration"
+
+    - alt: "Neural-Symbolic Hybrid"
+      ontological_risk: "ELIMINATED"
+      learning_power: "VERY HIGH"
+      effort: "160-240 hrs"
+      compatibility: "MEDIUM"
+      recommendation: "Depends on use case"
+
+    - alt: "Beta Distribution Confidence"
+      ontological_risk: "ELIMINATED"
+      learning_power: "MEDIUM-HIGH"
+      effort: "40-60 hrs"
+      compatibility: "VERY HIGH"
+      recommendation: "IMMEDIATE - Phase 1"
+
+# =============================================================================
+# RECOMMENDED PATH
+# =============================================================================
+
+recommended_path:
+
+  summary: |
+    The question "is there a better approach than Phase 3?" has a clear answer:
+
+    YES - separate PARAMETER LEARNING from STRUCTURE LEARNING.
+
+    Phase 3's risk comes from allowing the system to modify its own ontology.
+    All alternatives above achieve powerful learning WITHOUT that risk.
+
+  immediate_action:
+    name: "Beta Distribution Confidence (Alternative 6)"
+    rationale: |
+      - Minimal change to existing infrastructure
+      - Alpha/beta fields ALREADY EXIST on Reflex model
+      - Directly enables proper vine rot propagation
+      - Proper uncertainty quantification
+      - 40-60 hours effort
+      - Fully compatible with Phase 1 scope
+
+    deliverables:
+      - "Add alpha/beta fields to CognitiveNode"
+      - "Implement beta_update primitive"
+      - "Implement beta_propagate primitive (vine rot with distributions)"
+      - "Add uncertainty output to all confidence queries"
+      - "Governance bounds on alpha/beta values"
+
+  phase_2_evolution:
+    name: "Hierarchical Bayesian + Structure Learning"
+    rationale: |
+      Once Beta distributions are working:
+      - Add hyperparameter learning (meta-learning)
+      - Enable structure learning WITHIN FIXED ONTOLOGY
+      - Learn CPTs for edges (conditional dependencies)
+      - All governed, no ontological changes
+
+    key_distinction: |
+      Structure learning is NOT ontological induction.
+
+      - Structure learning: "Is there a dependency between A and B?"
+      - Ontological induction: "Should we create a new node type C?"
+
+      Structure learning can be governed and bounded.
+      Ontological induction is the dangerous part of Phase 3.
+
+  long_term_option:
+    name: "Full Bayesian Network or Probabilistic Programming"
+    when: "When domain complexity requires it"
+    rationale: |
+      If Beta distributions + structure learning aren't enough,
+      consider full probabilistic graphical models or PP.
+
+      But START with the minimal change that delivers value.
+
+# =============================================================================
+# ANSWERING THE USER'S QUESTION
+# =============================================================================
+
+answer_to_user:
+
+  question: |
+    "Is there a better approach to higher order learning that fits the
+    infrastructure here? If ontological updates are deemed too risky then
+    is there another compatible approach?"
+
+  answer: |
+    YES. The key insight is separating two types of learning:
+
+    1. PARAMETER LEARNING (safe):
+       - Update CPTs, distributions, hyperparameters
+       - Learn edge strengths, conditional dependencies
+       - Meta-learn optimal priors for new problems
+       - All within FIXED STRUCTURE
+
+    2. ONTOLOGICAL LEARNING (risky):
+       - Add new node types
+       - Create new relation types
+       - Modify schema definitions
+       - Change invariants
+
+    You can get neural-network-level capability with (1) alone.
+    Neural networks don't change their architecture during inference -
+    they update WEIGHTS within fixed structure.
+
+    Your Bayesian network equivalent: update CPTs and distributions
+    within fixed graph structure. Same learning power, no ontological risk.
+
+  recommended_approach: |
+    IMMEDIATE: Implement Beta Distribution Confidence (40-60 hrs)
+    - Replace scalar confidence with (alpha, beta) parameters
+    - Enable proper uncertainty propagation (vine rot)
+    - Distinguish "confident" from "certain"
+
+    NEXT: Add Conditional Dependencies to Edges (80-120 hrs)
+    - Edges store P(child | parent) not just weight
+    - Enables explaining-away and proper causal inference
+    - Structure fixed, parameters learn from observations
+
+    LATER: Hierarchical Bayes for Meta-Learning (80-120 hrs)
+    - Learn optimal hyperparameters from historical outcomes
+    - System improves at new problems without changing ontology
+
+    DEFER: Ontological Induction (Phase 3)
+    - Only if the above proves insufficient
+    - With extensive governance controls
+    - Human-in-the-loop mandatory
+
+  key_reframe: |
+    The goal "as capable as a neural network" is about PARAMETER CAPACITY,
+    not ARCHITECTURAL FLEXIBILITY.
+
+    Neural networks have billions of parameters in fixed architecture.
+    Your Bayesian network can have rich CPTs in fixed structure.
+
+    The power comes from the PARAMETERS, not from the ability to
+    change the architecture at runtime.

@@ -1,0 +1,219 @@
+# UCONF-001: UI Configuration Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-29
+
+metadata:
+  standard_id: UCONF-001
+  title: "UI Configuration Standard"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-11-29"
+  author: "Claude (Systems Architect)"
+  machine_readable: UCONF-001.yaml
+
+compliance:
+  internal:
+    - standard: UIX-001
+      version: "≥ 1.1"
+      section: "§11"
+      requirement: "Design System - Color Palette, Layout"
+    - standard: UIX-002
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Component Library - Tokens, Templates"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Cross-Reference Patterns"
+    - standard: CONFIG-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Configuration Management"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§3.1.2"
+      requirement: "Tenant Isolation"
+
+related_standards:
+  - standard: UIX-001
+    version: "≥ 1.1"
+    relationship: "design system - color palette, layout"
+  - standard: UIX-002
+    version: "≥ 1.0"
+    relationship: "component library - tokens, templates"
+  - standard: MCONF-001
+    version: "≥ 2.2"
+    relationship: "model configuration"
+  - standard: ECONF-001
+    version: "≥ 2.2"
+    relationship: "event configuration"
+
+# Configuration Schema
+configuration_schema:
+  root:
+    version: "1.0"
+    sections:
+      - theme
+      - layout
+      - cognitive
+      - accessibility
+      - tenant_overrides
+      - user_preferences
+
+# Theme Configuration
+theme_configuration:
+  life_aquatic:
+    name: "Life Aquatic"
+    base: "life-aquatic"
+    colors:
+      primary:
+        zissou_blue: "#1E4D6B"
+        belafonte_blue: "#2C5F7C"
+        aquatic_blue: "#5B9BD5"
+        deep_ocean: "#0D3B4C"
+      neutral:
+        slate: "#2C2F33"
+        storm_gray: "#6B7280"
+        fog: "#9CA3AF"
+        sand: "#C9A879"
+        bone_white: "#FAFAF7"
+        paper: "#F3F4F6"
+      indicator:
+        red: "#C1392B"
+        yellow: "#E9C46A"
+        green: "#2A9D8F"
+        orange: "#E76F51"
+      context:
+        see: "{{colors.primary.aquatic_blue}}"
+        understand: "{{colors.primary.belafonte_blue}}"
+        decide: "{{colors.neutral.sand}}"
+        act: "{{colors.primary.zissou_blue}}"
+      semantic:
+        background: "{{colors.neutral.bone_white}}"
+        surface: "#FFFFFF"
+        text_primary: "{{colors.neutral.slate}}"
+        text_secondary: "{{colors.neutral.storm_gray}}"
+        border: "{{colors.neutral.storm_gray}}"
+        focus: "{{colors.primary.aquatic_blue}}"
+        success: "{{colors.indicator.green}}"
+        warning: "{{colors.indicator.yellow}}"
+        error: "{{colors.indicator.red}}"
+
+# Layout Configuration
+layout_configuration:
+  panels:
+    left:
+      default_width: 280
+      min_width: 200
+      max_width: 400
+      collapsible: true
+      default_collapsed: false
+    center:
+      min_width: 600
+      flex: true
+    right:
+      default_width: 360
+      min_width: 280
+      max_width: 480
+      collapsible: true
+      default_collapsed: false
+  header:
+    height: 56
+    sticky: true
+  navigation:
+    rail_width: 240
+    rail_width_collapsed: 80
+    mobile_breakpoint: 768
+
+# Breakpoints Configuration
+breakpoints:
+  mobile:
+    max: 767
+    layout: "single-panel"
+    navigation: "hamburger"
+  tablet:
+    min: 768
+    max: 1199
+    layout: "two-panel"
+    navigation: "collapsed-rail"
+    inspector: "modal"
+  desktop:
+    min: 1200
+    layout: "three-panel"
+    navigation: "full-rail"
+    inspector: "inline"
+
+# Cognitive Context Configuration
+cognitive_configuration:
+  default_context: "see"
+  module_defaults:
+    dashboard: "see"
+    strategy: "see"
+    qms: "understand"
+    capa: "understand"
+    kaizen: "act"
+    rca: "understand"
+    cognition: "understand"
+    tasks: "act"
+    evidence: "see"
+    ctg: "see"
+    governance: "decide"
+    admin: "act"
+  transitions:
+    duration_ms: 200
+    easing: "ease-in-out"
+    announce_to_screen_reader: true
+  indicators:
+    show_mode_label: true
+    show_accent_bar: true
+    accent_bar_width: 4
+
+# Accessibility Configuration
+accessibility_configuration:
+  defaults:
+    reduced_motion: "system"
+    high_contrast: false
+    focus_indicators: "default"
+    font_size: "normal"
+  options:
+    font_size:
+      - "normal"
+      - "large"
+      - "extra-large"
+    focus_indicators:
+      - "default"
+      - "enhanced"
+
+# User Preferences
+user_preferences:
+  storage_key: "synara_user_prefs"
+  defaults:
+    theme_mode: "light"
+    sidebar_collapsed: false
+    panel_widths:
+      left: 280
+      right: 360
+    keyboard_shortcuts_enabled: true
+    animations_enabled: true
+    font_size: "normal"
+  allowed_overrides:
+    - "theme_mode"
+    - "sidebar_collapsed"
+    - "panel_widths"
+    - "keyboard_shortcuts_enabled"
+    - "animations_enabled"
+    - "font_size"
+
+# Acceptance Criteria
+acceptance_criteria:
+  - "Base theme configuration loads (§4)"
+  - "Layout configuration applies (§5)"
+  - "Cognitive context syncs with modules (§6)"
+  - "Tenant overrides merge correctly (§7)"
+  - "User preferences persist (§8)"
+  - "CSS tokens apply to DOM (§9)"
+  - "Configuration hot-reloads without page refresh"

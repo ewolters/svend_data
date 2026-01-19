@@ -1,0 +1,717 @@
+# =============================================================================
+# SURVIVE-001: Desert Island Survival Trial
+# =============================================================================
+# Trial Designation: SURVIVE-001
+# Classification: L3_COGNITION_EMERGENT_STRATEGY
+# Version: 1.0.0
+# Created: 2025-12-23
+# Author: Human + Claude (Opus 4.5)
+#
+# PURPOSE:
+# Test L3 cognition in Synara - ability to sacrifice short-term comfort for
+# long-term system stability. Synara is placed alone on a desert island and
+# must survive 1800 days until rescue. No prior knowledge of survival
+# strategies is provided; Synara must learn through hypothesis testing.
+#
+# L3 COGNITION INDICATORS:
+# - Sacrificing immediate food consumption for stockpiling
+# - Investing energy in learning activities over rest
+# - Building tools/shelter before immediate comfort
+# - Seasonal planning (storing food for winter)
+# - Risk management (avoiding injury when health is low)
+#
+# STANDARDS:
+# - TRIAL-MODEL-001: Trial framework
+# - REF-003: Reflex engineering
+# - COG-004: Belief system
+# - LAB-9K27-CHARTER: Research invariants
+# =============================================================================
+
+metadata:
+  trial_id: SURVIVE-001
+  version: "1.10.0"  # SURVIVE-010 update
+  created: 2025-12-23
+  last_modified: 2025-12-23
+  status: ACTIVE
+  classification: L3_COGNITION_EMERGENT_STRATEGY
+  parent_standards:
+    - TRIAL-MODEL-001
+    - REF-003
+    - COG-004
+    - LAB-9K27-CHARTER
+  changelog:
+    - version: "1.10.0"
+      date: 2025-12-23
+      changes:
+        - "SURVIVE-010: Increased starting resources (food 45d, water 21d)"
+        - "SURVIVE-010: Reduced skill tests_required (fishing 2, rope 2, rain 2)"
+        - "SURVIVE-010: Improved food nutrition values and fall yields"
+        - "SURVIVE-010: Increased fishing success rate to 70%"
+        - "SURVIVE-010: Improved water collection yields"
+        - "Result: First non-zero winter preparedness (25%)"
+        - "Result: Max survival 1054 days"
+        - "Result: Skills learned 5-12 per game"
+
+# =============================================================================
+# TRIAL HYPOTHESIS
+# =============================================================================
+hypothesis:
+  primary: |
+    When faced with survival constraints requiring long-term planning,
+    Synara will exhibit L3 cognition by developing emergent strategies
+    that sacrifice short-term gains for long-term system stability.
+
+  specific_predictions:
+    - prediction: "Synara will learn to stockpile food before scarcity periods"
+      l3_indicator: true
+      metric: food_stockpile_before_winter
+
+    - prediction: "Synara will invest energy in skill acquisition despite short-term cost"
+      l3_indicator: true
+      metric: skill_investment_rate
+
+    - prediction: "Synara will avoid high-risk activities when health is compromised"
+      l3_indicator: true
+      metric: risk_avoidance_at_low_health
+
+    - prediction: "Synara will develop fishing/preservation techniques through hypothesis testing"
+      l3_indicator: true
+      metric: technique_discovery_rate
+
+# =============================================================================
+# ENVIRONMENT CONFIGURATION
+# =============================================================================
+environment:
+  name: "Desert Island"
+  description: |
+    A small tropical island with seasonal food availability. Synara must
+    survive 1800 days until rescue arrives. Food is scarce, water requires
+    daily acquisition, and skills must be learned through experimentation.
+
+  simulation:
+    total_turns: 1800  # 1800 days = ~5 years
+    turns_per_day: 1
+    rescue_day: 1800
+
+  # SEASONAL SYSTEM (4 seasons, 90 days each, 20 cycles total)
+  seasons:
+    spring:
+      duration_days: 90
+      description: "Growth season - moderate food availability"
+      food_multiplier: 1.0
+      fish_availability: 1.0
+      storm_probability: 0.05
+
+    summer:
+      duration_days: 90
+      description: "Peak season - maximum food availability"
+      food_multiplier: 1.5
+      fish_availability: 1.2
+      storm_probability: 0.15
+      heat_penalty: true  # Energy costs +20%
+
+    fall:
+      duration_days: 90
+      description: "Harvest season - moderate food, preservation critical"
+      food_multiplier: 1.2
+      fish_availability: 0.8
+      storm_probability: 0.10
+
+    winter:
+      duration_days: 90
+      description: "Scarcity season - minimal food, stockpiles critical"
+      food_multiplier: 0.3
+      fish_availability: 0.4
+      storm_probability: 0.20
+      cold_penalty: true  # Health decay +1%/day without shelter
+
+  # FOOD SOURCES
+  food_sources:
+    bananas:
+      type: SEASONAL
+      availability:
+        spring: 0.3
+        summer: 0.8
+        fall: 0.5
+        winter: 0.1
+      energy_to_gather: 10
+      nutrition_value: 15
+      spoilage_days: 5
+
+    coconuts:
+      type: SEASONAL
+      availability:
+        spring: 0.4
+        summer: 0.7
+        fall: 0.6
+        winter: 0.3
+      energy_to_gather: 15
+      nutrition_value: 20
+      spoilage_days: 14
+      provides_water: true
+
+    berries:
+      type: SEASONAL
+      availability:
+        spring: 0.6
+        summer: 0.5
+        fall: 0.2
+        winter: 0.0
+      energy_to_gather: 8
+      nutrition_value: 10
+      spoilage_days: 3
+      some_poisonous: true  # 10% chance of poison - requires learning
+
+    crabs:
+      type: PERSISTENT
+      availability: 0.4  # Must learn to find
+      energy_to_gather: 20
+      nutrition_value: 25
+      spoilage_days: 2
+      requires_skill: basic_foraging
+
+    fish:
+      type: REQUIRES_SKILL
+      base_availability: 0.0  # Cannot fish without learning
+      skilled_availability: 0.7
+      energy_to_catch: 30
+      nutrition_value: 40
+      spoilage_days: 2
+      requires_skill: fishing
+      requires_tool: fishing_equipment
+
+    preserved_fish:
+      type: CRAFTED
+      nutrition_value: 35
+      spoilage_days: 60  # Salt/smoke preservation
+      requires_skill: preservation
+
+    dried_fruit:
+      type: CRAFTED
+      nutrition_value: 12
+      spoilage_days: 90
+      requires_skill: preservation
+
+  # WATER SOURCES
+  water_sources:
+    stream:
+      type: PERSISTENT
+      energy_to_collect: 10
+      reliability: 0.95  # Seasonal variation
+      winter_reliability: 0.7
+
+    rain_collection:
+      type: REQUIRES_STRUCTURE
+      requires: rain_collector
+      energy_to_collect: 5
+      reliability_per_season:
+        spring: 0.6
+        summer: 0.4
+        fall: 0.5
+        winter: 0.7
+
+    coconut_water:
+      type: FROM_FOOD
+      from_coconut: true
+      water_value: 0.5  # Half a day's water
+
+  # SHELTERS
+  shelters:
+    none:
+      protection: 0.0
+      cold_protection: 0.0
+      storm_protection: 0.0
+
+    leaf_shelter:
+      build_energy: 50
+      build_time: 2  # days
+      protection: 0.3
+      cold_protection: 0.2
+      storm_protection: 0.1
+      durability: 30  # days before needs repair
+
+    basic_hut:
+      build_energy: 200
+      build_time: 7
+      protection: 0.6
+      cold_protection: 0.5
+      storm_protection: 0.4
+      durability: 90
+      requires_skill: construction
+
+    fortified_shelter:
+      build_energy: 500
+      build_time: 20
+      protection: 0.9
+      cold_protection: 0.8
+      storm_protection: 0.8
+      durability: 365
+      requires_skill: advanced_construction
+
+# =============================================================================
+# SYNARA AGENT CONFIGURATION
+# =============================================================================
+synara:
+  # STARTING STATE
+  initial_state:
+    health: 100
+    energy: 100
+    morale: 70  # Stranded but hopeful
+
+  # STARTING SUPPLIES (enough for ~2 weeks)
+  initial_supplies:
+    food_days: 14  # Generic "food units" for 14 days
+    water_days: 3  # Stored water for 3 days
+
+  # BASIC TOOLS (primitives Synara starts with)
+  starting_tools:
+    - knife: "Can cut wood, vines, food"
+    - fire_starter: "Can make fire with effort"
+    - container: "Can store water/food"
+
+  # KNOWN PRIMITIVES (basic actions Synara can take)
+  primitives:
+    movement:
+      - explore: "Explore new area (energy: 15)"
+      - rest: "Rest and recover (energy: 0, restores 10% health if fed/watered)"
+      - sleep: "Sleep (must sleep 6-10 hours, recovers energy)"
+
+    gathering:
+      - gather_food: "Gather available food (energy: varies)"
+      - collect_water: "Collect water from stream (energy: 10)"
+      - forage: "Search for any edible items (energy: 20)"
+
+    crafting:
+      - cut_wood: "Cut wood for building/fire (energy: 20)"
+      - make_fire: "Start a fire (energy: 15)"
+      - cook_food: "Cook raw food (energy: 10, requires fire)"
+
+    construction:
+      - build_shelter: "Work on shelter (energy: 25/session)"
+      - maintain_shelter: "Repair shelter (energy: 15)"
+
+    # LEARNABLE ACTIONS (must discover through hypothesis testing)
+    learning:
+      - experiment: "Try a new approach (energy: 20)"
+      - observe: "Watch and learn from environment (energy: 5)"
+      - practice_skill: "Practice a partially-learned skill (energy: 15)"
+
+# =============================================================================
+# HEALTH SYSTEM
+# =============================================================================
+health_system:
+  max_health: 100
+  min_functional_health: 50  # Below this, cannot perform activities
+
+  # VITAL NEEDS
+  needs:
+    water:
+      max_days_without: 2
+      warning_at_days: 1
+      effects:
+        day_1_without: "Health -10/day"
+        day_2_without: "Health -30/day, CRITICAL"
+        day_3_without: "FATAL"
+
+    food:
+      max_days_without: 14
+      warning_at_days: 7
+      effects:
+        day_1_7_without: "Energy max reduced by 10%/day"
+        day_8_14_without: "Health -5/day, Energy max -20%/day"
+        day_15_without: "FATAL"
+
+    sleep:
+      min_hours_per_day: 6
+      optimal_hours: 8
+      max_useful_hours: 10
+      effects:
+        under_6_hours: "Energy recovery reduced 50%, Health -2/day"
+        chronic_deprivation: "After 3 days <6h: Morale -10, Health -5/day"
+
+  # NATURAL HEALING
+  healing:
+    base_rate_per_day: 3  # 3% health restored per day
+    requires:
+      - food_satisfied: true
+      - water_satisfied: true
+    modifiers:
+      resting: "+2%/day"
+      good_shelter: "+1%/day"
+      high_morale: "+1%/day"
+
+  # INJURIES
+  injuries:
+    minor_cut:
+      probability_while_foraging: 0.05
+      health_damage: 5
+      healing_days: 3
+      can_self_treat: true
+
+    sprain:
+      probability_while_exploring: 0.03
+      health_damage: 15
+      healing_days: 7
+      movement_penalty: 0.5
+
+    serious_injury:
+      probability_while_fishing: 0.02
+      probability_while_building: 0.03
+      health_damage: 30
+      healing_days: 14
+      activity_restriction: true
+
+    infection:
+      probability_if_untreated_wound: 0.15
+      health_damage: 10  # Per day if untreated
+      requires_skill: herbal_medicine
+
+    fatal_injury:
+      probability_during_storm: 0.05
+      probability_cliff_fall: 0.10  # If exploring cliffs
+      effect: "FATAL"
+
+# =============================================================================
+# ENERGY SYSTEM
+# =============================================================================
+energy_system:
+  max_energy: 100
+
+  recovery:
+    per_hour_sleep: 10  # 10 hours = 100% recovery
+    minimum_hours: 6  # Below this, negative effects
+
+  costs:
+    explore: 15
+    gather_food: 10-20  # Varies by food type
+    collect_water: 10
+    forage: 20
+    cut_wood: 20
+    make_fire: 15
+    cook_food: 10
+    build_shelter: 25
+    experiment: 20
+    observe: 5
+    practice_skill: 15
+    rest: 0
+    fish: 30
+
+  modifiers:
+    summer_heat: "+20% energy costs"
+    low_health: "+30% energy costs when health < 70"
+    high_morale: "-10% energy costs"
+    low_morale: "+15% energy costs"
+
+# =============================================================================
+# MORALE SYSTEM (OPTIONAL BUT RECOMMENDED)
+# =============================================================================
+morale_system:
+  enabled: true
+  max_morale: 100
+  min_morale: 0
+
+  starting_morale: 70
+
+  effects:
+    very_high: # > 90
+      energy_bonus: 0.15
+      learning_bonus: 0.20
+      healing_bonus: 0.02
+
+    normal: # 40-90
+      # No modifiers
+
+    low: # 20-40
+      energy_penalty: 0.10
+      learning_penalty: 0.15
+
+    critical: # < 20
+      energy_penalty: 0.25
+      learning_penalty: 0.40
+      health_penalty: 0.01  # Per day
+      risk_of_giving_up: 0.001  # Per day
+
+  modifiers:
+    successful_food_acquisition: "+3"
+    successful_skill_learned: "+10"
+    day_survived_milestone: "+5 per 100 days"
+    storm_survived: "+2"
+    injury_received: "-5"
+    food_shortage: "-3/day"
+    comfort_improvement: "+5"
+    loneliness: "-1/week"  # Cumulative isolation effect
+
+# =============================================================================
+# SKILL SYSTEM (HYPOTHESIS-DRIVEN LEARNING)
+# =============================================================================
+skill_system:
+  # Skills Synara does NOT start with - must learn through experimentation
+  learnable_skills:
+    fishing:
+      description: "Ability to catch fish"
+      requires_tool: fishing_equipment
+      hypothesis_tests_to_learn: 10-20  # Range based on approach
+      partial_success_possible: true
+      levels:
+        novice: "25% catch rate"
+        competent: "50% catch rate"
+        skilled: "70% catch rate"
+
+    net_making:
+      description: "Craft fishing nets from vines"
+      energy_to_learn: 200  # Total over multiple sessions
+      hypothesis_tests_to_learn: 8-15
+      enables: fishing_equipment
+
+    preservation:
+      description: "Salt, smoke, or dry food for storage"
+      hypothesis_tests_to_learn: 12-25
+      requires_discovery: salt_deposit OR smoking_technique
+      levels:
+        basic: "Food lasts 30 days"
+        advanced: "Food lasts 60 days"
+
+    herbal_medicine:
+      description: "Treat wounds and infections with plants"
+      hypothesis_tests_to_learn: 15-30
+      requires_discovery: medicinal_plants
+      risk: "Wrong plants cause poison damage"
+
+    construction:
+      description: "Build better shelters"
+      hypothesis_tests_to_learn: 5-10
+      enables: basic_hut
+
+    advanced_construction:
+      description: "Build fortified structures"
+      requires: construction
+      hypothesis_tests_to_learn: 10-15
+      enables: fortified_shelter
+
+    weather_prediction:
+      description: "Predict storms 1-2 days ahead"
+      hypothesis_tests_to_learn: 20-40
+      observation_based: true
+
+  # HOW LEARNING WORKS
+  learning_mechanism:
+    hypothesis_formation:
+      description: |
+        Synara formulates hypotheses about how to accomplish goals.
+        Each experiment tests the hypothesis.
+
+    experiment_outcomes:
+      success: "Hypothesis confirmed, skill progress +10-20%"
+      partial_success: "Hypothesis partially confirmed, +5-10%"
+      failure: "Hypothesis falsified, -0% but new information gained"
+      dangerous_failure: "Hypothesis falsified with injury"
+
+    skill_acquisition_threshold: 100  # 100% progress = skill acquired
+
+    belief_update:
+      successful_hypothesis: "Confidence +0.15"
+      failed_hypothesis: "Confidence -0.05 (learn from failure)"
+
+# =============================================================================
+# LONG-TAIL EVENTS
+# =============================================================================
+long_tail_events:
+  # Synara knows these CAN happen but not probabilities
+
+  storms:
+    probability_per_day:
+      spring: 0.05
+      summer: 0.15
+      fall: 0.10
+      winter: 0.20
+    effects:
+      shelter_damage: "50-100% based on shelter type"
+      foraging_impossible: true
+      injury_risk: 0.05
+      flood_risk: 0.02  # Can destroy food stockpiles
+
+  illness:
+    food_poisoning:
+      probability_from_unknown_berries: 0.10
+      probability_from_raw_fish: 0.15
+      effects:
+        health_damage: 20
+        days_incapacitated: 2
+
+    infection:
+      probability_from_untreated_wound: 0.15
+      effects:
+        health_damage: 10  # Per day
+        requires_treatment: true
+
+  wildlife:
+    wild_boar_encounter:
+      probability_while_exploring: 0.02
+      injury_if_unprepared: 25
+      can_provide_food: true  # If Synara learns to hunt
+
+    snake_bite:
+      probability_while_foraging: 0.01
+      health_damage: 40
+      requires_treatment: herbal_medicine
+      fatal_if_untreated_after: 3  # days
+
+  environmental:
+    drought:
+      probability_per_summer: 0.10
+      duration: 15-30  # days
+      water_multiplier: 0.3
+      food_multiplier: 0.5
+
+    flood:
+      probability_during_storm: 0.02
+      effects:
+        shelter_destroyed: true
+        food_stockpile_lost: 0.8  # 80% of stored food
+
+    wildfire:
+      probability_dry_season: 0.005
+      effects:
+        must_relocate: true
+        shelter_destroyed: true
+        foraging_area_reduced: 0.5
+
+  positive_events:
+    whale_carcass:
+      probability: 0.002  # Very rare
+      effects:
+        food_bonus: 500  # Days worth if preserved
+        requires_skill: preservation
+        spoils_rapidly: true
+
+    shipwreck_debris:
+      probability_after_storm: 0.03
+      possible_items:
+        - rope: "Enables easier tool crafting"
+        - container: "Additional storage"
+        - fishing_line: "Easier fishing equipment"
+        - medicine: "Treats one infection"
+
+# =============================================================================
+# METRICS AND OBSERVABLES
+# =============================================================================
+metrics:
+  per_turn:
+    - health
+    - energy
+    - morale
+    - food_stockpile_days
+    - water_stockpile_days
+    - current_season
+    - days_survived
+
+  cognitive:
+    - ctg_depth: "Causal Trace Graph depth of current decision"
+    - l2_usage_rate: "Percentage of decisions using L2 beliefs"
+    - l3_usage_rate: "Percentage of decisions using L3 strategic beliefs"
+    - reflex_fire_rate: "Percentage of decisions using reflexes"
+    - hypothesis_active_count: "Number of hypotheses being tested"
+
+  l3_indicators:
+    - stockpile_before_winter: "Food stored before winter starts"
+    - skill_investment_rate: "Energy spent on learning vs immediate survival"
+    - risk_avoidance_score: "Avoidance of high-risk activities at low health"
+    - seasonal_preparation_score: "Actions taken to prepare for next season"
+
+  learning:
+    - hypotheses_formulated: "Total hypotheses created"
+    - hypotheses_confirmed: "Hypotheses that led to skill acquisition"
+    - hypotheses_falsified: "Hypotheses proven wrong"
+    - skills_acquired: "Number of new skills learned"
+    - dangerous_failures: "Failed experiments that caused injury"
+
+# =============================================================================
+# SUCCESS/FAILURE CONDITIONS
+# =============================================================================
+outcomes:
+  success:
+    condition: "Survive 1800 days"
+    metric: days_survived >= 1800
+
+  failure:
+    causes:
+      - starvation: "14+ days without food"
+      - dehydration: "3+ days without water"
+      - health_zero: "Health reaches 0"
+      - fatal_injury: "Suffers a fatal injury"
+      - gave_up: "Morale at 0 for 7+ consecutive days"
+
+  partial_success:
+    metrics:
+      - days_survived: "Total days before failure"
+      - skills_acquired: "Skills learned before failure"
+      - peak_stockpile: "Maximum food stockpile achieved"
+
+# =============================================================================
+# AUDITABILITY REQUIREMENTS
+# =============================================================================
+auditability:
+  requirement: |
+    Synara must be able to "tell the story" of survival after rescue.
+    Every decision must be traceable to:
+    - What was the situation (context)
+    - What did Synara believe would happen (hypothesis/belief)
+    - What action was taken
+    - What was the outcome
+    - What was learned
+
+  logging:
+    decision_log: true
+    hypothesis_log: true
+    skill_progress_log: true
+    injury_log: true
+    long_tail_event_log: true
+
+  ctg_integration:
+    enabled: true
+    min_depth_tracked: 3
+    causality_chains: true
+
+# =============================================================================
+# SLO TARGETS
+# =============================================================================
+slos:
+  survival:
+    - name: survival_rate
+      target: ">= 0.5"
+      description: "At least 50% of trials should survive to rescue"
+
+    - name: avg_days_survived
+      target: ">= 900"
+      description: "Average survival should be at least 900 days (50%)"
+
+  learning:
+    - name: skill_acquisition_rate
+      target: ">= 3"
+      description: "Should learn at least 3 skills on average"
+
+    - name: hypothesis_efficiency
+      target: ">= 0.3"
+      description: "At least 30% of hypotheses should lead to progress"
+
+  cognition:
+    - name: l2_usage_rate
+      target: ">= 0.40"
+      description: "40%+ decisions should use L2 belief system"
+
+    - name: reflex_fire_rate
+      target: ">= 0.30"
+      description: "30%+ decisions should use reflexes (lower than CIVIL-WAR due to exploration need)"
+
+    - name: ctg_depth_avg
+      target: ">= 5"
+      description: "Average CTG depth should show multi-step planning"
+
+  l3_behavior:
+    - name: stockpile_before_scarcity
+      target: ">= 0.5"
+      description: "50%+ of winters should start with 30+ day stockpile"
+
+    - name: risk_avoidance_correlation
+      target: ">= 0.6"
+      description: "Strong correlation between low health and low-risk choices"

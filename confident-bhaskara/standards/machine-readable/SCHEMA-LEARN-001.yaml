@@ -1,0 +1,411 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: SCHEMA-LEARN-001
+  title: SYNARA SCHEMA LEARNING INTEGRATION STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-12-31
+  supersedes: None (New Standard)
+  author:
+    name: Synara Architecture Guild
+    role: Schema Systems Authors
+  category: schema
+  machine_readable_source: SCHEMA-LEARN-001.yaml
+  generated_at: "2025-12-31T11:33:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "§1–§16"
+    - standard: COG-004
+      min_version: "1.0"
+      description: Bayesian belief learning (Welford, Thompson sampling)
+      section: "§4–§17"
+    - standard: COG-003
+      min_version: "1.0"
+      description: Hypothesis discovery for semantic patterns
+      section: "§4–§8"
+    - standard: SCHEMA-001
+      min_version: "1.0"
+      description: Schema validation and event schemas
+      section: "All"
+
+related_standards:
+  - standard: COG-004
+    version: "≥ 1.0"
+    relationship: "depends - uses Welford tracking, hierarchical beliefs"
+  - standard: COG-003
+    version: "≥ 1.0"
+    relationship: "integrates - uses hypothesis mechanism for discovery"
+  - standard: SCHEMA-ENGINE-001
+    version: "≥ 1.0"
+    relationship: "extends - adds learning to schema matching"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    SCHEMA-LEARN-001 defines the Schema Learning Integration: capabilities that
+    enable the Schema Matching Engine to learn from mapping outcomes, discover
+    new semantic patterns, and predict drift risks.
+
+  subsections:
+    - title: Purpose
+      content: >
+        The Schema Learning Integration provides:
+        - SchemaMatchingBelief: Hierarchical beliefs for field mappings
+        - ConfidenceCalibrator: Calibrates heuristic confidence with learned beliefs
+        - SemanticFieldDiscovery: Discovers new semantic patterns via COG-003
+        - DriftLearner: Tracks drift patterns for predictive risk scoring
+        - LearningSchemaEngine: Unified interface with learning capabilities
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Schema learning components MUST use COG-004 Welford tracking for belief storage.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - Schema matching operations
+          - Field mapping confidence scoring
+          - Schema drift analysis and prediction
+          - Semantic pattern discovery
+        excludes:
+          - Schema validation (covered by SCHEMA-001)
+          - Event catalog management (covered by EVT-CATALOG-001)
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    SCHEMA-LEARN-001 builds on schema and cognition standards.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["COG-004", "≥1.0", "Bayesian belief learning"]
+            - ["COG-003", "≥1.0", "Hypothesis discovery"]
+            - ["SCHEMA-001", "≥1.0", "Schema validation"]
+            - ["SCHEMA-ENGINE-001", "≥1.0", "Schema matching engine"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Key terms used in SCHEMA-LEARN-001.
+
+  subsections:
+    - title: Schema Learning Concepts
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Schema Mapping Belief", "Hierarchical belief about field mapping success probability."]
+            - ["Confidence Calibration", "Adjusting heuristic confidence using learned beliefs."]
+            - ["Semantic Pattern", "Learned association between field names and semantic categories."]
+            - ["Drift Pattern", "Historical pattern of schema changes and their outcomes."]
+            - ["Heuristic Confidence", "Original confidence from schema matcher (0.50-0.95)."]
+            - ["Calibrated Confidence", "Confidence adjusted using learned beliefs."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. SCHEMA MATCHING BELIEF SYSTEM
+# -------------------------------------------------------------------
+- title: SCHEMA MATCHING BELIEF SYSTEM
+  content: >
+    Hierarchical belief structure for schema field mappings.
+
+  subsections:
+    - title: Belief Levels
+      content: >
+        Mirrors COG-004 §17.5 hierarchy adapted for schema domain:
+      tables:
+        - schema_type: section-structure
+          columns: [Level, Description, Threshold, Key Format]
+          rows:
+            - ["L3_EXACT_PAIR", "Exact field name pair", "≥5 observations", "source_field:target_field"]
+            - ["L2_SEMANTIC", "Semantic category mapping", "≥2 observations", "semantic:category"]
+            - ["L1_TYPE_COMPAT", "Type compatibility", "≥1 observation", "type:source_type:target_type"]
+            - ["L0_PRIOR", "No prior knowledge", "0 observations", "N/A (returns 0.5, 0.1)"]
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Schema beliefs MUST follow L3/L2/L1/L0 hierarchy with documented thresholds.
+          normative: true
+        - id: REQ-4.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: L2 (semantic category) MUST be the primary learning level with ≥40% usage target.
+          normative: true
+
+    - title: SLO Targets
+      content: >
+        Adapted from COG-004 §8:
+        - L2 usage rate ≥ 40%
+        - L0 fallback rate ≤ 5%
+        - High-confidence mappings ≥ 15%
+
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Schema learning MUST track level usage and report against SLO targets.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. CONFIDENCE CALIBRATION
+# -------------------------------------------------------------------
+- title: CONFIDENCE CALIBRATION
+  content: >
+    Calibrates schema matcher heuristic confidence using learned beliefs.
+
+  subsections:
+    - title: Calibration Algorithm
+      content: >
+        Uses COG-004's aggressive_max_combine strategy:
+        1. Get learned belief for field pair (mean, level, confidence)
+        2. If L0 (no prior), return heuristic unchanged
+        3. Apply aggressive_max_combine:
+           - If belief_confidence < 0.3: return average
+           - Otherwise: 0.7 * max(heuristic, belief) + 0.3 * average
+        4. Apply adaptive threshold adjustment based on variance
+
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Calibration MUST preserve heuristic confidence when no prior knowledge exists (L0).
+          normative: true
+        - id: REQ-5.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Calibration MUST use aggressive_max_combine from COG-004 §10.1.
+          normative: true
+
+    - title: Feedback Recording
+      content: >
+        Record mapping outcomes for learning:
+        - source_field, target_field: Field names
+        - success: Boolean outcome
+        - source_type, target_type: Optional type information
+
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All mapping outcomes MUST be recorded for belief updates.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. SEMANTIC FIELD DISCOVERY
+# -------------------------------------------------------------------
+- title: SEMANTIC FIELD DISCOVERY
+  content: >
+    Discovers new semantic field patterns using COG-003 hypothesis mechanisms.
+
+  subsections:
+    - title: Discovery Process
+      content: >
+        When a successful mapping doesn't match known semantic patterns:
+        1. Propose hypothesis: "field_name belongs to category X"
+        2. Track confirmations and refutations
+        3. Confirm pattern when:
+           - confirmations ≥ 3
+           - success_rate ≥ 75%
+        4. Register confirmed patterns with belief system
+
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Semantic discovery MUST require ≥3 confirmations at ≥75% success rate.
+          normative: true
+        - id: REQ-6.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Discovered patterns MUST be registered with SchemaMatchingBelief.discovered_patterns.
+          normative: true
+
+    - title: Hypothesis States
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [State, Description, Transition]
+          rows:
+            - ["PROPOSED", "Initial hypothesis", "→ TESTING on first evidence"]
+            - ["TESTING", "Accumulating evidence", "→ CONFIRMED or REFUTED"]
+            - ["CONFIRMED", "Pattern validated", "Registered with beliefs"]
+            - ["REFUTED", "Pattern invalidated", "Discarded"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 7. DRIFT PATTERN LEARNING
+# -------------------------------------------------------------------
+- title: DRIFT PATTERN LEARNING
+  content: >
+    Learns schema drift patterns for predictive analysis.
+
+  subsections:
+    - title: Tracked Patterns
+      content: >
+        - drift_type: field_added, field_removed, type_changed, etc.
+        - field_pattern: Generalized pattern (numbers → #, UUIDs → <uuid>)
+        - outcome: was_breaking, migration_success
+
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Drift patterns MUST be generalized to enable cross-field learning.
+          normative: true
+
+    - title: Risk Prediction
+      content: >
+        Predict risk for potential drifts:
+        - Query pattern history for similar drifts
+        - Return risk score (1 - success_rate) and recommendation
+        - Risk levels: LOW (< 0.4), MODERATE (0.4-0.7), HIGH (> 0.7)
+
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Drift analysis SHOULD include predictive risk scoring when history available.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. INVARIANTS
+# -------------------------------------------------------------------
+- title: INVARIANTS
+  content: >
+    System invariants that MUST be maintained.
+
+  subsections:
+    - title: Schema Learning Invariants
+      content: ""
+      tables:
+        - schema_type: invariants
+          columns: [ID, Description, Enforcement]
+          rows:
+            - ["SCHEMA-LEARN-INV-001", "Schema beliefs follow L3/L2/L1/L0 hierarchy", "Same thresholds as COG-004 (5/2/1/0)"]
+            - ["SCHEMA-LEARN-INV-002", "Calibration preserves heuristic when L0", "Check level before combining"]
+            - ["SCHEMA-LEARN-INV-003", "Semantic discovery requires 3+ confirmations", "MIN_CONFIRMATIONS = 3"]
+            - ["SCHEMA-LEARN-INV-004", "Drift patterns generalize field names", "Numbers → #, UUIDs → <uuid>"]
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All invariants MUST be enforced at runtime.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. INTEGRATION
+# -------------------------------------------------------------------
+- title: INTEGRATION
+  content: >
+    Integration with other Synara systems.
+
+  subsections:
+    - title: Schema Engine Integration
+      content: >
+        LearningSchemaEngine wraps SchemaEngineService:
+        - compare_schemas_with_learning(): Calibrated confidence scoring
+        - record_mapping_feedback(): Outcome feedback loop
+        - analyze_drift_with_prediction(): Predictive risk analysis
+
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: LearningSchemaEngine MUST maintain backward compatibility with base engine.
+          normative: true
+
+    - title: Primitive Integration
+      content: >
+        V2 primitives expose learning capabilities:
+        - calibrate_schema_confidence
+        - record_schema_mapping_outcome
+
+      requirements:
+        - id: REQ-9.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Primitives MUST be registered with PRM-001 primitive catalog.
+          normative: true
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE CONFIG
+# -------------------------------------------------------------------
+
+schema_learning_config_schema:
+  version: "1.0"
+  fields:
+    - name: enable_confidence_calibration
+      type: boolean
+      default: true
+      description: Enable learned confidence calibration.
+    - name: enable_semantic_discovery
+      type: boolean
+      default: true
+      description: Enable automatic semantic pattern discovery.
+    - name: enable_drift_prediction
+      type: boolean
+      default: true
+      description: Enable predictive drift risk scoring.
+    - name: semantic_min_confirmations
+      type: integer
+      default: 3
+      min: 2
+      description: Minimum confirmations for semantic pattern.
+    - name: semantic_min_confidence
+      type: number
+      default: 0.75
+      min: 0.5
+      max: 1.0
+      description: Minimum success rate for semantic confirmation.
+    - name: l2_usage_target
+      type: number
+      default: 0.40
+      min: 0.0
+      max: 1.0
+      description: Target L2 usage rate (SLO).
+    - name: l0_fallback_max
+      type: number
+      default: 0.05
+      min: 0.0
+      max: 0.20
+      description: Maximum L0 fallback rate (SLO).
+
+xrefs:
+  - target: COG-004
+    type: internal
+    description: "Bayesian Beliefs - Welford, hierarchical beliefs"
+  - target: COG-003
+    type: internal
+    description: "Hypothesis Discovery - semantic pattern detection"
+  - target: SCHEMA-001
+    type: internal
+    description: "Schema Validation - base schema functionality"
+  - target: SCHEMA-ENGINE-001
+    type: internal
+    description: "Schema Engine - base matching engine"
+  - target: PRM-001
+    type: internal
+    description: "Primitives - learning primitive registration"

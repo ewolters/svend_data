@@ -1,0 +1,126 @@
+# GOV-002: Governance Implementation Standard
+# Machine-Readable Specification
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: GOV-002
+  title: "Governance Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  author: { name: Claude, role: Systems Architect }
+  module_location: syn/governance/
+
+compliance:
+  internal:
+    - { standard: GOV-001, min_version: "1.1", description: "Governance Patterns Core" }
+    - { standard: DAT-001, min_version: "2.0", description: "Data Model Core" }
+    - { standard: SBL-001, min_version: "1.0", description: "Pipeline Architecture" }
+    - { standard: AUD-001, min_version: "1.1", description: "Audit Logging" }
+  external:
+    - { framework: "ISO 27001:2022", clause: "A.5.1", description: "Policies" }
+    - { framework: "SOC 2", clause: "CC8.1", description: "Change Management" }
+
+split_architecture:
+  family: GOV
+  pattern: dyad
+  standards:
+    - { code: GOV-001, focus: "Core Concepts" }
+    - { code: GOV-002, focus: "Implementation" }
+
+models:
+  GovernanceRule:
+    module: syn.governance.models
+    description: "Database-backed governance rule"
+    fields:
+      - { name: id, type: UUIDField, primary_key: true }
+      - { name: tenant_id, type: UUIDField, db_index: true }
+      - { name: rule_id, type: CharField, max_length: 50, unique: true, db_index: true }
+      - { name: name, type: CharField, max_length: 200 }
+      - { name: description, type: TextField, blank: true }
+      - { name: trigger_event, type: CharField, max_length: 100, db_index: true }
+      - { name: conditions, type: JSONField }
+      - { name: judgment_type, type: CharField, choices: [ALLOW, BLOCK, ESCALATE] }
+      - { name: judgment_message, type: TextField, blank: true }
+      - { name: escalation_path, type: JSONField }
+      - { name: confidence_threshold, type: FloatField, default: 0.8 }
+      - { name: status, type: CharField, choices: [DRAFT, ACTIVE, DEPRECATED], db_index: true }
+      - { name: effective_from, type: DateTimeField, null: true }
+      - { name: effective_until, type: DateTimeField, null: true }
+      - { name: priority, type: IntegerField, default: 100, db_index: true }
+      - { name: created_by, type: CharField, max_length: 255 }
+
+  GovernanceJudgement:
+    module: syn.governance.models
+    description: "Immutable governance evaluation record"
+    immutable: true
+    fields:
+      - { name: id, type: UUIDField, primary_key: true }
+      - { name: tenant_id, type: UUIDField, db_index: true }
+      - { name: correlation_id, type: UUIDField, db_index: true }
+      - { name: event_name, type: CharField, max_length: 100, db_index: true }
+      - { name: event_payload, type: JSONField }
+      - { name: rule, type: ForeignKey, to: GovernanceRule, on_delete: PROTECT, null: true, blank: true, help_text: "Rule that produced this judgment (null for default-permit per SBL-001 §3.5.6)" }
+      - { name: judgment, type: CharField, choices: [ALLOW, BLOCK, ESCALATE, MONITOR], db_index: true }
+      - { name: judgment_reason, type: TextField }
+      - { name: confidence_score, type: FloatField, null: true }
+      - { name: obligations, type: JSONField, default: list, blank: true, help_text: "Required actions from policy decision (POL-001 §3.1)" }
+      - { name: actor, type: CharField, max_length: 255, db_index: true }
+      - { name: judged_at, type: DateTimeField, auto_now_add: true, db_index: true }
+
+reflexes:
+  - name: governance_evaluate
+    events: [governance.rule.evaluated, governance.escalation.triggered]
+    atomic: true
+  - name: governance_create_rule
+    events: [governance.rule.created]
+    atomic: true
+
+primitives:
+  - name: check_drift_threshold
+    module: syn.governance.primitives.check_drift_threshold
+    layer: 7
+    pure: true
+
+events:
+  - { event: governance.rule.created, trigger: "New rule" }
+  - { event: governance.rule.updated, trigger: "Rule modified" }
+  - { event: governance.rule.evaluated, trigger: "Rule evaluation" }
+  - { event: governance.escalation.triggered, trigger: "ESCALATE judgment" }
+  - { event: governance.approval.requested, trigger: "Approval workflow" }
+  - { event: governance.approval.granted, trigger: "Approval received" }
+
+invariants:
+  - id: GOV-INV-010
+    name: "Governance Event Recursion Protection"
+    description: "Events with governance.* prefix MUST be auto-allowed without rule evaluation"
+    rationale: |
+      Governance layer emits events (governance.rule.evaluated) via Cortex.publish().
+      These events re-enter Layer 2, causing infinite recursion without protection.
+    implementation:
+      check_location: "syn/engine/governance.py:59-77"
+      check_timing: "Before any database queries or event emission"
+      affected_prefixes: ["governance."]
+    behavior:
+      auto_allowed_events:
+        - governance.rule.evaluated
+        - governance.rule.created
+        - governance.rule.updated
+        - governance.escalation.triggered
+        - governance.approval.requested
+        - governance.approval.granted
+      on_match:
+        - decision: ALLOW
+        - rule_name: "governance-internal-auto-allow"
+        - judgement_id: null
+        - no_database_queries: true
+        - no_event_emission: true
+    compliance:
+      - { standard: SIG-001, section: "§6.2", requirement: "Recursion Prevention" }
+      - { standard: REF-001, section: "§4.3", requirement: "Cascade Depth Limits" }
+
+acceptance_criteria:
+  - { criterion: "Judgement immutability", metric: "save() blocks updates" }
+  - { criterion: "Rule priority ordering", metric: "Higher priority first" }
+  - { criterion: "Confidence threshold", metric: "ESCALATE below threshold" }
+  - { criterion: "Governance event recursion protection", metric: "governance.* events auto-allowed", invariant: "GOV-INV-010" }

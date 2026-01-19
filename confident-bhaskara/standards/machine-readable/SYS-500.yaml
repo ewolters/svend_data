@@ -1,0 +1,644 @@
+# SYS-500: Application Package & Registry Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-10
+
+metadata:
+  standard_id: SYS-500
+  title: "Application Package & Registry Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-10"
+  author: "Eric Wolters, Claude (Systems Architect)"
+  machine_readable: SYS-500.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4"
+      requirement: "Documentation Structure - Mandatory Sections"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Cross-Reference Engine - Reference Validation"
+    - standard: SYS-100
+      version: "≥ 2.0"
+      section: "§6"
+      requirement: "Abstract System Architecture - Layer 4 Applications"
+    - standard: SYS-101
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Layer Specifications - Application Layer"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§8"
+      requirement: "Primitive Architecture - Bundled Primitives"
+    - standard: REF-001
+      version: "≥ 1.1"
+      section: "§6"
+      requirement: "Reflex Orchestration - App-Scoped Reflexes"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event Taxonomy - App Event Namespaces"
+    - standard: FORM-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Form Schema Standard - App UI Forms"
+    - standard: GOV-001
+      version: "≥ 1.0"
+      section: "§7"
+      requirement: "Governance Rules - App Permission Model"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§6"
+      requirement: "Security Architecture - App Sandboxing"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Audit Logging - App Activity Tracking"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04"
+      requirement: "Governance Architecture"
+  external:
+    - standard: ISO 27001:2022
+      section: "A.8.19"
+      requirement: "Installation of Software"
+    - standard: ISO 27001:2022
+      section: "A.8.31"
+      requirement: "Separation of Development Environments"
+
+related_standards:
+  - standard: SYS-501
+    version: "≥ 1.0"
+    relationship: "App Marketplace & Distribution"
+  - standard: SYS-502
+    version: "≥ 1.0"
+    relationship: "App Editor & Visual Composition"
+  - standard: UIX-001
+    version: "≥ 1.0"
+    relationship: "Nexus Desktop Interface"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+      - number: "1.3"
+        title: "Terminology"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Component Standards"
+        type: normative
+      - number: "2.3"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "ARCHITECTURAL PRINCIPLES"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Principles"
+        type: normative
+      - number: "3.2"
+        title: "App Categories"
+        type: normative
+
+  - number: 4
+    title: "APP PACKAGE FORMAT"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Package Structure"
+        type: normative
+      - number: "4.2"
+        title: "App Manifest"
+        type: normative
+      - number: "4.3"
+        title: "Manifest Validation Rules"
+        type: normative
+
+  - number: 5
+    title: "APP REGISTRY"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Registry Model"
+        type: normative
+      - number: "5.2"
+        title: "Registry Operations"
+        type: normative
+      - number: "5.3"
+        title: "System Apps"
+        type: normative
+
+  - number: 6
+    title: "APP PERMISSIONS & SANDBOXING"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Capability Model"
+        type: normative
+      - number: "6.2"
+        title: "Capability Enforcement"
+        type: normative
+      - number: "6.3"
+        title: "Tenant Isolation"
+        type: normative
+
+  - number: 7
+    title: "APP EVENTS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Event Namespace"
+        type: normative
+      - number: "7.2"
+        title: "Cross-App Events"
+        type: normative
+
+  - number: 8
+    title: "APP PRIMITIVES"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Bundled Primitives"
+        type: normative
+      - number: "8.2"
+        title: "Primitive Registration"
+        type: normative
+      - number: "8.3"
+        title: "Primitive Marketplace"
+        type: normative
+
+  - number: 9
+    title: "APP REFLEXES"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "App-Scoped Reflexes"
+        type: normative
+      - number: "9.2"
+        title: "Reflex Ownership"
+        type: normative
+
+  - number: 10
+    title: "APP UI & NEXUS INTEGRATION"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Nexus Desktop"
+        type: normative
+      - number: "10.2"
+        title: "App Forms"
+        type: normative
+      - number: "10.3"
+        title: "Navigation Integration"
+        type: normative
+
+  - number: 11
+    title: "APP LIFECYCLE"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Installation Flow"
+        type: normative
+      - number: "11.2"
+        title: "Lifecycle Events"
+        type: normative
+      - number: "11.3"
+        title: "Upgrade Flow"
+        type: normative
+
+  - number: 12
+    title: "ANTI-PATTERNS & COMPLIANCE"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Forbidden Patterns"
+        type: normative
+      - number: "12.2"
+        title: "Compliance Checklist"
+        type: normative
+
+  - number: 13
+    title: "REVISION HISTORY"
+    type: informative
+
+  - number: 14
+    title: "APPENDIX A: EXAMPLE APP PACKAGE"
+    type: informative
+
+# ─────────────────────────────────────────────────────────────────
+# SCHEMA DEFINITIONS
+# ─────────────────────────────────────────────────────────────────
+
+schemas:
+  app_manifest:
+    type: object
+    required:
+      - app
+      - capabilities
+      - entry_points
+    properties:
+      app:
+        type: object
+        required:
+          - id
+          - name
+          - version
+          - description
+          - category
+          - author
+          - license
+          - min_synara_version
+          - icon
+        properties:
+          id:
+            type: string
+            pattern: "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$"
+            description: "Reverse-domain app identifier"
+          name:
+            type: string
+            maxLength: 100
+          version:
+            type: string
+            pattern: "^\\d+\\.\\d+\\.\\d+$"
+            description: "Semantic version"
+          description:
+            type: string
+            maxLength: 500
+          category:
+            type: string
+            enum:
+              - system
+              - verified
+              - community
+              - custom
+              - development
+          author:
+            type: object
+            required:
+              - name
+              - email
+            properties:
+              name:
+                type: string
+              email:
+                type: string
+                format: email
+              url:
+                type: string
+                format: uri
+          license:
+            type: string
+            description: "SPDX license identifier"
+          min_synara_version:
+            type: string
+            pattern: "^\\d+\\.\\d+\\.\\d+$"
+          icon:
+            type: string
+          tags:
+            type: array
+            items:
+              type: string
+
+      capabilities:
+        type: object
+        properties:
+          events:
+            type: object
+            properties:
+              publish:
+                type: array
+                items:
+                  type: string
+              subscribe:
+                type: array
+                items:
+                  type: string
+          data:
+            type: object
+            properties:
+              models:
+                type: array
+                items:
+                  type: string
+              read:
+                type: array
+                items:
+                  type: string
+              write:
+                type: array
+                items:
+                  type: string
+          primitives:
+            type: object
+            properties:
+              execute:
+                type: array
+                items:
+                  type: string
+              register:
+                type: array
+                items:
+                  type: string
+          system:
+            type: object
+            properties:
+              notifications:
+                type: boolean
+              background_tasks:
+                type: boolean
+              webhooks:
+                type: boolean
+              admin_ui:
+                type: boolean
+              cross_tenant:
+                type: boolean
+
+      entry_points:
+        type: object
+        properties:
+          nexus:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+              icon:
+                type: string
+              label:
+                type: string
+              url:
+                type: string
+              shortcut:
+                type: string
+              badge_event:
+                type: string
+          nav_rail:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+              position:
+                type: integer
+              context:
+                type: string
+                enum:
+                  - see
+                  - understand
+                  - decide
+                  - act
+          admin:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+              section:
+                type: string
+          cli:
+            type: object
+            properties:
+              enabled:
+                type: boolean
+              namespace:
+                type: string
+
+# ─────────────────────────────────────────────────────────────────
+# VALIDATION RULES
+# ─────────────────────────────────────────────────────────────────
+
+validation_rules:
+  - id: SYS500-M001
+    field: "app.id"
+    constraint: "Must match ^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS500-M002
+    field: "app.version"
+    constraint: "Must be valid semver"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS500-M003
+    field: "app.category"
+    constraint: "Must be enum value"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS500-M004
+    field: "capabilities"
+    constraint: "Must declare at least one"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS500-M005
+    field: "entry_points"
+    constraint: "Must have at least one enabled"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS500-M006
+    field: "app.icon"
+    constraint: "File must exist in package"
+    severity: HIGH
+    automated: true
+
+  - id: SYS500-M007
+    field: "app.license"
+    constraint: "Must be valid SPDX"
+    severity: MEDIUM
+    automated: true
+
+  - id: SYS500-M008
+    field: "dependencies"
+    constraint: "All deps must be resolvable"
+    severity: HIGH
+    automated: true
+
+# ─────────────────────────────────────────────────────────────────
+# COMPLIANCE RULES
+# ─────────────────────────────────────────────────────────────────
+
+compliance_rules:
+  - id: SYS500-C001
+    check: "Manifest validates against schema"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS500-C002
+    check: "All capabilities declared"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS500-C003
+    check: "No direct DB access to other apps"
+    severity: HIGH
+    automated: false
+    method: "static_analysis"
+
+  - id: SYS500-C004
+    check: "All events follow namespace"
+    severity: HIGH
+    automated: true
+
+  - id: SYS500-C005
+    check: "Primitives are pure functions"
+    severity: HIGH
+    automated: false
+    method: "static_analysis"
+
+  - id: SYS500-C006
+    check: "Tenant isolation enforced"
+    severity: CRITICAL
+    automated: true
+    method: "runtime"
+
+  - id: SYS500-C007
+    check: "No eval/exec usage"
+    severity: CRITICAL
+    automated: false
+    method: "static_analysis"
+
+  - id: SYS500-C008
+    check: "License is valid SPDX"
+    severity: MEDIUM
+    automated: true
+
+  - id: SYS500-C009
+    check: "Icon meets size requirements"
+    severity: LOW
+    automated: true
+
+  - id: SYS500-C010
+    check: "README present"
+    severity: LOW
+    automated: true
+
+# ─────────────────────────────────────────────────────────────────
+# SYSTEM APPS
+# ─────────────────────────────────────────────────────────────────
+
+system_apps:
+  - id: "com.synara.tasks"
+    name: "Tasks"
+    purpose: "Task management and workflow"
+
+  - id: "com.synara.forms"
+    name: "Forms"
+    purpose: "Dynamic form builder"
+
+  - id: "com.synara.risk"
+    name: "Risk"
+    purpose: "Risk assessment (FMEA)"
+
+  - id: "com.synara.binder"
+    name: "Binder"
+    purpose: "Document control"
+
+  - id: "com.synara.governance"
+    name: "Governance"
+    purpose: "Rule management"
+
+  - id: "com.synara.audit"
+    name: "Audit"
+    purpose: "Audit log viewer"
+
+  - id: "com.synara.telemetry"
+    name: "Telemetry"
+    purpose: "System metrics"
+
+  - id: "com.synara.cli"
+    name: "CLI"
+    purpose: "Command-line interface"
+
+# ─────────────────────────────────────────────────────────────────
+# LIFECYCLE EVENTS
+# ─────────────────────────────────────────────────────────────────
+
+lifecycle_events:
+  - event: "apps.app.installed"
+    payload:
+      - app_id
+      - version
+      - tenant_id
+      - installed_by
+    description: "App successfully installed"
+
+  - event: "apps.app.enabled"
+    payload:
+      - app_id
+      - tenant_id
+      - enabled_by
+    description: "App enabled"
+
+  - event: "apps.app.disabled"
+    payload:
+      - app_id
+      - tenant_id
+      - disabled_by
+      - reason
+    description: "App disabled"
+
+  - event: "apps.app.upgraded"
+    payload:
+      - app_id
+      - old_version
+      - new_version
+    description: "App upgraded"
+
+  - event: "apps.app.uninstalled"
+    payload:
+      - app_id
+      - tenant_id
+      - uninstalled_by
+    description: "App removed"
+
+  - event: "apps.app.error"
+    payload:
+      - app_id
+      - error_code
+      - message
+    description: "App entered error state"
+
+# ─────────────────────────────────────────────────────────────────
+# RESERVED NAMESPACES
+# ─────────────────────────────────────────────────────────────────
+
+reserved_namespaces:
+  - namespace: "system.*"
+    owner: "Kernel"
+    description: "System-level events"
+
+  - namespace: "apps.*"
+    owner: "Registry"
+    description: "App lifecycle events"
+
+  - namespace: "users.*"
+    owner: "IAM"
+    description: "User/auth events"
+
+  - namespace: "governance.*"
+    owner: "Governance"
+    description: "Rule events"
+
+  - namespace: "cortex.*"
+    owner: "Event bus"
+    description: "Internal routing"

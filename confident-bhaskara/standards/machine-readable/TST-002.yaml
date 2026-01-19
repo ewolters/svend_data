@@ -1,0 +1,436 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: TST-002
+  title: CANONICAL FIXTURES & FACTORIES STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara QA Guild
+    role: Fixture Architecture Maintainers
+  category: testing
+  machine_readable_source: standards/TST-002.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: TST-001
+      min_version: "1.0"
+      description: Core test architecture structure
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/Output contract alignment
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event metadata & correlation rules
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Tenant isolation fields and validation
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Primitive input/output schema compliance
+    - standard: REF-001
+      min_version: "1.0"
+      description: Reflex pipeline payload rules
+    - standard: POL-002
+      min_version: "1.0"
+      description: Global redaction & masking rules
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    TST-002 defines Synara’s **canonical fixture suite**. These fixtures provide
+    deterministic, isolated, reproducible building blocks for all tests across the
+    platform. Canonical fixtures eliminate drift, guarantee compliance with
+    IO-001/EVT-001 contracts, enforce tenant-safe patterns, and ensure reflex →
+    primitive → scheduler pipelines can be simulated correctly.
+
+  subsections:
+    - title: Purpose
+      content: >
+        Canonical fixtures guarantee:
+        - deterministic test behavior
+        - correct construction of event payloads
+        - correct propagation of correlation_id & tenant_id
+        - correct context provisioning for governance, secrets, db, and cache
+        - reflex compatibility & contract compliance
+        - consistent object factories for real-world simulation
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All tests MUST use canonical fixtures where available.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - event construction
+          - pipeline packet construction (SBL-001 layers 3–9)
+          - primitive input schemas
+          - reflex → primitive test scaffolding
+          - governance context fixtures
+          - tenant isolation fixtures
+          - correlation_id propagation
+          - factories for domain objects
+        excludes:
+          - performance test drivers (PRF-001)
+          - compliance redaction harnesses (CMP-001)
+          - CI orchestration fixtures (TST-004)
+
+# -------------------------------------------------------------------
+# 2. FIXTURE TAXONOMY
+# -------------------------------------------------------------------
+- title: FIXTURE TAXONOMY
+  content: >
+    Canonical fixtures are divided into **five** strictly defined categories.
+
+  subsections:
+    - title: Core Execution Fixtures
+      content:
+        description: Fixtures required for any test involving primitives, reflexes, or events.
+        fixtures:
+          - correlation_id
+          - tenant_id
+          - synara_context
+          - execution_metadata
+      requirements:
+        - id: REQ-2.1-1
+          rfc2119_keyword: MUST
+          content: Core execution fixtures MUST be deterministic and reproducible across runs.
+          normative: true
+
+    - title: Pipeline Fixtures
+      content:
+        description: Simulate SBL-001 pipelines for multi-layer integration tests.
+        fixtures:
+          - pipeline_packet
+          - event_envelope
+          - reflex_input_packet
+          - primitive_input_packet
+          - scheduler_task_packet
+      requirements:
+        - id: REQ-2.2-1
+          rfc2119_keyword: MUST
+          content: Pipeline fixtures MUST include correlation_id, tenant_id, and timestamp metadata.
+          normative: true
+
+    - title: Domain Object Factories
+      content:
+        description: Factories for orgs, users, documents, primitives, reflexes, and policies.
+        factories:
+          - user_factory
+          - org_factory
+          - policy_factory
+          - primitive_metadata_factory
+          - reflex_binding_factory
+      requirements:
+        - id: REQ-2.3-1
+          rfc2119_keyword: MUST
+          content: Domain factories MUST adhere to field constraints defined in SCHEMA-001 and IO-001.
+          normative: true
+
+    - title: Governance Fixtures
+      content:
+        fixtures:
+          - governance_context
+          - policy_evaluation_result
+          - permission_set
+      requirements:
+        - id: REQ-2.4-1
+          rfc2119_keyword: MUST
+          content: Governance fixtures MUST correctly simulate CGS-1001 gating behavior.
+          normative: true
+
+    - title: Security & Privacy Fixtures
+      content:
+        fixtures:
+          - pii_sample_payload
+          - redacted_payload
+          - masked_output
+      requirements:
+        - id: REQ-2.5-1
+          rfc2119_keyword: MUST
+          content: Privacy fixtures MUST enforce POL-002 redaction and masking invariants.
+          normative: true
+
+# -------------------------------------------------------------------
+# 3. CORE FIXTURE SPECIFICATION
+# -------------------------------------------------------------------
+- title: CORE FIXTURE SPECIFICATION
+  content: >
+    Canonical definitions for the minimal required fixtures used across all tests.
+
+  subsections:
+
+    - title: correlation_id Fixture
+      content:
+        format: uuid4
+        deterministic_strategy: >
+          Use uuid.UUID(int=<seeded 128-bit int>) for deterministic replay.
+      requirements:
+        - id: REQ-3.1-1
+          rfc2119_keyword: MUST
+          content: correlation_id fixture MUST return a UUIDv4 compliant with EVT-001.
+          normative: true
+
+    - title: tenant_id Fixture
+      content:
+        pattern: "UUID or integer depending on SEC-001 tenant configuration"
+      requirements:
+        - id: REQ-3.2-1
+          rfc2119_keyword: MUST
+          content: tenant_id MUST align with SEC-001 §5.2 isolation requirements.
+          normative: true
+
+    - title: synara_context Fixture
+      content:
+        fields:
+          correlation_id: required
+          tenant_id: required
+          governance: "mock governance context"
+          secrets: "mocked secret provider"
+          cache: "mocked cache interface"
+          db_session: "readonly test session"
+      requirements:
+        - id: REQ-3.3-1
+          rfc2119_keyword: MUST
+          content: synara_context MUST be compatible with PRM-001 context contract.
+          normative: true
+
+    - title: execution_metadata Fixture
+      content:
+        fields:
+          timestamp: iso8601_utc
+          execution_id: uuid4
+          test_run_id: uuid4
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. PIPELINE FIXTURE SPECIFICATION
+# -------------------------------------------------------------------
+- title: PIPELINE FIXTURE SPECIFICATION
+  content: >
+    These fixtures simulate SBL-001 layer transitions for integration and
+    pipeline tests.
+
+  subsections:
+
+    - title: pipeline_packet Fixture
+      content:
+        required_fields:
+          - correlation_id
+          - tenant_id
+          - payload
+          - source_layer
+          - target_layer
+      requirements:
+        - id: REQ-4.1-1
+          rfc2119_keyword: MUST
+          content: pipeline_packet MUST include SBL-001 layer metadata.
+          normative: true
+
+    - title: event_envelope Fixture
+      content:
+        fields:
+          name: evt.<domain>.<entity>.<action>
+          timestamp: iso8601
+          payload: object
+        normalization: FMT-002 canonical envelope
+      requirements:
+        - id: REQ-4.2-1
+          rfc2119_keyword: MUST
+          content: event_envelope MUST comply with EVT-001 naming and IO-001 structure.
+          normative: true
+
+    - title: reflex_input_packet Fixture
+      content:
+        fields:
+          event_payload: "{...}"
+          matched_primitive: primitive_name
+      requirements:
+        - id: REQ-4.3-1
+          rfc2119_keyword: MUST
+          content: reflex_input_packet MUST ensure primitive input compatibility.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. DOMAIN FACTORY SPECIFICATION
+# -------------------------------------------------------------------
+- title: DOMAIN FACTORY SPECIFICATION
+  content: >
+    Domain-specific object factories for consistent, compliant test objects.
+
+  subsections:
+
+    - title: user_factory
+      content:
+        generated_fields:
+          id: uuid4
+          email: "deterministic pattern: user_<n>@synara.ai"
+      requirements: []
+
+    - title: org_factory
+      content:
+        generated_fields:
+          id: uuid4
+          name: "string"
+        invariants:
+          - unique_name_per_test_run
+      requirements: []
+
+    - title: primitive_metadata_factory
+      content:
+        fields:
+          name: string
+          version: "semver"
+          category: string
+      requirements:
+        - id: REQ-5.3-1
+          rfc2119_keyword: MUST
+          content: primitive_metadata_factory MUST align with PRM-001 versioning rules.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. GOVERNANCE FIXTURE SPECIFICATION
+# -------------------------------------------------------------------
+- title: GOVERNANCE FIXTURE SPECIFICATION
+  content: >
+    Fixtures for policy evaluation, permission simulation, and governance gating.
+
+  subsections:
+
+    - title: governance_context Fixture
+      content:
+        fields:
+          permissions: list
+          policy_results: list
+          governance_trace: list
+      requirements:
+        - id: REQ-6.1-1
+          rfc2119_keyword: MUST
+          content: governance_context MUST simulate CGS-1001 preflight gating.
+          normative: true
+
+    - title: permission_set Fixture
+      content:
+        fields:
+          - "read"
+          - "write"
+          - "execute"
+      requirements: []
+
+# -------------------------------------------------------------------
+# 7. SECURITY & PRIVACY FIXTURE SPECIFICATION
+# -------------------------------------------------------------------
+- title: SECURITY & PRIVACY FIXTURE SPECIFICATION
+  content: >
+    Fixtures for testing sensitive data, redaction, and masking behavior.
+
+  subsections:
+
+    - title: pii_sample_payload Fixture
+      content:
+        fields:
+          name: "Alice"
+          email: "alice@example.com"
+          ssn: "123-45-6789"
+      requirements: []
+
+    - title: redacted_payload Fixture
+      content:
+        rules: POL-002 global redaction rules
+      requirements:
+        - id: REQ-7.2-1
+          rfc2119_keyword: MUST
+          content: redacted_payload MUST comply with POL-002 field-level redaction.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Canonical list of forbidden fixture behaviors.
+
+  subsections:
+    - title: Prohibited Behaviors
+      content:
+        - nondeterministic_factories
+        - fixtures_with_global_state
+        - caching_between_tests
+        - implicit_external_dependencies
+      requirements:
+        - id: REQ-8.1-1
+          rfc2119_keyword: MUST NOT
+          content: Fixtures MUST NOT depend on global state or runtime randomness.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. MIGRATION PATH
+# -------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Steps for migrating existing tests onto TST-002 canonical fixtures.
+
+  subsections:
+    - title: Phases
+      content:
+        - "Phase 1: Replace ad-hoc fixtures with canonical correlation_id, tenant_id"
+        - "Phase 2: Transition to canonical pipeline fixtures"
+        - "Phase 3: Use governance fixtures for policy evaluation tests"
+        - "Phase 4: Remove all non-deterministic factories"
+
+# -------------------------------------------------------------------
+# 10. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content:
+    - all_tests_use_canonical_fixtures
+    - all_pipeline_tests_use_canonical_packets
+    - all_governance_tests_use_gov_fixtures
+    - all_factories_deterministic
+    - no_fixture_anti_patterns_detected
+
+# -------------------------------------------------------------------
+# 11. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    Mapping between fixture responsibilities and other Synara standards.
+
+  subsections:
+    - title: IO-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [IO Rule, Implementation, Evidence]
+          rows:
+            - ["correlation_id required", "fixture injects correlation_id", "integration tests"]
+            - ["tenant_id required", "fixture provides tenant fixture", "SEC-001 tests"]
+
+    - title: EVT-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Event Requirement, Enforcement, Evidence]
+          rows:
+            - ["Event normalization", "event_envelope fixture", "event tests"]
+
+    - title: POL-002 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Redaction Rule, Enforcement, Evidence]
+          rows:
+            - ["PII redaction", "redacted_payload fixture", "privacy tests"]
+
+xrefs:
+  - target: TST-001
+  - target: IO-001
+  - target: EVT-001
+  - target: SEC-001
+  - target: POL-002
+  - target: PRM-001

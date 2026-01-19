@@ -1,0 +1,400 @@
+# NOT-001: Notification System Standard
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-12-10
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  standard_id: NOT-001
+  title: "Notification System Standard"
+  version: "1.0.0"
+  status: CANONICAL
+  effective_date: "2025-12-10"
+  last_updated: "2025-12-12"
+  author: "Claude (Systems Architect)"
+  document_type: architecture_standard
+  module_path: syn/notification/
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 3.0"
+      sections: ["§4-7"]
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      sections: ["§4-7"]
+      requirement: "Cross-Reference Patterns"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      sections: ["§5"]
+      requirement: "Biological Layering"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      sections: ["§3-5"]
+      requirement: "Event Taxonomy"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      sections: ["§5.2", "§6.1"]
+      requirement: "Security - Multi-tenant, PII"
+
+related_standards:
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "notification events follow event taxonomy"
+  - standard: SIG-001
+    version: "≥ 1.0"
+    relationship: "signal handlers trigger notifications"
+  - standard: TEL-001
+    version: "≥ 1.0"
+    relationship: "alert integration"
+  - standard: UIX-001
+    version: "≥ 1.1"
+    relationship: "notification UI components"
+  - standard: UIX-002
+    version: "≥ 1.0"
+    relationship: "toast/badge components"
+  - standard: UCONF-001
+    version: "≥ 1.0"
+    relationship: "user preferences storage"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "tenant context"
+  - standard: AUD-001
+    version: "≥ 1.0"
+    relationship: "audit trail"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex-triggered notifications"
+
+principles:
+  P1_user_control:
+    name: "User Control"
+    description: "Users MUST be able to control notification frequency, channels, and types"
+  P2_tenant_customization:
+    name: "Tenant Customization"
+    description: "Tenants MUST be able to define custom notification types and templates"
+  P3_channel_abstraction:
+    name: "Channel Abstraction"
+    description: "Notification logic MUST be decoupled from delivery channels"
+  P4_event_driven:
+    name: "Event-Driven"
+    description: "Notifications MUST be triggered by EVT-001 compliant events"
+  P5_graceful_degradation:
+    name: "Graceful Degradation"
+    description: "Channel failures MUST NOT block notification creation"
+  P6_audit_compliance:
+    name: "Audit Compliance"
+    description: "All notifications MUST be auditable for regulated industries"
+
+schema:
+  notification_category:
+    type: enum
+    values:
+      - key: task
+        label: "Task Notifications"
+      - key: risk
+        label: "Risk Alerts"
+      - key: compliance
+        label: "Compliance Notifications"
+      - key: governance
+        label: "Governance Notifications"
+      - key: system
+        label: "System Notifications"
+      - key: security
+        label: "Security Alerts"
+      - key: mention
+        label: "Mentions"
+      - key: comment
+        label: "Comments"
+      - key: digest
+        label: "Digest Summaries"
+
+  notification_priority:
+    type: enum
+    values:
+      - key: low
+        label: "Low"
+        behavior: "Informational, can be batched"
+      - key: normal
+        label: "Normal"
+        behavior: "Standard delivery"
+      - key: high
+        label: "High"
+        behavior: "Immediate delivery, visual emphasis"
+      - key: urgent
+        label: "Urgent"
+        behavior: "Bypass quiet hours, requires action"
+
+  notification_channel:
+    type: enum
+    values:
+      - key: in_app
+        label: "In-App"
+        description: "Notification center, toasts"
+        dependencies: []
+      - key: email
+        label: "Email"
+        description: "SMTP/provider delivery"
+        dependencies: ["django-anymail"]
+      - key: sms
+        label: "SMS"
+        description: "Twilio/provider"
+        dependencies: ["twilio"]
+      - key: push
+        label: "Push"
+        description: "FCM/APNs"
+        dependencies: ["firebase-admin", "pyapns2"]
+      - key: webhook
+        label: "Webhook"
+        description: "Custom HTTP endpoint"
+        dependencies: ["requests"]
+      - key: slack
+        label: "Slack"
+        description: "Slack integration"
+        dependencies: ["slack-sdk"]
+      - key: teams
+        label: "Microsoft Teams"
+        description: "Teams integration"
+        dependencies: ["pymsteams"]
+
+  notification_frequency:
+    type: enum
+    values:
+      - key: immediate
+        label: "Immediate"
+        behavior: "Send as soon as created"
+      - key: hourly
+        label: "Hourly Batch"
+        behavior: "Batch and send hourly"
+      - key: daily
+        label: "Daily Digest"
+        behavior: "Include in daily digest"
+      - key: weekly
+        label: "Weekly Digest"
+        behavior: "Include in weekly digest"
+      - key: off
+        label: "Off"
+        behavior: "Do not deliver via this channel"
+
+models:
+  Notification:
+    table: notification
+    base_class: models.Model
+    tenant_isolated: true
+    fields:
+      id: { type: uuid, primary_key: true }
+      correlation_id: { type: uuid, indexed: true, nullable: true }
+      tenant: { type: fk, to: "synara.Tenant", on_delete: CASCADE }
+      user: { type: fk, to: AUTH_USER_MODEL, on_delete: CASCADE }
+      notification_type: { type: fk, to: NotificationType, nullable: true }
+      notification_type_key: { type: string, max_length: 100, indexed: true }
+      category: { type: enum, choices: NotificationCategory }
+      priority: { type: enum, choices: NotificationPriority, default: normal }
+      title: { type: string, max_length: 255 }
+      message: { type: text }
+      data: { type: json, default: {} }
+      read: { type: boolean, default: false, indexed: true }
+      read_at: { type: datetime, nullable: true }
+      dismissed: { type: boolean, default: false, indexed: true }
+      dismissed_at: { type: datetime, nullable: true }
+      channels_requested: { type: json, default: [] }
+      channels_delivered: { type: json, default: [] }
+      delivery_errors: { type: json, default: {} }
+      created_at: { type: datetime, auto_now_add: true, indexed: true }
+      updated_at: { type: datetime, auto_now: true }
+      expires_at: { type: datetime, nullable: true, indexed: true }
+      source_event: { type: string, max_length: 100 }
+      source_object_type: { type: string, max_length: 100 }
+      source_object_id: { type: string, max_length: 100 }
+
+  NotificationType:
+    table: notification_type
+    base_class: models.Model
+    fields:
+      id: { type: uuid, primary_key: true }
+      key: { type: string, max_length: 100, indexed: true }
+      tenant: { type: fk, to: "synara.Tenant", nullable: true }
+      category: { type: enum, choices: NotificationCategory }
+      name: { type: string, max_length: 100 }
+      description: { type: text }
+      icon: { type: string, max_length: 50, default: "bell" }
+      color: { type: string, max_length: 7, default: "#1E4D6B" }
+      title_template: { type: string, max_length: 255 }
+      message_template: { type: text }
+      email_subject_template: { type: string, max_length: 255 }
+      email_template_name: { type: string, max_length: 255 }
+      default_channels: { type: json, default: [] }
+      default_priority: { type: enum, choices: NotificationPriority, default: normal }
+      allow_user_disable: { type: boolean, default: true }
+      bypass_quiet_hours: { type: boolean, default: false }
+      is_system: { type: boolean, default: false }
+      is_active: { type: boolean, default: true, indexed: true }
+      created_at: { type: datetime, auto_now_add: true }
+      updated_at: { type: datetime, auto_now: true }
+    constraints:
+      unique_together: [["tenant", "key"]]
+
+  UserNotificationSettings:
+    table: user_notification_settings
+    base_class: models.Model
+    fields:
+      id: { type: uuid, primary_key: true }
+      user: { type: one_to_one, to: AUTH_USER_MODEL }
+      notifications_enabled: { type: boolean, default: true }
+      email_enabled: { type: boolean, default: true }
+      push_enabled: { type: boolean, default: true }
+      sms_enabled: { type: boolean, default: false }
+      quiet_hours_enabled: { type: boolean, default: false }
+      quiet_hours_start: { type: time, default: "22:00" }
+      quiet_hours_end: { type: time, default: "08:00" }
+      quiet_hours_timezone: { type: string, max_length: 50, default: "UTC" }
+      dnd_enabled: { type: boolean, default: false }
+      dnd_until: { type: datetime, nullable: true }
+      desktop_notifications: { type: boolean, default: true }
+      desktop_sound: { type: boolean, default: true }
+      show_badge_count: { type: boolean, default: true }
+      digest_frequency: { type: enum, choices: DigestFrequency, default: none }
+      digest_day: { type: integer, default: 1 }
+      digest_time: { type: time, default: "09:00" }
+      created_at: { type: datetime, auto_now_add: true }
+      updated_at: { type: datetime, auto_now: true }
+
+  UserNotificationPreference:
+    table: user_notification_preference
+    base_class: models.Model
+    fields:
+      id: { type: uuid, primary_key: true }
+      user: { type: fk, to: AUTH_USER_MODEL }
+      notification_type: { type: fk, to: NotificationType, nullable: true }
+      category: { type: enum, choices: NotificationCategory, nullable: true }
+      channel: { type: enum, choices: NotificationChannel }
+      enabled: { type: boolean, default: true }
+      frequency: { type: enum, choices: NotificationFrequency, default: immediate }
+      created_at: { type: datetime, auto_now_add: true }
+      updated_at: { type: datetime, auto_now: true }
+
+  TenantNotificationConfig:
+    table: tenant_notification_config
+    base_class: models.Model
+    fields:
+      id: { type: uuid, primary_key: true }
+      tenant: { type: one_to_one, to: "synara.Tenant" }
+      retention_days: { type: integer, default: 90, min: 30, max: 365 }
+      email_from_name: { type: string, max_length: 100 }
+      email_from_address: { type: email }
+      email_reply_to: { type: email }
+      email_enabled: { type: boolean, default: true }
+      sms_enabled: { type: boolean, default: false }
+      push_enabled: { type: boolean, default: false }
+      digest_enabled: { type: boolean, default: true }
+      max_notifications_per_hour: { type: integer, default: 100 }
+      max_emails_per_day: { type: integer, default: 50 }
+      created_at: { type: datetime, auto_now_add: true }
+      updated_at: { type: datetime, auto_now: true }
+
+events:
+  notification.created:
+    domain: notification
+    entity: notification
+    action: created
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      user_id: { type: uuid, required: true }
+      notification_type: { type: string, required: true }
+      category: { type: string, required: true }
+      priority: { type: string, required: true }
+      channels_requested: { type: "array[string]", required: true }
+      correlation_id: { type: uuid, required: false }
+      source_event: { type: string, required: false }
+      tenant_id: { type: uuid, required: true }
+
+  notification.delivered:
+    domain: notification
+    entity: notification
+    action: delivered
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      channel: { type: string, required: true }
+      success: { type: boolean, required: true }
+      external_id: { type: string, required: false }
+      error: { type: string, required: false }
+
+  notification.read:
+    domain: notification
+    entity: notification
+    action: read
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      user_id: { type: uuid, required: true }
+      read_at: { type: datetime, required: true }
+
+  notification.dismissed:
+    domain: notification
+    entity: notification
+    action: dismissed
+    version: "1.0"
+    payload:
+      notification_id: { type: uuid, required: true }
+      user_id: { type: uuid, required: true }
+      dismissed_at: { type: datetime, required: true }
+
+api_endpoints:
+  - method: GET
+    path: /api/v1/notifications/
+    description: "List notifications"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/{id}/
+    description: "Get notification detail"
+    auth_required: true
+
+  - method: POST
+    path: /api/v1/notifications/{id}/read/
+    description: "Mark as read"
+    auth_required: true
+
+  - method: POST
+    path: /api/v1/notifications/{id}/dismiss/
+    description: "Dismiss notification"
+    auth_required: true
+
+  - method: POST
+    path: /api/v1/notifications/read-all/
+    description: "Mark all as read"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/unread-count/
+    description: "Get unread count"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/preferences/
+    description: "Get user preferences"
+    auth_required: true
+
+  - method: PUT
+    path: /api/v1/notifications/preferences/
+    description: "Update preferences"
+    auth_required: true
+
+  - method: GET
+    path: /api/v1/notifications/settings/
+    description: "Get global settings"
+    auth_required: true
+
+  - method: PUT
+    path: /api/v1/notifications/settings/
+    description: "Update global settings"
+    auth_required: true
+
+retention:
+  default_days: 90
+  minimum_days: 30
+  maximum_days: 365
+  cleanup_schedule: "daily at 03:00 UTC"

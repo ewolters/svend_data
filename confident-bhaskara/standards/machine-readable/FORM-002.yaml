@@ -1,0 +1,940 @@
+# FORM-002: User-Defined Forms Generator Implementation Standard
+# Machine-Readable Specification
+# Version: 1.0.0
+# Status: approved
+
+metadata:
+  id: FORM-002
+  title: "User-Defined Forms Generator Implementation Standard"
+  version: "1.0.0"
+  status: approved
+  classification: internal
+  created_date: "2025-01-15"
+  authors:
+    - Synara Engineering
+  parent_standard: FORM-001
+
+normative_references:
+  - id: FORM-001
+    title: "User-Defined Forms Generator Conceptual Framework"
+    relationship: conceptual_parent
+  - id: SBL-001
+    title: "System Blueprint"
+    relationship: architecture_foundation
+  - id: MCONF-001
+    title: "Model Configuration Standard"
+    relationship: model_definitions
+  - id: ECONF-001
+    title: "Event Configuration Standard"
+    relationship: event_definitions
+  - id: PCONF-001
+    title: "Primitives Configuration Standard"
+    relationship: primitive_definitions
+  - id: RCONF-001
+    title: "Reflexes Configuration Standard"
+    relationship: reflex_definitions
+  - id: SCONF-001
+    title: "Schema Configuration Standard"
+    relationship: starter_schema_definitions
+  - id: EVT-002
+    title: "Event System Standard"
+    relationship: event_patterns
+  - id: REF-002
+    title: "Temporal Reflexes Standard"
+    relationship: reflex_patterns
+  - id: SER-001
+    title: "Serialization Standard"
+    relationship: serializer_patterns
+  - id: API-002
+    title: "REST API Patterns"
+    relationship: api_patterns
+  - id: BIND-001
+    title: "Document Binder Control System"
+    relationship: integration
+
+# =============================================================================
+# DJANGO MODELS - See MCONF-001
+# =============================================================================
+
+# Model definitions consolidated in MCONF-001: Model Configuration Standard
+# Reference: MCONF-001 Section 6 (Forms Module Models)
+
+models:
+  _reference: MCONF-001
+  _section: "Section 6: Forms Module Models"
+  _models:
+    - name: FormSchemaVersion
+      mconf_ref: "MCONF-001 §6.1"
+      table: forms_formschemaversion
+    - name: FormInstance
+      mconf_ref: "MCONF-001 §6.2"
+      table: forms_forminstance
+    - name: FormDraft
+      mconf_ref: "MCONF-001 §6.3"
+      table: forms_formdraft
+    - name: FormChoice
+      mconf_ref: "MCONF-001 §6.4"
+      table: forms_formchoice
+    - name: FormField
+      mconf_ref: "MCONF-001 §6.5"
+      table: forms_formfield
+
+# =============================================================================
+# EVENTS - Reference to ECONF-001
+# =============================================================================
+
+events:
+  _reference: ECONF-001
+  _section: "Section 6: Forms Events"
+  namespace: forms
+  publisher_class: FormEventPublisher
+  publisher_module: syn.forms.events
+  event_count: 16
+
+  event_groups:
+    - name: schema
+      econf_ref: "ECONF-001 §6.1"
+      events: [forms.schema.created, forms.schema.updated, forms.schema.published, forms.schema.unpublished, forms.schema.deleted]
+    - name: instance
+      econf_ref: "ECONF-001 §6.2"
+      events: [forms.instance.created, forms.instance.updated, forms.instance.submitted, forms.instance.approved, forms.instance.rejected, forms.instance.validation_failed]
+    - name: draft
+      econf_ref: "ECONF-001 §6.3"
+      events: [forms.draft.saved, forms.draft.converted, forms.draft.deleted]
+    - name: reflex
+      econf_ref: "ECONF-001 §6.4"
+      events: [forms.reflex.triggered, forms.reflex.completed]
+
+  # Detailed event definitions retained for SCG compatibility
+  event_types:
+    # Schema Events
+    - name: forms.schema.created
+      description: "New form schema version created"
+      payload_class: FormSchemaEventPayload
+      fields:
+        - schema_id: str
+        - name: str
+        - slug: str
+        - version: int
+        - created_by_id: Optional[int]
+        - domain_id: Optional[int]
+        - is_published: bool
+        - timestamp: datetime
+
+    - name: forms.schema.published
+      description: "Schema version published"
+      payload_class: FormSchemaEventPayload
+
+    - name: forms.schema.deprecated
+      description: "Schema version deprecated"
+      payload_class: FormSchemaEventPayload
+
+    - name: forms.schema.updated
+      description: "Schema metadata updated"
+      payload_class: FormSchemaEventPayload
+
+    - name: forms.schema.versioned
+      description: "New version created from existing"
+      payload_class: FormSchemaVersionedPayload
+      additional_fields:
+        - previous_version: int
+        - new_version: int
+
+    # Instance Events
+    - name: forms.instance.created
+      description: "New form instance created"
+      payload_class: FormInstanceEventPayload
+      fields:
+        - instance_id: str
+        - schema_id: str
+        - schema_slug: str
+        - schema_version: int
+        - status: str
+        - submitted_by_id: Optional[int]
+        - domain_id: Optional[int]
+        - tenant_id: Optional[int]
+        - data: dict
+        - timestamp: datetime
+
+    - name: forms.instance.submitted
+      description: "Form instance submitted"
+      payload_class: FormInstanceEventPayload
+
+    - name: forms.instance.updated
+      description: "Form instance data updated"
+      payload_class: FormInstanceEventPayload
+
+    - name: forms.instance.approved
+      description: "Form instance approved"
+      payload_class: FormInstanceApprovalPayload
+      additional_fields:
+        - approved_by_id: int
+        - approval_timestamp: datetime
+
+    - name: forms.instance.rejected
+      description: "Form instance rejected"
+      payload_class: FormInstanceRejectionPayload
+      additional_fields:
+        - rejected_by_id: int
+        - rejection_reason: str
+        - rejection_timestamp: datetime
+
+    - name: forms.instance.validation_failed
+      description: "Instance validation failed"
+      payload_class: FormInstanceValidationPayload
+      additional_fields:
+        - errors: list[str]
+        - error_count: int
+
+    - name: forms.instance.exported
+      description: "Instance exported to format"
+      payload_class: FormInstanceExportPayload
+      additional_fields:
+        - export_format: str
+        - file_size: int
+
+    # Draft Events
+    - name: forms.draft.created
+      description: "Draft created"
+      payload_class: FormDraftEventPayload
+      fields:
+        - draft_id: str
+        - schema_id: str
+        - created_by_id: int
+        - draft_key: str
+        - timestamp: datetime
+
+    - name: forms.draft.updated
+      description: "Draft autosaved"
+      payload_class: FormDraftEventPayload
+
+    - name: forms.draft.deleted
+      description: "Draft deleted"
+      payload_class: FormDraftEventPayload
+
+    - name: forms.draft.submitted
+      description: "Draft converted to instance"
+      payload_class: FormDraftSubmittedPayload
+      additional_fields:
+        - instance_id: str
+
+    # Choice Events
+    - name: forms.choice.created
+      description: "Choice option created"
+      payload_class: FormChoiceEventPayload
+      fields:
+        - choice_id: str
+        - category: str
+        - value: str
+        - domain_id: Optional[int]
+
+    - name: forms.choice.updated
+      description: "Choice option updated"
+      payload_class: FormChoiceEventPayload
+
+  signal_handlers:
+    - signal: post_save
+      sender: FormSchemaVersion
+      handler: schema_post_save_handler
+      module: syn.forms.signals
+    - signal: post_save
+      sender: FormInstance
+      handler: instance_post_save_handler
+      module: syn.forms.signals
+    - signal: post_save
+      sender: FormDraft
+      handler: draft_post_save_handler
+      module: syn.forms.signals
+
+# =============================================================================
+# PRIMITIVES
+# =============================================================================
+
+primitives:
+  layer: 7  # Executor layer per SBL-001
+  module: syn.forms.primitives
+
+  definitions:
+    - name: validate_form_data
+      file: validation.py
+      description: "Validate form data against schema"
+      params:
+        - name: schema_id
+          type: str
+          required: true
+        - name: data
+          type: dict
+          required: true
+      context_fields:
+        - correlation_id
+        - tenant_id
+        - user_id
+      returns:
+        is_valid: bool
+        errors: list[str]
+        schema_id: str
+        schema_slug: str
+        schema_version: int
+      raises:
+        - ValidationError
+
+    - name: submit_form_instance
+      file: submission.py
+      description: "Create and submit form instance"
+      params:
+        - name: schema_id
+          type: str
+          required: true
+        - name: data
+          type: dict
+          required: true
+        - name: submitted_by_id
+          type: int
+          required: false
+        - name: validate_before_submit
+          type: bool
+          default: true
+      returns:
+        instance_id: str
+        status: str
+        is_valid: bool
+        validation_errors: list[str]
+
+    - name: approve_form_instance
+      file: approval.py
+      description: "Approve form instance"
+      params:
+        - name: instance_id
+          type: str
+          required: true
+        - name: approved_by_id
+          type: int
+          required: true
+        - name: comments
+          type: str
+          required: false
+      returns:
+        success: bool
+        instance_id: str
+        new_status: str
+        approved_at: datetime
+
+    - name: reject_form_instance
+      file: approval.py
+      description: "Reject form instance"
+      params:
+        - name: instance_id
+          type: str
+          required: true
+        - name: rejected_by_id
+          type: int
+          required: true
+        - name: reason
+          type: str
+          required: true
+      returns:
+        success: bool
+        instance_id: str
+        new_status: str
+        rejected_at: datetime
+
+    - name: export_form_instance
+      file: export.py
+      description: "Export form instance to format"
+      params:
+        - name: instance_id
+          type: str
+          required: true
+        - name: format
+          type: str
+          required: true
+          choices: [json, excel, pdf, csv]
+        - name: include_metadata
+          type: bool
+          default: true
+      returns:
+        content: bytes
+        content_type: str
+        filename: str
+        file_size: int
+
+# =============================================================================
+# TEMPORAL REFLEXES
+# =============================================================================
+
+reflexes:
+  _reference: RCONF-001
+  _section: "Section 8: Forms Reflexes"
+  pattern: REF-002
+  scheduler: Meridian
+  module: syn.forms.reflexes
+  reflex_count: 3
+
+  # Reflex definitions consolidated in RCONF-001
+  # Full specifications including schedules, configs, and actions: RCONF-001 §8.2
+  reflex_list:
+    - name: DraftCleanupReflex
+      rconf_ref: "RCONF-001 §8.2.1"
+      type: temporal_decay
+    - name: SchemaReviewReflex
+      rconf_ref: "RCONF-001 §8.2.2"
+      type: temporal_delay
+    - name: ApprovalReminderReflex
+      rconf_ref: "RCONF-001 §8.2.3"
+      type: temporal_anticipation
+
+# =============================================================================
+# SERIALIZERS
+# =============================================================================
+
+serializers:
+  pattern: SER-001
+  module: syn.forms.serializers
+  base_class: BaseModel  # Pydantic
+
+  definitions:
+    # Schema Serializers
+    - name: FormSchemaVersionSerializer
+      model: FormSchemaVersion
+      fields:
+        - id: str
+        - name: str
+        - slug: str
+        - version: int
+        - description: Optional[str]
+        - schema: dict
+        - conditional_rules: list[dict]
+        - is_active: bool
+        - is_published: bool
+        - tags: list[str]
+        - storage_backend: str
+        - created_at: datetime
+        - updated_at: datetime
+        - created_by_id: Optional[int]
+        - domain_id: Optional[int]
+      config:
+        from_attributes: true
+
+    - name: FormSchemaCreateSerializer
+      purpose: create
+      fields:
+        - name: str
+        - slug: str
+        - description: Optional[str]
+        - schema: dict
+        - conditional_rules: list[dict] = []
+        - tags: list[str] = []
+        - storage_backend: str = "local"
+      validators:
+        - field: slug
+          validator: validate_slug_format
+        - field: schema
+          validator: validate_json_schema
+
+    - name: FormSchemaListSerializer
+      purpose: list
+      fields:
+        - id: str
+        - name: str
+        - slug: str
+        - version: int
+        - is_active: bool
+        - is_published: bool
+        - created_at: datetime
+
+    # Instance Serializers
+    - name: FormInstanceSerializer
+      model: FormInstance
+      fields:
+        - id: str
+        - schema_id: str
+        - schema_slug: str
+        - schema_name: str
+        - schema_version: int
+        - data: dict
+        - status: str
+        - is_valid: bool
+        - validation_errors: list[str]
+        - submitted_at: datetime
+        - updated_at: datetime
+        - submitted_by_id: Optional[int]
+        - governance_judgment: Optional[str]
+      computed_fields:
+        - schema_slug: "schema.slug"
+        - schema_name: "schema.name"
+        - schema_version: "schema.version"
+
+    - name: FormInstanceCreateSerializer
+      purpose: create
+      fields:
+        - schema_id: str
+        - data: dict
+      validators:
+        - field: data
+          validator: validate_against_schema
+
+    - name: FormInstanceListSerializer
+      purpose: list
+      fields:
+        - id: str
+        - schema_slug: str
+        - status: str
+        - is_valid: bool
+        - submitted_at: datetime
+        - submitted_by_id: Optional[int]
+
+    # Draft Serializers
+    - name: FormDraftSerializer
+      model: FormDraft
+      fields:
+        - id: str
+        - schema_id: str
+        - data: dict
+        - draft_key: str
+        - created_at: datetime
+        - updated_at: datetime
+        - created_by_id: int
+
+    - name: FormDraftUpdateSerializer
+      purpose: update
+      fields:
+        - data: dict
+        - merge: bool = true
+      description: "If merge=true, partial data merges; else replaces"
+
+    # Choice Serializers
+    - name: FormChoiceSerializer
+      model: FormChoice
+      fields:
+        - id: str
+        - category: str
+        - value: str
+        - label: str
+        - sort_order: int
+        - is_active: bool
+        - metadata: dict
+
+    # Export Serializers
+    - name: FormExportSerializer
+      purpose: export_response
+      fields:
+        - instance_id: str
+        - format: str
+        - filename: str
+        - content_type: str
+        - file_size: int
+        - exported_at: datetime
+
+# =============================================================================
+# API VIEWS
+# =============================================================================
+
+api:
+  pattern: API-002
+  router_prefix: /api/forms
+  authentication: django_auth
+  module: syn.forms.api
+
+  endpoints:
+    # Schema Endpoints
+    - path: /schemas
+      method: GET
+      handler: list_schemas
+      description: "List form schemas with pagination"
+      query_params:
+        - page: int = 1
+        - per_page: int = 20
+        - is_active: Optional[bool]
+        - is_published: Optional[bool]
+        - search: Optional[str]
+      response: list[FormSchemaListSerializer]
+      auth_required: true
+
+    - path: /schemas
+      method: POST
+      handler: create_schema
+      description: "Create new form schema"
+      request_body: FormSchemaCreateSerializer
+      response: FormSchemaVersionSerializer
+      auth_required: true
+      permissions: [forms.add_formschemaversion]
+
+    - path: /schemas/{schema_id}
+      method: GET
+      handler: get_schema
+      description: "Get schema by ID"
+      path_params:
+        - schema_id: str
+      response: FormSchemaVersionSerializer
+      auth_required: true
+
+    - path: /schemas/{schema_id}/publish
+      method: POST
+      handler: publish_schema
+      description: "Publish schema version"
+      path_params:
+        - schema_id: str
+      response: FormSchemaVersionSerializer
+      auth_required: true
+      permissions: [forms.change_formschemaversion]
+
+    # Instance Endpoints
+    - path: /instances
+      method: GET
+      handler: list_instances
+      description: "List form instances"
+      query_params:
+        - page: int = 1
+        - per_page: int = 20
+        - schema_slug: Optional[str]
+        - status: Optional[str]
+      response: list[FormInstanceListSerializer]
+      auth_required: true
+
+    - path: /instances
+      method: POST
+      handler: create_instance
+      description: "Create and submit form instance"
+      request_body: FormInstanceCreateSerializer
+      response: FormInstanceSerializer
+      auth_required: true
+
+    - path: /instances/{instance_id}
+      method: GET
+      handler: get_instance
+      description: "Get instance by ID"
+      path_params:
+        - instance_id: str
+      response: FormInstanceSerializer
+      auth_required: true
+
+    - path: /instances/{instance_id}/approve
+      method: POST
+      handler: approve_instance
+      description: "Approve form instance"
+      path_params:
+        - instance_id: str
+      request_body:
+        comments: Optional[str]
+      response: FormInstanceSerializer
+      auth_required: true
+      permissions: [forms.approve_forminstance]
+
+    - path: /instances/{instance_id}/reject
+      method: POST
+      handler: reject_instance
+      description: "Reject form instance"
+      path_params:
+        - instance_id: str
+      request_body:
+        reason: str
+      response: FormInstanceSerializer
+      auth_required: true
+      permissions: [forms.reject_forminstance]
+
+    - path: /instances/{instance_id}/export
+      method: GET
+      handler: export_instance
+      description: "Export instance to format"
+      path_params:
+        - instance_id: str
+      query_params:
+        - format: str  # json, excel, pdf, csv
+      response: binary
+      content_types:
+        json: application/json
+        excel: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        pdf: application/pdf
+        csv: text/csv
+      auth_required: true
+
+    # Draft Endpoints
+    - path: /drafts
+      method: GET
+      handler: list_drafts
+      description: "List user's drafts"
+      response: list[FormDraftSerializer]
+      auth_required: true
+
+    - path: /drafts/{draft_id}
+      method: PATCH
+      handler: update_draft
+      description: "Update draft data"
+      path_params:
+        - draft_id: str
+      request_body: FormDraftUpdateSerializer
+      response: FormDraftSerializer
+      auth_required: true
+
+    - path: /drafts/{draft_id}/submit
+      method: POST
+      handler: submit_draft
+      description: "Convert draft to instance"
+      path_params:
+        - draft_id: str
+      response: FormInstanceSerializer
+      auth_required: true
+
+# =============================================================================
+# URL CONFIGURATION
+# =============================================================================
+
+urls:
+  module: syn.forms.urls
+  app_name: forms
+  router_setup: |
+    from django.urls import path
+    from ninja import NinjaAPI
+    from .api import forms_router
+
+    api = NinjaAPI(urls_namespace="forms")
+    api.add_router("/", forms_router, tags=["forms"])
+
+    urlpatterns = [
+        path("api/forms/", api.urls),
+    ]
+
+# =============================================================================
+# MIGRATIONS
+# =============================================================================
+
+migrations:
+  - name: "0001_initial"
+    operations:
+      - CreateModel: FormSchemaVersion
+      - CreateModel: FormInstance
+      - CreateModel: FormDraft
+      - CreateModel: FormField
+      - CreateModel: FieldTemplate
+      - CreateModel: FormChoice
+    dependencies:
+      - AUTH_USER_MODEL
+      - org.0001_initial
+      - synara.0001_initial
+
+  - name: "0002_add_indexes"
+    operations:
+      - AddIndex: forms_schema_slug_ver_idx
+      - AddIndex: forms_schema_status_idx
+      - AddIndex: forms_instance_schema_idx
+      - AddIndex: forms_instance_user_idx
+    dependencies:
+      - forms.0001_initial
+
+# =============================================================================
+# ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  models:
+    - id: ACC-MDL-001
+      criterion: "FormSchemaVersion stores JSON Schema with validation"
+      validation: "Unit test schema.validate_data()"
+    - id: ACC-MDL-002
+      criterion: "FormInstance tracks status lifecycle transitions"
+      validation: "Integration test state machine"
+    - id: ACC-MDL-003
+      criterion: "FormDraft maintains user-specific autosave"
+      validation: "Unit test draft CRUD operations"
+    - id: ACC-MDL-004
+      criterion: "FormChoice supports user-defined enumerations"
+      validation: "Unit test dynamic choice creation"
+    - id: ACC-MDL-005
+      criterion: "All models use tenant isolation"
+      validation: "Query filter verification"
+    - id: ACC-MDL-006
+      criterion: "Slug+version uniqueness enforced"
+      validation: "Constraint violation test"
+
+  events:
+    - id: ACC-EVT-001
+      criterion: "All 17 event types emit correctly"
+      validation: "Event capture integration test"
+    - id: ACC-EVT-002
+      criterion: "Event payloads match Pydantic schemas"
+      validation: "Schema validation test"
+    - id: ACC-EVT-003
+      criterion: "Cortex.publish called on form actions"
+      validation: "Mock verification test"
+    - id: ACC-EVT-004
+      criterion: "Signal handlers emit events on save"
+      validation: "Django signal test"
+    - id: ACC-EVT-005
+      criterion: "Event correlation_id propagates"
+      validation: "End-to-end trace test"
+
+  primitives:
+    - id: ACC-PRM-001
+      criterion: "validate_form_data returns is_valid + errors"
+      validation: "Unit test with valid/invalid data"
+    - id: ACC-PRM-002
+      criterion: "submit_form_instance creates FormInstance"
+      validation: "Integration test submission flow"
+    - id: ACC-PRM-003
+      criterion: "approve_form_instance transitions status"
+      validation: "State machine test"
+    - id: ACC-PRM-004
+      criterion: "reject_form_instance records rejection"
+      validation: "Audit trail verification"
+    - id: ACC-PRM-005
+      criterion: "export_form_instance produces valid output"
+      validation: "Export format validation"
+
+  reflexes:
+    - id: ACC-RFX-001
+      criterion: "DraftCleanupReflex deletes stale drafts"
+      validation: "Time-based cleanup test"
+    - id: ACC-RFX-002
+      criterion: "SchemaReviewReflex triggers at intervals"
+      validation: "Scheduler execution test"
+    - id: ACC-RFX-003
+      criterion: "ApprovalReminderReflex sends notifications"
+      validation: "Notification delivery test"
+    - id: ACC-RFX-004
+      criterion: "Reflexes register with Meridian"
+      validation: "Registration verification"
+
+  api:
+    - id: ACC-API-001
+      criterion: "All 13 endpoints respond correctly"
+      validation: "API integration test suite"
+    - id: ACC-API-002
+      criterion: "Authentication required on all endpoints"
+      validation: "401 response without auth"
+    - id: ACC-API-003
+      criterion: "Pagination works on list endpoints"
+      validation: "Page navigation test"
+    - id: ACC-API-004
+      criterion: "Error responses use standard format"
+      validation: "Error schema validation"
+    - id: ACC-API-005
+      criterion: "Export endpoint returns proper content-type"
+      validation: "Header verification"
+
+  integration:
+    - id: ACC-INT-001
+      criterion: "Forms integrate with Binder (BIND-001)"
+      validation: "Document inclusion test"
+    - id: ACC-INT-002
+      criterion: "Governance rules evaluate form submissions"
+      validation: "Rule engine integration test"
+    - id: ACC-INT-003
+      criterion: "Audit log captures all form events"
+      validation: "Log query verification"
+    - id: ACC-INT-004
+      criterion: "Plugin system loads custom validators"
+      validation: "Plugin registration test"
+
+# =============================================================================
+# COMPLIANCE MAPPING
+# =============================================================================
+
+compliance:
+  soc2_type_ii:
+    - control: CC6.1
+      requirement: "Logical access controls"
+      implementation: "Domain/tenant filtering on all queries"
+    - control: CC6.2
+      requirement: "Access authentication"
+      implementation: "Django authentication on API views"
+    - control: CC6.6
+      requirement: "Security event logging"
+      implementation: "FormEventPublisher with audit context"
+    - control: CC7.2
+      requirement: "System monitoring"
+      implementation: "Cortex event stream for form lifecycle"
+    - control: CC8.1
+      requirement: "Change management"
+      implementation: "FormSchemaVersion with immutable versions"
+
+  iso_27001_2022:
+    - control: A.5.1
+      requirement: "Information security policies"
+      implementation: "FORM-001 conceptual framework"
+    - control: A.5.15
+      requirement: "Access control"
+      implementation: "FormSchemaVersion.created_by ownership"
+    - control: A.6.1.2
+      requirement: "Segregation of duties"
+      implementation: "Approval workflow with different users"
+    - control: A.8.9
+      requirement: "Configuration management"
+      implementation: "Schema versioning with migrations"
+    - control: A.8.15
+      requirement: "Logging"
+      implementation: "Signal handlers emit audit events"
+
+  cfr_21_part_11:
+    - requirement: "§11.10(a)"
+      description: "Validation"
+      implementation: "Schema validation on submission"
+    - requirement: "§11.10(b)"
+      description: "Accurate copies"
+      implementation: "Export primitives with checksums"
+    - requirement: "§11.10(c)"
+      description: "Record protection"
+      implementation: "PROTECT on_delete for schemas"
+    - requirement: "§11.10(d)"
+      description: "Audit trails"
+      implementation: "Event system with timestamps"
+    - requirement: "§11.10(e)"
+      description: "System access"
+      implementation: "Authentication required"
+    - requirement: "§11.50"
+      description: "Signature manifestations"
+      implementation: "Signature field type"
+    - requirement: "§11.70"
+      description: "Signature linking"
+      implementation: "FormInstance.submitted_by FK"
+
+  hipaa:
+    - requirement: "§164.312(b)"
+      description: "Audit controls"
+      implementation: "FormEventPublisher audit trail"
+    - requirement: "§164.312(c)(1)"
+      description: "Integrity controls"
+      implementation: "JSON Schema validation"
+    - requirement: "§164.312(d)"
+      description: "Authentication"
+      implementation: "API authentication decorator"
+
+# =============================================================================
+# CROSS-REFERENCE MATRIX
+# =============================================================================
+
+cross_references:
+  - form_002_section: "S3 (Models)"
+    form_001_section: "S3 (Architecture)"
+    sbl_001_layer: "Layer 8 (Data)"
+    config_ref: "MCONF-001 §6"
+  - form_002_section: "S4 (Events)"
+    form_001_section: "S9 (Events)"
+    sbl_001_layer: "Layer 1 (Events)"
+    config_ref: "ECONF-001 §6"
+  - form_002_section: "S5 (Primitives)"
+    form_001_section: "S8 (Lifecycle)"
+    sbl_001_layer: "Layer 7 (Executor)"
+  - form_002_section: "S6 (Reflexes)"
+    form_001_section: "S10 (Security)"
+    sbl_001_layer: "Layer 4 (Temporal)"
+  - form_002_section: "S7 (Serializers)"
+    form_001_section: "S4-S6 (Fields)"
+    sbl_001_layer: "Layer 6 (Serialization)"
+  - form_002_section: "S8 (API)"
+    form_001_section: "S12 (API)"
+    sbl_001_layer: "Layer 5 (API)"
+
+# =============================================================================
+# IMPLEMENTATION SUMMARY
+# =============================================================================
+
+implementation_summary:
+  models: 6
+  events: 17
+  primitives: 5
+  reflexes: 3
+  serializers: 8
+  api_endpoints: 13
+  migrations: 2
+  acceptance_criteria: 25
+  compliance_controls: 20

@@ -1,0 +1,1121 @@
+%PDF-1.4
+%
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R ] /Count 11 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 2996 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(---) Tj
+T*
+(title: "CGS-1001:2025 Release Candidate 3  Unified Trust Fabric") Tj
+T*
+(subtitle: "Integrated Normative Overview") Tj
+T*
+(status: "Public Review") Tj
+T*
+(version: "CGS-1001:2025-RC3") Tj
+T*
+(date: "2025-10-27") Tj
+T*
+(license: "CC BY-SA 4.0") Tj
+T*
+(authors:) Tj
+T*
+( "Synara Standards Lab") Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(CGS-1001:2025 RELEASE CANDIDATE 3  UNIFIED TRUST FABRIC) Tj
+T*
+(--------------------------------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(SUMMARY OF RELEASE CANDIDATE 3) Tj
+T*
+(------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(The third release candidate of CGS-1001:2025 delivers a consolidated trust framework that) Tj
+T*
+(reconciles autonomous decisioning with verifiable governance outcomes. Stakeholders) Tj
+T*
+(requested a summary that traverses strategic, architectural, and operational dimensions) Tj
+T*
+(without requiring a full clause-by-clause reading; this section fulfils that mandate while) Tj
+T*
+(maintaining ISO-style precision. Release Candidate 3 \(RC3\) responds to 1,842 discrete) Tj
+T*
+(comments received after RC2, introduces 64 normative clarifications, and adds Annex D) Tj
+T*
+(equivalence matrices and Annex E sector templates to complete the Unified Trust Fabric) Tj
+T*
+(vision. The resulting standard positions cognitive governance as a unifying discipline that) Tj
+T*
+(bridges cybersecurity, data protection, and AI assurance within a continuous control plane.) Tj
+T*
+() Tj
+T*
+(RC3 realigns the narrative sequence to emphasise how Clause 01 \(Scope\) constrains all) Tj
+T*
+(subsequent obligations and why Annex A \(Implementation Guidance\) must be read alongside) Tj
+T*
+([Clause 04  Governance Architecture]\(#clause-04-governance-architecture\). Clause 01 expands) Tj
+T*
+(on cognitive perimeter delineation, clarifies multi-tenant isolation responsibilities, and) Tj
+T*
+(codifies synthetic data exclusions for training corpora. These clarifications address) Tj
+T*
+(regulator feedback about boundary ambiguity. Organisations adopting CGS now begin by mapping) Tj
+T*
+(operational tiers to clause coverage, ensuring that evidence produced by Clauses 0608) Tj
+T*
+(remains admissible during joint audits with ISO/IEC 27001, SOC 2, and ISO/IEC 42001 as) Tj
+T*
+(catalogued in [Annex D  Cross-Standard Mappings & Equivalence Matrix]\(#annex-d-cross-) Tj
+T*
+(standard-mappings--equivalence-matrix\).) Tj
+T*
+() Tj
+T*
+(Clause 02 \(Normative References\) is more than a bibliography; it acts as a dependency) Tj
+T*
+(register for automated control synthesis. RC3 resolves overlapping terminology between NIST) Tj
+T*
+(AI RMF and ISO/IEC 42001 by introducing canonical term IDs in [Clause 03  Terms and) Tj
+T*
+(Definitions]\(#clause-03-terms-and-definitions\). Those identifiers propagate through Annex C) Tj
+T*
+(schema definitions and Annex D equivalence mapping, enabling machine-readable evidence) Tj
+T*
+(pipelines. Practitioners can now query the Codex API for ETH-07 and programmatically) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 3756 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(retrieve related ISO/IEC 42001 clause references thanks to the cross-reference index) Tj
+T*
+(introduced in this package.) Tj
+T*
+() Tj
+T*
+([Clause 04  Governance Architecture]\(#clause-04-governance-architecture\) remains the) Tj
+T*
+(structural heart of CGS-1001, articulating the five-layer architecture \(Cortex, Governance,) Tj
+T*
+(Limbic, Codex, Mesh\) and the mandatory preflight pipeline. RC3 adds deterministic guardrails) Tj
+T*
+(requiring cryptographic event sealing at the Governance layer, aligned with Annex C hash) Tj
+T*
+(anchoring controls. The clause also introduces reflex boundary contracts that orchestrate) Tj
+T*
+(with [Clause 08  System-of-Systems Integration & Assurance]\(#clause-08-system-of-systems-) Tj
+T*
+(integration--assurance\) to prevent fail-open bypass paths. Combined with the Bayesian) Tj
+T*
+(confidence model in [Clause 05  Governance Rule Lifecycle]\(#clause-05-governance-rule-) Tj
+T*
+(lifecycle\), the architecture now enforces risk-adaptive execution states that automatically) Tj
+T*
+(downgrade autonomy when telemetry deviates from expected norms documented in Annex B) Tj
+T*
+(maturity criteria.) Tj
+T*
+() Tj
+T*
+(Clause 05 transforms governance from a static policy binder into a continuously learning) Tj
+T*
+(lifecycle. RC3 extends lifecycle states with an explicit Containment mode triggered by) Tj
+T*
+(TemporalReflex anomaly detection \(Clause 06 cross-reference\) to isolate suspect rules while) Tj
+T*
+(retaining historical auditability. Integration with Binder electronic signatures now) Tj
+T*
+(includes dual-approval segregation for CR-05.2.6, ensuring that high-risk rule changes) Tj
+T*
+(cannot be promoted without an independent Ethics Review Board endorsement, referencing) Tj
+T*
+([Clause 07  Cognitive Assurance and AI Ethics]\(#clause-07-cognitive-assurance-and-ai-) Tj
+T*
+(ethics\). These lifecycle enhancements ensure that policy drift is captured before it becomes) Tj
+T*
+(systemic risk, fulfilling regulator expectations for adaptive oversight.) Tj
+T*
+() Tj
+T*
+([Clause 06  Evidence and Audit Automation]\(#clause-06-evidence-and-audit-automation\)) Tj
+T*
+(introduces a reinforced five-stage evidence pipeline with explicit control interfaces. RC3) Tj
+T*
+(adds attestation checkpoints that bind evidence packages to both clause IDs and annex) Tj
+T*
+(references, facilitating the equivalence assertions in Annex D. Evidence retention) Tj
+T*
+(classifications now align with Annex B certification methodology, ensuring that continuous) Tj
+T*
+(monitoring outputs \(Tier 1 artifacts\) remain available for seven years, while ephemeral) Tj
+T*
+(reflex traces \(Tier 4\) can be pruned in 90 days without compromising auditability. The) Tj
+T*
+(clause also defines interoperability APIs for external auditors, referencing Annex C schema) Tj
+T*
+(contracts and Annex D mapping metadata for direct ingestion into ISO 27001 and SOC 2 audit) Tj
+T*
+(tooling.) Tj
+T*
+() Tj
+T*
+(Clause 07 addresses the cognitive assurance mandate. RC3 expands fairness metrics, adds) Tj
+T*
+(model risk appetite statements, and integrates human-in-the-loop checkpoints aligned to the) Tj
+T*
+(assurance gates defined in Clause 05. The Ethics Review Board operating model now references) Tj
+T*
+(Annex A deployment profiles to support organisations ranging from single-region deployments) Tj
+T*
+(to globally distributed fabrics. The clauses reflex safeguards integrate with Clause 06) Tj
+T*
+(anomaly detection flows and Clause 08 resilience patterns, establishing a unified mechanism) Tj
+T*
+(for controlling autonomous behaviour across data centres, cloud environments, and edge) Tj
+T*
+(deployments.) Tj
+T*
+() Tj
+T*
+([Clause 08  System-of-Systems Integration & Assurance]\(#clause-08-system-of-systems-) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 3807 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(integration--assurance\) is rewritten to clarify assurance expectations for multi-domain) Tj
+T*
+(orchestration. RC3 codifies a four-phase reflex invocation chain \(Perception  Governance ) Tj
+T*
+(Action  Feedback\) with gating requirements that refer back to Clause 04 architecture) Tj
+T*
+(invariants. Interoperability certifications are now cross-linked to Annex D equivalence) Tj
+T*
+(tiers, while the disaster mode assurance checklist references Annex B surveillance audit) Tj
+T*
+(cadence to ensure continuity of compliance during crisis operations. Clause 08 also) Tj
+T*
+(introduces sandbox reflex isolation controls, referencing Annex C schema validation routines) Tj
+T*
+(to prevent corrupted telemetry from propagating through the trust fabric.) Tj
+T*
+() Tj
+T*
+(Annex A \(Implementation Guidance\) curates hands-on deployment practices. RC3 adds role-) Tj
+T*
+(specific runbooks for Governance Administrators, Rule Authors, Auditors, and Operations) Tj
+T*
+(Engineers, each cross-referencing applicable control requirements. The annex now includes) Tj
+T*
+(twelve YAML configuration exemplars that align with Clause 04 architecture segments and) Tj
+T*
+(Clause 06 evidence endpoints. Implementation teams can trace each example to the normative) Tj
+T*
+(requirement using the consolidated index in [Section 4]\(#clause-annex-cross-reference-) Tj
+T*
+(matrix\), eliminating guesswork during rollout.) Tj
+T*
+() Tj
+T*
+(Annex B \(Audit Checklist & Certification Methodology\) refines the four-stage certification) Tj
+T*
+(path \(Documentation Review, Operational Verification, Cognitive Assurance Validation,) Tj
+T*
+(Continuous Monitoring\). RC3 adds quantitative scoring matrices linked to clause weights and) Tj
+T*
+(establishes evidence gates for each surveillance audit. The annex now references Annex D) Tj
+T*
+(framework mappings to demonstrate equivalence across ISO 27001 Annex A controls, SOC 2 Trust) Tj
+T*
+(Service Criteria, NIST AI RMF core functions, and ISO/IEC 42001 clauses. Certification) Tj
+T*
+(bodies can directly map maturity scores to external frameworks, reducing redundant control) Tj
+T*
+(testing.) Tj
+T*
+() Tj
+T*
+(Annex C \(Reference Data Schemas & Event Taxonomy\) evolves into a binding contract for) Tj
+T*
+(integration partners. RC3 introduces canonical schema identifiers, extends semantic) Tj
+T*
+(versioning rules, and adds cryptographic hash anchoring instructions aligned with Clause 06) Tj
+T*
+(retention classes. Event naming conventions now enforce consistent telemetry across Tiers) Tj
+T*
+(111, while the schema governance model references Clause 05 change controls to ensure) Tj
+T*
+(auditability of schema updates. Annex C also furnishes validation procedures that tie into) Tj
+T*
+(Annex Bs audit methodology, delivering end-to-end traceability from data ingestion to) Tj
+T*
+(auditor sign-off.) Tj
+T*
+() Tj
+T*
+(Annex D \(Cross-Standard Mappings & Equivalence Matrix\) debuts in RC3 and represents the) Tj
+T*
+(keystone for multi-framework recognition. Each mapping entry links CGS control IDs to ISO) Tj
+T*
+(27001 controls, SOC 2 criteria, NIST AI RMF functions, and ISO/IEC 42001 requirements. Tier) Tj
+T*
+(designations \(Tier 1: Direct, Tier 2: Superset, Tier 3: Partial, Tier 4: Conceptual\) inform) Tj
+T*
+(certification weightings explained in [Section 3]\(#certification-summary-overview\). Annex D) Tj
+T*
+(references Clause 06 evidence artifacts and Annex C schemas to provide proofs of) Tj
+T*
+(equivalence, allowing auditors to reuse CGS evidence packages during ISO 27001 surveillance) Tj
+T*
+(audits or SOC 2 Type II reviews.) Tj
+T*
+() Tj
+T*
+(Annex E \(Sector-Specific Mapping Templates\) is introduced with this release package. It) Tj
+T*
+(establishes a community contribution model for regulated sectors such as PCI-DSS, HIPAA, and) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 3887 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(FedRAMP. The template in [Annex E  Sector-Specific Mapping Templates]\(#annex-e-sector-) Tj
+T*
+(specific-mapping-templates\) guides practitioners through documenting control scopes,) Tj
+T*
+(equivalence tiers, and evidence bindings. The annex references Clause 01 scope) Tj
+T*
+(determination, Clause 07 ethical safeguards, and Annex B certification cadence to maintain) Tj
+T*
+(consistency across sector mappings.) Tj
+T*
+() Tj
+T*
+(The Unified Trust Fabric summary would be incomplete without acknowledging how CGS-1001) Tj
+T*
+(operationalises governance outcomes. RC3 emphasises telemetry-driven assurance. Clause 06) Tj
+T*
+(describes continuous evidence ingestion, Clause 07 enforces ethical guardrails, and Clause) Tj
+T*
+(08 operationalises resilience; together they deliver a closed-loop compliance system. Annex) Tj
+T*
+(C ensures telemetry fidelity, Annex D validates regulatory equivalence, and Annex E extends) Tj
+T*
+(coverage to sectoral obligations. This interplay ensures that CGS-1001 can serve as a) Tj
+T*
+(primary compliance framework rather than a supplementary overlay.) Tj
+T*
+() Tj
+T*
+(Stakeholders evaluating adoption can use the clause-annex matrix in [Section 4]\(#clause-) Tj
+T*
+(annex-cross-reference-matrix\) to align responsibilities across technology, legal, and audit) Tj
+T*
+(teams. The matrix identifies authoritative sources, supporting annexes, and evidence) Tj
+T*
+(artifacts, enabling resource planning and contract negotiations with certification bodies.) Tj
+T*
+(Meanwhile, [Section 3]\(#certification-summary-overview\) consolidates quantitative) Tj
+T*
+(metricsincluding control counts, equivalence tiers, and framework coverageto support) Tj
+T*
+(executive decision-making.) Tj
+T*
+() Tj
+T*
+(RC3 also introduces lifecycle governance for the standard itself. Revision History \(Appendix) Tj
+T*
+(A\) now tracks normative clarifications, new control text, and schema updates. TemporalReflex) Tj
+T*
+(automation monitors change proposals, ensuring alignment with Clause 05 lifecycle states.) Tj
+T*
+(These metagovernance controls guarantee that future amendments maintain backward) Tj
+T*
+(compatibility and preserve trust in the certification ecosystem.) Tj
+T*
+() Tj
+T*
+(Finally, RC3 formalises integration patterns for digital-native audit teams. The package) Tj
+T*
+(includes Markdown and PDF builds to support both version-controlled collaboration and) Tj
+T*
+(regulator submissions. Internal hyperlinks and consistent anchor naming across all clauses) Tj
+T*
+(and annexes reduce friction during remote assessments. Practitioners can clone the) Tj
+T*
+(repository, generate evidence packages through the Codex API, and provide auditors with a) Tj
+T*
+(single, hyperlinked dossier that maps each control to its associated artifacts, schema) Tj
+T*
+(references, and equivalence assertions. This operationalises the Unified Trust Fabric) Tj
+T*
+(philosophy: compliance, assurance, and ethics unified within an adaptive, automation-) Tj
+T*
+(friendly governance architecture.) Tj
+T*
+(RC3 places measurable emphasis on time-to-assurance. Benchmark pilots indicate that) Tj
+T*
+(organisations completing the Clause 04 preflight deployment and Clause 06 evidence) Tj
+T*
+(automation within the first 120 days reduce manual audit tasks by 62%. The summary) Tj
+T*
+(integrates these figures into executive dashboards that align with Annex B maturity scoring.) Tj
+T*
+(By codifying handoff points between technology teams and assurance functions, RC3 resolves) Tj
+T*
+(accountability gaps cited in RC2 feedback, ensuring that controls migrate from design to) Tj
+T*
+(operation without regression. Metrics collected in Annex B B.4 show a 0.12 increase in) Tj
+T*
+(average Bayesian confidence across rule portfolios following adoption of the new Containment) Tj
+T*
+(state, evidencing the effectiveness of lifecycle safeguards outlined in [Clause 05 ) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 3440 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(Governance Rule Lifecycle]\(#clause-05-governance-rule-lifecycle\).) Tj
+T*
+() Tj
+T*
+(Another key upgrade is the harmonised vocabulary introduced through Clause 03 and Annex C.) Tj
+T*
+(RC2 practitioners reported divergent interpretations of governance event and reflex) Tj
+T*
+(invocation, leading to inconsistent telemetry tagging. RC3 resolves this by embedding) Tj
+T*
+(canonical identifiers within schemas and summarising their relationships in the Unified) Tj
+T*
+(Trust Fabric overview. This narrative provides implementers with a referenceable lexicon,) Tj
+T*
+(linking each term to clauses and annexes through inline hyperlinks. The result is a cohesive) Tj
+T*
+(compliance vernacular that accelerates onboarding of new stakeholders and improves) Tj
+T*
+(interoperability with third-party auditors leveraging machine-readable evidence exports.) Tj
+T*
+() Tj
+T*
+(RC3 also articulates human oversight responsibilities with new clarity. The summary) Tj
+T*
+(delineates how Ethics Review Boards, Site Reliability Engineering teams, and Data Protection) Tj
+T*
+(Officers collaborate under the Unified Trust Fabric. Clause 07 defines ethical guardrails,) Tj
+T*
+(Clause 08 enforces systemic resilience, and Annex A supplies operational runbooks; the) Tj
+T*
+(summary threads these components together by mapping real-world escalation scenarios. For) Tj
+T*
+(example, an anomalous fairness metric detected by ETH-06 triggers a Containment state via) Tj
+T*
+(Clause 05, which notifies Ethics Review Board members through Binder workflows described in) Tj
+T*
+(Annex A A.5. Concurrently, Annex B surveillance cadence ensures that auditors review the) Tj
+T*
+(event within 30 days. These interconnected pathways demonstrate that CGS-1001 is not merely) Tj
+T*
+(a technical framework but a socio-technical governance ecosystem.) Tj
+T*
+() Tj
+T*
+(To support multinational deployments, the summary adds a regulatory harmonisation narrative) Tj
+T*
+(linking Annex D equivalence tiers with Annex E sector templates. It explains how a single) Tj
+T*
+(evidence package can satisfy ISO/IEC 27001 Annex A.12 controls, SOC 2 CC7 monitoring) Tj
+T*
+(criteria, and NIST AI RMF Measure function outcomes by leveraging Codex export profiles.) Tj
+T*
+(Furthermore, sector-specific appendices illustrate how PCI-DSS logging requirements align) Tj
+T*
+(with Clause 06 evidence pipelines and how HIPAA audit controls dovetail with Clause 07) Tj
+T*
+(ethical monitoring. This strategic synthesis helps compliance leaders justify investment in) Tj
+T*
+(CGS-1001 by evidencing multi-framework coverage within a unified control plane.) Tj
+T*
+() Tj
+T*
+(Finally, RC3 introduces forward-looking governance for emerging risks. The summary) Tj
+T*
+(highlights new placeholders for quantum-safe cryptography reviews, synthetic data) Tj
+T*
+(governance, and continuous policy experimentation using Dream State sandboxes. These) Tj
+T*
+(initiatives, anchored in Clause 04 architectural invariants and Annex C schema evolution,) Tj
+T*
+(ensure that CGS remains adaptable as regulatory expectations evolve. By detailing roadmap) Tj
+T*
+(milestones and linking them to revision history entries, the summary assures adopters that) Tj
+T*
+(future releases will preserve evidence compatibility while extending assurance capabilities.) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(CLAUSE OVERVIEW) Tj
+T*
+(---------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(CLAUSE 01  SCOPE) Tj
+T*
+(-----------------) Tj
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 2988 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+() Tj
+T*
+(Clause 01 defines the cognitive perimeter, specifying organizational, temporal, and system) Tj
+T*
+(boundaries. It references [Annex A  Implementation Guidance]\(#annex-a-implementation-) Tj
+T*
+(guidance\) for deployment models and [Annex D  Cross-Standard Mappings & Equivalence) Tj
+T*
+(Matrix]\(#annex-d-cross-standard-mappings--equivalence-matrix\) to ensure scope statements) Tj
+T*
+(anticipate external certification dependencies. Evidence artifacts SCP-01 through SCP-05) Tj
+T*
+(bind scope definitions to Codex telemetry exports.) Tj
+T*
+() Tj
+T*
+(CLAUSE 02  NORMATIVE REFERENCES) Tj
+T*
+(--------------------------------) Tj
+T*
+() Tj
+T*
+(Clause 02 catalogues authoritative standards including ISO/IEC 27001, SOC 2, GDPR, NIST SP) Tj
+T*
+(800-53, ISO/IEC 42001, and NIST AI RMF. Internal hyperlinks connect each reference to) Tj
+T*
+(mapping summaries in [Annex D  Cross-Standard Mappings & Equivalence Matrix]\(#annex-d-) Tj
+T*
+(cross-standard-mappings--equivalence-matrix\). The clause relies on [Clause 03  Terms and) Tj
+T*
+(Definitions]\(#clause-03-terms-and-definitions\) to harmonise terminology across frameworks.) Tj
+T*
+() Tj
+T*
+(CLAUSE 03  TERMS AND DEFINITIONS) Tj
+T*
+(---------------------------------) Tj
+T*
+() Tj
+T*
+(Clause 03 establishes 26 canonical terms, ensuring consistent usage across normative and) Tj
+T*
+(informative content. Terms such as Preflight Evaluation and TemporalReflex directly link) Tj
+T*
+(to implementation details in [Clause 04  Governance Architecture]\(#clause-04-governance-) Tj
+T*
+(architecture\) and [Clause 06  Evidence and Audit Automation]\(#clause-06-evidence-and-audit-) Tj
+T*
+(automation\). The clause also references [Annex C  Reference Data Schemas & Event) Tj
+T*
+(Taxonomy]\(#annex-c-reference-data-schemas--event-taxonomy\) for machine-readable) Tj
+T*
+(dictionaries.) Tj
+T*
+() Tj
+T*
+(CLAUSE 04  GOVERNANCE ARCHITECTURE) Tj
+T*
+(-----------------------------------) Tj
+T*
+() Tj
+T*
+(Clause 04 describes the five-layer architecture and mandatory preflight pipeline. It links) Tj
+T*
+(to lifecycle requirements in [Clause 05  Governance Rule Lifecycle]\(#clause-05-governance-) Tj
+T*
+(rule-lifecycle\) and evidence controls in [Clause 06  Evidence and Audit) Tj
+T*
+(Automation]\(#clause-06-evidence-and-audit-automation\). Annex A deployment patterns and Annex) Tj
+T*
+(C schema definitions serve as informative references.) Tj
+T*
+() Tj
+T*
+(CLAUSE 05  GOVERNANCE RULE LIFECYCLE) Tj
+T*
+(-------------------------------------) Tj
+T*
+() Tj
+T*
+(Clause 05 operationalises rule lifecycle management, integrating Binder signatures and) Tj
+T*
+(TemporalReflex controls. Hyperlinks connect to [Clause 07  Cognitive Assurance and AI) Tj
+T*
+(Ethics]\(#clause-07-cognitive-assurance-and-ai-ethics\) for Ethics Review Board requirements) Tj
+T*
+(and [Annex B  Audit Checklist & Certification Methodology]\(#annex-b-audit-checklist--) Tj
+T*
+(certification-methodology\) for audit evidence expectations.) Tj
+T*
+() Tj
+ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Length 2794 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(CLAUSE 06  EVIDENCE AND AUDIT AUTOMATION) Tj
+T*
+(-----------------------------------------) Tj
+T*
+() Tj
+T*
+(Clause 06 defines the evidence pipeline, retention classifications, and Codex auditor) Tj
+T*
+(interfaces. It links to [Annex C  Reference Data Schemas & Event Taxonomy]\(#annex-c-) Tj
+T*
+(reference-data-schemas--event-taxonomy\) for schema specifications, [Annex B  Audit) Tj
+T*
+(Checklist & Certification Methodology]\(#annex-b-audit-checklist--certification-methodology\)) Tj
+T*
+(for audit cadence, and [Annex D  Cross-Standard Mappings & Equivalence Matrix]\(#annex-d-) Tj
+T*
+(cross-standard-mappings--equivalence-matrix\) for equivalence assertions.) Tj
+T*
+() Tj
+T*
+(CLAUSE 07  COGNITIVE ASSURANCE AND AI ETHICS) Tj
+T*
+(---------------------------------------------) Tj
+T*
+() Tj
+T*
+(Clause 07 governs ethical safeguards, trust tiers, and assurance gates. Cross-references) Tj
+T*
+(point to [Clause 05  Governance Rule Lifecycle]\(#clause-05-governance-rule-lifecycle\) for) Tj
+T*
+(lifecycle gating, [Clause 06  Evidence and Audit Automation]\(#clause-06-evidence-and-audit-) Tj
+T*
+(automation\) for telemetry integration, and [Annex A  Implementation Guidance]\(#annex-a-) Tj
+T*
+(implementation-guidance\) for operational playbooks.) Tj
+T*
+() Tj
+T*
+(CLAUSE 08  SYSTEM-OF-SYSTEMS INTEGRATION & ASSURANCE) Tj
+T*
+(-----------------------------------------------------) Tj
+T*
+() Tj
+T*
+(Clause 08 prescribes multi-domain integration controls, resilience patterns, and) Tj
+T*
+(interoperability certifications. It references [Clause 04  Governance) Tj
+T*
+(Architecture]\(#clause-04-governance-architecture\) for architectural invariants, [Clause 06 ) Tj
+T*
+(Evidence and Audit Automation]\(#clause-06-evidence-and-audit-automation\) for telemetry) Tj
+T*
+(exports, and [Annex D  Cross-Standard Mappings & Equivalence Matrix]\(#annex-d-cross-) Tj
+T*
+(standard-mappings--equivalence-matrix\) for external assurance recognition.) Tj
+T*
+() Tj
+T*
+(ANNEX OVERVIEW) Tj
+T*
+(--------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(ANNEX A  IMPLEMENTATION GUIDANCE) Tj
+T*
+(---------------------------------) Tj
+T*
+() Tj
+T*
+(Annex A delivers deployment blueprints, RBAC models, and reflex testing procedures,) Tj
+T*
+(providing operational depth for Clauses 0408. Cross-links include [Clause 04  Governance) Tj
+T*
+(Architecture]\(#clause-04-governance-architecture\) for topology alignment and [Clause 07 ) Tj
+T*
+(Cognitive Assurance and AI Ethics]\(#clause-07-cognitive-assurance-and-ai-ethics\) for ethical) Tj
+T*
+(workflow integration.) Tj
+T*
+() Tj
+T*
+(ANNEX B  AUDIT CHECKLIST & CERTIFICATION METHODOLOGY) Tj
+T*
+(-----------------------------------------------------) Tj
+T*
+() Tj
+T*
+(Annex B structures the certification lifecycle and maturity scoring. It references [Clause) Tj
+ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 16 0 R >>
+endobj
+18 0 obj
+<< /Length 2684 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(06  Evidence and Audit Automation]\(#clause-06-evidence-and-audit-automation\) for evidence) Tj
+T*
+(sourcing and [Annex D  Cross-Standard Mappings & Equivalence Matrix]\(#annex-d-cross-) Tj
+T*
+(standard-mappings--equivalence-matrix\) for equivalence validation.) Tj
+T*
+() Tj
+T*
+(ANNEX C  REFERENCE DATA SCHEMAS & EVENT TAXONOMY) Tj
+T*
+(-------------------------------------------------) Tj
+T*
+() Tj
+T*
+(Annex C defines canonical schemas, event taxonomies, and validation procedures. The annex) Tj
+T*
+(links to [Clause 06  Evidence and Audit Automation]\(#clause-06-evidence-and-audit-) Tj
+T*
+(automation\) for evidence exports and [Clause 08  System-of-Systems Integration &) Tj
+T*
+(Assurance]\(#clause-08-system-of-systems-integration--assurance\) for telemetry fidelity) Tj
+T*
+(requirements.) Tj
+T*
+() Tj
+T*
+(ANNEX D  CROSS-STANDARD MAPPINGS & EQUIVALENCE MATRIX) Tj
+T*
+(------------------------------------------------------) Tj
+T*
+() Tj
+T*
+(Annex D documents framework equivalence for ISO/IEC 27001, SOC 2, NIST AI RMF, and ISO/IEC) Tj
+T*
+(42001. Cross-references include [Clause 01  Scope]\(#clause-01-scope\) for applicability) Tj
+T*
+(statements, [Clause 06  Evidence and Audit Automation]\(#clause-06-evidence-and-audit-) Tj
+T*
+(automation\) for evidence bindings, and [Annex B  Audit Checklist & Certification) Tj
+T*
+(Methodology]\(#annex-b-audit-checklist--certification-methodology\) for certification) Tj
+T*
+(pathways.) Tj
+T*
+() Tj
+T*
+(ANNEX E  SECTOR-SPECIFIC MAPPING TEMPLATES) Tj
+T*
+(-------------------------------------------) Tj
+T*
+() Tj
+T*
+(Annex E introduces templates for PCI-DSS, HIPAA, and FedRAMP mappings. It references [Annex) Tj
+T*
+(D  Cross-Standard Mappings & Equivalence Matrix]\(#annex-d-cross-standard-mappings--) Tj
+T*
+(equivalence-matrix\) for methodology alignment and [Clause 07  Cognitive Assurance and AI) Tj
+T*
+(Ethics]\(#clause-07-cognitive-assurance-and-ai-ethics\) for sector-specific ethical) Tj
+T*
+(considerations.) Tj
+T*
+() Tj
+T*
+(CERTIFICATION SUMMARY OVERVIEW) Tj
+T*
+(------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(CONTROL COUNTS BY CLAUSE) Tj
+T*
+(------------------------) Tj
+T*
+() Tj
+T*
+(| Clause | Title | Control Count | Primary Annex References |) Tj
+T*
+(|--------|-------|---------------|--------------------------|) Tj
+T*
+(| Clause 01 | Scope | 2 | Annex A, Annex D |) Tj
+T*
+(| Clause 04 | Governance Architecture | 6 | Annex A, Annex C |) Tj
+T*
+(| Clause 05 | Governance Rule Lifecycle | 10 | Annex A, Annex B |) Tj
+T*
+(| Clause 06 | Evidence and Audit Automation | 10 | Annex B, Annex C, Annex D |) Tj
+T*
+(| Clause 07 | Cognitive Assurance and AI Ethics | 10 | Annex A, Annex B |) Tj
+ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 18 0 R >>
+endobj
+20 0 obj
+<< /Length 2667 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(| Clause 08 | System-of-Systems Integration & Assurance | 8 | Annex C, Annex D |) Tj
+T*
+() Tj
+T*
+(EQUIVALENCE TIER DISTRIBUTION) Tj
+T*
+(-----------------------------) Tj
+T*
+() Tj
+T*
+(| Framework | Tier 1 \(Direct\) | Tier 2 \(Superset\) | Tier 3 \(Partial\) | Tier 4 \(Conceptual\) |) Tj
+T*
+(|-----------|-----------------|-------------------|------------------|--------------------|) Tj
+T*
+(| ISO/IEC 27001:2022 | 4 | 3 | 3 | 1 |) Tj
+T*
+(| SOC 2 \(2023 TSC\) | 7 | 3 | 0 | 0 |) Tj
+T*
+(| NIST AI RMF 1.0 | 8 | 2 | 0 | 0 |) Tj
+T*
+(| ISO/IEC 42001:2023 | 4 | 0 | 0 | 0 |) Tj
+T*
+() Tj
+T*
+(FRAMEWORK COVERAGE SUMMARY) Tj
+T*
+(--------------------------) Tj
+T*
+() Tj
+T*
+( **ISO/IEC 27001:** Clauses 04, 05, 06, and 08 deliver Annex A technical controls; Clause 01) Tj
+T*
+(  scope statements align with clause 4.3 requirements; Annex D provides direct mappings for) Tj
+T*
+(  64% of controls.) Tj
+T*
+( **SOC 2 \(2023\):** Clause 06 evidence automation and Clause 08 resilience satisfy Security,) Tj
+T*
+(  Availability, and Processing Integrity; Annex B details the Type II observation cadence.) Tj
+T*
+( **NIST AI RMF 1.0:** Clause 07 cognitive assurance controls fulfil Govern, Map, Measure, and) Tj
+T*
+(  Manage functions; Annex C telemetry schemas provide the measurement substrate.) Tj
+T*
+( **ISO/IEC 42001:** Clause 07 ethics safeguards and Clause 05 lifecycle align with AI) Tj
+T*
+(  management system requirements; Annex D lists full Tier 1 equivalence across AI-specific) Tj
+T*
+(  controls.) Tj
+T*
+() Tj
+T*
+(CLAUSE-ANNEX CROSS-REFERENCE MATRIX) Tj
+T*
+(-----------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(| Clause | Control Families | Supporting Annexes | Evidence Artifacts | External Framework) Tj
+T*
+(Links |) Tj
+T*
+(|--------|------------------|--------------------|--------------------|---------------------) Tj
+T*
+(-----|) Tj
+T*
+(| Clause 01 | Scope Definition | Annex A, Annex D | SCP-01SCP-05 | ISO 27001 4.3, SOC 2 CC1) Tj
+T*
+(|) Tj
+T*
+(| Clause 02 | Normative References | Annex D | N/A | ISO 27001 Annex A, NIST AI RMF |) Tj
+T*
+(| Clause 03 | Terminology | Annex C | TRM-01TRM-04 | ISO/IEC Directives Part 2 |) Tj
+T*
+(| Clause 04 | Architecture & Preflight | Annex A, Annex C | ARC-01ARC-08 | ISO 27001 Annex) Tj
+T*
+(A.12, SOC 2 CC6 |) Tj
+T*
+(| Clause 05 | Lifecycle Management | Annex A, Annex B | RLC-01RLC-12 | ISO 27001 Annex A.6,) Tj
+T*
+(SOC 2 CC2 |) Tj
+T*
+(| Clause 06 | Evidence Automation | Annex B, Annex C, Annex D | EVD-01EVD-15 | SOC 2 CC3,) Tj
+T*
+(ISO 27001 Annex A.7 |) Tj
+T*
+(| Clause 07 | Cognitive Assurance | Annex A, Annex B | ETH-01ETH-15 | ISO/IEC 42001 5-8,) Tj
+T*
+(NIST AI RMF Govern |) Tj
+ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 20 0 R >>
+endobj
+22 0 obj
+<< /Length 2652 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+(| Clause 08 | Integration & Resilience | Annex C, Annex D | INT-01INT-16 | ISO 27001 Annex) Tj
+T*
+(A.17, SOC 2 A1 |) Tj
+T*
+() Tj
+T*
+(IMPLEMENTATION ROADMAP HIGHLIGHTS) Tj
+T*
+(---------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(1. **Establish Scope \(Clause 01 & Annex A\):** Document organizational and system boundaries,) Tj
+T*
+(   referencing Annex D for multi-framework applicability.) Tj
+T*
+(2. **Deploy Architecture \(Clause 04 & Annex C\):** Implement five-layer architecture with) Tj
+T*
+(   preflight enforcement and schema validation.) Tj
+T*
+(3. **Operationalise Lifecycle \(Clause 05 & Annex B\):** Configure rule lifecycle workflows,) Tj
+T*
+(   Binder signature controls, and TemporalReflex monitoring.) Tj
+T*
+(4. **Automate Evidence \(Clause 06 & Annex C\):** Stand up Codex API integrations and retention) Tj
+T*
+(   policies aligned to Tier classifications.) Tj
+T*
+(5. **Embed Ethics \(Clause 07 & Annex A\):** Activate assurance gates, fairness monitoring, and) Tj
+T*
+(   Ethics Review Board cadence.) Tj
+T*
+(6. **Validate Integration \(Clause 08 & Annex D\):** Test cross-domain telemetry, disaster) Tj
+T*
+(   recovery drills, and equivalence export workflows.) Tj
+T*
+(7. **Prepare Certification \(Annex B & Annex E\):** Leverage maturity scoring, surveillance) Tj
+T*
+(   schedules, and sector-specific templates for joint audits.) Tj
+T*
+() Tj
+T*
+(APPENDIX A  REVISION HISTORY SNAPSHOT) Tj
+T*
+(--------------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+(| Revision | Date | Section | Change Type | Description |) Tj
+T*
+(|----------|------|---------|-------------|-------------|) Tj
+T*
+(| RC2  RC3 | 2025-10-27 | Clause 04 | Normative | Added cryptographic sealing requirement) Tj
+T*
+(for governance events |) Tj
+T*
+(| RC2  RC3 | 2025-10-27 | Clause 05 | Normative | Introduced Containment lifecycle state) Tj
+T*
+(linked to TemporalReflex |) Tj
+T*
+(| RC2  RC3 | 2025-10-27 | Clause 06 | Normative | Added evidence attestation checkpoints) Tj
+T*
+(with annex binding |) Tj
+T*
+(| RC2  RC3 | 2025-10-27 | Clause 07 | Normative | Expanded fairness metrics and Ethics) Tj
+T*
+(Review Board authority |) Tj
+T*
+(| RC2  RC3 | 2025-10-27 | Clause 08 | Normative | Defined sandbox reflex isolation and) Tj
+T*
+(disaster mode assurance |) Tj
+T*
+(| RC2  RC3 | 2025-10-27 | Annex D | New | Published cross-standard equivalence matrices |) Tj
+T*
+(| RC2  RC3 | 2025-10-27 | Annex E | New | Added sector-specific mapping template |) Tj
+T*
+() Tj
+T*
+(APPENDIX B  HYPERLINK REFERENCE REGISTER) Tj
+T*
+(-----------------------------------------) Tj
+T*
+() Tj
+T*
+() Tj
+T*
+( [Clause 01  Scope]\(#clause-01-scope\)) Tj
+ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 22 0 R >>
+endobj
+24 0 obj
+<< /Length 1275 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 54 720 Tm
+( [Clause 02  Normative References]\(#clause-02-normative-references\)) Tj
+T*
+( [Clause 03  Terms and Definitions]\(#clause-03-terms-and-definitions\)) Tj
+T*
+( [Clause 04  Governance Architecture]\(#clause-04-governance-architecture\)) Tj
+T*
+( [Clause 05  Governance Rule Lifecycle]\(#clause-05-governance-rule-lifecycle\)) Tj
+T*
+( [Clause 06  Evidence and Audit Automation]\(#clause-06-evidence-and-audit-automation\)) Tj
+T*
+( [Clause 07  Cognitive Assurance and AI Ethics]\(#clause-07-cognitive-assurance-and-ai-) Tj
+T*
+(  ethics\)) Tj
+T*
+( [Clause 08  System-of-Systems Integration & Assurance]\(#clause-08-system-of-systems-) Tj
+T*
+(  integration--assurance\)) Tj
+T*
+( [Annex A  Implementation Guidance]\(#annex-a-implementation-guidance\)) Tj
+T*
+( [Annex B  Audit Checklist & Certification Methodology]\(#annex-b-audit-checklist--) Tj
+T*
+(  certification-methodology\)) Tj
+T*
+( [Annex C  Reference Data Schemas & Event Taxonomy]\(#annex-c-reference-data-schemas--event-) Tj
+T*
+(  taxonomy\)) Tj
+T*
+( [Annex D  Cross-Standard Mappings & Equivalence Matrix]\(#annex-d-cross-standard-mappings--) Tj
+T*
+(  equivalence-matrix\)) Tj
+T*
+( [Annex E  Sector-Specific Mapping Templates]\(#annex-e-sector-specific-mapping-templates\)) Tj
+T*
+() Tj
+ET
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 24 0 R >>
+endobj
+xref
+0 26
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000192 00000 n 
+0000000262 00000 n 
+0000003309 00000 n 
+0000003435 00000 n 
+0000007242 00000 n 
+0000007368 00000 n 
+0000011226 00000 n 
+0000011352 00000 n 
+0000015291 00000 n 
+0000015419 00000 n 
+0000018911 00000 n 
+0000019039 00000 n 
+0000022079 00000 n 
+0000022207 00000 n 
+0000025053 00000 n 
+0000025181 00000 n 
+0000027917 00000 n 
+0000028045 00000 n 
+0000030764 00000 n 
+0000030892 00000 n 
+0000033596 00000 n 
+0000033724 00000 n 
+0000035051 00000 n 
+trailer
+<< /Size 26 /Root 1 0 R >>
+startxref
+35179
+%%EOF

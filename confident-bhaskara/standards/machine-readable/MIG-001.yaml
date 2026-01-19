@@ -1,0 +1,625 @@
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: MIG-001
+  title: DATABASE MIGRATION STANDARD
+  version: "1.1"
+  status: APPROVED
+  date: 2025-11-26
+  supersedes: MIG-001 v1.0 (2025-11-17)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: migration
+  module_location: syn/mig/
+  machine_readable_source: standards/MIG-001.md
+  generated_at: 2025-11-26T00:00:00Z
+  compliance:
+    - standard: DOC-001
+      min_version: "3.0"
+      section: §4
+      description: Documentation structure mandatory sections
+    - standard: SBL-001
+      min_version: "1.0"
+      section: §6.8
+      description: Biological layering, persistence, CTG integration
+    - standard: DAT-001
+      min_version: "1.0"
+      section: §17
+      description: Data model migration safety
+    - standard: SEC-001
+      min_version: "2.0"
+      section: §5.2
+      description: Tenant isolation enforcement
+    - standard: SEC-002
+      min_version: "2.0"
+      section: §7, §8
+      description: Security operations, incident response, SIEM
+    - standard: DRF-001
+      min_version: "1.0"
+      section: §4.2
+      description: Migration drift detection
+    - standard: LOG-001
+      min_version: "1.1"
+      section: §4, §5
+      description: Structured logging, correlation IDs
+    - standard: AUD-001
+      min_version: "1.1"
+      section: §4, §14
+      description: Audit logging, compliance evidence, SIEM
+    - standard: TEL-001
+      min_version: "1.0"
+      section: §5, §8
+      description: Telemetry metrics, alerting rules
+    - standard: ERR-001
+      min_version: "1.0"
+      section: §4, §6
+      description: Error classification, recovery patterns
+    - standard: SCG-001
+      min_version: "1.0"
+      section: §2.2
+      description: Code generation migration scaffolding
+    - standard: ISO9001
+      clause: §7.5
+      description: Documented information
+    - standard: ISO27001
+      clause: A.12.1
+      description: Operational procedures
+    - standard: SOC2
+      clause: CC6.1
+      description: Change management
+    - standard: NIST-800-53
+      clause: CM-3
+      description: Configuration change control
+
+sections:
+
+- title: SCOPE AND PURPOSE
+  number: 1
+  content: >
+    Defines Synara's mandatory patterns for schema evolution, zero-downtime
+    deployment, tenant-safe migrations, data preservation, rollback procedures,
+    index management, and migration testing.
+
+  subsections:
+    - title: Purpose
+      content: >
+        All migrations MUST be reversible, backward-compatible during rollouts,
+        and preserve data integrity. Schema changes MUST NOT create downtime.
+
+    - title: Scope
+      content: |
+        applies_to:
+          - Django model changes
+          - schema migrations
+          - data migrations
+          - index/constraint updates
+          - multi-tenant data operations
+          - production deployment procedures
+        excludes:
+          - external DB integrations
+          - one-time data imports
+          - application logic changes
+
+- title: NORMATIVE REFERENCES
+  number: 2
+  content: >
+    References to dependent standards and external regulations.
+
+- title: TERMINOLOGY
+  number: 3
+  content: >
+    Defines core migration terms and Django migration operations.
+
+  subsections:
+    - title: Migration Concepts
+      content:
+        migration: "Atomic schema or data change"
+        forward_migration: "Move schema N → N+1"
+        reverse_migration: "Rollback N+1 → N"
+        schema_migration: "Structural database change"
+        data_migration: "Data transformation only"
+        atomic_transaction: "Wrapped migration with commit/rollback"
+    - title: Django Operations
+      content:
+        operations:
+          - AddField
+          - RemoveField
+          - AlterField
+          - CreateModel
+          - DeleteModel
+          - AddIndex
+          - AddConstraint
+          - RunPython
+          - RunSQL
+
+- title: MIGRATION TYPES
+  number: 4
+  content: >
+    MIG-001 defines schema-only, data-only, and combined migrations.
+
+  subsections:
+    - title: Schema-Only
+      content: |
+        safe_operations:
+          - AddField(null=True)
+          - CreateModel
+          - AddIndex(CONCURRENTLY)
+        unsafe_single_step:
+          - RemoveField
+          - RenameField
+          - NOT NULL without backfill
+          - Type changes
+    - title: Data-Only
+      content:
+        execution:
+          - use RunPython + reverse_func
+          - batch operations
+          - avoid loading large tables into memory
+    - title: Combined
+      content:
+        pattern:
+          - add nullable field
+          - backfill via RunPython
+          - add constraints
+          - remove old field
+
+- title: ARCHITECTURAL INTEGRATION
+  number: 5
+  content: >
+    Migrations operate at SBL-001 Layer 8 (Persistence) with audit logs written
+    to Layer 9 (Memory).
+
+  subsections:
+    - title: Layer 8 Responsibilities
+      content:
+        - schema_management
+        - data_persistence
+        - CTG_storage
+        - tenant_isolation
+    - title: MigrationAuditLog Model
+      content: |
+        fields:
+          - migration_id
+          - app_label
+          - migration_name
+          - applied_at
+          - applied_by
+          - operations_count
+          - execution_time_seconds
+          - rows_affected
+          - status
+          - error_message
+          - pre_schema_hash
+          - post_schema_hash
+        events:
+          - migration.started
+          - migration.completed
+          - migration.failed
+          - migration.rolled_back
+
+- title: ZERO-DOWNTIME PATTERNS
+  number: 6
+  content: >
+    Breaking schema changes MUST follow Add → Backfill → Constrain → Cleanup.
+
+  subsections:
+    - title: Four-Phase Pattern
+      content:
+        ADD: "Add nullable/new fields"
+        BACKFILL: "RunPython to hydrate"
+        CONSTRAIN: "NOT NULL, uniqueness, validation"
+        CLEANUP: "Remove old columns"
+    - title: Field Rename Pattern
+      content:
+        steps:
+          - add new field
+          - dual-write
+          - backfill
+          - switch read
+          - remove old field
+    - title: Blue-Green Strategy
+      content: >
+        Schema must support both old (blue) and new (green) code simultaneously.
+    - title: Feature Flags
+      content:
+        dual_write: true
+        use_new_field: gradual rollout
+        emergency_rollback: "flip flag, no migration needed"
+
+- title: TENANT-AWARE MIGRATIONS
+  number: 7
+  content: >
+    All migrations MUST maintain SEC-001 tenant boundaries.
+
+  subsections:
+    - title: Tenant Requirements
+      content:
+        - all queries FILTER BY tenant_id
+        - no cross-tenant aggregation
+        - tenant-scoped rollback
+        - per-tenant batching
+    - title: Patterns
+      content:
+        per_tenant_loop: true
+        chunk_size: 1000
+        parallel_background: allowed
+    - title: Anti-Patterns
+      content:
+        - global updates without tenant_id
+        - cross-tenant joins
+        - shared state across tenants
+
+- title: INDEX MANAGEMENT
+  number: 8
+  content: >
+    PostgreSQL CREATE INDEX CONCURRENTLY is mandatory in production.
+
+  subsections:
+    - title: Safe Index Creation
+      content:
+        requires:
+          - atomic: false
+          - AddIndexConcurrently
+    - title: Partial Indexes
+      content:
+        condition: "WHERE status = 'active'"
+    - title: Index Removal Safety
+      content:
+        steps:
+          - check pg_stat_user_indexes
+          - disable (indisvalid = false)
+          - remove concurrently
+
+- title: ROLLBACK PROCEDURES
+  number: 9
+  content: >
+    Every migration MUST be reversible unless explicitly marked irreversible.
+
+  subsections:
+    - title: Reverse Functions
+      content:
+        RunPython: "reverse_func required"
+        RunSQL: "reverse_sql required"
+    - title: Data Preservation
+      content:
+        pattern:
+          - create shadow column
+          - migrate data
+          - change field type
+          - remove shadow after validation
+    - title: State Verification
+      content: |
+        checks:
+          - schema consistency
+          - foreign key integrity
+          - required fields
+          - constraint presence
+
+- title: MIGRATION TESTING
+  number: 10
+  content: >
+    All migrations MUST be tested on staging with production-sized data.
+
+  subsections:
+    - title: Staging Checklist
+      content:
+        - schema validation
+        - data integrity
+        - rollback test
+        - load testing
+        - concurrent operations
+    - title: CI Requirements
+      content:
+        - makemigrations --check
+        - reversibility test
+        - drift detection
+        - performance benchmark
+    - title: Dry-Run Support
+      content:
+        env_flag: MIGRATION_DRY_RUN
+        behavior: "simulate changes without commit"
+
+- title: IMPLEMENTATION ROADMAP
+  number: 11
+  content:
+    weeks:
+      week1:
+        - audit migrations
+        - enable migration CI
+        - create audit log
+      week2:
+        - implement zero-downtime templates
+        - add tenant-safe operations
+        - implement feature flags
+      week3:
+        - concurrent indexes
+        - rollback validation
+        - performance dashboards
+
+- title: SECURITY OPERATIONS INTEGRATION
+  number: 12
+  content: >
+    SEC-001/SEC-002 integration for migration security controls, incident response,
+    and SIEM event forwarding.
+
+  subsections:
+    - title: Security Controls
+      content:
+        pre_migration_checks:
+          - tenant_isolation_in_runpython: static_analysis
+          - no_cross_tenant_queries: code_review
+          - credential_rotation: post_deploy_hook
+          - audit_trail_enabled: runtime_check
+          - siem_event_emission: runtime_check
+    - title: Incident Response
+      compliance: SEC-002 §7
+      content:
+        severity_classification:
+          P1_critical: "Data corruption, tenant leak - 15min response"
+          P2_high: "Migration timeout >30min - 1hr response"
+          P3_medium: "Rollback required - 4hr response"
+          P4_low: "Performance degradation - 24hr response"
+        runbook: runbooks/migration-incident.yaml
+    - title: SIEM Integration
+      compliance: SEC-002 §8, AUD-001 §14
+      content:
+        event_categories:
+          - migration.started
+          - migration.completed
+          - migration.failed
+          - migration.rollback
+        mappings:
+          siem_category: CM-Configuration_Change
+          nist_control: CM-3
+          soc2_criteria: CC6.1
+
+- title: OBSERVABILITY & LOGGING
+  number: 13
+  content: >
+    LOG-001/AUD-001/TEL-001 integration for structured logging, audit events,
+    and Prometheus metrics.
+
+  subsections:
+    - title: Structured Logging
+      compliance: LOG-001 §4, §5
+      content:
+        log_events:
+          - migration.started
+          - migration.progress
+          - migration.completed
+          - migration.failed
+        required_fields:
+          - migration_id
+          - app_label
+          - correlation_id
+          - duration_seconds
+          - rows_affected
+    - title: Audit Events
+      compliance: AUD-001 §4
+      content:
+        audit_category: CONFIGURATION
+        audit_actions:
+          - MODIFY (migration applied)
+          - ROLLBACK (migration reversed)
+        compliance_tags:
+          - SOC2-CC6.1
+          - ISO27001-A.12.1.2
+          - NIST-CM-3
+        retention_days: 2555  # 7 years
+    - title: Telemetry Metrics
+      compliance: TEL-001 §5
+      content:
+        metrics:
+          - synara_mig_applied_total
+          - synara_mig_rollback_total
+          - synara_mig_duration_seconds
+          - synara_mig_rows_affected
+          - synara_mig_pending_count
+    - title: Alerting Rules
+      compliance: TEL-001 §8
+      content:
+        alerts:
+          - MigrationDurationExceeded (p95 > 30min)
+          - MigrationFailureRate (>10%/hr)
+          - PendingMigrationsHigh (>5 pending)
+          - MigrationRollbackDetected
+
+- title: CODE GENERATION INTEGRATION
+  number: 14
+  content: >
+    SCG-001 integration for migration scaffolding and XRF-001 reference validation.
+
+  subsections:
+    - title: SCG Migration Scaffolding
+      compliance: SCG-001 §2.2
+      content:
+        templates:
+          - migration.py.j2
+          - runpython_tenant.py.j2
+          - index_concurrent.py.j2
+          - migration_test.py.j2
+          - migration_audit.py.j2
+        features:
+          - zero_downtime_patterns
+          - tenant_isolation
+          - batch_processing
+          - audit_hooks
+    - title: SCG CLI Commands
+      content:
+        commands:
+          - synara scg migration --spec <spec> --output <path>
+          - synara scg migration --pattern zero-downtime --tenant-aware
+          - synara scg migration-test --migration <path>
+    - title: XRF Validation
+      compliance: XRF-001 §4, §11
+      content:
+        validates:
+          - referenced_standard_exists
+          - section_exists
+          - version_requirement_satisfied
+        format: "Compliance: MIG-001 §X.Y (Description)"
+
+- title: COMPLETION STATUS
+  number: 15
+  content:
+    completed_sections:
+      - "§6 Zero-Downtime Patterns"
+      - "§7 Tenant-Aware Migrations"
+      - "§8 Index Management"
+      - "§9 Rollback Procedures"
+      - "§10 Migration Testing"
+      - "§11 Implementation Roadmap"
+      - "§12 Security Operations"
+      - "§13 Observability & Logging"
+      - "§14 Code Generation"
+    status: "MIG-001 v1.1 APPROVED"
+
+- title: ANTI-PATTERNS
+  number: 16
+  content:
+    forbidden:
+      - irreversible_data_deletes: "No reverse_func"
+      - single_step_breaking_changes: "Field rename/remove without multi-phase"
+      - non_tenant_safe_migrations: "Missing tenant_id filter"
+      - blocking_index_creation: "Missing CONCURRENTLY"
+      - unbatched_updates: "Loading large tables into memory"
+      - missing_dependencies: "Parallel migrations without declared deps"
+      - no_dry_run_testing: "Direct production migration"
+      - hardcoded_timestamps: "datetime.now() instead of timezone.now()"
+
+- title: ACCEPTANCE CRITERIA
+  number: 17
+  content:
+    zero_downtime:
+      - multi_phase_changes: true
+      - no_table_locks: true
+      - backward_compatible_rollouts: true
+    reversibility:
+      - reverse_func_defined: true
+      - rollback_tested: true
+      - data_preserved: true
+    tenant_isolation:
+      - tenant_filters_required: true
+      - no_cross_tenant_ops: true
+    performance:
+      batch_updates: required
+      index_concurrently: required
+    testing:
+      staging_required: true
+      ci_checks: required
+    security_operations:
+      siem_events: required
+      incident_runbook: required
+    observability:
+      structured_logging: required
+      prometheus_metrics: required
+      alerting_rules: required
+
+- title: COMPLIANCE MAPPING
+  number: 18
+  content:
+    mappings:
+      - standard: SBL-001
+        sections: [§6.8, §6.9, §5, §6.7]
+      - standard: DAT-001
+        sections: [§17, §4.2, §6, §8, §11]
+      - standard: SEC-001
+        sections: [§3.1.2, §5.2, §7.1, §4.1]
+      - standard: SEC-002
+        sections: [§7, §8]
+      - standard: DRF-001
+        sections: [§4, §7, §8, §10]
+      - standard: LOG-001
+        sections: [§4, §5]
+      - standard: AUD-001
+        sections: [§4, §5, §14]
+      - standard: TEL-001
+        sections: [§5, §8]
+      - standard: SCG-001
+        sections: [§2.2]
+      - standard: ISO9001
+        clauses: [§7.5, §8.1, §8.5.6, §10.2]
+      - standard: ISO27001
+        clauses: [A.12.1, A.12.1.2, A.12.4.1, A.9.4.1, A.8.32]
+      - standard: CGS-1001
+        sections: [§5, §7, §8, §6]
+
+- title: REVISION HISTORY
+  number: 19
+  content:
+    versions:
+      - version: "0.1"
+        date: 2025-11-17
+        phase: "1/4"
+        changes: "Initial Phase 1 draft"
+      - version: "1.0"
+        date: 2025-11-17
+        phase: "4/4"
+        changes: "APPROVED - All phases complete"
+      - version: "1.1"
+        date: 2025-11-26
+        phase: "-"
+        changes: "INTEGRATION UPDATE - Added §12 Security Operations, §13 Observability, §14 Code Generation; DOC-001 markers"
+
+xrefs:
+  - target: DOC-001
+    type: external
+    relationship: compliance
+    sections: [§4]
+  - target: SBL-001
+    type: external
+    relationship: compliance
+    sections: [§6.8, §6.9]
+  - target: DAT-001
+    type: external
+    relationship: compliance
+    sections: [§17]
+  - target: SEC-001
+    type: external
+    relationship: compliance
+    sections: [§5.2]
+  - target: SEC-002
+    type: external
+    relationship: compliance
+    sections: [§7, §8]
+  - target: DRF-001
+    type: external
+    relationship: compliance
+    sections: [§4.2]
+  - target: LOG-001
+    type: external
+    relationship: compliance
+    sections: [§4, §5]
+  - target: AUD-001
+    type: external
+    relationship: compliance
+    sections: [§4, §14]
+  - target: TEL-001
+    type: external
+    relationship: compliance
+    sections: [§5, §8]
+  - target: ERR-001
+    type: external
+    relationship: compliance
+    sections: [§4, §6]
+  - target: SCG-001
+    type: external
+    relationship: compliance
+    sections: [§2.2]
+  - target: XRF-001
+    type: external
+    relationship: compliance
+    sections: [§4, §11]
+  - target: ISO9001
+    type: external
+    relationship: compliance
+  - target: ISO27001
+    type: external
+    relationship: compliance
+  - target: SOC2
+    type: external
+    relationship: compliance
+  - target: NIST-800-53
+    type: external
+    relationship: compliance

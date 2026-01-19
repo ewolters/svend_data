@@ -1,0 +1,89 @@
+schema_version: "DOC-001-schema.v1"
+description: "Canonical machine-readable schema for all Synara standards."
+
+required_top_level:
+  - metadata
+  - sections
+  - xrefs
+
+metadata_structure:
+  required:
+    - code
+    - title
+    - version
+    - status
+    - date
+    - author
+    - compliance
+    - machine_readable_source
+    - generated_at
+
+section_structure:
+  required:
+    - title
+    - content
+  optional:
+    - number
+    - subsections
+    - requirements
+    - tables
+    - attachments
+    - cross_references
+
+requirement_structure:
+  required:
+    - id
+    - rule_type
+    - content
+  optional:
+    - rfc2119_keyword
+    - normative
+
+table_structure:
+  required:
+    - id
+    - title
+    - headers
+    - rows
+
+attachment_structure:
+  required:
+    - id
+    - description
+    - type
+    - format
+    - content
+
+xref_structure:
+  required:
+    - target
+  optional:
+    - description
+    - id
+    - type
+
+rules:
+  # No numeric '§' section numbering in YAML
+  forbid_section_numbers: true
+
+  forbid_content_collapse: true
+
+  # Allow cross-refs to include section notation, but not YAML keys
+  cross_ref_section_format: "§X.X notation allowed only inside strings"
+
+  # Codex MUST NOT delete existing content
+  non_destructive_merge: true
+
+  # Codex MUST add missing sections if required by DOC-001
+  auto_add_missing_sections: true
+
+  # Codex MUST preserve ordering of sections already present
+  preserve_order: true
+
+  # Codex MUST NOT infer markdown formatting inside YAML
+  forbid_markdown_interpretation: true
+
+  # Codex MUST generate sections even if empty, but not remove them
+  generate_empty_sections: true
+
+

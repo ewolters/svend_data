@@ -1,0 +1,616 @@
+# SYS-501: App Marketplace & Distribution Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-10
+
+metadata:
+  standard_id: SYS-501
+  title: "App Marketplace & Distribution Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-10"
+  author: "Eric Wolters, Claude (Systems Architect)"
+  machine_readable: SYS-501.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4.1"
+      requirement: "Documentation Structure - Mandatory Sections"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Cross-Reference Engine - Reference Validation"
+    - standard: SYS-500
+      version: "≥ 1.0"
+      section: "§4, §5"
+      requirement: "App Package & Registry Standard"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§7"
+      requirement: "Security Architecture - Code Signing"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§4"
+      requirement: "Audit Logging"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§4"
+      requirement: "Primitive Architecture"
+  external:
+    - standard: ISO 27001:2022
+      section: "A.8.19"
+      requirement: "Installation of Software"
+    - standard: ISO 27001:2022
+      section: "A.8.28"
+      requirement: "Secure Coding"
+
+related_standards:
+  - standard: SYS-500
+    version: "≥ 1.0"
+    relationship: "App Package Format"
+  - standard: SYS-502
+    version: "≥ 1.0"
+    relationship: "App Editor (planned)"
+  - standard: UIX-001
+    version: "≥ 1.0"
+    relationship: "Nexus Desktop (planned)"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+      - number: "1.3"
+        title: "Terminology"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "MARKETPLACE ARCHITECTURE"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Catalog Model"
+        type: normative
+      - number: "3.2"
+        title: "Version Model"
+        type: normative
+
+  - number: 4
+    title: "PUBLISHING WORKFLOW"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Publisher Registration"
+        type: normative
+      - number: "4.2"
+        title: "App Submission"
+        type: normative
+      - number: "4.3"
+        title: "Listing Metadata"
+        type: normative
+
+  - number: 5
+    title: "REVIEW AND VERIFICATION"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Review Process"
+        type: normative
+      - number: "5.2"
+        title: "Security Scanning"
+        type: normative
+      - number: "5.3"
+        title: "Verification Badge"
+        type: normative
+
+  - number: 6
+    title: "DISCOVERY AND SEARCH"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Browse Categories"
+        type: normative
+      - number: "6.2"
+        title: "Search and Filters"
+        type: normative
+      - number: "6.3"
+        title: "Recommendations"
+        type: normative
+
+  - number: 7
+    title: "PRICING AND LICENSING"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Pricing Models"
+        type: normative
+      - number: "7.2"
+        title: "License Types"
+        type: normative
+
+  - number: 8
+    title: "DISTRIBUTION AND DELIVERY"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Package Storage"
+        type: normative
+      - number: "8.2"
+        title: "Installation Flow"
+        type: normative
+
+  - number: 9
+    title: "UPDATE AND VERSIONING"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Version Policy"
+        type: normative
+      - number: "9.2"
+        title: "Auto-Update Settings"
+        type: normative
+      - number: "9.3"
+        title: "Rollback Support"
+        type: normative
+
+  - number: 10
+    title: "DEVELOPER PORTAL"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Portal Features"
+        type: normative
+      - number: "10.2"
+        title: "Analytics Dashboard"
+        type: normative
+      - number: "10.3"
+        title: "SDK and Tools"
+        type: normative
+
+  - number: 11
+    title: "PRIMITIVE MARKETPLACE"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Standalone Primitives"
+        type: normative
+      - number: "11.2"
+        title: "Primitive Discovery"
+        type: normative
+
+  - number: 12
+    title: "PRIVATE MARKETPLACE"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Enterprise Private Catalog"
+        type: normative
+      - number: "12.2"
+        title: "Internal App Publishing"
+        type: normative
+
+  - number: 13
+    title: "COMPLIANCE AND AUDIT"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Marketplace Events"
+        type: normative
+      - number: "13.2"
+        title: "Compliance Checklist"
+        type: normative
+
+  - number: 14
+    title: "REVISION HISTORY"
+    type: informative
+
+# ─────────────────────────────────────────────────────────────────
+# SCHEMA DEFINITIONS
+# ─────────────────────────────────────────────────────────────────
+
+schemas:
+  publisher:
+    type: object
+    required:
+      - name
+      - slug
+      - email
+    properties:
+      name:
+        type: string
+        maxLength: 100
+      slug:
+        type: string
+        pattern: "^[a-z0-9-]+$"
+      email:
+        type: string
+        format: email
+      website:
+        type: string
+        format: uri
+      verified:
+        type: boolean
+        default: false
+      verification_level:
+        type: string
+        enum:
+          - none
+          - identity
+          - organization
+          - partner
+
+  marketplace_listing:
+    type: object
+    required:
+      - app_id
+      - publisher
+      - listing_type
+      - name
+      - tagline
+      - description
+      - category
+      - pricing_model
+    properties:
+      app_id:
+        type: string
+        pattern: "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$"
+      listing_type:
+        type: string
+        enum:
+          - app
+          - primitive
+          - template
+      name:
+        type: string
+        maxLength: 100
+      tagline:
+        type: string
+        maxLength: 200
+      description:
+        type: string
+        maxLength: 10000
+      category:
+        type: string
+        enum:
+          - productivity
+          - analytics
+          - compliance
+          - integration
+          - communication
+          - automation
+          - development
+          - templates
+      status:
+        type: string
+        enum:
+          - draft
+          - pending_review
+          - approved
+          - published
+          - suspended
+          - deprecated
+      pricing_model:
+        type: string
+        enum:
+          - free
+          - one_time
+          - subscription
+          - usage
+          - contact
+
+  listing_version:
+    type: object
+    required:
+      - listing
+      - version
+      - package_hash
+      - signature
+    properties:
+      version:
+        type: string
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+      changelog:
+        type: string
+      package_url:
+        type: string
+        format: uri
+      package_hash:
+        type: string
+        description: "SHA-256 hash"
+      signature:
+        type: string
+        description: "RSA-4096 signature"
+      status:
+        type: string
+        enum:
+          - pending
+          - approved
+          - rejected
+          - published
+          - yanked
+
+# ─────────────────────────────────────────────────────────────────
+# SECURITY SCAN RULES
+# ─────────────────────────────────────────────────────────────────
+
+security_rules:
+  - id: SYS501-S001
+    check: "No eval/exec/compile usage"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS501-S002
+    check: "No dynamic imports from user input"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS501-S003
+    check: "No hardcoded credentials"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS501-S004
+    check: "No network calls outside declared scope"
+    severity: HIGH
+    automated: true
+
+  - id: SYS501-S005
+    check: "No file system access outside sandbox"
+    severity: HIGH
+    automated: true
+
+  - id: SYS501-S006
+    check: "No SQL injection vulnerabilities"
+    severity: HIGH
+    automated: true
+
+  - id: SYS501-S007
+    check: "Dependencies have no known CVEs"
+    severity: HIGH
+    automated: true
+
+  - id: SYS501-S008
+    check: "No obfuscated code"
+    severity: MEDIUM
+    automated: true
+
+  - id: SYS501-S009
+    check: "All API keys via environment"
+    severity: MEDIUM
+    automated: true
+
+  - id: SYS501-S010
+    check: "Proper input validation"
+    severity: MEDIUM
+    automated: true
+
+# ─────────────────────────────────────────────────────────────────
+# COMPLIANCE RULES
+# ─────────────────────────────────────────────────────────────────
+
+compliance_rules:
+  - id: SYS501-C001
+    check: "Package signed by Synara"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS501-C002
+    check: "Publisher identity verified"
+    severity: HIGH
+    automated: true
+
+  - id: SYS501-C003
+    check: "Security scan passed"
+    severity: CRITICAL
+    automated: true
+
+  - id: SYS501-C004
+    check: "Privacy policy provided"
+    severity: MEDIUM
+    automated: true
+
+  - id: SYS501-C005
+    check: "Terms of service provided"
+    severity: MEDIUM
+    automated: true
+
+  - id: SYS501-C006
+    check: "All events logged"
+    severity: HIGH
+    automated: true
+
+  - id: SYS501-C007
+    check: "Payment processing PCI compliant"
+    severity: CRITICAL
+    automated: false
+    method: "audit"
+
+# ─────────────────────────────────────────────────────────────────
+# CATEGORIES
+# ─────────────────────────────────────────────────────────────────
+
+categories:
+  - id: productivity
+    name: "Productivity"
+    description: "Task and workflow management"
+    examples: ["Tasks", "Projects", "Time Tracking"]
+
+  - id: analytics
+    name: "Analytics"
+    description: "Data analysis and reporting"
+    examples: ["Dashboards", "BI", "Metrics"]
+
+  - id: compliance
+    name: "Compliance"
+    description: "Regulatory and quality"
+    examples: ["Audits", "CAPA", "Document Control"]
+
+  - id: integration
+    name: "Integration"
+    description: "External system connectors"
+    examples: ["ERP", "CRM", "Cloud Storage"]
+
+  - id: communication
+    name: "Communication"
+    description: "Messaging and notifications"
+    examples: ["Email", "Slack", "Teams"]
+
+  - id: automation
+    name: "Automation"
+    description: "Process automation"
+    examples: ["Workflows", "Scheduling", "Triggers"]
+
+  - id: development
+    name: "Development"
+    description: "Developer tools"
+    examples: ["Debugging", "Testing", "Monitoring"]
+
+  - id: templates
+    name: "Templates"
+    description: "Pre-built process templates"
+    examples: ["Investigation", "Approval", "Onboarding"]
+
+# ─────────────────────────────────────────────────────────────────
+# PRICING MODELS
+# ─────────────────────────────────────────────────────────────────
+
+pricing_models:
+  - id: free
+    name: "Free"
+    description: "No charge"
+    revenue_share: 0
+
+  - id: one_time
+    name: "One-Time Purchase"
+    description: "Single purchase"
+    revenue_share: 0.30
+
+  - id: subscription
+    name: "Subscription"
+    description: "Recurring monthly/annual"
+    revenue_share: 0.30
+
+  - id: usage
+    name: "Usage-Based"
+    description: "Per-user or per-action"
+    revenue_share: 0.30
+
+  - id: contact
+    name: "Contact for Pricing"
+    description: "Enterprise pricing"
+    revenue_share: "negotiated"
+
+# ─────────────────────────────────────────────────────────────────
+# REVIEW TIERS
+# ─────────────────────────────────────────────────────────────────
+
+review_tiers:
+  - id: community
+    name: "Community"
+    review_type: "Automated only"
+    time: "Minutes"
+    badge: null
+
+  - id: verified
+    name: "Verified"
+    review_type: "Automated + Human"
+    time: "3-5 days"
+    badge: "verified"
+
+  - id: partner
+    name: "Partner"
+    review_type: "Priority review"
+    time: "1-2 days"
+    badge: "partner"
+
+# ─────────────────────────────────────────────────────────────────
+# MARKETPLACE EVENTS
+# ─────────────────────────────────────────────────────────────────
+
+marketplace_events:
+  - event: "marketplace.listing.created"
+    payload:
+      - listing_id
+      - publisher_id
+    description: "New listing created"
+
+  - event: "marketplace.listing.submitted"
+    payload:
+      - listing_id
+      - version
+    description: "Submitted for review"
+
+  - event: "marketplace.listing.approved"
+    payload:
+      - listing_id
+      - version
+    description: "Review passed"
+
+  - event: "marketplace.listing.rejected"
+    payload:
+      - listing_id
+      - reason
+    description: "Review failed"
+
+  - event: "marketplace.listing.published"
+    payload:
+      - listing_id
+      - version
+    description: "Now available"
+
+  - event: "marketplace.app.purchased"
+    payload:
+      - listing_id
+      - tenant_id
+      - price
+      - currency
+    description: "Purchase completed"
+
+  - event: "marketplace.app.installed"
+    payload:
+      - app_id
+      - tenant_id
+      - version
+    description: "Installation via marketplace"
+
+# ─────────────────────────────────────────────────────────────────
+# DEVELOPER TOOLS
+# ─────────────────────────────────────────────────────────────────
+
+developer_tools:
+  - id: synara-cli
+    name: "synara-cli"
+    purpose: "Command-line for packaging and publishing"
+    commands:
+      - "synara app init"
+      - "synara app validate"
+      - "synara app build"
+      - "synara app publish"
+      - "synara app stats"
+
+  - id: synara-sdk
+    name: "synara-sdk"
+    purpose: "Python SDK for App development"
+
+  - id: validator
+    name: "Validator"
+    purpose: "Local package validation"
+
+  - id: emulator
+    name: "Emulator"
+    purpose: "Test App in sandboxed environment"
+
+  - id: vscode-extension
+    name: "VS Code Extension"
+    purpose: "IDE integration"

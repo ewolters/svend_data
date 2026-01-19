@@ -1,0 +1,405 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: PRM-001
+  title: PRIMITIVE ARCHITECTURE STANDARD
+  version: "1.1"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: "PRM-001 v1.0"
+  author:
+    name: Synara Architecture Council
+    role: Core Systems Architects
+  category: primitives
+  machine_readable_source: standards/PRM-001.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Biological layering (Layer 7 + Integration)
+      section: "§6.7–6.10"
+    - standard: REF-001
+      min_version: "1.0"
+      description: Reflex orchestration and primitive binding
+      section: "§3.2, §4.3, §10"
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event taxonomy and primitive context propagation
+      section: "§5, §6.2"
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/Output contract structure
+      section: "§3–§6"
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security architecture (tenant isolation)
+      section: "§5.2"
+    - standard: SST-001
+      min_version: "1.0"
+      description: Systems thinking — consistent architectural invariants
+      section: "All"
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Documentation structure + machine readability
+      section: "§5.3, §7.8"
+
+# ---------------------------------------------------------------------------
+# 1. SCOPE AND PURPOSE
+# ---------------------------------------------------------------------------
+sections:
+
+- title: SCOPE AND PURPOSE
+  content: >
+    PRM-001 defines the global, mandatory architectural rules for the design,
+    structure, validation, execution, testing, and lifecycle of primitives in
+    Synara. Primitives are the smallest unit of deterministic computation and
+    serve as the execution core for reflexes, workflows, governance decisions,
+    and distributed cognition.
+
+    PRM-001 is the authoritative source for:
+    - how primitives are defined
+    - how they validate input and output
+    - how they interact with execution context
+    - how they remain side-effect-bounded and deterministic
+    - how they integrate with SBL-001 Layer 7 (Execution)
+    - how they maintain performance, observability, and governance guarantees
+    - how they are versioned, registered, and deprecated
+
+  subsections:
+    - title: Applies To
+      content:
+        - all primitives registered in LimbicPrimitive
+        - all primitive implementations in syn/primitives/**
+        - all InputSchema and OutputSchema definitions
+        - all reflex → primitive execution flows
+        - all federated mesh primitive calls
+        - all governed primitive executions through CGS-1001
+
+    - title: Excludes
+      content:
+        - reflexes (REF-001)
+        - Django model methods
+        - direct event emission (EVT-001 forbids)
+        - admin interface actions
+        - ephemeral development shortcuts
+
+# ---------------------------------------------------------------------------
+# 2. TERMINOLOGY
+# ---------------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Definitions used throughout the Primitive Architecture Standard.
+
+  subsections:
+    - title: Key Concepts
+      content:
+        primitive: "A deterministic computation unit executed in Layer 7"
+        InputSchema: "Pydantic V2 structure validating inbound data"
+        OutputSchema: "Pydantic V2 structure validating outbound data"
+        context: "Execution context containing secrets, db session, cache, permissions"
+        primitive_execution: "One invocation of a primitive"
+        correlation_id: "Execution lineage tag"
+        tenant_id: "Tenant isolation identifier"
+        category: "Folder + classification grouping for primitives"
+        deterministic: "Same input + same context = same output"
+        side_effect: "Any external action performed via context permissions"
+        pure_function_contract: "No side effects outside context-permitted boundaries"
+
+# ---------------------------------------------------------------------------
+# 3. ARCHITECTURAL INVARIANTS
+# ---------------------------------------------------------------------------
+- title: ARCHITECTURAL INVARIANTS
+  content: >
+    These invariants define guarantees all primitives MUST follow.
+
+  subsections:
+    - title: Determinism
+      content:
+        - same_input_same_output: true
+        - no_hidden_state: true
+        - no_global_state_mutation: true
+        - no_time_dependency_without_context: true
+      requirements:
+        - id: REQ-3.1-1
+          rfc2119_keyword: MUST
+          content: Primitives MUST be deterministic.
+          normative: true
+
+    - title: Purity Constraints
+      content:
+        - no_db_ops: true
+        - no_event_emission: true
+        - no_network_ops_without_context: true
+        - no_file_io_without_context: true
+      requirements:
+        - id: REQ-3.2-1
+          rfc2119_keyword: MUST NOT
+          content: Primitives MUST NOT emit events directly.
+          normative: true
+        - id: REQ-3.2-2
+          rfc2119_keyword: MUST NOT
+          content: Primitives MUST NOT write to database unless via context permission.
+          normative: true
+
+    - title: I/O Contract Invariants
+      content:
+        - input_schema_required: true
+        - output_schema_required: true
+        - correlation_id_required: true
+        - tenant_id_required: true
+      requirements:
+        - id: REQ-3.3-1
+          rfc2119_keyword: MUST
+          content: All primitives MUST define InputSchema and OutputSchema.
+          normative: true
+        - id: REQ-3.3-2
+          rfc2119_keyword: MUST
+          content: OutputSchema MUST include correlation_id and tenant_id.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 4. CONTEXT CONTRACT
+# ---------------------------------------------------------------------------
+- title: CONTEXT CONTRACT
+  content: >
+    The execution context gives primitives bounded access to external systems.
+
+  subsections:
+    - title: Allowed Context Fields
+      content:
+        db_session: "Database read-only session"
+        cache: "Cache interface"
+        secrets: "Secret provider"
+        permissions: "Set of granted side-effect scopes"
+        logger: "Structured logger"
+        governance: "Governance judgments + gating"
+        correlation_id: "Execution lineage"
+        tenant_id: "Tenant isolation"
+
+    - title: Allowed Side Effects
+      content:
+        - read_db_only
+        - http_requests_with_timeout
+        - file_io_in_context_paths
+        - cache_ops
+        - telemetry_logging
+
+    - title: Requirements
+      requirements:
+        - id: REQ-4.2-1
+          rfc2119_keyword: MUST
+          content: All side effects MUST require explicit permission in context.permissions.
+          normative: true
+        - id: REQ-4.2-2
+          rfc2119_keyword: MUST NOT
+          content: Primitives MUST NOT create uncontrolled side effects.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 5. INPUT/OUTPUT CONTRACTS
+# ---------------------------------------------------------------------------
+- title: INPUT/OUTPUT CONTRACTS
+  content: >
+    All primitives must define strict contract schemas using Pydantic V2.
+
+  subsections:
+    - title: InputSchema Rules
+      content:
+        - must_use_pydantic_v2: true
+        - field_validator_required: true
+        - correlation_id_optional: true
+        - tenant_id_optional: true
+      requirements:
+        - id: REQ-5.1-1
+          rfc2119_keyword: MUST
+          content: InputSchema MUST validate all inbound fields using Pydantic V2.
+          normative: true
+
+    - title: OutputSchema Rules
+      content:
+        - correlation_id_required: true
+        - tenant_id_required: true
+        - error_format_required: true
+      requirements:
+        - id: REQ-5.2-1
+          rfc2119_keyword: MUST
+          content: OutputSchema MUST validate all output fields including metadata.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 6. PRIMITIVEEXECUTION PATTERN
+# ---------------------------------------------------------------------------
+- title: PRIMITIVEEXECUTION PATTERN
+  content: >
+    Defines the canonical class structure for all primitives.
+
+  subsections:
+    - title: Required Structure
+      content:
+        class_attributes:
+          - name
+          - description
+          - category
+          - version
+        nested_classes:
+          - InputSchema
+          - OutputSchema
+        method:
+          execute: "(input_data: dict, context: dict) -> dict"
+
+      requirements:
+        - id: REQ-6.1-1
+          rfc2119_keyword: MUST
+          content: All primitives MUST follow the PrimitiveExecution class pattern.
+          normative: true
+
+    - title: Execution Pipeline
+      content:
+        - validate_input
+        - apply_governance_gates
+        - execute_logic
+        - validate_output
+        - return_result
+
+# ---------------------------------------------------------------------------
+# 7. PERFORMANCE & OBSERVABILITY BASELINES
+# ---------------------------------------------------------------------------
+- title: PERFORMANCE AND OBSERVABILITY
+  content: >
+    Defines minimum performance guarantees and telemetry required for safe execution.
+
+  subsections:
+    - title: Performance Floors
+      content:
+        simple_primitive_target_ms: 10
+        moderate_primitive_target_ms: 30
+        worst_case_ceiling_ms: 100
+      requirements:
+        - id: REQ-7.1-1
+          rfc2119_keyword: SHOULD
+          content: Simple primitives SHOULD execute in <10ms.
+          normative: true
+
+    - title: Required Telemetry
+      content:
+        required_fields:
+          - execution_time_ms
+          - success
+          - error_type
+          - correlation_id
+          - tenant_id
+      requirements:
+        - id: REQ-7.2-1
+          rfc2119_keyword: MUST
+          content: All primitives MUST emit execution_time_ms in output metadata.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 8. GOVERNANCE INTEGRATION
+# ---------------------------------------------------------------------------
+- title: GOVERNANCE INTEGRATION
+  content: >
+    All primitives execute under CGS-1001 governance control.
+
+  subsections:
+    - title: Gating Rules
+      content:
+        - confidence_threshold_required
+        - tenant_permission_enforced
+        - data_quality_gate
+        - quota_gate
+      requirements:
+        - id: REQ-8.1-1
+          rfc2119_keyword: MUST
+          content: Primitive execution MUST be gated by governance policies.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 9. ANTI-PATTERNS
+# ---------------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Forbidden behaviors for all primitives.
+
+  subsections:
+    - title: Prohibited Patterns
+      content:
+        - direct_db_write
+        - event_emission
+        - global_state_mutation
+        - network_ops_without_context
+        - pydantic_v1_usage
+        - missing_correlation_id
+      requirements:
+        - id: REQ-9.1-1
+          rfc2119_keyword: MUST NOT
+          content: Primitives MUST NOT use Pydantic V1.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 10. TESTING REQUIREMENTS
+# ---------------------------------------------------------------------------
+- title: TESTING REQUIREMENTS
+  content: >
+    Defines testing standards for primitives.
+
+  subsections:
+    - title: Unit Tests
+      content:
+        - >95_coverage
+        - deterministic_replay_tests
+        - validation_failure_tests
+      requirements:
+        - id: REQ-10.1-1
+          rfc2119_keyword: MUST
+          content: Every primitive MUST have >95% test coverage.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 11. VERSION MANAGEMENT
+# ---------------------------------------------------------------------------
+- title: VERSION MANAGEMENT
+  content: >
+    Semantic versioning rules for all primitives.
+
+  subsections:
+    - title: SemVer Rules
+      content:
+        major: "Breaking InputSchema/OutputSchema changes"
+        minor: "Additive, backward-compatible"
+        patch: "Bug fixes only"
+      requirements:
+        - id: REQ-11.1-1
+          rfc2119_keyword: MUST
+          content: Version MUST follow MAJOR.MINOR.PATCH.
+          normative: true
+
+# ---------------------------------------------------------------------------
+# 12. ACCEPTANCE CRITERIA
+# ---------------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content:
+    - all_primitives_use_primitiveexecution
+    - all_primitives_have_input_output_schemas
+    - no_pydantic_v1_patterns
+    - zero_prohibited_side_effects
+    - <10ms_simple_primitive_performance
+    - governance_integration_passed
+    - full_test_coverage
+
+# ---------------------------------------------------------------------------
+# XREF
+# ---------------------------------------------------------------------------
+xrefs:
+  - target: SBL-001
+    type: external
+  - target: IO-001
+    type: external
+  - target: REF-001
+    type: external
+  - target: EVT-001
+    type: external
+  - target: CGS-1001
+    type: external
+  - target: SEC-001
+    type: external

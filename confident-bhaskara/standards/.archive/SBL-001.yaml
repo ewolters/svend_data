@@ -1,0 +1,435 @@
+metadata:
+  code: SBL-001
+  title: SYNARA BIOLOGICAL LAYERING STANDARD
+  version: '2.0'
+  status: APPROVED
+  date: 2025-11-25
+  author: Claude (Systems Architect)
+  supersedes: SBL-001 v1.0 (Structural Reorganization per DOC-001 v3.0)
+  compliance:
+  - standard: SYS-100
+    min_version: '1.0'
+    description: System Architecture - Layer Stack
+    section: §4-5
+  - standard: SYS-101
+    min_version: '1.0'
+    description: Kernel Architecture - Event Routing
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Governance - Preflight Pipeline
+    section: Clause 04
+  - standard: SST-001
+    min_version: '1.0'
+    description: Systems Thinking - Hierarchical Formation
+    section: §3
+  - standard: DOC-001
+    min_version: '3.0'
+    description: Documentation Structure - Mandatory Sections
+    section: §4
+  - standard: DOC-002
+    min_version: '1.0'
+    description: Cross-Reference Patterns - § Syntax
+    section: §4
+  - standard: DOC-003
+    min_version: '1.0'
+    description: Compliance Validation - Testing
+    section: §4
+  - standard: SEC-001
+    min_version: '1.0'
+    description: Security Architecture - Tenant Isolation
+    section: §3
+  - standard: SEC-002
+    min_version: '1.0'
+    description: Authentication & Access Control
+    section: §4
+  - standard: ISO 27001:2022
+    description: Information Security Management
+    section: A.12.4.1 (Event Logging), A.9.2 (Access Control)
+  - standard: SOC 2 (2023 TSC)
+    description: Trust Service Criteria
+    section: CC6.1 (Logical Access), CC7.2 (Monitoring)
+  - standard: ISO 9001:2015
+    description: Quality Management
+    section: §8.5 (Process Control)
+  machine_readable_source: SBL-001.md
+  generated_at: 2025-11-25T00:00:00+00:00
+  related_standards:
+  - code: SYS-100
+    relationship: parent
+    description: Abstract System Architecture
+  - code: SYS-101
+    relationship: implements
+    description: Kernel Architecture (implements L1-L10)
+  - code: EVT-001
+    relationship: uses
+    description: Event Taxonomy (event contracts)
+  - code: REF-001
+    relationship: uses
+    description: Reflex Orchestration (reflex model)
+  - code: PRM-001
+    relationship: uses
+    description: Primitive Architecture (primitive model)
+  - code: CTG-001
+    relationship: uses
+    description: Causal Trace Graph (lineage model)
+
+sections:
+- number: '1'
+  title: SCOPE AND PURPOSE
+  content: Defines the mandatory biological layering architecture for all event processing in Synara
+  subsections:
+  - number: '1.1'
+    title: Purpose
+    content: Defines mandatory 10-layer pipeline for auditability, separation of concerns, Bayesian learning, CTG lineage, reflex-driven execution
+  - number: '1.2'
+    title: Scope
+    content: Applies to all event processing through Cortex.publish(), reflex execution, cascade propagation, CTG memory formation
+
+- number: '2'
+  title: ARCHITECTURAL PRINCIPLES
+  content: Biological fidelity, invariants, and design goals
+  subsections:
+  - number: '2.1'
+    title: Biological Fidelity
+    content: Each layer maps to biological brain function (Hypothalamus, Governance, Sensory, ReflexMatcher, ConditionEval, PayloadMapper, Executor, Learning, Memory, Cascade)
+  - number: '2.2'
+    title: Invariants
+    requirements:
+    - id: SBL-2.2-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Process layers in strict sequential order
+    - id: SBL-2.2-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Pass immutable PipelinePacket between layers
+    - id: SBL-2.2-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Record all state transitions in CTG
+    - id: SBL-2.2-4
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Skip layers (even on errors)
+    - id: SBL-2.2-5
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Allow cross-layer direct calls
+  - number: '2.3'
+    title: Design Goals
+    content: 'Depth > Width > Height. Synara''s competitive advantage is depth - synaptic density through layers.'
+
+- number: '3'
+  title: STANDARDS INTEGRATION
+  content: Integration with foundation, component, governance, and cross-cutting standards
+  subsections:
+  - number: '3.1'
+    title: Foundation Standards
+    cross_references:
+    - target: SYS-100
+      section: §4-5
+      description: Layer architecture mapping
+    - target: SYS-101
+      description: Kernel event routing
+  - number: '3.2'
+    title: Component Standards
+    cross_references:
+    - target: EVT-001
+      section: §4.1
+      description: Event format and taxonomy
+    - target: REF-001
+      section: §3-4
+      description: Reflex model and orchestration
+    - target: PRM-001
+      section: §4-9
+      description: Primitive architecture
+  - number: '3.5'
+    title: CORE TERMINOLOGY
+    content: Definitions for CTG, correlation_id, Bayesian Confidence, PipelinePacket, ReflexExecution, GovernanceJudgement
+
+- number: '4'
+  title: CANONICAL LAYER SEQUENCE
+  content: Visual diagram of 10-layer pipeline from Hypothalamus through Cascade
+
+- number: '5'
+  title: DATA CONTRACTS
+  content: PipelinePacket central data structure
+  subsections:
+  - number: '5.1'
+    title: PipelinePacket
+    content: Dataclass with immutable core fields (event_name, payload, tenant_id, correlation_id) and mutable layer outputs
+
+- number: '6'
+  title: LAYER SPECIFICATIONS
+  content: Detailed specifications for all 10 biological layers plus architectural patterns
+  subsections:
+  - number: '6.1'
+    title: 'LAYER 1: Hypothalamus (Event Gateway)'
+    file: syn/engine/hypothalamus.py
+    responsibilities:
+    - Receive event from API/internal systems
+    - Generate correlation_id (UUID4) if absent
+    - Extract tenant_id from context
+    - Create initial CTG node
+    - Initialize PipelinePacket
+  - number: '6.2'
+    title: 'LAYER 2: Governance Layer (Prefrontal Cortex)'
+    file: syn/engine/governance.py
+    responsibilities:
+    - Query GovernanceRule.objects.filter(enabled=True)
+    - Evaluate policy conditions
+    - Determine ALLOW/BLOCK/ESCALATE
+    - Create GovernanceJudgement record
+  - number: '6.3'
+    title: 'LAYER 3: Sensory Layer (Schema Validator)'
+    file: syn/engine/sensory.py
+    responsibilities:
+    - Validate payload against event schema
+    - Normalize field names
+    - Extract feature vectors
+  - number: '6.4'
+    title: 'LAYER 4: Reflex Matcher (Basal Ganglia)'
+    file: syn/engine/matcher.py
+    responsibilities:
+    - Query Reflex by trigger_event and tenant_id
+    - Sort by confidence DESC
+  - number: '6.5'
+    title: 'LAYER 5: Condition Evaluator (Association Cortex)'
+    file: syn/engine/conditions.py
+    responsibilities:
+    - Evaluate reflex.condition via JSONLogic
+    - Select highest-confidence match
+  - number: '6.6'
+    title: 'LAYER 6: Payload Mapper (Premotor Cortex)'
+    file: syn/engine/mapper.py
+    responsibilities:
+    - Map event payload to primitive payload via Jinja2 templates
+    - Validate mapped structure
+  - number: '6.7'
+    title: 'LAYER 7: Primitive Executor (Motor Cortex)'
+    file: syn/engine/executor.py
+    responsibilities:
+    - Load LimbicPrimitive
+    - Execute action (pure function)
+    - Capture result and timing
+  - number: '6.8'
+    title: 'LAYER 8: Learning Layer (Cerebellum)'
+    file: syn/engine/learning.py
+    responsibilities:
+    - Apply Bayesian EMA confidence update
+    - Update reflex and primitive confidence
+  - number: '6.9'
+    title: 'LAYER 9: Memory Layer (Hippocampus)'
+    file: syn/engine/memory.py
+    responsibilities:
+    - Create ReflexExecution record
+    - Create CTG edge (parent → child)
+    - Store complete metadata
+  - number: '6.10'
+    title: 'LAYER 10: Cascade Layer (Limbic Propagation)'
+    file: syn/engine/cascade.py
+    responsibilities:
+    - Check reflex.next_emission
+    - Publish cascaded event with depth limit (max 10)
+  - number: '6.11'
+    title: Layer Boundaries
+    content: Isolation and communication constraints between adjacent layers
+  - number: '6.12'
+    title: Layer Transitions
+    content: Transition protocol (pre-check, snapshot, timestamp, invoke, post-check, continue)
+  - number: '6.13'
+    title: Data Flow Patterns
+    content: Immutable vs mutable fields, data transformation rules
+  - number: '6.14'
+    title: Event Flow Patterns
+    content: Entry patterns (API, internal, cascade), routing by type, processing guarantees
+  - number: '6.15'
+    title: Reflex Flow Patterns
+    content: Reflex selection pipeline, confidence evolution, cascade chain rules
+  - number: '6.16'
+    title: Governance Entry Points
+    content: Primary entry at Layer 2, secondary at Layers 5 and 9
+
+- number: '7'
+  title: 'ORCHESTRATION: Cortex as Conductor'
+  file: syn/engine/cortex.py
+  content: Thin orchestrator calling layers in sequence with no business logic
+
+- number: '8'
+  title: DIRECTORY STRUCTURE
+  content: File organization for syn/engine/ directory
+
+- number: '9'
+  title: TESTING REQUIREMENTS
+  content: Unit test, integration test, and compliance test requirements
+  subsections:
+  - number: '9.1'
+    title: Unit Tests (Per Layer)
+    requirements:
+    - id: SBL-9.1-1
+      rule_type: mandatory
+      content: Each layer MUST have isolated tests with >95% coverage
+  - number: '9.2'
+    title: Integration Tests
+    content: Full pipeline, governance blocking, no-reflex-matched, cascade chain, CTG lineage tests
+  - number: '9.3'
+    title: Compliance Tests
+    content: Tenant isolation, audit trail completeness, governance-first verification
+
+- number: '10'
+  title: COMPLIANCE EVIDENCE
+  content: Mapping to ISO 27001, SOC 2, ISO 9001, GDPR, NIST, HIPAA
+  subsections:
+  - number: '10.1'
+    title: ISO 27001:2022 Information Security Mapping
+  - number: '10.2'
+    title: SOC 2 (2023 TSC) Trust Services Criteria Mapping
+  - number: '10.3'
+    title: ISO 9001:2015 Quality Management Mapping
+  - number: '10.4'
+    title: Additional Compliance Frameworks
+    content: GDPR, NIST SP 800-53, HIPAA mappings
+  - number: '10.5'
+    title: Compliance Evidence Repository
+    content: Evidence location, quarterly audit reports, test execution reports
+
+- number: '11'
+  title: FUTURE EXTENSION POINTS
+  content: Dream Engine, Federation Mesh, Working Memory hooks
+  subsections:
+  - number: '11.1'
+    title: Dream Engine (Offline Optimization)
+  - number: '11.2'
+    title: Federation Mesh (Collective Learning)
+  - number: '11.3'
+    title: Working Memory (Context Store)
+
+- number: '12'
+  title: MIGRATION PATH
+  content: Four-phase migration from existing Cortex to 10-layer pipeline
+
+- number: '13'
+  title: ACCEPTANCE CRITERIA
+  content: Implementation completeness, quality gates, testing evidence, validation artifacts
+  subsections:
+  - number: '13.1'
+    title: Implementation Completeness
+    content: All 10 layers operational, Cortex.publish() <=100 lines, PipelinePacket immutable core
+  - number: '13.2'
+    title: Quality Gates
+    content: Test coverage >=95%, p95 latency <200ms, zero critical vulnerabilities
+  - number: '13.3'
+    title: Testing Evidence
+    content: Per-layer unit test counts, integration test scenarios, compliance validation
+  - number: '13.4'
+    title: Validation Evidence
+    content: Required artifacts (pytest, coverage, security scan, performance benchmark)
+  - number: '13.5'
+    title: Regression Prevention
+    content: Backward compatibility, migration success criteria
+
+- number: '14'
+  title: ANTI-PATTERNS
+  content: Forbidden patterns with correct alternatives and enforcement mechanisms
+  subsections:
+  - number: '14.1'
+    title: Overview
+    content: All violations automatically detected where possible
+  - number: '14.2'
+    title: Layer Violation Anti-Patterns
+    content: Cross-layer direct calls, backward layer references, business logic in orchestrator
+  - number: '14.3'
+    title: State Mutation Anti-Patterns
+    content: Destructive PipelinePacket modification, direct database writes outside Memory Layer
+  - number: '14.4'
+    title: Coupling Anti-Patterns
+    content: Tight coupling to implementation details, shared mutable state
+  - number: '14.5'
+    title: Security Anti-Patterns
+    content: Bypassing governance layer, tenant isolation violations
+  - number: '14.6'
+    title: Cascade Anti-Patterns
+    content: Infinite cascade loops without depth tracking
+  - number: '14.7'
+    title: Anti-Pattern Detection
+    content: Automated checks and manual review requirements
+
+biological_layers:
+- layer_number: 1
+  name: Hypothalamus
+  biological_analog: Thalamus/Hypothalamus
+  function: Sensory relay + homeostasis
+  file: syn/engine/hypothalamus.py
+  section: §6.1
+- layer_number: 2
+  name: Governance
+  biological_analog: Prefrontal Cortex
+  function: Executive function, risk assessment
+  file: syn/engine/governance.py
+  section: §6.2
+- layer_number: 3
+  name: Sensory
+  biological_analog: Sensory Cortex
+  function: Signal normalization, feature extraction
+  file: syn/engine/sensory.py
+  section: §6.3
+- layer_number: 4
+  name: ReflexMatcher
+  biological_analog: Basal Ganglia
+  function: Action selection, pattern matching
+  file: syn/engine/matcher.py
+  section: §6.4
+- layer_number: 5
+  name: ConditionEval
+  biological_analog: Association Cortex
+  function: Context integration, decision gating
+  file: syn/engine/conditions.py
+  section: §6.5
+- layer_number: 6
+  name: PayloadMapper
+  biological_analog: Premotor Cortex
+  function: Action preparation, parameter binding
+  file: syn/engine/mapper.py
+  section: §6.6
+- layer_number: 7
+  name: Executor
+  biological_analog: Motor Cortex
+  function: Action execution
+  file: syn/engine/executor.py
+  section: §6.7
+- layer_number: 8
+  name: Learning
+  biological_analog: Cerebellum
+  function: Error correction, fine-tuning
+  file: syn/engine/learning.py
+  section: §6.8
+- layer_number: 9
+  name: Memory
+  biological_analog: Hippocampus
+  function: Memory consolidation, lineage
+  file: syn/engine/memory.py
+  section: §6.9
+- layer_number: 10
+  name: Cascade
+  biological_analog: Limbic System
+  function: Emotional propagation, chain reactions
+  file: syn/engine/cascade.py
+  section: §6.10
+
+schema_version: '2.0'
+xrefs:
+- source: SBL-001 §6.1
+  target: SYS-100 §5.1.1
+  description: Event Bus implements SYS-100 event contract
+- source: SBL-001 §6.2
+  target: CGS-1001 Clause 04
+  description: Governance Layer implements CGS-1001 preflight pipeline
+- source: SBL-001 §6.4
+  target: REF-001 §3.1
+  description: Reflex model structure used by ReflexMatcher
+- source: SBL-001 §6.7
+  target: PRM-001 §4.1
+  description: Primitive structure for Executor
+- source: SBL-001 §6.9
+  target: CTG-001 §3
+  description: Memory Layer creates CTG edges

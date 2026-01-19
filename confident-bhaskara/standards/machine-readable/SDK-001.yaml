@@ -1,0 +1,2197 @@
+# SDK-001: Synara Developer Kit Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-11
+
+metadata:
+  standard_id: SDK-001
+  title: "Synara Developer Kit Standard"
+  version: "1.4"
+  status: APPROVED
+  date: "2025-12-16"
+  author: "Eric Wolters, Claude (Systems Architect)"
+  machine_readable: SDK-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4"
+      requirement: "Documentation Structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§3"
+      requirement: "Cross-Reference Validation"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§4-9"
+      requirement: "Primitive Architecture"
+    - standard: PRM-002
+      version: "≥ 1.0"
+      section: "§3-5"
+      requirement: "Primitive Performance SLOs"
+    - standard: SYS-500
+      version: "≥ 1.0"
+      section: "§4-6"
+      requirement: "App Package Format"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§3-6"
+      requirement: "Input/Output Contracts"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5-6"
+      requirement: "Security & Sandboxing"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Audit Logging"
+  external:
+    - standard: SPDX
+      version: "2.3"
+      requirement: "License Identifiers"
+    - standard: SemVer
+      version: "2.0.0"
+      requirement: "Semantic Versioning"
+
+related_standards:
+  - standard: MKT-001
+    version: "≥ 1.0"
+    relationship: "Marketplace Distribution"
+  - standard: SYS-500
+    version: "≥ 1.0"
+    relationship: "App Packaging"
+  - standard: PRM-001
+    version: "≥ 1.1"
+    relationship: "Primitive Contracts"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Audience"
+        type: informative
+      - number: "1.3"
+        title: "Terminology"
+        type: normative
+
+  - number: 2
+    title: "DEVELOPER REGISTRATION"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Individual Developers"
+        type: normative
+      - number: "2.2"
+        title: "Organizations"
+        type: normative
+      - number: "2.3"
+        title: "Verification Tiers"
+        type: normative
+
+  - number: 3
+    title: "PRIMITIVE DEVELOPMENT"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Primitive Structure"
+        type: normative
+      - number: "3.2"
+        title: "Input/Output Schemas"
+        type: normative
+      - number: "3.3"
+        title: "Pure Function Contract"
+        type: normative
+      - number: "3.4"
+        title: "Testing Requirements"
+        type: normative
+      - number: "3.5"
+        title: "Documentation Requirements"
+        type: normative
+
+  - number: 4
+    title: "REFLEX DEVELOPMENT"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Reflex Structure"
+        type: normative
+      - number: "4.2"
+        title: "Trigger Patterns"
+        type: normative
+      - number: "4.3"
+        title: "Condition Schemas"
+        type: normative
+      - number: "4.4"
+        title: "Cascade Rules"
+        type: normative
+
+  - number: 5
+    title: "APP DEVELOPMENT"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "App Package Structure"
+        type: normative
+      - number: "5.2"
+        title: "Manifest Requirements"
+        type: normative
+      - number: "5.3"
+        title: "Capability Declaration"
+        type: normative
+      - number: "5.4"
+        title: "Entry Points"
+        type: normative
+
+  - number: 6
+    title: "SDK TOOLING"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "CLI Tools"
+        type: normative
+      - number: "6.2"
+        title: "Project Templates"
+        type: informative
+      - number: "6.3"
+        title: "Local Development Server"
+        type: informative
+      - number: "6.4"
+        title: "Testing Framework"
+        type: normative
+      - number: "6.5"
+        title: "SDK Editor UI"
+        type: informative
+        description: "Browser-based schema designer for primitives/reflexes"
+
+  - number: 7
+    title: "PACKAGING & DISTRIBUTION"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Package Format"
+        type: normative
+      - number: "7.2"
+        title: "Signing Requirements"
+        type: normative
+      - number: "7.3"
+        title: "Version Management"
+        type: normative
+      - number: "7.4"
+        title: "Dependency Declaration"
+        type: normative
+
+  - number: 8
+    title: "SECURITY REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Code Signing"
+        type: normative
+      - number: "8.2"
+        title: "Sandboxing Compliance"
+        type: normative
+      - number: "8.3"
+        title: "Security Scanning"
+        type: normative
+      - number: "8.4"
+        title: "Vulnerability Disclosure"
+        type: normative
+
+  - number: 9
+    title: "COMPLIANCE CHECKLIST"
+    type: normative
+
+  - number: 10
+    title: "MODEL BASE CLASSES"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "SynaraEntity"
+        type: normative
+      - number: "10.2"
+        title: "SynaraRegistry"
+        type: normative
+      - number: "10.3"
+        title: "SynaraImmutableLog"
+        type: normative
+
+  - number: 11
+    title: "SDK MIXINS"
+    type: normative
+
+  - number: 12
+    title: "USER PROFILE"
+    type: normative
+
+  - number: 13
+    title: "APP PREFERENCES"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Overview"
+        type: normative
+      - number: "13.2"
+        title: "AppPreferenceRegistry Model"
+        type: normative
+      - number: "13.3"
+        title: "Registering App Preferences"
+        type: normative
+      - number: "13.4"
+        title: "UserAppPreference Model"
+        type: normative
+      - number: "13.5"
+        title: "Getting and Setting User Preferences"
+        type: normative
+      - number: "13.6"
+        title: "App Uninstallation"
+        type: normative
+      - number: "13.7"
+        title: "Supported Value Types"
+        type: informative
+      - number: "13.8"
+        title: "Best Practices"
+        type: informative
+
+  - number: 14
+    title: "APP DECOMPOSITION"
+    type: normative
+    invariant: MKT-INV-006
+    subsections:
+      - number: "14.1"
+        title: "Overview"
+        type: normative
+      - number: "14.2"
+        title: "Component Types"
+        type: normative
+      - number: "14.3"
+        title: "Decomposing an App"
+        type: normative
+      - number: "14.4"
+        title: "Standalone Components"
+        type: normative
+      - number: "14.5"
+        title: "Usage Tracking"
+        type: informative
+
+  - number: 15
+    title: "APP EXTENSION"
+    type: normative
+    invariant: MKT-INV-007
+    subsections:
+      - number: "15.1"
+        title: "Overview"
+        type: normative
+      - number: "15.2"
+        title: "Extension Types"
+        type: normative
+      - number: "15.3"
+        title: "Creating Extensions"
+        type: normative
+      - number: "15.4"
+        title: "Extension Namespacing"
+        type: normative
+      - number: "15.5"
+        title: "Version Compatibility"
+        type: normative
+      - number: "15.6"
+        title: "Handling App Updates"
+        type: normative
+      - number: "15.7"
+        title: "Exporting Extensions"
+        type: informative
+
+  - number: 16
+    title: "INVARIANT VALIDATION"
+    type: normative
+    compliance:
+      - INV-001
+      - SYS-200
+      - VAL-001
+    subsections:
+      - number: "16.1"
+        title: "Overview"
+        type: normative
+      - number: "16.2"
+        title: "SDK Invariants"
+        type: normative
+      - number: "16.3"
+        title: "Client Configuration"
+        type: normative
+      - number: "16.4"
+        title: "Using Validators Directly"
+        type: normative
+      - number: "16.5"
+        title: "Invariant Registry"
+        type: normative
+      - number: "16.6"
+        title: "Request/Response Validators"
+        type: normative
+      - number: "16.7"
+        title: "Validation Decorator"
+        type: normative
+      - number: "16.8"
+        title: "Error Handling"
+        type: normative
+      - number: "16.9"
+        title: "Kernel Invariant Alignment"
+        type: informative
+
+  - number: 17
+    title: "CHANGELOG"
+    type: informative
+
+  - number: 18
+    title: "APPENDIX"
+    type: informative
+
+# ─────────────────────────────────────────────────────────────────
+# DEVELOPER REGISTRATION
+# ─────────────────────────────────────────────────────────────────
+
+developer_registration:
+  individual:
+    required_fields:
+      - field: developer_id
+        type: UUID
+        description: "Unique developer identifier"
+      - field: email
+        type: string
+        format: email
+        description: "Verified email address"
+      - field: display_name
+        type: string
+        maxLength: 100
+      - field: public_key
+        type: string
+        description: "Ed25519 public key for package signing"
+    optional_fields:
+      - field: website
+        type: string
+        format: uri
+      - field: github_handle
+        type: string
+      - field: payment_info
+        type: object
+        description: "For marketplace revenue distribution"
+
+  organization:
+    required_fields:
+      - field: org_id
+        type: UUID
+        description: "Unique organization identifier"
+      - field: legal_name
+        type: string
+      - field: contact_email
+        type: string
+        format: email
+      - field: admin_user_id
+        type: UUID
+        description: "Primary admin developer_id"
+      - field: public_key
+        type: string
+        description: "Organization signing key"
+    optional_fields:
+      - field: website
+        type: string
+        format: uri
+      - field: support_email
+        type: string
+        format: email
+      - field: tax_id
+        type: string
+        description: "Required for verified tier"
+      - field: payment_info
+        type: object
+
+  verification_tiers:
+    - tier: unverified
+      description: "Basic registration, email verified"
+      capabilities:
+        - "Publish to community category"
+        - "Max 5 published packages"
+        - "No revenue share"
+      requirements:
+        - "Valid email address"
+        - "Signed developer agreement"
+
+    - tier: verified
+      description: "Identity verified developer"
+      capabilities:
+        - "Publish to verified category"
+        - "Unlimited packages"
+        - "Revenue share enabled"
+        - "Priority support"
+      requirements:
+        - "Government ID verification"
+        - "Tax information (for orgs)"
+        - "Bank account verification"
+        - "Signed publisher agreement"
+
+    - tier: partner
+      description: "Strategic partner status"
+      capabilities:
+        - "Featured placement"
+        - "Beta API access"
+        - "Reduced revenue share"
+        - "Co-marketing opportunities"
+      requirements:
+        - "Verified tier"
+        - "Partnership agreement"
+        - "Minimum revenue threshold"
+
+# ─────────────────────────────────────────────────────────────────
+# PRIMITIVE DEVELOPMENT
+# ─────────────────────────────────────────────────────────────────
+
+primitive_development:
+  structure:
+    directory_layout:
+      - path: "primitives/"
+        description: "Root primitives directory"
+      - path: "primitives/{category}/"
+        description: "Category subdirectory"
+      - path: "primitives/{category}/{name}.py"
+        description: "Primitive implementation"
+      - path: "primitives/{category}/{name}_test.py"
+        description: "Primitive tests"
+      - path: "primitives/{category}/{name}.yaml"
+        description: "Primitive metadata"
+
+    file_template: |
+      """
+      {name} Primitive
+
+      Category: {category}
+      Version: {version}
+      Author: {author}
+
+      {description}
+      """
+      from synara_sdk.primitives import Primitive, PrimitiveSchema
+      from pydantic import Field
+
+
+      class {ClassName}Input(PrimitiveSchema):
+          \"""Input schema for {name}.\"""
+          # Define input fields with Pydantic
+          pass
+
+
+      class {ClassName}Output(PrimitiveSchema):
+          \"""Output schema for {name}.\"""
+          # Define output fields with Pydantic
+          pass
+
+
+      class {ClassName}(Primitive):
+          \"""
+          {description}
+
+          Compliance: PRM-001 §5, SDK-001 §3
+          \"""
+          id = "{namespace}.{category}.{name}"
+          version = "{version}"
+
+          Input = {ClassName}Input
+          Output = {ClassName}Output
+
+          def execute(self, input: {ClassName}Input, context: dict) -> {ClassName}Output:
+              \"""Pure function implementation.\"""
+              # Implementation here
+              pass
+
+  metadata_schema:
+    type: object
+    required:
+      - id
+      - name
+      - version
+      - category
+      - description
+      - author
+      - license
+      - input_schema
+      - output_schema
+    properties:
+      id:
+        type: string
+        pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        description: "Fully qualified primitive ID (namespace.category.name)"
+      name:
+        type: string
+        maxLength: 100
+      version:
+        type: string
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+      category:
+        type: string
+        enum:
+          - data
+          - text
+          - math
+          - network
+          - file
+          - notification
+          - integration
+          - ai
+          - custom
+      description:
+        type: string
+        maxLength: 500
+      author:
+        type: object
+        required:
+          - name
+          - email
+        properties:
+          name:
+            type: string
+          email:
+            type: string
+            format: email
+      license:
+        type: string
+        description: "SPDX license identifier"
+      tags:
+        type: array
+        items:
+          type: string
+      input_schema:
+        type: object
+        description: "JSON Schema for input validation"
+      output_schema:
+        type: object
+        description: "JSON Schema for output validation"
+      dependencies:
+        type: array
+        items:
+          type: string
+          description: "Primitive IDs this depends on"
+      resource_hints:
+        type: object
+        properties:
+          memory_mb:
+            type: integer
+            maximum: 256
+          timeout_ms:
+            type: integer
+            maximum: 60000
+          network_required:
+            type: boolean
+
+  testing_requirements:
+    mandatory:
+      - requirement: "Unit tests with ≥80% coverage"
+        reference: "SDK-001 §3.4.1"
+      - requirement: "Input validation tests"
+        reference: "SDK-001 §3.4.2"
+      - requirement: "Output schema conformance tests"
+        reference: "SDK-001 §3.4.3"
+      - requirement: "Error handling tests"
+        reference: "SDK-001 §3.4.4"
+      - requirement: "Determinism tests (same input → same output)"
+        reference: "SDK-001 §3.4.5"
+    recommended:
+      - requirement: "Performance benchmarks"
+        reference: "PRM-002 §4"
+      - requirement: "Integration tests"
+        reference: "SDK-001 §3.4.6"
+      - requirement: "Fuzz testing for security"
+        reference: "SDK-001 §8.3"
+
+  documentation_requirements:
+    mandatory:
+      - section: "Description"
+        description: "What the primitive does"
+      - section: "Input Schema"
+        description: "All input fields with types and examples"
+      - section: "Output Schema"
+        description: "All output fields with types and examples"
+      - section: "Examples"
+        description: "At least 2 usage examples"
+      - section: "Errors"
+        description: "Possible error conditions and codes"
+    recommended:
+      - section: "Use Cases"
+        description: "Common use case scenarios"
+      - section: "Performance Notes"
+        description: "Resource usage and optimization tips"
+      - section: "Related Primitives"
+        description: "Links to related primitives"
+
+# ─────────────────────────────────────────────────────────────────
+# REFLEX DEVELOPMENT
+# ─────────────────────────────────────────────────────────────────
+
+reflex_development:
+  structure:
+    directory_layout:
+      - path: "reflexes/"
+        description: "Root reflexes directory"
+      - path: "reflexes/{name}.yaml"
+        description: "Reflex definition"
+      - path: "reflexes/{name}_test.py"
+        description: "Reflex tests"
+
+  definition_schema:
+    type: object
+    required:
+      - id
+      - name
+      - version
+      - trigger_event
+      - primitive
+    properties:
+      id:
+        type: string
+        pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      name:
+        type: string
+        maxLength: 100
+      version:
+        type: string
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+      description:
+        type: string
+        maxLength: 500
+      trigger_event:
+        type: string
+        description: "Event pattern (supports wildcards: domain.entity.*)"
+      condition:
+        type: object
+        description: "JSONLogic condition for filtering events"
+      primitive:
+        type: string
+        description: "Primitive ID to execute"
+      payload_mapping:
+        type: object
+        description: "Template mapping from event to primitive input"
+      next_emission:
+        type: string
+        description: "Event to emit after successful execution (cascade)"
+      next_payload_mapping:
+        type: object
+        description: "Template mapping for cascade event"
+      confidence_threshold:
+        type: number
+        minimum: 0.0
+        maximum: 1.0
+        default: 0.3
+        description: "Minimum confidence to execute"
+      tags:
+        type: array
+        items:
+          type: string
+      author:
+        type: object
+        required:
+          - name
+          - email
+      license:
+        type: string
+
+  cascade_rules:
+    - rule: "MAX_CASCADE_DEPTH"
+      value: 10
+      description: "Maximum chain depth (REF-INV-001)"
+    - rule: "DEPTH_TRACKING"
+      description: "Cascade depth tracked via _cascade_depth context key"
+    - rule: "DEPTH_EXCEEDED_EVENT"
+      value: "reflex.cascade.depth_exceeded"
+      description: "Event emitted when depth exceeded"
+
+# ─────────────────────────────────────────────────────────────────
+# APP DEVELOPMENT
+# ─────────────────────────────────────────────────────────────────
+
+app_development:
+  package_structure:
+    required_files:
+      - path: "synapp.yaml"
+        description: "App manifest (required)"
+      - path: "README.md"
+        description: "App documentation"
+      - path: "LICENSE"
+        description: "License file"
+    optional_directories:
+      - path: "primitives/"
+        description: "Bundled primitives"
+      - path: "reflexes/"
+        description: "Bundled reflexes"
+      - path: "ui/"
+        description: "UI components (if applicable)"
+      - path: "migrations/"
+        description: "Database migrations (if applicable)"
+      - path: "tests/"
+        description: "Test suite"
+      - path: "docs/"
+        description: "Additional documentation"
+
+  manifest_extensions:
+    marketplace_fields:
+      - field: pricing
+        type: object
+        properties:
+          model:
+            type: string
+            enum:
+              - free
+              - one_time
+              - subscription
+              - usage_based
+          price_usd:
+            type: number
+            description: "Price in USD (for one_time)"
+          monthly_usd:
+            type: number
+            description: "Monthly price (for subscription)"
+          usage_unit:
+            type: string
+            description: "Unit for usage-based (e.g., 'execution', 'request')"
+          usage_price_usd:
+            type: number
+            description: "Price per usage unit"
+      - field: screenshots
+        type: array
+        items:
+          type: string
+          format: uri
+      - field: demo_url
+        type: string
+        format: uri
+      - field: support_url
+        type: string
+        format: uri
+      - field: privacy_policy_url
+        type: string
+        format: uri
+
+# ─────────────────────────────────────────────────────────────────
+# SDK TOOLING
+# ─────────────────────────────────────────────────────────────────
+
+sdk_tooling:
+  cli_commands:
+    - command: "synara init"
+      description: "Initialize new project"
+      subcommands:
+        - "synara init primitive <name>"
+        - "synara init reflex <name>"
+        - "synara init app <name>"
+
+    - command: "synara dev"
+      description: "Start local development server"
+      options:
+        - "--port <port>"
+        - "--watch"
+        - "--debug"
+
+    - command: "synara test"
+      description: "Run test suite"
+      options:
+        - "--coverage"
+        - "--primitive <name>"
+        - "--reflex <name>"
+
+    - command: "synara validate"
+      description: "Validate package against standards"
+      options:
+        - "--strict"
+        - "--fix"
+
+    - command: "synara build"
+      description: "Build distribution package"
+      options:
+        - "--output <path>"
+        - "--sign"
+
+    - command: "synara publish"
+      description: "Publish to marketplace"
+      options:
+        - "--dry-run"
+        - "--channel <channel>"
+
+    - command: "synara login"
+      description: "Authenticate with developer account"
+
+    - command: "synara whoami"
+      description: "Display current authenticated user"
+
+  project_templates:
+    - template: primitive-basic
+      description: "Single primitive with tests"
+    - template: primitive-network
+      description: "Network/API primitive template"
+    - template: reflex-basic
+      description: "Simple event-driven reflex"
+    - template: reflex-cascade
+      description: "Multi-step cascade reflex"
+    - template: app-basic
+      description: "Minimal app with Nexus entry"
+    - template: app-full
+      description: "Full app with primitives, reflexes, UI"
+
+  testing_framework:
+    features:
+      - "Primitive execution mocking"
+      - "Event simulation"
+      - "Reflex chain testing"
+      - "Tenant isolation testing"
+      - "Performance benchmarking"
+      - "Coverage reporting"
+
+  sdk_editor_ui:
+    description: |
+      Browser-based schema designer for primitives, reflexes, events, and apps.
+      The SDK Editor is a SCHEMA DESIGN tool, not a code editor. It generates
+      skeleton code that developers copy to their local environment for implementation.
+    url: "/ui/sdk/"
+    standard: "UIX-001 §25.10"
+
+    purpose:
+      - "Design primitive/reflex input/output schemas visually"
+      - "Generate Python skeleton code for local implementation"
+      - "Preview generated code structure"
+      - "Validate schema definitions against SDK-001"
+
+    limitations:
+      - "NOT a Python IDE or code editor"
+      - "NOT where developers write implementation logic"
+      - "NOT connected to code execution"
+      - "NOT the code submission mechanism"
+
+    panels:
+      - panel: 1
+        name: "Component List"
+        description: "Browse and select primitives, reflexes, events, apps"
+        features:
+          - "Search and filter components"
+          - "Create new component"
+          - "Select component to edit"
+
+      - panel: 2
+        name: "Schema Editor"
+        description: "Form-based editor for component metadata and schemas"
+        fields:
+          - name: "primitive_id"
+            pattern: "^[a-z][a-z0-9_]*$"
+            description: "Lowercase identifier with underscores"
+          - name: "display_name"
+            type: "string"
+            description: "Human-readable name"
+          - name: "description"
+            type: "textarea"
+            description: "What the component does"
+          - name: "input_schema"
+            type: "visual_schema_builder"
+            description: "Define input fields with types"
+          - name: "output_schema"
+            type: "visual_schema_builder"
+            description: "Define output fields with types"
+          - name: "resource_hints"
+            type: "object"
+            properties:
+              memory_mb: { type: "integer", default: 128 }
+              timeout_seconds: { type: "integer", default: 30 }
+              requires_network: { type: "boolean", default: false }
+
+      - panel: 3
+        name: "Validation & Preview"
+        description: "Real-time validation and generated code preview"
+        features:
+          - "Schema validation status"
+          - "Compliance score"
+          - "Generated Python code (read-only)"
+          - "Copy Code button"
+          - "Test Component action"
+
+    workflow:
+      description: |
+        The SDK Editor generates SKELETON code only. The complete workflow is:
+
+        1. DESIGN: Use SDK Editor to design component interface
+        2. COPY: Click "Copy Code" to get the generated skeleton
+        3. IMPLEMENT: Paste into local IDE and implement execute() logic
+        4. TEST: Write tests locally (≥80% coverage required)
+        5. PACKAGE: Run `synara build --sign` to create .synpkg
+        6. SUBMIT: Upload to marketplace for certification
+        7. CERTIFY: Pass automated + manual security review
+        8. PUBLISH: Make available for tenant installation
+
+      rationale: |
+        This separation ensures:
+        - Code safety through local development sandboxing
+        - Full IDE support (debugging, linting, testing)
+        - Proper version control
+        - Security scanning during marketplace submission
+        - No direct access to production Synara OS
+
+# ─────────────────────────────────────────────────────────────────
+# PACKAGING & DISTRIBUTION
+# ─────────────────────────────────────────────────────────────────
+
+packaging:
+  format:
+    extension: ".synpkg"
+    structure: "Signed ZIP archive"
+    contents:
+      - "manifest.json"
+      - "signature.sig"
+      - "content/"
+      - "checksums.sha256"
+
+  signing:
+    algorithm: "Ed25519"
+    requirements:
+      - "All packages MUST be signed"
+      - "Signature covers manifest + content checksums"
+      - "Public key registered with developer account"
+      - "Signature verification on install"
+
+  versioning:
+    pattern: "SemVer 2.0.0"
+    rules:
+      - "MAJOR: Breaking changes to input/output schemas"
+      - "MINOR: New features, backward compatible"
+      - "PATCH: Bug fixes, no API changes"
+    pre_release_channels:
+      - "alpha"
+      - "beta"
+      - "rc"
+
+  dependencies:
+    declaration:
+      type: object
+      properties:
+        synara:
+          type: string
+          description: "Minimum Synara version"
+        primitives:
+          type: object
+          additionalProperties:
+            type: string
+            description: "Primitive ID: version constraint"
+        apps:
+          type: object
+          additionalProperties:
+            type: string
+            description: "App ID: version constraint"
+    version_constraints:
+      - "^1.0.0 - Compatible with 1.x.x"
+      - "~1.0.0 - Compatible with 1.0.x"
+      - ">=1.0.0 <2.0.0 - Range"
+      - "1.0.0 - Exact version"
+
+# ─────────────────────────────────────────────────────────────────
+# SECURITY REQUIREMENTS
+# ─────────────────────────────────────────────────────────────────
+
+security:
+  code_signing:
+    required: true
+    algorithm: "Ed25519"
+    key_management:
+      - "Private keys stored securely by developer"
+      - "Public keys registered with Synara"
+      - "Key rotation supported"
+      - "Compromised key revocation process"
+
+  sandboxing_compliance:
+    requirements:
+      - "No direct file system access outside sandbox"
+      - "No direct network access without declaration"
+      - "No subprocess spawning"
+      - "No dynamic code execution (eval, exec)"
+      - "No shared mutable state"
+      - "Tenant isolation enforced"
+
+  security_scanning:
+    automated:
+      - "Static analysis (SAST)"
+      - "Dependency vulnerability scanning"
+      - "License compliance check"
+      - "Secret detection"
+    manual_review:
+      - "Required for verified category"
+      - "Triggered by security flags"
+      - "Periodic re-review for popular packages"
+
+  vulnerability_disclosure:
+    process:
+      - "security@synara.dev for reporting"
+      - "90-day responsible disclosure"
+      - "CVE assignment for critical issues"
+      - "Developer notification within 48 hours"
+
+# ─────────────────────────────────────────────────────────────────
+# COMPLIANCE CHECKLIST
+# ─────────────────────────────────────────────────────────────────
+
+compliance_checklist:
+  primitive:
+    - id: "SDK001-P001"
+      check: "Input schema defined with Pydantic"
+      severity: required
+    - id: "SDK001-P002"
+      check: "Output schema defined with Pydantic"
+      severity: required
+    - id: "SDK001-P003"
+      check: "Pure function contract followed"
+      severity: required
+    - id: "SDK001-P004"
+      check: "Unit tests with ≥80% coverage"
+      severity: required
+    - id: "SDK001-P005"
+      check: "Documentation complete"
+      severity: required
+    - id: "SDK001-P006"
+      check: "Version follows SemVer"
+      severity: required
+    - id: "SDK001-P007"
+      check: "No prohibited anti-patterns"
+      severity: required
+
+  reflex:
+    - id: "SDK001-R001"
+      check: "Trigger event pattern valid"
+      severity: required
+    - id: "SDK001-R002"
+      check: "Primitive reference valid"
+      severity: required
+    - id: "SDK001-R003"
+      check: "Payload mapping tested"
+      severity: required
+    - id: "SDK001-R004"
+      check: "Cascade depth considered"
+      severity: required
+
+  app:
+    - id: "SDK001-A001"
+      check: "synapp.yaml valid against schema"
+      severity: required
+    - id: "SDK001-A002"
+      check: "All capabilities declared"
+      severity: required
+    - id: "SDK001-A003"
+      check: "License file present"
+      severity: required
+    - id: "SDK001-A004"
+      check: "README documentation present"
+      severity: required
+    - id: "SDK001-A005"
+      check: "Package signed"
+      severity: required
+
+  security:
+    - id: "SDK001-S001"
+      check: "No hardcoded secrets"
+      severity: required
+    - id: "SDK001-S002"
+      check: "Security scan passed"
+      severity: required
+    - id: "SDK001-S003"
+      check: "Dependency vulnerabilities addressed"
+      severity: required
+    - id: "SDK001-S004"
+      check: "Sandboxing compliance verified"
+      severity: required
+
+# ─────────────────────────────────────────────────────────────────
+# MODEL BASE CLASSES (SDK-001 §10)
+# ─────────────────────────────────────────────────────────────────
+
+model_base_classes:
+  synara_entity:
+    name: SynaraEntity
+    location: syn.core.base_models
+    purpose: Abstract base for ALL domain entities
+    standards:
+      - MOD-001 §5
+      - CTG-001 §5
+      - SEC-001 §5.2
+      - DAT-001 §9
+      - AUD-001
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+        default: uuid4
+      - name: correlation_id
+        type: UUIDField
+        unique: true
+        indexed: true
+        editable: false
+        purpose: CTG tracing
+      - name: parent_correlation_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+        purpose: Causal chain link
+      - name: tenant_id
+        type: UUIDField
+        indexed: true
+        purpose: Multi-tenant isolation
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+        indexed: true
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+      - name: created_by
+        type: CharField
+        max_length: 255
+      - name: updated_by
+        type: CharField
+        max_length: 255
+      - name: is_deleted
+        type: BooleanField
+        default: false
+        indexed: true
+        purpose: Soft delete flag
+      - name: deleted_at
+        type: DateTimeField
+        nullable: true
+      - name: deleted_by
+        type: CharField
+        max_length: 255
+      - name: metadata
+        type: JSONField
+        default: {}
+        purpose: Extensible metadata
+    managers:
+      - name: objects
+        behavior: Excludes soft-deleted records
+      - name: all_objects
+        behavior: Includes all records
+    methods:
+      - name: delete(hard_delete=False)
+        behavior: Soft delete by default
+      - name: restore()
+        behavior: Clear delete markers
+      - name: emit_event(action, payload)
+        behavior: Emit domain event
+      - name: create_ctg_edge(child_correlation_id, causal_type)
+        behavior: Create CTG edge
+      - name: get_causal_parents()
+        behavior: Query CTG backwards
+      - name: get_causal_children()
+        behavior: Query CTG forwards
+    synara_meta:
+      attributes:
+        - name: event_domain
+          type: str
+          default: ""
+          description: Event prefix (domain.entity)
+        - name: emit_events
+          type: list
+          default: []
+          values: [created, updated, deleted, restored]
+        - name: lifecycle_states
+          type: list
+          default: []
+        - name: terminal_states
+          type: list
+          default: []
+        - name: require_governance
+          type: bool
+          default: false
+
+  synara_registry:
+    name: SynaraRegistry
+    location: syn.core.base_models
+    purpose: Abstract base for database-backed enumerations
+    standards:
+      - MOD-001 §4
+      - ISO 9001:2015 §7.5
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: code
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: label
+        type: CharField
+        max_length: 255
+      - name: description
+        type: TextField
+      - name: display_order
+        type: PositiveIntegerField
+        default: 0
+        indexed: true
+      - name: icon
+        type: CharField
+        max_length: 50
+      - name: color
+        type: CharField
+        max_length: 7
+      - name: tenant_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+        purpose: Tenant-specific or global
+      - name: is_active
+        type: BooleanField
+        default: true
+        indexed: true
+      - name: is_system
+        type: BooleanField
+        default: false
+        purpose: System entries cannot be deleted
+      - name: metadata
+        type: JSONField
+        default: {}
+    methods:
+      - name: get_by_code(code, tenant_id)
+        returns: registry_entry
+      - name: get_choices(tenant_id)
+        returns: list_of_tuples
+
+  synara_immutable_log:
+    name: SynaraImmutableLog
+    location: syn.core.base_models
+    purpose: Abstract base for immutable audit logs
+    standards:
+      - AUD-001
+      - 21 CFR Part 11 §11.10(e)
+      - SOC 2 CC7.2
+    immutable: true
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: correlation_id
+        type: UUIDField
+        indexed: true
+      - name: parent_correlation_id
+        type: UUIDField
+        nullable: true
+      - name: tenant_id
+        type: UUIDField
+        indexed: true
+      - name: event_name
+        type: CharField
+        max_length: 255
+        indexed: true
+      - name: actor
+        type: CharField
+        max_length: 255
+      - name: actor_ip
+        type: GenericIPAddressField
+        nullable: true
+      - name: before_snapshot
+        type: JSONField
+        default: {}
+      - name: after_snapshot
+        type: JSONField
+        default: {}
+      - name: changes
+        type: JSONField
+        default: {}
+      - name: reason
+        type: TextField
+      - name: metadata
+        type: JSONField
+        default: {}
+      - name: entry_hash
+        type: CharField
+        max_length: 64
+        indexed: true
+        algorithm: SHA-256
+      - name: previous_hash
+        type: CharField
+        max_length: 64
+        purpose: Hash chain link
+    integrity:
+      hash_chain: true
+      hash_algorithm: SHA-256
+      prevent_update: true
+      prevent_delete: true
+    methods:
+      - name: verify_integrity()
+        returns: bool
+      - name: verify_chain(tenant_id, limit)
+        returns: verification_result
+
+# ─────────────────────────────────────────────────────────────────
+# SDK MIXINS (SDK-001 §11)
+# ─────────────────────────────────────────────────────────────────
+
+sdk_mixins:
+  - name: CorrelationMixin
+    location: syn.core.mixins
+    fields: [correlation_id, parent_correlation_id]
+    standard: CTG-001
+
+  - name: TenantMixin
+    location: syn.core.mixins
+    fields: [tenant_id]
+    standard: SEC-001 §5.2
+
+  - name: AuditMixin
+    location: syn.core.mixins
+    fields: [created_at, updated_at, created_by, updated_by]
+    standard: AUD-001
+
+  - name: SoftDeleteMixin
+    location: syn.core.mixins
+    fields: [is_deleted, deleted_at, deleted_by]
+    standard: DAT-001 §9
+
+  - name: EventEmitterMixin
+    location: syn.core.mixins
+    methods: [emit_event]
+    standard: EVT-001
+
+  - name: LifecycleMixin
+    location: syn.core.mixins
+    methods: [is_terminal, can_transition_to, transition_to]
+    standard: GOV-001
+    configuration:
+      - lifecycle_states
+      - terminal_states
+      - initial_state
+      - transitions
+
+  - name: MetadataMixin
+    location: syn.core.mixins
+    fields: [metadata]
+    methods: [get_metadata, set_metadata, remove_metadata]
+    standard: MOD-001 §10
+
+  - name: VersioningMixin
+    location: syn.core.mixins
+    fields: [version, version_number]
+    methods: [parse_version, increment_patch, increment_minor, increment_major]
+
+  - name: SynaraVersionedMixin
+    location: syn.core.versioning
+    description: "Comprehensive versioning mixin for entities requiring semantic versioning and lifecycle management"
+    standard: "SDK-001 §6, SCHEMA-001 §6"
+    fields:
+      - name: version
+        type: CharField
+        max_length: 50
+        default: "1.0.0"
+        indexed: true
+        description: "Semantic version (MAJOR.MINOR.PATCH)"
+      - name: lifecycle_status
+        type: CharField
+        max_length: 20
+        choices: [draft, active, deprecated, end_of_life, retired]
+        default: "active"
+        indexed: true
+      - name: version_checksum
+        type: CharField
+        max_length: 64
+        blank: true
+        description: "SHA-256 checksum for integrity verification"
+      - name: deprecated_at
+        type: DateTimeField
+        nullable: true
+        blank: true
+      - name: sunset_date
+        type: DateTimeField
+        nullable: true
+        blank: true
+        description: "Minimum 180 days from deprecated_at per SCHEMA-001 §6.3"
+      - name: successor_version
+        type: CharField
+        max_length: 50
+        blank: true
+        description: "Version to migrate to"
+    methods:
+      - name: get_semantic_version()
+        returns: SemanticVersion
+        description: "Parse version string into SemanticVersion object"
+      - name: bump_version(bump_type)
+        returns: SemanticVersion
+        description: "Create new bumped version (major/minor/patch)"
+      - name: is_deprecated()
+        returns: bool
+        description: "Check if version is in deprecated/EOL/retired state"
+      - name: is_usable()
+        returns: bool
+        description: "Check if version can be used (draft/active/deprecated)"
+      - name: compute_checksum()
+        returns: str
+        description: "Compute SHA-256 checksum of versioned content"
+      - name: verify_checksum()
+        returns: bool
+        description: "Verify stored checksum matches computed"
+      - name: deprecate(sunset_date, successor_version, reason)
+        returns: None
+        description: "Transition to deprecated state with 180-day minimum sunset"
+
+# ─────────────────────────────────────────────────────────────────
+# USER PROFILE (SDK-001 §12)
+# ─────────────────────────────────────────────────────────────────
+
+user_profile:
+  name: UserProfile
+  location: syn.iam.models
+  purpose: Canonical user extension model
+  standards:
+    - SDK-001 §12
+    - SOC 2 CC6.1
+    - WCAG 2.1 AA
+  categories:
+    identity:
+      fields:
+        - display_name
+        - title
+        - phone
+        - phone_secondary
+        - avatar_url
+        - bio
+    organization:
+      fields:
+        - manager
+        - department
+        - location
+        - employee_id
+        - start_date
+    ui_preferences:
+      fields:
+        - theme
+        - compact_mode
+        - sidebar_position
+        - language
+        - timezone
+        - date_format
+        - time_format
+    accessibility:
+      standard: WCAG 2.1 AA
+      fields:
+        - reduced_motion
+        - high_contrast
+        - focus_mode
+        - font_scale
+        - disable_animations
+        - show_autosave_indicator
+        - simple_task_view
+    dyslexia:
+      fields:
+        - dyslexia_font
+        - letter_spacing
+        - word_spacing
+        - line_spacing
+        - reading_ruler
+        - reading_tint
+    notifications:
+      fields:
+        - notifications_enabled
+        - email_notifications
+        - push_notifications
+        - sms_notifications
+        - desktop_notifications
+        - notification_sound
+        - notification_frequency
+        - quiet_hours_enabled
+        - quiet_hours_start
+        - quiet_hours_end
+        - dnd_enabled
+        - dnd_until
+        - digest_frequency
+    security:
+      fields:
+        - mfa_enabled
+        - mfa_method
+        - session_timeout_minutes
+    presence:
+      fields:
+        - status
+        - status_message
+        - last_active_at
+  methods:
+    - get_display_name()
+    - get_or_create_for_user(user, tenant_id)
+    - update_last_active()
+    - is_in_quiet_hours()
+    - is_dnd_active()
+    - should_suppress_notification(priority)
+    - to_preferences_dict()
+    - to_dict()
+
+# ─────────────────────────────────────────────────────────────────
+# APP PREFERENCES (SDK-001 §13)
+# ─────────────────────────────────────────────────────────────────
+
+app_preferences:
+  app_preference_registry:
+    name: AppPreferenceRegistry
+    location: syn.iam.models
+    purpose: Registry of available preferences for marketplace apps
+    standards:
+      - SDK-001 §13
+      - ISO 9001:2015 §7.5
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: app_id
+        type: CharField
+        max_length: 100
+        indexed: true
+        purpose: Unique app identifier
+      - name: key
+        type: CharField
+        max_length: 100
+        purpose: Preference key within app
+      - name: label
+        type: CharField
+        max_length: 255
+        purpose: Human-readable label
+      - name: description
+        type: TextField
+        purpose: Detailed description
+      - name: category
+        type: CharField
+        max_length: 50
+        default: general
+        purpose: UI grouping category
+      - name: value_type
+        type: CharField
+        max_length: 20
+        choices:
+          - boolean
+          - string
+          - integer
+          - number
+          - choice
+          - multi_choice
+          - json
+      - name: value_schema
+        type: JSONField
+        default: {}
+        purpose: JSON Schema for validation
+      - name: default_value
+        type: JSONField
+        nullable: true
+        purpose: Default if not set by user
+      - name: display_order
+        type: PositiveIntegerField
+        default: 0
+        indexed: true
+      - name: is_required
+        type: BooleanField
+        default: false
+      - name: is_visible
+        type: BooleanField
+        default: true
+      - name: tenant_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+        purpose: Tenant-specific or global
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+    unique_together:
+      - [tenant_id, app_id, key]
+    methods:
+      - name: register_preferences(app_id, preferences, tenant_id=None)
+        behavior: Bulk register preferences for an app
+      - name: unregister_app(app_id, tenant_id=None, delete_user_prefs=True)
+        behavior: Remove app from registry and optionally delete user values
+      - name: get_for_app(app_id, tenant_id=None)
+        behavior: Get all preference definitions for an app
+
+  user_app_preference:
+    name: UserAppPreference
+    location: syn.iam.models
+    purpose: Per-user preference values for marketplace apps
+    standards:
+      - SDK-001 §13
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: user
+        type: ForeignKey
+        to: User
+        on_delete: CASCADE
+        related_name: app_preferences
+      - name: app_id
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: key
+        type: CharField
+        max_length: 100
+      - name: value
+        type: JSONField
+        purpose: The preference value
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+    unique_together:
+      - [user, app_id, key]
+
+  user_profile_methods:
+    purpose: Helper methods on UserProfile for app preferences
+    methods:
+      - name: get_app_preference(app_id, key, default=None)
+        returns: any
+        behavior: Get single preference value (falls back to registry default)
+      - name: set_app_preference(app_id, key, value, validate=True)
+        behavior: Set preference value (validates against schema if validate=True)
+      - name: get_app_preferences(app_id)
+        returns: dict
+        behavior: Get all preferences for an app (merged with defaults)
+      - name: get_all_app_preferences()
+        returns: dict
+        behavior: Get preferences for all apps keyed by app_id
+      - name: reset_app_preferences(app_id)
+        behavior: Delete all user preferences for an app
+
+  value_types:
+    - type: boolean
+      python_type: bool
+      json_schema: '{"type": "boolean"}'
+    - type: string
+      python_type: str
+      json_schema: '{"type": "string"}'
+    - type: integer
+      python_type: int
+      json_schema: '{"type": "integer"}'
+    - type: number
+      python_type: float
+      json_schema: '{"type": "number"}'
+    - type: choice
+      python_type: str
+      json_schema: '{"enum": [...]}'
+    - type: multi_choice
+      python_type: list
+      json_schema: '{"type": "array", "items": {"enum": [...]}}'
+    - type: json
+      python_type: dict|list
+      json_schema: Any valid JSON Schema
+
+  best_practices:
+    - practice: Use descriptive app_id
+      description: Use dotted notation matching event domain (e.g., healthcare.claims)
+    - practice: Group by category
+      description: Use categories for UI organization (display, behavior, notifications)
+    - practice: Provide defaults
+      description: Always specify sensible defaults so app works without configuration
+    - practice: Validate schemas
+      description: Use JSON Schema constraints to ensure valid values
+    - practice: Clean up on uninstall
+      description: Always call unregister_app() when app is removed
+
+# ─────────────────────────────────────────────────────────────────
+# APP DECOMPOSITION (SDK-001 §14, MKT-INV-006)
+# ─────────────────────────────────────────────────────────────────
+
+app_decomposition:
+  invariant: MKT-INV-006
+  description: Users MAY decompose any installed app to use individual components independently
+  location: syn.apps.models.AppDecomposition
+  standards:
+    - SDK-001 §14
+    - MKT-001 §9
+    - AUD-001
+
+  component_types:
+    - type: primitive
+      description: Standalone function from app
+    - type: reflex
+      description: Event-triggered automation
+    - type: event
+      description: Event type definition
+    - type: model
+      description: Data model schema
+    - type: ui_component
+      description: UI widget or view
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: correlation_id
+      type: UUIDField
+      unique: true
+      indexed: true
+    - name: tenant_id
+      type: CharField
+      max_length: 100
+      indexed: true
+    - name: source_app
+      type: ForeignKey
+      to: InstalledApp
+      on_delete: SET_NULL
+      nullable: true
+    - name: source_app_id
+      type: CharField
+      max_length: 255
+      purpose: Preserved after app uninstall
+    - name: source_app_name
+      type: CharField
+      max_length: 100
+    - name: source_app_version
+      type: CharField
+      max_length: 20
+    - name: component_type
+      type: CharField
+      max_length: 20
+      choices: [primitive, reflex, event, model, ui_component]
+      indexed: true
+    - name: component_id
+      type: CharField
+      max_length: 255
+      indexed: true
+    - name: component_name
+      type: CharField
+      max_length: 255
+    - name: component_description
+      type: TextField
+    - name: component_config
+      type: JSONField
+      default: {}
+    - name: is_standalone
+      type: BooleanField
+      default: false
+      indexed: true
+      purpose: Keep component if parent app uninstalled
+    - name: status
+      type: CharField
+      choices: [active, disabled, orphaned]
+      default: active
+    - name: custom_alias
+      type: CharField
+      max_length: 255
+      purpose: Tenant's custom name
+    - name: usage_count
+      type: PositiveIntegerField
+      default: 0
+    - name: last_used_at
+      type: DateTimeField
+      nullable: true
+    - name: decomposed_by
+      type: CharField
+      max_length: 100
+    - name: decomposed_at
+      type: DateTimeField
+      auto_now_add: true
+
+  methods:
+    - name: decompose_app(installed_app, tenant_id, actor, components)
+      returns: list[AppDecomposition]
+      behavior: Bulk decompose components from an app
+    - name: get_standalone_components(tenant_id, component_type=None)
+      returns: QuerySet
+      behavior: Get all standalone components for tenant
+    - name: mark_orphaned()
+      behavior: Mark as orphaned when parent app uninstalled
+    - name: record_usage()
+      behavior: Increment usage count and update last_used_at
+
+# ─────────────────────────────────────────────────────────────────
+# APP EXTENSION (SDK-001 §15, MKT-INV-007)
+# ─────────────────────────────────────────────────────────────────
+
+app_extension:
+  invariant: MKT-INV-007
+  description: Users MAY extend any installed app with custom components in their own namespace
+  location: syn.apps.models.AppExtension
+  standards:
+    - SDK-001 §15
+    - MKT-001 §10
+    - SEC-001 §5.2
+    - AUD-001
+
+  extension_types:
+    - type: field
+      description: Custom field on app model
+      config_schema:
+        model: string (model path)
+        field_type: string (CharField, IntegerField, etc.)
+        field_options: object (Django field options)
+    - type: primitive
+      description: Custom processing function
+      config_schema:
+        module_path: string
+        input_schema: object (JSON Schema)
+        output_schema: object (JSON Schema)
+        parameters: object
+    - type: reflex
+      description: Custom automation
+      config_schema:
+        trigger_event: string
+        condition: object (JSONLogic)
+        primitive_id: string
+        payload_mapping: object
+    - type: event
+      description: Custom event type
+      config_schema:
+        payload_schema: object (JSON Schema)
+        category: string
+    - type: view
+      description: Custom UI view
+    - type: endpoint
+      description: Custom API endpoint
+    - type: hook
+      description: Lifecycle callback
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: correlation_id
+      type: UUIDField
+      unique: true
+      indexed: true
+    - name: tenant_id
+      type: CharField
+      max_length: 100
+      indexed: true
+    - name: target_app
+      type: ForeignKey
+      to: InstalledApp
+      on_delete: CASCADE
+    - name: extension_type
+      type: CharField
+      max_length: 20
+      choices: [field, primitive, reflex, event, view, endpoint, hook]
+      indexed: true
+    - name: extension_id
+      type: CharField
+      max_length: 255
+      indexed: true
+    - name: extension_name
+      type: CharField
+      max_length: 255
+    - name: extension_description
+      type: TextField
+    - name: namespace
+      type: CharField
+      max_length: 100
+      indexed: true
+      purpose: SDK namespace isolation
+    - name: extension_config
+      type: JSONField
+      default: {}
+    - name: source_code
+      type: TextField
+      purpose: For executable extensions
+    - name: target_app_version
+      type: CharField
+      max_length: 20
+    - name: compatible_versions
+      type: JSONField
+      default: []
+      purpose: Semver range constraints
+    - name: status
+      type: CharField
+      choices: [draft, active, disabled, error]
+      default: draft
+    - name: error_message
+      type: TextField
+    - name: auto_apply
+      type: BooleanField
+      default: true
+      purpose: Re-apply after app updates
+    - name: applied_at
+      type: DateTimeField
+      nullable: true
+    - name: created_by
+      type: CharField
+      max_length: 100
+    - name: created_at
+      type: DateTimeField
+      auto_now_add: true
+    - name: updated_at
+      type: DateTimeField
+      auto_now: true
+
+  methods:
+    - name: fully_qualified_id
+      type: property
+      returns: string
+      behavior: Returns namespace + extension_id
+    - name: apply(actor)
+      behavior: Apply extension to target app
+    - name: disable(actor)
+      behavior: Disable this extension
+    - name: is_compatible_with_version(version)
+      returns: bool
+      behavior: Check semver compatibility
+    - name: get_extensions_for_app(installed_app, extension_type=None)
+      returns: QuerySet
+      behavior: Get all active extensions for an app
+    - name: reapply_after_update(installed_app, new_version, actor)
+      returns: tuple[int, int, list]
+      behavior: Re-apply all auto_apply extensions after update
+    - name: export_to_sdk_module(extensions, module_name)
+      returns: dict
+      behavior: Export extensions as SDK module definition
+
+# ─────────────────────────────────────────────────────────────────
+# INVARIANT VALIDATION (SDK-001 §16, INV-001)
+# ─────────────────────────────────────────────────────────────────
+
+invariant_validation:
+  description: Client-side invariant validation for the Synara SDK
+  location: synara_sdk.invariants
+  compliance:
+    - INV-001: Architectural Invariants Registry
+    - SYS-200 §4: Kernel Invariants
+    - VAL-001: Three-layer validation architecture
+
+  validation_tiers:
+    - tier: 1
+      name: Pre-request validation
+      description: Validates request data before API call
+      timing: before_request
+      enabled_by: validate_requests=True
+    - tier: 2
+      name: Post-response validation
+      description: Validates response data after API response
+      timing: after_response
+      enabled_by: validate_responses=True
+    - tier: 3
+      name: Hook system
+      description: Custom validation rules via hooks
+      timing: configurable
+    - tier: 4
+      name: Decorator pattern
+      description: Method-level precondition/postcondition validation
+      timing: method_boundary
+
+  sdk_invariants:
+    - id: SDK-VAL-001
+      name: Correlation ID
+      description: Must be valid UUID4
+      kernel_invariant: INV-001
+      validator: validate_correlation_id
+    - id: SDK-VAL-002
+      name: Tenant ID
+      description: Required for tenant-scoped operations
+      kernel_invariant: INV-004
+      validator: validate_tenant_id
+    - id: SDK-VAL-003
+      name: Event Name
+      description: Must follow domain.entity.action format
+      kernel_invariant: INV-006
+      validator: validate_event_name
+    - id: SDK-VAL-004
+      name: Confidence Bounds
+      description: Must be in range [0.0, 1.0]
+      kernel_invariant: INV-007
+      validator: validate_confidence
+    - id: SDK-VAL-005
+      name: Required Fields
+      description: All required fields must be present
+      kernel_invariant: null
+      validator: validate_required_fields
+    - id: SDK-VAL-006
+      name: Entity ID
+      description: Must be valid UUID
+      kernel_invariant: null
+      validator: validate_entity_id
+    - id: SDK-VAL-007
+      name: Timestamp Format
+      description: Must be ISO 8601
+      kernel_invariant: null
+      validator: validate_timestamp
+    - id: SDK-VAL-008
+      name: Status Value
+      description: Must be from valid status set
+      kernel_invariant: null
+      validator: validate_status
+
+  client_configuration:
+    init_parameters:
+      - name: validate_requests
+        type: bool
+        default: true
+        purpose: Enable Tier 1 pre-request validation
+      - name: validate_responses
+        type: bool
+        default: false
+        purpose: Enable Tier 2 post-response validation
+      - name: strict_validation
+        type: bool
+        default: true
+        purpose: Raise on first violation (vs. collect all)
+      - name: invariant_registry
+        type: InvariantRegistry
+        default: default_registry
+        purpose: Custom registry for validation rules
+
+  exceptions:
+    - name: InvariantViolationError
+      location: synara_sdk.invariants
+      purpose: Direct validation error with full context
+      attributes:
+        - invariant: SDKInvariant enum
+        - message: Human-readable description
+        - field_name: Field that caused violation
+        - value: Invalid value
+        - context: Additional debugging info
+    - name: InvariantError
+      location: synara_sdk.utils
+      purpose: API-level wrapper for InvariantViolationError
+      attributes:
+        - invariant_id: Invariant identifier string
+        - field_name: Field that caused violation
+
+  components:
+    request_validator:
+      name: RequestValidator
+      purpose: Tier 1 pre-request validation
+      methods:
+        - name: validate_tenant_context(tenant_id, required)
+        - name: validate_create_request(data, required_fields, context_name)
+        - name: validate_update_request(entity_id, data)
+    response_validator:
+      name: ResponseValidator
+      purpose: Tier 2 post-response validation
+      methods:
+        - name: validate_entity_response(data, expected_id)
+        - name: validate_list_response(data)
+    invariant_registry:
+      name: InvariantRegistry
+      purpose: Centralized validation rule management
+      methods:
+        - name: register(invariant, validator)
+        - name: enable(invariant)
+        - name: disable(invariant)
+        - name: is_enabled(invariant)
+        - name: validate(invariant, value, **kwargs)
+        - name: validate_all(validations, strict)
+
+  decorator:
+    name: validate_invariants
+    purpose: Method-level precondition/postcondition validation
+    parameters:
+      - name: preconditions
+        type: List[Callable]
+        purpose: Functions called with kwargs before method
+      - name: postconditions
+        type: List[Callable]
+        purpose: Functions called with result after method
+
+  kernel_alignment:
+    description: SDK invariants align with kernel invariants (SYS-200 §4)
+    mappings:
+      - sdk: SDK-VAL-001
+        kernel: INV-001
+        description: Correlation ID required
+      - sdk: SDK-VAL-002
+        kernel: INV-004
+        description: Tenant isolation
+      - sdk: SDK-VAL-003
+        kernel: INV-006
+        description: Event name format
+      - sdk: SDK-VAL-004
+        kernel: INV-007
+        description: Confidence bounds
+
+# ─────────────────────────────────────────────────────────────────
+# CROSS-REFERENCES
+# ─────────────────────────────────────────────────────────────────
+
+cross_references:
+  - source: "SDK-001 §3"
+    target: "PRM-001 §5"
+    relationship: "Primitive anatomy requirements"
+
+  - source: "SDK-001 §3.3"
+    target: "PRM-001 §8"
+    relationship: "Pure function contract"
+
+  - source: "SDK-001 §4"
+    target: "REF-001 §4"
+    relationship: "Reflex structure requirements"
+
+  - source: "SDK-001 §5"
+    target: "SYS-500 §4"
+    relationship: "App package format"
+
+  - source: "SDK-001 §7.2"
+    target: "SEC-001 §6"
+    relationship: "Code signing requirements"
+
+  - source: "SDK-001 §8"
+    target: "SEC-001 §5-6"
+    relationship: "Security requirements"
+
+  - source: "SDK-001 §10"
+    target: "MOD-001 §4-5"
+    relationship: "Model patterns for base classes"
+
+  - source: "SDK-001 §10"
+    target: "CTG-001 §5"
+    relationship: "Correlation tracking integration"
+
+  - source: "SDK-001 §10"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation"
+
+  - source: "SDK-001 §10"
+    target: "AUD-001"
+    relationship: "Audit trail integration"
+
+  - source: "SDK-001 §12"
+    target: "UIX-001 §17"
+    relationship: "Accessibility preferences"
+
+  - source: "SDK-001 §13"
+    target: "MKT-001"
+    relationship: "Marketplace app preference registration"
+
+  - source: "SDK-001 §13"
+    target: "ISO 9001:2015 §7.5"
+    relationship: "Controlled preference schemas"
+
+  - source: "SDK-001 §14"
+    target: "MKT-INV-006"
+    relationship: "App decomposition invariant"
+
+  - source: "SDK-001 §14"
+    target: "MKT-001 §9"
+    relationship: "Component licensing"
+
+  - source: "SDK-001 §15"
+    target: "MKT-INV-007"
+    relationship: "App extension invariant"
+
+  - source: "SDK-001 §15"
+    target: "MKT-001 §10"
+    relationship: "Extension licensing"
+
+  - source: "SDK-001 §15"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant namespace isolation"
+
+  - source: "SDK-001 §16"
+    target: "INV-001"
+    relationship: "Architectural invariants registry"
+
+  - source: "SDK-001 §16"
+    target: "SYS-200 §4"
+    relationship: "Kernel invariants alignment"
+
+  - source: "SDK-001 §16"
+    target: "VAL-001"
+    relationship: "Three-layer validation architecture"
+
+  - source: "SDK-001 §16.2"
+    target: "INV-001"
+    relationship: "SDK-VAL invariant definitions"
+
+  - source: "SDK-001 §16.9"
+    target: "SYS-200 §4"
+    relationship: "Kernel invariant mapping"

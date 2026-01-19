@@ -1,0 +1,482 @@
+# DEP-001: Deployment Standard
+# Machine-readable specification per DOC-001 S8 and XRF-001 S3
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: DEP-001
+  title: Deployment Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  author: Claude (Systems Architect)
+  machine_readable: DEP-001.yaml
+
+compliance:
+  required:
+    - standard: DOC-001
+      version: ">=3.0"
+      sections: ["S4"]
+      purpose: Documentation structure
+    - standard: XRF-001
+      version: ">=1.0"
+      sections: ["S3"]
+      purpose: Cross-reference patterns
+    - standard: CONFIG-001
+      version: ">=1.0"
+      sections: ["S4", "S7", "S9"]
+      purpose: Environment variables, profiles, secrets
+    - standard: SEC-001
+      version: ">=2.0"
+      sections: ["S5", "S8"]
+      purpose: Container security, secrets management
+    - standard: TST-004
+      version: ">=1.0"
+      sections: ["S3"]
+      purpose: CI/CD pipeline stages
+    - standard: PRF-001
+      version: ">=1.0"
+      sections: ["S4"]
+      purpose: Health checks and SLOs
+
+  related:
+    - standard: TST-005
+      version: ">=1.0"
+      sections: ["S7"]
+      purpose: Test data seeding
+    - standard: PRF-002
+      version: ">=1.0"
+      sections: ["S7", "S8"]
+      purpose: Load testing infrastructure
+    - standard: LOG-001
+      version: ">=1.1"
+      sections: ["S5"]
+      purpose: Logging configuration
+
+environment_tiers:
+  - tier: local
+    purpose: Developer workstation
+    data: Synthetic
+    access: Developer only
+    scaling: Single instance
+    debug: true
+    security: Relaxed
+
+  - tier: docker
+    purpose: Local Docker stack
+    data: Synthetic
+    access: Developer only
+    scaling: Single instance
+    debug: true
+    security: Relaxed
+
+  - tier: ci
+    purpose: CI/CD pipeline testing
+    data: Fixtures
+    access: CI system
+    scaling: Single instance
+    debug: false
+    security: Minimal
+
+  - tier: staging
+    purpose: Pre-production validation
+    data: Anonymized
+    access: QA team
+    scaling: Production-like
+    debug: false
+    security: Strict
+
+  - tier: production
+    purpose: Live deployment
+    data: Real
+    access: End users
+    scaling: Auto-scaled
+    debug: false
+    security: Maximum
+
+service_components:
+  - name: web
+    description: Django application with Gunicorn
+    port: 8000
+    dependencies: ["db", "redis", "opa"]
+    replicas:
+      minimal: 1
+      standard: 2
+      high_availability: 4
+      enterprise: 8
+
+  - name: worker
+    description: Celery background workers
+    dependencies: ["db", "redis"]
+    replicas:
+      minimal: 1
+      standard: 2
+      high_availability: 4
+      enterprise: 8
+
+  - name: beat
+    description: Celery beat scheduler
+    dependencies: ["db", "redis"]
+    replicas:
+      all: 1  # Must be exactly 1
+
+  - name: db
+    description: PostgreSQL database
+    port: 5432
+    type: postgres
+    version: "15"
+
+  - name: redis
+    description: Redis cache and message broker
+    port: 6379
+    type: redis
+    version: "7"
+
+  - name: opa
+    description: Open Policy Agent for authorization
+    port: 8181
+    type: opa
+
+  - name: nginx
+    description: Load balancer / reverse proxy
+    ports: [80, 443]
+    dependencies: ["web"]
+
+scaling_profiles:
+  minimal:
+    web_replicas: 1
+    worker_replicas: 1
+    db_cpu: "1"
+    db_memory: 1GB
+    redis_memory: 256MB
+    monthly_requests: "<10K"
+
+  standard:
+    web_replicas: 2
+    worker_replicas: 2
+    db_cpu: "2"
+    db_memory: 2GB
+    redis_memory: 512MB
+    monthly_requests: "10K-100K"
+
+  high_availability:
+    web_replicas: 4
+    worker_replicas: 4
+    db_cpu: "4"
+    db_memory: 4GB
+    redis_memory: 1GB
+    monthly_requests: "100K-1M"
+
+  enterprise:
+    web_replicas: 8
+    worker_replicas: 8
+    db_cpu: "8"
+    db_memory: 16GB
+    redis_memory: 2GB
+    monthly_requests: ">1M"
+
+docker_deployment:
+  local:
+    compose_file: docker-compose.yml
+    features:
+      - Hot reload
+      - Volume mounts
+      - Debug mode
+    startup_time: "<2 minutes"
+
+  ci:
+    compose_file: docker-compose.ci.yml
+    features:
+      - tmpfs for database
+      - Coverage reporting
+      - Fast startup
+    startup_time: "<1 minute"
+
+  loadtest:
+    compose_file: docker-compose.loadtest.yml
+    features:
+      - Multiple replicas
+      - Locust integration
+      - Resource limits
+      - Prometheus metrics
+    startup_time: "<3 minutes"
+
+  scale:
+    compose_file: configs/docker-compose.scale.yml
+    features:
+      - Docker Swarm compatible
+      - Overlay networks
+      - Rolling updates
+      - Resource reservations
+    startup_time: "<5 minutes"
+
+cloud_platforms:
+  render:
+    config_file: render.yaml
+    services:
+      - web
+      - worker
+      - beat
+      - redis
+      - postgres
+    features:
+      - Auto-scaling
+      - Zero-downtime deploys
+      - SSL termination
+      - Environment groups
+
+  aws:
+    infrastructure: terraform
+    services:
+      - ECS Fargate (web, worker)
+      - RDS Aurora PostgreSQL
+      - ElastiCache Redis
+      - ALB
+      - CloudFront
+    features:
+      - Auto-scaling
+      - Multi-AZ
+      - Secrets Manager
+      - CloudWatch
+
+  kubernetes:
+    manifests: k8s/
+    resources:
+      - Deployment
+      - Service
+      - HorizontalPodAutoscaler
+      - ConfigMap
+      - Secret
+    features:
+      - Rolling updates
+      - Resource quotas
+      - Pod disruption budgets
+      - Network policies
+
+initialization:
+  script: scripts/synara-init.sh
+  environments:
+    - local
+    - docker
+    - staging
+    - production
+  actions:
+    - Generate secure secrets
+    - Create .env file
+    - Validate configuration
+    - Create directories
+    - Initialize database (local only)
+
+health_checks:
+  endpoints:
+    - path: /health/live
+      purpose: Liveness probe
+      checks: ["process_alive"]
+      timeout_ms: 1000
+
+    - path: /health/ready
+      purpose: Readiness probe
+      checks: ["database", "redis", "cache"]
+      timeout_ms: 5000
+
+    - path: /health/startup
+      purpose: Startup probe
+      checks: ["migrations", "tables"]
+      timeout_ms: 10000
+
+  kubernetes_config:
+    liveness:
+      initial_delay_seconds: 60
+      period_seconds: 30
+      failure_threshold: 3
+
+    readiness:
+      initial_delay_seconds: 30
+      period_seconds: 10
+      failure_threshold: 3
+
+    startup:
+      initial_delay_seconds: 10
+      period_seconds: 10
+      failure_threshold: 30
+
+rollback:
+  procedures:
+    docker:
+      method: "docker compose down && docker compose up -d"
+      time: "<1 minute"
+
+    render:
+      method: Dashboard rollback
+      time: "<2 minutes"
+
+    aws:
+      method: "aws ecs update-service --force-new-deployment"
+      time: "<5 minutes"
+
+    kubernetes:
+      method: "kubectl rollout undo deployment/synara-web"
+      time: "<2 minutes"
+
+  database:
+    backup_types:
+      - type: full
+        frequency: daily
+        retention_days: 30
+      - type: incremental
+        frequency: hourly
+        retention_days: 7
+      - type: point_in_time
+        frequency: continuous
+        retention_days: 7
+
+observability:
+  logging:
+    format: json
+    output: stdout
+    level:
+      development: DEBUG
+      staging: INFO
+      production: INFO
+
+  metrics:
+    exporter: prometheus
+    endpoint: /metrics
+    categories:
+      - http_requests
+      - database_queries
+      - celery_tasks
+      - active_tenants
+
+  tracing:
+    backend: jaeger
+    protocol: otlp
+    sampling_rate:
+      development: 1.0
+      staging: 0.1
+      production: 0.01
+
+anti_patterns:
+  - pattern: Hardcoded configuration
+    issue: Non-portable, insecure
+    correct: Use environment variables
+
+  - pattern: No health checks
+    issue: Silent failures
+    correct: Configure liveness/readiness probes
+
+  - pattern: Running as root
+    issue: Security vulnerability
+    correct: Use non-root user in container
+
+  - pattern: No rollback plan
+    issue: Cannot recover from bad deploys
+    correct: Configure rollback in deployment config
+
+  - pattern: Missing resource limits
+    issue: Unbounded resource usage
+    correct: Set CPU/memory limits
+
+  - pattern: Debug mode in production
+    issue: Information disclosure
+    correct: DJANGO_DEBUG=False in production
+
+acceptance_criteria:
+  deployment:
+    - id: AC-DEP-001
+      requirement: Docker deployment starts in <2 minutes
+      verification: "time docker compose up"
+
+    - id: AC-DEP-002
+      requirement: All services pass health checks
+      verification: "/health/ready returns 200"
+
+    - id: AC-DEP-003
+      requirement: Secrets not in codebase
+      verification: "grep -r 'password' --include='*.py'"
+
+    - id: AC-DEP-004
+      requirement: Non-root container user
+      verification: "docker exec synara-web whoami"
+
+    - id: AC-DEP-005
+      requirement: Migrations run automatically
+      verification: Startup logs show migrate
+
+  rollback:
+    - id: AC-DEP-006
+      requirement: Rollback completes in <5 minutes
+      verification: Timed rollback test
+
+  configuration:
+    - id: AC-DEP-007
+      requirement: Config validation at startup
+      verification: Invalid config fails startup
+
+    - id: AC-DEP-008
+      requirement: Horizontal scaling works
+      verification: "docker compose up --scale web=4"
+
+  observability:
+    - id: AC-DEP-009
+      requirement: Logs in JSON format (production)
+      verification: Log output inspection
+
+  initialization:
+    - id: AC-DEP-010
+      requirement: Init script creates valid .env
+      verification: "./scripts/synara-init.sh docker"
+
+twelve_factor_compliance:
+  - factor: I
+    name: Codebase
+    implementation: Single repo, tracked in Git
+
+  - factor: II
+    name: Dependencies
+    implementation: requirements.txt, locked versions
+
+  - factor: III
+    name: Config
+    implementation: Environment variables per CONFIG-001
+
+  - factor: IV
+    name: Backing Services
+    implementation: DATABASE_URL, REDIS_URL as URLs
+
+  - factor: V
+    name: Build, Release, Run
+    implementation: Distinct stages in CI/CD
+
+  - factor: VI
+    name: Processes
+    implementation: Stateless, share-nothing web/worker
+
+  - factor: VII
+    name: Port Binding
+    implementation: Gunicorn binds to PORT env var
+
+  - factor: VIII
+    name: Concurrency
+    implementation: Horizontal scaling via replicas
+
+  - factor: IX
+    name: Disposability
+    implementation: Fast startup, graceful shutdown
+
+  - factor: X
+    name: Dev/Prod Parity
+    implementation: Same Docker image across environments
+
+  - factor: XI
+    name: Logs
+    implementation: Stdout/stderr, JSON format
+
+  - factor: XII
+    name: Admin Processes
+    implementation: Django management commands
+
+revision_history:
+  - version: "1.0"
+    date: "2025-11-28"
+    author: Claude
+    changes: Initial release - Docker, cloud platforms, settings generation

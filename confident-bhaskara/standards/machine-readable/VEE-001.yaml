@@ -1,0 +1,845 @@
+# =============================================================================
+# VEE-001: Visual Event Editor Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-13
+# =============================================================================
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: VEE-001
+  title: "Visual Event Editor Standard"
+  version: "1.0.0"
+  status: APPROVED
+  date: "2025-12-13"
+  author:
+    name: "Eric Wolters, Claude (Systems Architect)"
+  category: marketplace_app
+  module_path: syn/marketplace/apps/visual_event_editor/
+  related_to: EVT-001
+
+# =============================================================================
+# SECTION 1: PURPOSE AND SCOPE
+# =============================================================================
+
+purpose: |
+  Define a visual event editing interface that extends the Event Editor marketplace
+  app with enhanced accessibility and usability features:
+  - Interactive JSON IDE with syntax highlighting, real-time validation, and error indication
+  - Visual JSON editor with drag-and-drop schema building
+  - Full-page editor experience (not modal) for maximum workspace
+  - Standards-compliant event creation following EVT-001/002
+
+scope:
+  in_scope:
+    - "Interactive JSON IDE with CodeMirror-style editing"
+    - "Visual JSON schema builder with drag-and-drop"
+    - "Real-time validation against EVT-001 naming standards"
+    - "Real-time JSON Schema validation"
+    - "Full-page editor layout (dedicated route, not modal)"
+    - "Event metadata editing (name, description, category, priority)"
+    - "Integration with Event Editor for event persistence"
+  out_of_scope:
+    - "Event execution/triggering (see REF-001)"
+    - "Event marketplace publishing workflow (see MKT-001)"
+    - "Event schema registry management (see Event Editor)"
+    - "Reflex creation/editing (see Visual Reflex Editor)"
+
+# =============================================================================
+# SECTION 2: DEPENDENCY REQUIREMENTS
+# =============================================================================
+
+dependencies:
+  required:
+    - dependency: "synara-event-editor"
+      type: "requires"
+      is_required: true
+      version_constraint: ">=1.0.0"
+      reason: |
+        Visual Event Editor extends the Event Editor app functionality.
+        Users MUST have Event Editor installed to use Visual Event Editor.
+        The Event Editor provides:
+        - EventSchemaRegistry model for storing events
+        - CustomEventDefinition model for custom event management
+        - Event validation and publishing APIs
+        - Event catalog integration
+      enforcement: |
+        1. ListingDependency record with dependency_type="requires"
+        2. Marketplace installation blocked if dependency not satisfied
+        3. Dependency resolver validates before installation
+        4. UI shows dependency requirement on listing page
+
+  optional: []
+
+  conflicts: []
+
+# =============================================================================
+# SECTION 3: COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§4.1, §12.4"
+      description: "Event naming pattern and custom event registration"
+    - standard: EVT-002
+      min_version: "1.0"
+      section: "§3-4"
+      description: "Event payload schema requirements"
+    - standard: MKT-001
+      min_version: "1.0"
+      section: "§2-8"
+      description: "Marketplace listing and distribution"
+    - standard: MKT-002
+      min_version: "1.0"
+      section: "§5"
+      description: "Dependency management"
+    - standard: SDK-001
+      min_version: "1.0"
+      section: "§3-7"
+      description: "App package format and manifest"
+    - standard: UIX-001
+      min_version: "1.0"
+      section: "§3-5"
+      description: "UI component patterns"
+    - standard: UXS-001
+      min_version: "1.0"
+      section: "§3"
+      description: "WCAG 2.1 AA accessibility"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5.2"
+      description: "Tenant isolation"
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4"
+      description: "Documentation structure"
+  external:
+    - standard: "JSON Schema"
+      version: "draft-07"
+      description: "Event payload schema format"
+    - standard: "WCAG"
+      version: "2.1 AA"
+      description: "Accessibility requirements"
+
+# =============================================================================
+# SECTION 4: ARCHITECTURE
+# =============================================================================
+
+architecture:
+  overview: |
+    Visual Event Editor is a marketplace app that provides an enhanced
+    editing experience for creating and modifying custom event definitions.
+    It operates as a dedicated full-page view that integrates with the
+    existing Event Editor infrastructure.
+
+  components:
+    visual_event_editor_view:
+      type: "Django Class-Based View"
+      extends: "SynaraModuleView"
+      template: "ui/modules/visual_event_editor.html"
+      route: "/ui/editor/visual-event/"
+      route_edit: "/ui/editor/visual-event/<uuid:event_id>/"
+      description: "Full-page visual event editor"
+
+    json_ide_component:
+      type: "JavaScript Component"
+      description: |
+        Interactive JSON editor with:
+        - Syntax highlighting (JSON keywords, strings, numbers)
+        - Line numbers
+        - Real-time validation error underlining
+        - Error tooltips on hover
+        - Auto-formatting/prettify
+        - Keyboard shortcuts (Ctrl+S, Ctrl+F, etc.)
+      features:
+        - syntax_highlighting: true
+        - line_numbers: true
+        - error_highlighting: true
+        - auto_complete: false  # Future enhancement
+        - folding: true
+        - search_replace: true
+
+    visual_schema_builder:
+      type: "JavaScript Component"
+      description: |
+        Drag-and-drop JSON schema builder with:
+        - Property palette (string, number, boolean, object, array)
+        - Visual property cards with type configuration
+        - Nested object/array support
+        - Required field toggle
+        - Description/help text per field
+        - Preview of generated schema
+      features:
+        - drag_and_drop: true
+        - nested_structures: true
+        - type_configuration: true
+        - live_preview: true
+        - schema_import: true
+
+    editor_mode_toggle:
+      type: "UI Toggle"
+      modes:
+        - id: "ide"
+          label: "JSON IDE"
+          icon: "code"
+          description: "Edit raw JSON with syntax highlighting"
+        - id: "visual"
+          label: "Visual Builder"
+          icon: "layout"
+          description: "Drag-and-drop schema construction"
+      default: "visual"
+      sync: |
+        Changes in either mode are synchronized.
+        Switching from IDE to Visual validates JSON first.
+        Switching from Visual to IDE exports current schema.
+
+  data_flow:
+    create_flow:
+      - step: "User opens /ui/editor/visual-event/"
+      - step: "Empty editor with mode selection"
+      - step: "User enters event metadata (name, description, category)"
+      - step: "User builds payload schema (IDE or Visual mode)"
+      - step: "Real-time validation against EVT-001"
+      - step: "User saves event"
+      - step: "API call to Event Editor (CustomEventDefinition create)"
+      - step: "Redirect to Event Editor list or stay for further edits"
+
+    edit_flow:
+      - step: "User opens /ui/editor/visual-event/<event_id>/"
+      - step: "Load existing CustomEventDefinition"
+      - step: "Populate editor with event data"
+      - step: "User modifies event"
+      - step: "Real-time validation"
+      - step: "User saves changes"
+      - step: "API call to Event Editor (CustomEventDefinition update)"
+
+# =============================================================================
+# SECTION 5: USER INTERFACE SPECIFICATION
+# =============================================================================
+
+ui_specification:
+  layout:
+    type: "Full-page with 3-panel layout"
+    description: |
+      Uses the standard Synara 3-panel layout:
+      - Panel 1 (Left): Component palette and help
+      - Panel 2 (Center): Main editor canvas
+      - Panel 3 (Right): Properties and validation
+    template_base: "ui/base.html"
+    responsive: true
+    min_width: "768px"
+
+  panel_1_components:
+    title: "Components"
+    sections:
+      - name: "Schema Types Palette"
+        description: "Draggable type components for Visual mode"
+        items:
+          - type: "string"
+            icon: "type"
+            label: "Text"
+            description: "String/text field"
+          - type: "number"
+            icon: "hash"
+            label: "Number"
+            description: "Numeric field"
+          - type: "integer"
+            icon: "hash"
+            label: "Integer"
+            description: "Whole number field"
+          - type: "boolean"
+            icon: "toggle-left"
+            label: "Boolean"
+            description: "True/false field"
+          - type: "object"
+            icon: "box"
+            label: "Object"
+            description: "Nested object"
+          - type: "array"
+            icon: "list"
+            label: "Array"
+            description: "List of items"
+          - type: "enum"
+            icon: "check-square"
+            label: "Enum"
+            description: "Fixed choice values"
+      - name: "Quick Actions"
+        items:
+          - action: "clear"
+            label: "Clear Schema"
+            icon: "trash-2"
+          - action: "import"
+            label: "Import JSON"
+            icon: "upload"
+          - action: "export"
+            label: "Export JSON"
+            icon: "download"
+          - action: "prettify"
+            label: "Format JSON"
+            icon: "align-left"
+      - name: "Help"
+        content: |
+          **Event Name**: Must follow domain.entity.action pattern
+          **Schema**: JSON Schema defining payload structure
+          **Visual Mode**: Drag types to build schema
+          **IDE Mode**: Edit JSON directly with validation
+
+  panel_2_components:
+    title: "Event Editor"
+    sections:
+      - name: "Action Bar"
+        sticky: true
+        items:
+          - type: "back_button"
+            url: "/ui/editor/?tab=custom-events"
+          - type: "title"
+            text: "Visual Event Editor"
+            icon: "zap"
+          - type: "mode_toggle"
+            modes: ["ide", "visual"]
+          - type: "validation_status"
+            badge: true
+          - type: "button_group"
+            buttons:
+              - action: "validate"
+                label: "Validate"
+                style: "ghost"
+              - action: "cancel"
+                label: "Cancel"
+                style: "secondary"
+              - action: "save"
+                label: "Save"
+                style: "primary"
+
+      - name: "Event Metadata"
+        fields:
+          - name: "event_name"
+            type: "text"
+            label: "Event Name"
+            required: true
+            placeholder: "custom.entity.action"
+            pattern: "^[a-z_]+\\.[a-z_]+\\.[a-z_]+$"
+            help: "Format: domain.entity.action (e.g., custom.order.placed)"
+          - name: "description"
+            type: "textarea"
+            label: "Description"
+            required: false
+            rows: 2
+            placeholder: "Describe what this event represents..."
+          - name: "category"
+            type: "select"
+            label: "Category"
+            options:
+              - value: "general"
+                label: "General"
+              - value: "workflow"
+                label: "Workflow"
+              - value: "integration"
+                label: "Integration"
+              - value: "notification"
+                label: "Notification"
+              - value: "analytics"
+                label: "Analytics"
+              - value: "compliance"
+                label: "Compliance"
+              - value: "custom"
+                label: "Custom"
+          - name: "priority"
+            type: "select"
+            label: "Priority"
+            options:
+              - value: 1
+                label: "1 - Critical"
+              - value: 2
+                label: "2 - High"
+              - value: 3
+                label: "3 - Medium"
+              - value: 4
+                label: "4 - Low"
+              - value: 5
+                label: "5 - Informational"
+            default: 3
+
+      - name: "Editor Canvas"
+        description: "Main editor area - switches between IDE and Visual mode"
+        modes:
+          ide:
+            component: "json_ide"
+            height: "calc(100vh - 400px)"
+            min_height: "300px"
+          visual:
+            component: "visual_schema_builder"
+            height: "calc(100vh - 400px)"
+            min_height: "300px"
+
+  panel_3_components:
+    title: "Properties"
+    sections:
+      - name: "Advanced Options"
+        fields:
+          - name: "audit"
+            type: "checkbox"
+            label: "Include in Audit Logs"
+            default: true
+          - name: "version"
+            type: "text"
+            label: "Version"
+            default: "1.0.0"
+            pattern: "^\\d+\\.\\d+\\.\\d+$"
+            help: "Semantic version (MAJOR.MINOR.PATCH)"
+          - name: "compliance_refs"
+            type: "tags"
+            label: "Compliance References"
+            placeholder: "e.g., ISO 27001 A.12.1"
+
+      - name: "Validation"
+        component: "validation_messages"
+        description: "Real-time validation feedback"
+        message_types:
+          - type: "error"
+            icon: "x-circle"
+            color: "error"
+          - type: "warning"
+            icon: "alert-triangle"
+            color: "warning"
+          - type: "success"
+            icon: "check-circle"
+            color: "success"
+
+      - name: "Schema Preview"
+        component: "json_preview"
+        description: "Live preview of generated JSON Schema"
+        collapsible: true
+        default_collapsed: true
+
+      - name: "Keyboard Shortcuts"
+        items:
+          - shortcut: "Ctrl+S"
+            action: "Save event"
+          - shortcut: "Ctrl+Enter"
+            action: "Validate"
+          - shortcut: "Ctrl+Shift+F"
+            action: "Format JSON"
+          - shortcut: "Esc"
+            action: "Cancel"
+          - shortcut: "Tab"
+            action: "Next field"
+
+# =============================================================================
+# SECTION 6: JSON IDE SPECIFICATION
+# =============================================================================
+
+json_ide:
+  description: |
+    A lightweight JSON editor with IDE-like features, implemented in
+    vanilla JavaScript using a contenteditable div with custom parsing.
+
+  features:
+    syntax_highlighting:
+      enabled: true
+      colors:
+        key: "var(--color-zissou-blue)"
+        string: "var(--color-indicator-green)"
+        number: "var(--color-sand)"
+        boolean: "var(--color-aquatic-blue)"
+        null: "var(--color-text-secondary)"
+        punctuation: "var(--color-text-primary)"
+        error: "var(--color-indicator-red)"
+
+    line_numbers:
+      enabled: true
+      start: 1
+      style: "gutter"
+
+    error_highlighting:
+      enabled: true
+      underline_style: "wavy"
+      underline_color: "var(--color-indicator-red)"
+      tooltip: true
+
+    validation:
+      json_syntax: true
+      json_schema: true
+      debounce_ms: 300
+
+    keyboard_shortcuts:
+      - key: "Ctrl+S"
+        action: "save"
+      - key: "Ctrl+F"
+        action: "find"
+      - key: "Ctrl+Shift+F"
+        action: "format"
+      - key: "Ctrl+Z"
+        action: "undo"
+      - key: "Ctrl+Shift+Z"
+        action: "redo"
+      - key: "Tab"
+        action: "indent"
+      - key: "Shift+Tab"
+        action: "outdent"
+
+  implementation:
+    css_classes:
+      container: "syn-json-ide"
+      gutter: "syn-json-ide__gutter"
+      editor: "syn-json-ide__editor"
+      line: "syn-json-ide__line"
+      error: "syn-json-ide__error"
+      tooltip: "syn-json-ide__tooltip"
+
+    accessibility:
+      role: "textbox"
+      aria_multiline: true
+      aria_label: "JSON Schema Editor"
+      aria_describedby: "json-ide-help"
+
+# =============================================================================
+# SECTION 7: VISUAL SCHEMA BUILDER SPECIFICATION
+# =============================================================================
+
+visual_schema_builder:
+  description: |
+    A visual drag-and-drop interface for building JSON Schemas without
+    writing JSON directly. Supports nested objects and arrays.
+
+  components:
+    property_card:
+      description: "Visual representation of a schema property"
+      elements:
+        - name: "drag_handle"
+          icon: "grip-vertical"
+        - name: "type_icon"
+          dynamic: true
+        - name: "property_name"
+          type: "input"
+          placeholder: "field_name"
+        - name: "type_selector"
+          type: "select"
+          options: ["string", "number", "integer", "boolean", "object", "array", "enum"]
+        - name: "required_toggle"
+          type: "checkbox"
+          label: "Required"
+        - name: "expand_button"
+          icon: "chevron-down"
+          condition: "type in ['object', 'array', 'enum']"
+        - name: "delete_button"
+          icon: "x"
+          style: "ghost"
+
+    property_details:
+      description: "Expanded view for property configuration"
+      fields:
+        common:
+          - name: "description"
+            type: "input"
+            label: "Description"
+            placeholder: "Field description"
+        string:
+          - name: "minLength"
+            type: "number"
+            label: "Min Length"
+          - name: "maxLength"
+            type: "number"
+            label: "Max Length"
+          - name: "pattern"
+            type: "input"
+            label: "Pattern (regex)"
+          - name: "format"
+            type: "select"
+            label: "Format"
+            options: ["none", "date", "date-time", "email", "uri", "uuid"]
+        number:
+          - name: "minimum"
+            type: "number"
+            label: "Minimum"
+          - name: "maximum"
+            type: "number"
+            label: "Maximum"
+        integer:
+          - name: "minimum"
+            type: "number"
+            label: "Minimum"
+          - name: "maximum"
+            type: "number"
+            label: "Maximum"
+        enum:
+          - name: "values"
+            type: "tags"
+            label: "Allowed Values"
+            placeholder: "Add value..."
+        array:
+          - name: "items_type"
+            type: "select"
+            label: "Item Type"
+            options: ["string", "number", "integer", "boolean", "object"]
+          - name: "minItems"
+            type: "number"
+            label: "Min Items"
+          - name: "maxItems"
+            type: "number"
+            label: "Max Items"
+
+    canvas:
+      description: "Main building area"
+      features:
+        - drop_zone: true
+        - reorder_drag: true
+        - nested_support: true
+        - undo_redo: true
+
+  schema_generation:
+    description: |
+      Converts visual representation to JSON Schema draft-07 format.
+    output_format:
+      type: "object"
+      properties:
+        type: "always 'object'"
+        properties: "generated from property cards"
+        required: "array of required field names"
+        additionalProperties: "always false for custom events"
+
+  implementation:
+    css_classes:
+      container: "syn-schema-builder"
+      canvas: "syn-schema-builder__canvas"
+      property: "syn-schema-builder__property"
+      property_expanded: "syn-schema-builder__property--expanded"
+      drop_zone: "syn-schema-builder__drop-zone"
+      drag_ghost: "syn-schema-builder__drag-ghost"
+
+    accessibility:
+      role: "application"
+      aria_label: "Visual Schema Builder"
+      keyboard_navigation: true
+      focus_management: true
+
+# =============================================================================
+# SECTION 8: API INTEGRATION
+# =============================================================================
+
+api_integration:
+  description: |
+    Visual Event Editor integrates with Event Editor's existing APIs
+    for event persistence. It does not define new API endpoints.
+
+  endpoints_used:
+    create_event:
+      method: POST
+      path: "/api/events/custom/"
+      payload:
+        event_name: "string (EVT-001 pattern)"
+        description: "string"
+        category: "string (enum)"
+        priority: "integer (1-5)"
+        payload_schema: "object (JSON Schema)"
+        version: "string (semver)"
+        audit: "boolean"
+        compliance_refs: "array of strings"
+
+    update_event:
+      method: PUT
+      path: "/api/events/custom/<uuid:event_id>/"
+      payload: "Same as create"
+
+    get_event:
+      method: GET
+      path: "/api/events/custom/<uuid:event_id>/"
+      response:
+        id: "uuid"
+        event_name: "string"
+        description: "string"
+        category: "string"
+        priority: "integer"
+        payload_schema: "object"
+        version: "string"
+        status: "string"
+        created_at: "datetime"
+        updated_at: "datetime"
+
+    validate_event:
+      method: POST
+      path: "/api/events/custom/validate/"
+      payload:
+        event_name: "string"
+        payload_schema: "object"
+      response:
+        valid: "boolean"
+        errors: "array of error objects"
+        warnings: "array of warning objects"
+
+# =============================================================================
+# SECTION 9: VALIDATION RULES
+# =============================================================================
+
+validation:
+  event_name:
+    - rule: "Pattern Match"
+      pattern: "^[a-z_]+\\.[a-z_]+\\.[a-z_]+$"
+      message: "Event name must match domain.entity.action pattern"
+    - rule: "Reserved Domain"
+      reserved: [
+        "forms", "task", "security", "governance", "cognition", "api",
+        "telemetry", "risk", "org", "federation", "schema", "log",
+        "validation", "engine", "cli", "ctg", "erm", "error", "err",
+        "system", "synara", "kernel", "cortex", "limbic", "reflex"
+      ]
+      message: "Domain '{domain}' is reserved for system events"
+    - rule: "Max Length"
+      max: 255
+      message: "Event name must be 255 characters or less"
+
+  payload_schema:
+    - rule: "Valid JSON"
+      message: "Schema must be valid JSON"
+    - rule: "Valid JSON Schema"
+      draft: "draft-07"
+      message: "Schema must be a valid JSON Schema (draft-07)"
+    - rule: "Root Type Object"
+      required_type: "object"
+      message: "Root schema type must be 'object'"
+
+  version:
+    - rule: "Semver Pattern"
+      pattern: "^\\d+\\.\\d+\\.\\d+$"
+      message: "Version must follow semantic versioning (MAJOR.MINOR.PATCH)"
+
+# =============================================================================
+# SECTION 10: EVENTS
+# =============================================================================
+
+events:
+  domain: "syn.marketplace.visual_event_editor"
+
+  editor_events:
+    - event: "visual_event_editor.opened"
+      payload: [event_id, mode, is_new]
+      description: "Editor opened for new or existing event"
+    - event: "visual_event_editor.mode_changed"
+      payload: [event_id, from_mode, to_mode]
+      description: "Editor mode switched between IDE and Visual"
+    - event: "visual_event_editor.validated"
+      payload: [event_id, valid, error_count, warning_count]
+      description: "Validation performed"
+    - event: "visual_event_editor.saved"
+      payload: [event_id, is_new, event_name]
+      description: "Event saved successfully"
+    - event: "visual_event_editor.cancelled"
+      payload: [event_id, had_changes]
+      description: "Editing cancelled"
+
+# =============================================================================
+# SECTION 11: INVARIANTS
+# =============================================================================
+
+invariants:
+  - id: VEE-INV-001
+    name: "Event Editor Dependency"
+    description: "Visual Event Editor cannot be installed without Event Editor"
+    enforcement: "ListingDependency with dependency_type='requires'"
+    audit: "Installation attempts logged"
+
+  - id: VEE-INV-002
+    name: "Mode Synchronization"
+    description: "IDE and Visual modes must represent the same schema"
+    enforcement: "Schema sync on mode switch"
+    audit: "Mode changes logged with validation status"
+
+  - id: VEE-INV-003
+    name: "EVT-001 Compliance"
+    description: "All events must pass EVT-001 naming validation"
+    enforcement: "Client-side and server-side validation"
+    audit: "Validation results logged"
+
+  - id: VEE-INV-004
+    name: "Tenant Isolation"
+    description: "Events only visible/editable by owning tenant"
+    enforcement: "tenant_id filter on all queries"
+    audit: "Access attempts logged"
+
+# =============================================================================
+# SECTION 12: MARKETPLACE LISTING
+# =============================================================================
+
+marketplace_listing:
+  listing_id: "synara-visual-event-editor"
+  item_type: "app"
+  item_id: "syn.events.visual_editor"
+  version: "1.0.0"
+  title: "Visual Event Editor"
+  short_description: "Enhanced visual editor for creating custom events with JSON IDE and drag-and-drop schema builder."
+  category: "events"
+  tags: ["events", "editor", "visual", "json", "schema", "accessibility"]
+  pricing_model: "free"
+  price_cents: null
+  status: "published"
+  visibility: "public"
+  featured: true
+  featured_rank: 2
+  license_spdx: "MIT"
+  documentation_url: "/docs/visual-event-editor/"
+
+  dependencies:
+    - depends_on: "synara-event-editor"
+      dependency_type: "requires"
+      is_required: true
+      version_constraint: ">=1.0.0"
+      reason: "Visual Event Editor extends Event Editor functionality"
+
+  full_description: |
+    # Visual Event Editor
+
+    The Visual Event Editor is a powerful extension to the Event Editor that provides
+    an enhanced editing experience for creating and modifying custom event definitions.
+
+    ## Features
+
+    ### JSON IDE Mode
+    - **Syntax Highlighting**: Color-coded JSON elements for easy reading
+    - **Real-time Validation**: Errors highlighted immediately as you type
+    - **Line Numbers**: Easy reference for debugging
+    - **Keyboard Shortcuts**: Familiar IDE commands (Ctrl+S, Ctrl+Z, etc.)
+    - **Auto-formatting**: Prettify JSON with one click
+
+    ### Visual Builder Mode
+    - **Drag-and-Drop**: Build schemas without writing JSON
+    - **Property Cards**: Visual representation of each field
+    - **Type Configuration**: Easy setup for strings, numbers, objects, arrays
+    - **Nested Support**: Build complex nested structures visually
+    - **Live Preview**: See generated JSON Schema in real-time
+
+    ### Standards Compliance
+    - **EVT-001**: Automatic event name validation (domain.entity.action)
+    - **EVT-002**: JSON Schema compliance
+    - **WCAG 2.1 AA**: Full accessibility support
+
+    ## Requirements
+
+    **Event Editor** must be installed to use Visual Event Editor.
+    This app extends the Event Editor's functionality.
+
+    ## Getting Started
+
+    1. Install Event Editor (if not already installed)
+    2. Install Visual Event Editor
+    3. Navigate to Editor > Custom Events
+    4. Click "Visual Editor" to open the enhanced editor
+    5. Choose IDE or Visual mode based on your preference
+    6. Create your event and save
+
+# =============================================================================
+# SECTION 13: REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0.0"
+    date: "2025-12-13"
+    status: APPROVED
+    changes:
+      - "Initial release"
+      - "JSON IDE with syntax highlighting and validation"
+      - "Visual schema builder with drag-and-drop"
+      - "Event Editor dependency requirement"
+      - "Full-page editor layout"
+      - "WCAG 2.1 AA accessibility"

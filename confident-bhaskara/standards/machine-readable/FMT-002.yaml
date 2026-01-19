@@ -1,0 +1,549 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: FMT-002
+  title: Format and Serialization (Extended)
+  version: '1.0-draft'
+  status: DRAFT
+  date: '2025-11-22'
+  author:
+    name: SCG Format Guild
+    role: Standard Custodian
+  owner: SCG
+  audience:
+    - api_designers
+    - service_owners
+    - platform_engineers
+    - sre_observability
+    - qa_validation
+  change_type: extension
+  stability: draft
+  supersedes: []
+  superseded_by: []
+  last_reviewed: 2025-11-22
+  next_review_due: 2026-02-22
+  category: data-format
+  machine_readable_source: standards/FMT-002.md
+  generated_at: '2025-11-23T00:00:00Z'
+  compliance:
+    - standard: DOC-001
+      min_version: '2.2'
+      description: Documentation Structure - Machine Readability
+    - standard: IO-001
+      min_version: '1.0'
+      description: Interface and transport conventions
+    - standard: API-001
+      min_version: '1.0'
+      description: REST API design alignment
+    - standard: VAL-001
+      min_version: '1.0'
+      description: Validation hooks for serializers and payloads
+    - standard: SIG-001
+      min_version: '1.0'
+      description: Signature and integrity requirements
+    - standard: ERR-002
+      min_version: '1.0'
+      description: Error envelope alignment
+    - standard: CTG-001
+      min_version: '1.0'
+      description: Contract taxonomy guidance
+    - standard: REF-001
+      min_version: '1.0'
+      description: Reflex orchestration references
+    - standard: FMT-001
+      min_version: '1.0'
+      description: Base formatting and structure standard (extended)
+sections:
+- title: SCOPE AND PURPOSE
+  content: |
+    Establish canonical data and message formatting across Synara services, covering
+    field naming, typing, normalization, versioning, content negotiation, canonical
+    envelopes, and cross-protocol serialization for JSON, YAML, CBOR, Avro, and
+    Protobuf. FMT-002 extends FMT-001 to include deterministic normalization,
+    consistent media-type negotiation, and schema evolution guidance aligned with
+    Pythonic and Django/DRF development practices.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections:
+  - title: Scope
+    content: |
+      applies_to:
+        - All external and internal Synara APIs
+        - Event/stream payloads and command messages
+        - Stored representations exchanged via REST/gRPC
+      excludes:
+        - Ephemeral developer logs
+        - Proprietary binary formats that cannot be normalized
+    requirements: []
+    tables: []
+    attachments: []
+    cross_references: []
+    subsections: []
+- title: NORMATIVE REFERENCES
+  content: |
+    FMT-002 depends on and aligns with foundational Synara standards for API design,
+    I/O contracts, validation, signaling, and error handling. Cross-references are
+    maintained through the compliance list and explicit xrefs.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references:
+    - target: API-001
+      type: external
+    - target: IO-001
+      type: external
+    - target: VAL-001
+      type: external
+    - target: SIG-001
+      type: external
+    - target: ERR-002
+      type: external
+    - target: CTG-001
+      type: external
+    - target: REF-001
+      type: external
+  subsections: []
+- title: TERMINOLOGY
+  content: |
+    canonical_envelope: The standard container structure `{meta, data}` for transport
+      and validation.
+    normalization: Deterministic conversion of values to canonical representations for
+      wire interchange (e.g., ISO timestamps, fixed precision decimals).
+    serialization_format: Encoded representation of a canonical envelope: JSON, YAML,
+      CBOR, Avro, Protobuf.
+    projection: Client-specified field subset using the `fields` query parameter or
+      GraphQL selection set.
+    versioned_media_type: Vendor-prefixed media type with semantic versioning, e.g.,
+      `application/vnd.synara.v1+json`.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: NAMING CONVENTIONS
+  content: |
+    field_case:
+      json: camelCase
+      graphql: camelCase
+      python: snake_case
+      database: snake_case
+    resource_naming:
+      singular_for_schemas: true
+      plural_for_endpoints: true
+    abbreviations:
+      permitted:
+        - id
+        - url
+        - ip
+    boolean_prefix:
+      allowed:
+        - is
+        - has
+        - can
+        - should
+    examples:
+      json:
+        - createdAt
+        - updatedAt
+        - isActive
+      python:
+        - created_at
+        - updated_at
+        - is_active
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: VERSIONING AND NEGOTIATION
+  content: |
+    policy:
+      - Backward-compatible additions increment MINOR.
+      - Breaking schema changes require MAJOR version and deprecation of prior media
+        type.
+    negotiation:
+      header_precedence:
+        - Accept
+        - Content-Type
+        - Synara-Version (custom)
+      examples:
+        - Accept: application/vnd.synara.v1+json
+        - Accept: application/vnd.synara.v2+json
+    stability:
+      default_ttl_days: 180
+      deprecation_notice_header: 'Deprecation: true'
+      lifecycle_states:
+        - active
+        - deprecated
+        - sunset
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: CANONICAL ENVELOPE STRUCTURE
+  content: |
+    The canonical envelope is an object with required `meta` and `data` keys. Meta
+    fields enforce traceability, localization, and pagination support. Data accepts
+    object, array, or null payloads consistent with CTG-001 schema references.
+
+    canonical_envelope:
+      type: object
+      required:
+        - meta
+        - data
+      properties:
+        meta:
+          type: object
+          required:
+            - version
+            - timestamp
+          properties:
+            version:
+              type: string
+              pattern: '^v[0-9]+$'
+            timestamp:
+              type: string
+              format: date-time
+            correlation_id:
+              type: string
+              format: uuid
+            request_id:
+              type: string
+              format: uuid
+            locale:
+              type: string
+              pattern: '^[a-z]{2}(-[A-Z]{2})?$'
+            total_count:
+              type: integer
+              minimum: 0
+            page_size:
+              type: integer
+              minimum: 0
+            page_number:
+              type: integer
+              minimum: 0
+        data:
+          type:
+            - object
+            - array
+            - null
+          description: The primary payload, following schema in CTG-001 reference.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references:
+    - target: CTG-001
+      type: external
+  subsections: []
+- title: NORMALIZATION RULES
+  content: |
+    datetime:
+      format: RFC3339
+      timezone: UTC
+      null_representation: null
+    decimal:
+      precision: 18
+      scale: 6
+      serialization: string
+    uuid:
+      format: canonical-lowercase
+    string:
+      trim_whitespace: true
+      collapse_internal_spaces: false
+    nullables:
+      must_explicitly_send_null: true
+    bool:
+      accepted_values:
+        - true
+        - false
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: SERIALIZATION FORMATS
+  content: |
+    json:
+      content_type: application/vnd.synara+json
+      library_recommendation: orjson
+      rules:
+        - Ensure ASCII-safe serialization.
+        - Sort keys deterministically.
+    yaml:
+      content_type: application/vnd.synara+yaml
+      library_recommendation: ruamel.yaml
+      rules:
+        - Preserve order and tags.
+        - Disallow custom constructors.
+    cbor:
+      content_type: application/vnd.synara+cbor
+      library_recommendation: cbor2
+    avro:
+      schema_registry: true
+      evolution:
+        - Fields may be added with default values.
+        - Field removals require migration policy.
+    protobuf:
+      naming: lower_snake_case
+      evolution:
+        - Tag numbers are immutable.
+        - Fields may be deprecated but not removed.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: PYTHON AND DJANGO GUIDANCE
+  content: |
+    serializers:
+      base: rest_framework.serializers.ModelSerializer
+      meta_fields:
+        - version
+        - timestamp
+        - correlation_id
+      recommendations:
+        - Prefer `DecimalField` with enforced quantization for financial data.
+        - Enforce timezone-aware `DateTimeField` using UTC.
+        - Use `UUIDField` for identifiers; never plain strings.
+    renderers:
+      default: rest_framework.renderers.JSONRenderer
+      custom:
+        - rest_framework_yaml.renderers.YAMLRenderer
+        - drf_cbor.renderers.CBORRenderer
+    parsers:
+      default: rest_framework.parsers.JSONParser
+      custom:
+        - rest_framework_yaml.parsers.YAMLParser
+        - drf_cbor.parsers.CBORParser
+    validation:
+      reference: VAL-001
+      enforce_nullables: true
+      strict_decimal_serialization: true
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references:
+    - target: VAL-001
+      type: external
+  subsections: []
+- title: PAGINATION, FILTERING, AND SORTING
+  content: |
+    pagination:
+      default_page_size: 50
+      max_page_size: 500
+      query_parameters:
+        - page
+        - page_size
+    sorting:
+      parameter: order_by
+      syntax: 'field[:asc|desc]'
+      example: '?order_by=-created_at'
+    filtering:
+      operators:
+        eq: '='
+        ne: '!='
+        lt: '<'
+        gt: '>'
+        lte: '<='
+        gte: '>='
+        in: 'in'
+      example: '?status=in:active,pending'
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: COMPRESSION AND ENCODING
+  content: |
+    supported_encodings:
+      - gzip
+      - br
+    header: Content-Encoding
+    recommendation: Services SHOULD support gzip. Clients MAY negotiate via
+      Accept-Encoding.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: EXAMPLES
+  content: ''
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections:
+  - title: JSON Example
+    content: |
+      meta:
+        version: v1
+        timestamp: '2025-11-22T10:00:00Z'
+        correlation_id: 9e87d9f2-5a7f-4e8b-8dc1-5c6e7b3b2e67
+      data:
+        id: usr_001
+        name: Alice
+        isActive: true
+    requirements: []
+    tables: []
+    attachments: []
+    cross_references: []
+    subsections: []
+  - title: YAML Example
+    content: |
+      meta:
+        version: v1
+        timestamp: 2025-11-22T10:00:00Z
+        correlation_id: 9e87d9f2-5a7f-4e8b-8dc1-5c6e7b3b2e67
+      data:
+        id: usr_001
+        name: Alice
+        isActive: true
+    requirements: []
+    tables: []
+    attachments: []
+    cross_references: []
+    subsections: []
+- title: CONTROLS
+  content: ''
+  requirements:
+    - id: FMT-002-C1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All public API responses MUST wrap data within the canonical envelope.
+      normative: true
+    - id: FMT-002-C2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DateTime, Decimal, and UUID fields MUST conform to normalization_rules.
+      normative: true
+    - id: FMT-002-C3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Clients MUST specify desired version via the Accept header.
+      normative: true
+    - id: FMT-002-C4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: JSON, YAML, CBOR, Avro, and Protobuf representations MUST produce semantically equivalent data.
+      normative: true
+    - id: FMT-002-C5
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: DRF serializers MUST enforce canonical envelope output and normalized field rules.
+      normative: true
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: VALIDATION HOOKS
+  content: |
+    schema_paths:
+      - "#/canonical_envelope"
+      - "#/normalization_rules"
+    tests:
+      - id: VAL-FMT-ENVELOPE
+        description: Verify canonical envelope structure
+        input: examples.json_example
+        expect: valid
+      - id: VAL-FMT-DATETIME
+        description: Validate RFC3339 DateTime normalization
+        input: '2025-11-22T00:00:00Z'
+        expect: valid
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: ACCEPTANCE CRITERIA
+  content: |
+    - All APIs return FMT-002 compliant envelopes.
+    - All fields normalize per schema validation.
+    - DRF serializers validated by VAL-001.
+    - Media-type negotiation produces consistent payloads.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: DIAGRAMS
+  content: ''
+  requirements: []
+  tables: []
+  attachments:
+    - id: FMT-002-DGM-ENVELOPE
+      description: Canonical envelope class diagram
+      type: diagram
+      format: mermaid
+      content: |
+        classDiagram
+          class Envelope {
+            +meta: Meta
+            +data: any
+          }
+          class Meta {
+            +version: string
+            +timestamp: datetime
+            +correlation_id: uuid
+            +locale: string
+          }
+          Envelope --> Meta
+    - id: FMT-002-DGM-NEGOTIATION
+      description: Media type negotiation sequence
+      type: diagram
+      format: mermaid
+      content: |
+        sequenceDiagram
+          participant Client
+          participant Server
+          Client->>Server: GET /resource Accept: application/vnd.synara.v2+json
+          Server-->>Client: 200 OK Content-Type: application/vnd.synara.v2+json
+  cross_references: []
+  subsections: []
+- title: CONFORMANCE LEVELS
+  content: |
+    - L1: Canonical envelope, JSON only
+    - L2: Adds versioning and normalization
+    - L3: Adds multi-format parity and DRF integration
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+- title: REVISION HISTORY
+  content: |
+    - version: 1.0-draft
+      date: 2025-11-22
+      changes:
+        - Created from FMT-001 gap audit with full normalization and media type support.
+  requirements: []
+  tables: []
+  attachments: []
+  cross_references: []
+  subsections: []
+xrefs:
+  - target: API-001
+    type: external
+    description: API design standard dependency
+  - target: IO-001
+    type: external
+    description: Transport and I/O contract alignment
+  - target: VAL-001
+    type: external
+    description: Validation rule enforcement
+  - target: SIG-001
+    type: external
+    description: Signature and integrity coverage
+  - target: ERR-002
+    type: external
+    description: Error envelope interoperability
+  - target: CTG-001
+    type: external
+    description: Contract taxonomy linkage
+  - target: REF-001
+    type: external
+    description: Reflex orchestration reference
+  - target: FMT-001
+    type: internal
+    description: Base format and structure standard extended by FMT-002

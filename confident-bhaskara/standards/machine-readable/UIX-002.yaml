@@ -1,0 +1,385 @@
+# UIX-002: Synara Component Library Specification
+# Machine-Readable Specification per DOC-001 §5.3
+# Generated: 2025-11-29
+
+metadata:
+  standard_id: UIX-002
+  title: "Synara Component Library Specification"
+  version: "1.0.0"
+  status: DRAFT
+  date: "2025-11-29"
+  owner: "Eric Wolters"
+  theme: "The Life Aquatic"
+  machine_readable: UIX-002.yaml
+  conceptual_standard: UIX-001
+
+compliance:
+  internal:
+    - standard: UIX-001
+      version: "≥ 1.1"
+      section: "§11"
+      requirement: "Design System - Color Palette, Typography, Layout"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Cross-Reference Patterns"
+    - standard: SBL-001
+      version: "≥ 2.0"
+      section: "§6.1"
+      requirement: "Biological Layering - Layer 1 Event Emission"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4.1"
+      requirement: "Event Taxonomy"
+  external:
+    - standard: "WCAG 2.1"
+      section: "AA"
+      requirement: "Web Content Accessibility Guidelines"
+    - standard: "ARIA 1.2"
+      requirement: "Accessible Rich Internet Applications"
+
+related_standards:
+  - standard: UIX-001
+    version: "≥ 1.1"
+    relationship: "conceptual specification"
+  - standard: UCONF-001
+    version: "≥ 1.0"
+    relationship: "runtime configuration"
+  - standard: FRM-001
+    version: "≥ 1.0"
+    relationship: "forms framework"
+  - standard: FORM-001
+    version: "≥ 2.0"
+    relationship: "form management"
+
+# Design Tokens - Life Aquatic Palette
+design_tokens:
+  colors:
+    primary:
+      zissou_blue:
+        hex: "#1E4D6B"
+        rgb: [30, 77, 107]
+        usage: "Primary actions, active navigation, headers"
+      belafonte_blue:
+        hex: "#2C5F7C"
+        rgb: [44, 95, 124]
+        usage: "Secondary actions, hover states, panel headers"
+      aquatic_blue:
+        hex: "#5B9BD5"
+        rgb: [91, 155, 213]
+        usage: "Links, highlights, selected states, CTG edges"
+      deep_ocean:
+        hex: "#0D3B4C"
+        rgb: [13, 59, 76]
+        usage: "Dark mode backgrounds, emphasis text"
+
+    neutral:
+      slate:
+        hex: "#2C2F33"
+        rgb: [44, 47, 51]
+        usage: "Body text, headings, primary typography"
+      storm_gray:
+        hex: "#6B7280"
+        rgb: [107, 114, 128]
+        usage: "Secondary text, borders, inactive states"
+      fog:
+        hex: "#9CA3AF"
+        rgb: [156, 163, 175]
+        usage: "Placeholder text, disabled states"
+      sand:
+        hex: "#C9A879"
+        rgb: [201, 168, 121]
+        usage: "Warm accents, highlights, nautical warmth"
+      bone_white:
+        hex: "#FAFAF7"
+        rgb: [250, 250, 247]
+        usage: "Backgrounds, cards, surfaces"
+      paper:
+        hex: "#F3F4F6"
+        rgb: [243, 244, 246]
+        usage: "Alternate backgrounds, zebra striping"
+
+    indicator:
+      red:
+        hex: "#C1392B"
+        rgb: [193, 57, 43]
+        usage: "Errors, destructive actions, governance blocks"
+      yellow:
+        hex: "#E9C46A"
+        rgb: [233, 196, 106]
+        usage: "Warnings, bias alerts, pending states"
+      green:
+        hex: "#2A9D8F"
+        rgb: [42, 157, 143]
+        usage: "Success, completion, healthy status"
+      orange:
+        hex: "#E76F51"
+        rgb: [231, 111, 81]
+        usage: "High-priority warnings, escalations"
+
+    cognitive_context:
+      see: "#5B9BD5"  # Aquatic Blue
+      understand: "#2C5F7C"  # Belafonte Blue
+      decide: "#C9A879"  # Sand
+      act: "#1E4D6B"  # Zissou Blue
+
+  typography:
+    fonts:
+      ui: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+      mono: "'Roboto Mono', 'Fira Code', 'Consolas', monospace"
+    weights:
+      regular: 400
+      medium: 500
+      bold: 700
+    sizes:
+      xs: "12px"
+      sm: "14px"
+      md: "16px"
+      lg: "20px"
+      xl: "24px"
+
+  spacing:
+    xs: "4px"
+    sm: "8px"
+    md: "12px"
+    lg: "16px"
+    xl: "24px"
+    xxl: "32px"
+
+  animation:
+    duration:
+      instant: "0ms"
+      fast: "100ms"
+      normal: "200ms"
+      slow: "300ms"
+    easing:
+      ease_in: "cubic-bezier(0.4, 0, 1, 1)"
+      ease_out: "cubic-bezier(0, 0, 0.2, 1)"
+      ease_in_out: "cubic-bezier(0.4, 0, 0.2, 1)"
+
+# Component Catalog
+components:
+  atoms:
+    - name: Button
+      props_interface: ButtonProps
+      context_aware: true
+      scg_section: "§6.2"
+      variants: [primary, secondary, tertiary, destructive, ghost, context]
+      sizes: [sm, md, lg]
+
+    - name: Card
+      props_interface: CardProps
+      context_aware: false
+      scg_section: "§6.3"
+      variants: [default, entity, evidence, elevated]
+
+    - name: GraphNode
+      props_interface: GraphNodeProps
+      context_aware: false
+      scg_section: "§6.8"
+      types: [event, reflex, primitive, evidence, hypothesis, root-cause, task, governance]
+
+    - name: Alert
+      props_interface: AlertProps
+      context_aware: false
+      scg_section: "§6.12"
+      variants: [success, warning, error, info]
+
+    - name: Spinner
+      props_interface: SpinnerProps
+      context_aware: false
+      scg_section: "§6.13"
+      sizes: [sm, md, lg]
+
+    - name: Badge
+      props_interface: BadgeProps
+      context_aware: false
+      scg_section: "§6.14"
+      variants: [success, warning, error, info, neutral]
+
+    - name: Tooltip
+      props_interface: TooltipProps
+      context_aware: false
+      scg_section: "§6.15"
+
+  molecules:
+    - name: EntityCard
+      props_interface: EntityCardProps
+      context_aware: false
+      scg_section: "§6.4"
+
+    - name: EvidenceCard
+      props_interface: EvidenceCardProps
+      context_aware: false
+      scg_section: "§6.5"
+
+  organisms:
+    - name: Panel
+      props_interface: PanelProps
+      context_aware: false
+      scg_section: "§6.6"
+      positions: [left, center, right]
+
+    - name: ModuleHeader
+      props_interface: ModuleHeaderProps
+      context_aware: true
+      scg_section: "§6.7"
+
+    - name: Navigation
+      props_interface: NavigationProps
+      context_aware: true
+      scg_section: "§6.9"
+
+    - name: TopBar
+      props_interface: TopBarProps
+      context_aware: true
+      scg_section: "§6.10"
+
+    - name: Modal
+      props_interface: ModalProps
+      context_aware: false
+      scg_section: "§6.11"
+
+# Graph Node Configuration
+graph_nodes:
+  event:
+    shape: circle
+    color: "var(--color-zissou-blue)"
+    icon: lightning-bolt
+    size: { width: 80, height: 80 }
+
+  reflex:
+    shape: hexagon
+    color: "var(--color-aquatic-blue)"
+    icon: zap
+    size: { width: 80, height: 80 }
+
+  primitive:
+    shape: rectangle
+    color: "var(--color-storm-gray)"
+    icon: cube
+    size: { width: 80, height: 60 }
+
+  evidence:
+    shape: diamond
+    color: "var(--color-indicator-yellow)"
+    icon: file
+    size: { width: 80, height: 80 }
+
+  hypothesis:
+    shape: rounded-rectangle
+    color: "var(--color-belafonte-blue)"
+    icon: lightbulb
+    size: { width: 100, height: 60 }
+
+  root_cause:
+    shape: star
+    color: "var(--color-indicator-red)"
+    icon: target
+    size: { width: 100, height: 100 }
+
+  task:
+    shape: square
+    color: "var(--color-indicator-green)"
+    icon: checkbox
+    size: { width: 80, height: 60 }
+
+  governance:
+    shape: shield
+    color: "var(--color-sand)"
+    icon: shield
+    size: { width: 80, height: 80 }
+
+# UI Events per EVT-001
+ui_events:
+  button:
+    - "ui.button.clicked"
+    - "ui.button.hovered"
+  navigation:
+    - "ui.navigation.changed"
+    - "ui.module.entered"
+    - "ui.module.exited"
+  panel:
+    - "ui.panel.expanded"
+    - "ui.panel.collapsed"
+    - "ui.panel.resized"
+  form:
+    - "ui.form.submitted"
+    - "ui.form.validated"
+    - "ui.input.changed"
+  graph:
+    - "ui.graph.node.selected"
+    - "ui.graph.node.expanded"
+    - "ui.graph.zoomed"
+    - "ui.graph.panned"
+  context:
+    - "ui.context.changed"
+  search:
+    - "ui.search.queried"
+    - "ui.search.selected"
+
+# Cognitive Context Mapping
+cognitive_context:
+  modes:
+    - id: see
+      layers: [1, 2, 3]
+      accent_color: "#5B9BD5"
+      description: "Observation mode — dashboards, event streams, data visualization"
+    - id: understand
+      layers: [4, 5]
+      accent_color: "#2C5F7C"
+      description: "Analysis mode — RCA canvas, hypothesis building, causal chains"
+    - id: decide
+      layers: [6]
+      accent_color: "#C9A879"
+      description: "Decision mode — approvals, governance prompts, risk assessments"
+    - id: act
+      layers: [7, 8, 9, 10]
+      accent_color: "#1E4D6B"
+      description: "Action mode — task execution, CAPA implementation, event emission"
+
+  module_mapping:
+    dashboard: { primary: see, secondary: [] }
+    strategy: { primary: see, secondary: [understand, decide] }
+    qms: { primary: understand, secondary: [see, act] }
+    capa: { primary: understand, secondary: [see, act] }
+    kaizen: { primary: act, secondary: [see, understand] }
+    rca: { primary: understand, secondary: [see, decide] }
+    cognition: { primary: understand, secondary: [see, decide] }
+    tasks: { primary: act, secondary: [see] }
+    evidence: { primary: see, secondary: [understand] }
+    ctg: { primary: see, secondary: [understand] }
+    governance: { primary: decide, secondary: [see] }
+    admin: { primary: act, secondary: [] }
+
+# Accessibility Requirements
+accessibility:
+  wcag_level: "AA"
+  contrast_ratio:
+    normal_text: 4.5
+    large_text: 3.0
+    ui_components: 3.0
+  keyboard_shortcuts:
+    global:
+      "Ctrl+K": "openSearch"
+      "Alt+N": "openNotifications"
+      "Alt+G": "openCTG"
+      "Alt+M": "announceMode"
+      "Escape": "closeOverlay"
+    navigation:
+      "Tab": "focusNext"
+      "Shift+Tab": "focusPrev"
+      "Enter": "activate"
+      "Space": "toggle"
+  aria_roles:
+    Button: button
+    Card: article
+    Panel: region
+    GraphNode: treeitem
+    Modal: dialog
+    Alert: alert
+    Navigation: navigation

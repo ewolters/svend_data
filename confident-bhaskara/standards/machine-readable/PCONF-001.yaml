@@ -1,0 +1,1511 @@
+# PCONF-001: Primitives Configuration Standard
+# Machine-readable specification per SCG-001/SCG-002
+
+standard_id: PCONF-001
+title: Primitives Configuration Standard
+version: 1.0.0
+status: draft
+category: configuration
+
+metadata:
+  author: Synara Standards Committee
+  created: "2025-11-29"
+  last_updated: "2025-11-29"
+
+dependencies:
+  - PRM-001   # Primitive architecture
+  - PRM-002   # Primitive implementation
+  - SCG-001   # Code generation specification
+  - SCG-002   # Build and compilation
+  - DAT-001   # Data types
+  - EVT-001   # Event taxonomy
+  - EVT-002   # Event implementation
+  - SEC-001   # Security architecture
+  - AUD-001   # Audit requirements
+  - FORM-001  # Forms control
+  - FORM-002  # Forms implementation
+  - BIND-001  # Binder control
+  - BIND-002  # Binder implementation
+  - FED-001   # Federation control
+  - FED-002   # Federation implementation
+  - COG-001   # Cognition module standard
+  - COG-002   # Cognition engine standard
+  - SCH-001   # Cognitive Scheduler Core
+  - SCH-002   # Scheduler Advanced Operations
+  - SCH-003   # Scheduler Intelligence
+
+# Base Execution Contract
+base_contract:
+  class_signature: |
+    def execute(
+        self,
+        input_data: Dict[str, Any],
+        context: Dict[str, Any]
+    ) -> Dict[str, Any]
+
+  alternative_signature: |
+    def primitive_name(
+        *,
+        params: dict,
+        context: dict
+    ) -> Dict[str, Any]
+
+# Context Dictionary Specification
+context_dictionary:
+  required_fields:
+    correlation_id:
+      type: UUID
+      source: EVT-001 §5
+      description: Unique identifier for request tracing
+    tenant_id:
+      type: UUID
+      source: SEC-001 §5.2
+      description: Multi-tenant isolation key
+    timestamp:
+      type: datetime
+      source: AUD-001 §4
+      description: Request timestamp (ISO 8601)
+
+  optional_fields:
+    user_id:
+      type: UUID
+      nullable: true
+      description: Authenticated user identifier
+    event_name:
+      type: str
+      nullable: true
+      description: Associated event name
+    permissions:
+      type: List[str]
+      nullable: true
+      description: User permission set
+    org_domain_id:
+      type: UUID
+      nullable: true
+      description: Organization domain scope
+    source:
+      type: str
+      nullable: true
+      description: Request origin identifier
+
+# Primitive Namespaces
+namespaces:
+  stdlib:
+    category: stdlib
+    handler_module: syn.primitives.stdlib
+    slo_p95_ms: 10
+    primitives:
+      - name: strings.join
+        version: "1.0.0"
+        description: "Join strings with delimiter"
+        input_schema:
+          items:
+            type: List[str]
+            required: true
+          delimiter:
+            type: str
+            default: ""
+        output_schema:
+          result:
+            type: str
+        context_fields_used: [correlation_id]
+
+      - name: strings.format
+        version: "1.0.0"
+        description: "Template string formatting"
+        input_schema:
+          template:
+            type: str
+            required: true
+          values:
+            type: Dict[str, Any]
+            required: true
+        output_schema:
+          result:
+            type: str
+        context_fields_used: [correlation_id]
+
+      - name: collections.filter
+        version: "1.0.0"
+        description: "Filter collection items"
+        input_schema:
+          items:
+            type: List[Any]
+            required: true
+          predicate:
+            type: str
+            required: true
+        output_schema:
+          result:
+            type: List[Any]
+        context_fields_used: [correlation_id]
+
+      - name: collections.map
+        version: "1.0.0"
+        description: "Transform collection items"
+        input_schema:
+          items:
+            type: List[Any]
+            required: true
+          transform:
+            type: str
+            required: true
+        output_schema:
+          result:
+            type: List[Any]
+        context_fields_used: [correlation_id]
+
+      - name: collections.reduce
+        version: "1.0.0"
+        description: "Reduce collection to single value"
+        input_schema:
+          items:
+            type: List[Any]
+            required: true
+          reducer:
+            type: str
+            required: true
+          initial:
+            type: Any
+            nullable: true
+        output_schema:
+          result:
+            type: Any
+        context_fields_used: [correlation_id]
+
+      - name: dates.parse
+        version: "1.0.0"
+        description: "Parse date strings"
+        input_schema:
+          date_string:
+            type: str
+            required: true
+          format:
+            type: str
+            nullable: true
+        output_schema:
+          result:
+            type: datetime
+        context_fields_used: [correlation_id]
+
+      - name: dates.format
+        version: "1.0.0"
+        description: "Format dates to strings"
+        input_schema:
+          date:
+            type: datetime
+            required: true
+          format:
+            type: str
+            default: "%Y-%m-%d"
+        output_schema:
+          result:
+            type: str
+        context_fields_used: [correlation_id]
+
+      - name: dates.diff
+        version: "1.0.0"
+        description: "Calculate date difference"
+        input_schema:
+          start:
+            type: datetime
+            required: true
+          end:
+            type: datetime
+            required: true
+          unit:
+            type: str
+            default: "days"
+        output_schema:
+          result:
+            type: int
+        context_fields_used: [correlation_id]
+
+  stdlib.event:
+    category: stdlib
+    handler_module: syn.events.primitives
+    slo_p95_ms: 25
+    primitives:
+      - name: event.emit
+        version: "1.0.0"
+        description: "Emit event to event bus"
+        compliance:
+          - EVT-001 §5
+          - EVT-002 §4
+          - AUD-001 §4
+        input_schema:
+          event_name:
+            type: str
+            required: true
+          payload:
+            type: Dict[str, Any]
+            required: true
+          priority:
+            type: str
+            default: "NORMAL"
+        output_schema:
+          event_id:
+            type: UUID
+          timestamp:
+            type: datetime
+          acknowledged:
+            type: bool
+        context_fields_used: [correlation_id, tenant_id, user_id]
+
+      - name: event.register
+        version: "1.0.0"
+        description: "Register event handler"
+        compliance:
+          - EVT-001 §6
+          - EVT-002 §5
+        input_schema:
+          event_pattern:
+            type: str
+            required: true
+          handler:
+            type: str
+            required: true
+          priority:
+            type: int
+            default: 100
+        output_schema:
+          registration_id:
+            type: UUID
+          active:
+            type: bool
+        context_fields_used: [correlation_id, tenant_id]
+
+  stdlib.federation:
+    category: stdlib
+    handler_module: syn.federation.primitives
+    slo_p95_ms: 50
+    primitives:
+      - name: federation.consent.verify
+        version: "1.0.0"
+        description: "Verify data sharing consent"
+        compliance:
+          - FED-001 §5
+          - FED-002 §6
+          - SEC-001 §8
+        input_schema:
+          source_tenant_id:
+            type: UUID
+            required: true
+          target_tenant_id:
+            type: UUID
+            required: true
+          data_category:
+            type: str
+            required: true
+        output_schema:
+          consent_valid:
+            type: bool
+          consent_id:
+            type: UUID
+            nullable: true
+          expires_at:
+            type: datetime
+            nullable: true
+        context_fields_used: [correlation_id, tenant_id]
+
+      - name: federation.pattern.emit
+        version: "1.0.0"
+        description: "Emit pattern to federation network"
+        compliance:
+          - FED-001 §6
+          - FED-002 §7
+        input_schema:
+          pattern_id:
+            type: str
+            required: true
+          payload:
+            type: Dict[str, Any]
+            required: true
+          target_scope:
+            type: str
+            default: "network"
+        output_schema:
+          emission_id:
+            type: UUID
+          recipients_count:
+            type: int
+          timestamp:
+            type: datetime
+        context_fields_used: [correlation_id, tenant_id]
+
+      - name: federation.pattern.deploy
+        version: "1.0.0"
+        description: "Deploy pattern to federation tenants"
+        compliance:
+          - FED-001 §7
+          - FED-002 §8
+        input_schema:
+          pattern_definition:
+            type: Dict[str, Any]
+            required: true
+          target_tenants:
+            type: List[UUID]
+            nullable: true
+          deployment_mode:
+            type: str
+            default: "staged"
+        output_schema:
+          deployment_id:
+            type: UUID
+          tenants_deployed:
+            type: int
+          patterns_applied:
+            type: int
+            nullable: true
+          patterns_failed:
+            type: int
+            nullable: true
+        context_fields_used: [tenant_id]
+
+      - name: federation.trust.query
+        version: "1.0.0"
+        description: "Query trust relationships"
+        compliance:
+          - FED-001 §4
+          - FED-002 §5
+        input_schema:
+          tenant_id:
+            type: UUID
+            required: true
+          trust_type:
+            type: str
+            nullable: true
+        output_schema:
+          trust_relationships:
+            type: List[Dict]
+          trust_level:
+            type: str
+        context_fields_used: [correlation_id, tenant_id]
+
+  catalog.forms:
+    category: catalog
+    handler_module: syn.forms.primitives
+    slo_p95_ms: 200
+    primitives:
+      - name: forms.validate_data
+        version: "1.0.0"
+        description: "Validate form data against schema"
+        compliance:
+          - FORM-001 §7
+          - FORM-002 §5
+          - DAT-001 §5
+        input_schema:
+          schema_id:
+            type: int
+            required: true
+          data:
+            type: Dict[str, Any]
+            required: true
+          strict:
+            type: bool
+            default: true
+        output_schema:
+          valid:
+            type: bool
+          errors:
+            type: List[Dict]
+            nullable: true
+          warnings:
+            type: List[Dict]
+            nullable: true
+        context_fields_used: [correlation_id, tenant_id]
+
+      - name: forms.validate_choice
+        version: "1.0.0"
+        description: "Validate choice field selections"
+        compliance:
+          - FORM-001 §7.2
+          - FORM-002 §5
+        input_schema:
+          field_id:
+            type: int
+            required: true
+          selected_values:
+            type: List[Any]
+            required: true
+          allow_multiple:
+            type: bool
+            default: false
+        output_schema:
+          valid:
+            type: bool
+          invalid_choices:
+            type: List[Any]
+            nullable: true
+        context_fields_used: [correlation_id, tenant_id]
+
+      - name: forms.submit_instance
+        version: "1.0.0"
+        description: "Submit form instance for processing"
+        compliance:
+          - FORM-001 §8
+          - FORM-002 §5
+          - AUD-001 §4
+        input_schema:
+          instance_id:
+            type: int
+            required: true
+          submitter_id:
+            type: int
+            nullable: true
+        output_schema:
+          instance_id:
+            type: int
+          status:
+            type: str
+          submitted_at:
+            type: datetime
+        context_fields_used: [correlation_id, tenant_id, user_id]
+
+      - name: forms.save_draft
+        version: "1.0.0"
+        description: "Save form draft"
+        compliance:
+          - FORM-001 §8.2
+          - FORM-002 §5
+        input_schema:
+          schema_id:
+            type: int
+            required: true
+          data:
+            type: Dict[str, Any]
+            required: true
+          draft_id:
+            type: int
+            nullable: true
+        output_schema:
+          draft_id:
+            type: int
+          saved_at:
+            type: datetime
+          auto_save:
+            type: bool
+        context_fields_used: [correlation_id, tenant_id, user_id]
+
+      - name: forms.approve_instance
+        version: "1.0.0"
+        description: "Approve form instance and create Binder document"
+        compliance:
+          - FORM-001 §8.4
+          - BIND-001 §5
+          - PRM-001 §5
+        input_schema:
+          instance_id:
+            type: int
+            required: true
+          approver_id:
+            type: int
+            nullable: true
+        output_schema:
+          instance_id:
+            type: int
+          status:
+            type: str
+          binder_document_id:
+            type: str
+        context_fields_used: [correlation_id, tenant_id]
+
+      - name: forms.reject_instance
+        version: "1.0.0"
+        description: "Reject form instance with reason"
+        compliance:
+          - FORM-001 §8.5
+          - FORM-002 §5
+          - AUD-001 §4
+        input_schema:
+          instance_id:
+            type: int
+            required: true
+          reason:
+            type: str
+            required: true
+          rejector_id:
+            type: int
+            nullable: true
+        output_schema:
+          instance_id:
+            type: int
+          status:
+            type: str
+          rejected_at:
+            type: datetime
+        context_fields_used: [correlation_id, tenant_id]
+
+      - name: forms.export_instance
+        version: "1.0.0"
+        description: "Export form instance to format"
+        compliance:
+          - FORM-001 §9
+          - FORM-002 §5
+        input_schema:
+          instance_id:
+            type: int
+            required: true
+          format:
+            type: str
+            required: true
+          include_metadata:
+            type: bool
+            default: true
+        output_schema:
+          content:
+            type: bytes
+          content_type:
+            type: str
+          filename:
+            type: str
+        context_fields_used: [correlation_id, tenant_id]
+
+  catalog.binder:
+    category: catalog
+    handler_module: syn.binder.primitives
+    slo_p95_ms: 50
+    enums:
+      - name: DocumentLifecycle
+        description: "Document lifecycle states"
+        compliance: [BIND-001 §4, BIND-002 §5]
+        values:
+          - DRAFT
+          - PENDING_REVIEW
+          - APPROVED
+          - EFFECTIVE
+          - SUPERSEDED
+          - ARCHIVED
+
+      - name: SignatureMeaning
+        description: "Electronic signature meanings per 21 CFR Part 11"
+        compliance: [BIND-001 §6, BIND-002 §5, CFR21_11.50]
+        values:
+          - AUTHOR
+          - REVIEWER
+          - APPROVER
+          - WITNESS
+          - ACKNOWLEDGMENT
+
+      - name: DocumentType
+        description: "Controlled document types"
+        compliance: [BIND-001 §4.2, BIND-002 §5]
+        values:
+          - SOP
+          - WORK_INSTRUCTION
+          - FORM
+          - POLICY
+          - SPECIFICATION
+          - RECORD
+
+      - name: SignerRole
+        description: "Authorized signer roles"
+        compliance: [BIND-001 §6.2, BIND-002 §5]
+        values:
+          - DOCUMENT_OWNER
+          - QUALITY_ASSURANCE
+          - DEPARTMENT_HEAD
+          - REGULATORY_AFFAIRS
+          - EXECUTIVE
+
+    dataclasses:
+      - name: DocumentVersion
+        description: "Document version information"
+        compliance: [BIND-001 §5, BIND-002 §5]
+        fields:
+          major:
+            type: int
+            required: true
+          minor:
+            type: int
+            required: true
+          revision:
+            type: int
+            default: 0
+          effective_date:
+            type: datetime
+            nullable: true
+          supersedes:
+            type: str
+            nullable: true
+
+      - name: LifecycleTransition
+        description: "Lifecycle state transition record"
+        compliance: [BIND-001 §4.3, BIND-002 §5, AUD-001 §4]
+        fields:
+          from_state:
+            type: DocumentLifecycle
+            required: true
+          to_state:
+            type: DocumentLifecycle
+            required: true
+          transitioned_by:
+            type: UUID
+            required: true
+          transitioned_at:
+            type: datetime
+            required: true
+          reason:
+            type: str
+            nullable: true
+
+    primitives:
+      - name: binder.compute_hash
+        version: "1.0.0"
+        description: "Compute cryptographic hash for document"
+        compliance:
+          - BIND-001 §7
+          - BIND-002 §5
+          - SEC-001 §9
+        input_schema:
+          content:
+            type: bytes
+            required: true
+          algorithm:
+            type: str
+            default: "SHA-256"
+          include_metadata:
+            type: bool
+            default: true
+        output_schema:
+          hash_value:
+            type: str
+          algorithm:
+            type: str
+          computed_at:
+            type: datetime
+        context_fields_used: [correlation_id, tenant_id]
+
+      - name: binder.verify_chain
+        version: "1.0.0"
+        description: "Verify document hash chain integrity"
+        compliance:
+          - BIND-001 §7.2
+          - BIND-002 §5
+          - AUD-001 §4
+        input_schema:
+          document_id:
+            type: str
+            required: true
+          expected_hash:
+            type: str
+            nullable: true
+        output_schema:
+          valid:
+            type: bool
+          chain_length:
+            type: int
+          last_verified:
+            type: datetime
+          discrepancies:
+            type: List[Dict]
+            nullable: true
+        context_fields_used: [correlation_id, tenant_id]
+
+# ERM Primitives (Section 9, per ERM-002 §6)
+erm_primitives:
+  _section: "PCONF-001 §9"
+  _reference: "ERM-002 §6"
+  namespace: catalog/erm
+  module: syn.erm.primitives
+  primitive_count: 6
+
+  operations:
+    - name: erm.party.register
+      handler: party.register_party
+      slo_ms: 30
+      input_required: [name, party_type_code]
+      events_emitted: [erm.party.created]
+
+    - name: erm.party.update
+      handler: party.update_party
+      slo_ms: 25
+      input_required: [party_id]
+      events_emitted: [erm.party.updated]
+
+    - name: erm.contact.add
+      handler: contact.add_contact
+      slo_ms: 25
+      input_required: [party_id, first_name, last_name]
+      events_emitted: [erm.contact.created]
+
+    - name: erm.interaction.log
+      handler: interaction.log_interaction
+      slo_ms: 30
+      input_required: [party_id, interaction_type_code, occurred_at, summary]
+      events_emitted: [erm.interaction.logged, erm.interaction.follow_up_required]
+
+    - name: erm.health.compute
+      handler: health.compute_health_score
+      slo_ms: 50
+      input_required: [party_id]
+      events_emitted: [erm.health.recalculated]
+
+    - name: erm.party.search
+      handler: party.search_parties
+      slo_ms: 40
+      input_required: []
+      events_emitted: []
+
+# Cognition Primitives (Section 15, per COG-001/COG-002)
+cognition_primitives:
+  _section: "PCONF-001 §15"
+  _reference: "COG-001 §6, COG-002 §4"
+  namespace: catalog/cognition
+  module: syn.cognition.primitives
+  primitive_count: 13
+
+  session_management:
+    - id: PCONF-COG-001
+      name: cognition.session.create
+      handler: session.create_session
+      pure: false
+      slo_ms: 100
+      input_required: [session_type, title]
+      output_fields: [session_id, status, created_at]
+      events_emitted: [cognition.session.started]
+
+    - id: PCONF-COG-002
+      name: cognition.session.close
+      handler: session.close_session
+      pure: false
+      slo_ms: 150
+      input_required: [session_id, conclusion_type]
+      output_fields: [conclusion_id, final_confidence]
+      events_emitted: [cognition.session.closed]
+
+  graph_manipulation:
+    - id: PCONF-COG-101
+      name: cognition.node.add
+      handler: graph.add_node
+      pure: false
+      slo_ms: 50
+      input_required: [session_id, node_type, label]
+      output_fields: [node_id, confidence]
+      events_emitted: [cognition.node.added]
+
+    - id: PCONF-COG-102
+      name: cognition.edge.add
+      handler: graph.add_edge
+      pure: false
+      slo_ms: 50
+      input_required: [session_id, source_node_id, target_node_id, edge_type]
+      output_fields: [edge_id, weight]
+      events_emitted: [cognition.edge.added]
+      constraints: ["NO self-loops", "Cycle detection via CGS-1001"]
+
+    - id: PCONF-COG-103
+      name: cognition.evidence.attach
+      handler: graph.attach_evidence
+      pure: false
+      slo_ms: 75
+      input_required: [node_id, evidence_type, title, reliability_score]
+      output_fields: [evidence_id, support_direction]
+      events_emitted: [cognition.evidence.attached]
+      reliability_defaults:
+        ctg_event: 0.95
+        sensor_data: 0.90
+        photo: 0.85
+        document: 0.80
+        operator_statement: 0.60
+        hearsay: 0.30
+
+    - id: PCONF-COG-104
+      name: cognition.ctg.import
+      handler: graph.import_ctg_subgraph
+      pure: false
+      slo_ms: 500
+      input_required: [session_id, correlation_id]
+      output_fields: [nodes_imported, edges_imported]
+      events_emitted: [cognition.graph.initialized]
+
+  reasoning:
+    - id: PCONF-COG-201
+      name: cognition.hypothesis.generate
+      handler: reasoning.generate_hypothesis
+      pure: false
+      slo_ms: 200
+      input_required: [session_id, from_nodes]
+      output_fields: [hypothesis_node_id, initial_confidence]
+      events_emitted: [cognition.hypothesis.generated]
+
+    - id: PCONF-COG-202
+      name: cognition.confidence.update
+      handler: reasoning.update_confidence
+      pure: false
+      slo_ms: 20
+      input_required: [node_id, evidence_reliability]
+      output_fields: [old_confidence, new_confidence, delta]
+      events_emitted: [cognition.confidence.updated]
+      formula: "new = (1-α)×old + α×reliability, α=0.1"
+
+    - id: PCONF-COG-203
+      name: cognition.hypothesis.collapse
+      handler: reasoning.collapse_hypotheses
+      pure: false
+      slo_ms: 100
+      input_required: [session_id, winning_hypothesis_id]
+      output_fields: [collapsed_nodes, surviving_node_id]
+      events_emitted: [cognition.hypotheses.collapsed]
+      threshold: 0.85
+
+    - id: PCONF-COG-204
+      name: cognition.counterfactual.simulate
+      handler: reasoning.simulate_counterfactual
+      pure: true
+      slo_ms: 300
+      input_required: [session_id, scenario]
+      output_fields: [simulated_outcome, confidence_delta]
+      events_emitted: []
+
+  validation:
+    - id: PCONF-COG-301
+      name: cognition.root_cause.validate
+      handler: validation.validate_root_cause
+      pure: false
+      slo_ms: 200
+      input_required: [session_id, candidate_node_id]
+      output_fields: [valid, reasoning_trace, governance_judgment]
+      events_emitted: [cognition.root_cause.identified]
+      governance_check: CGS-1001
+
+    - id: PCONF-COG-302
+      name: cognition.effectiveness.finalize
+      handler: validation.finalize_effectiveness
+      pure: false
+      slo_ms: 150
+      input_required: [session_id, evidence_ids]
+      output_fields: [effectiveness_valid, conclusion_id]
+      events_emitted: [cognition.effectiveness.validated]
+
+  metacognitive:
+    - id: PCONF-COG-401
+      name: cognition.bias.detect
+      handler: metacognition.detect_bias
+      pure: true
+      slo_ms: 100
+      input_required: [session_id]
+      output_fields: [biases_detected, recommendations]
+      events_emitted: [cognition.bias.detected]
+      bias_types: [confirmation, anchoring, availability, groupthink]
+
+# Scheduler Primitives (Section 16, per SCH-001/SCH-002/SCH-003)
+scheduler_primitives:
+  _section: "PCONF-001 §16"
+  _reference: "SCH-001 §5, SCH-002 §4-10, SCH-003 §4-8"
+  namespace: catalog/scheduler
+  module: syn.scheduler.primitives
+  primitive_count: 23
+
+  task_operations:
+    - id: PCONF-SCH-001
+      name: sched.task.enqueue
+      handler: task.enqueue_task
+      pure: false
+      slo_ms: 50
+      input_required: [task_type, payload]
+      input_optional: [priority, governance_required, cascade_budget]
+      output_fields: [task_id, status, queued_at, queue_depth]
+      events_emitted: [sched.task.enqueued]
+      status_enum: [PENDING, PRE_FLIGHT, QUEUED, EXECUTING, COMPLETED, FAILED, REJECTED, BLOCKED, THROTTLED, CANCELLED]
+
+    - id: PCONF-SCH-002
+      name: sched.task.cancel
+      handler: task.cancel_task
+      pure: false
+      slo_ms: 30
+      input_required: [task_id]
+      input_optional: [reason]
+      output_fields: [cancelled, previous_status]
+      events_emitted: [sched.task.cancelled]
+
+    - id: PCONF-SCH-003
+      name: sched.task.status
+      handler: task.get_task_status
+      pure: true
+      slo_ms: 10
+      input_required: [task_id]
+      output_fields: [status, progress_pct, worker_id, started_at]
+      events_emitted: []
+
+    - id: PCONF-SCH-004
+      name: sched.task.retry
+      handler: task.retry_task
+      pure: false
+      slo_ms: 50
+      input_required: [task_id]
+      input_optional: [delay_ms, max_retries]
+      output_fields: [retry_count, next_attempt_at, backoff_ms]
+      events_emitted: [sched.task.enqueued]
+      backoff_formula: "min(base × 2^attempt, max_delay)"
+
+    - id: PCONF-SCH-005
+      name: sched.task.list
+      handler: task.list_tasks
+      pure: true
+      slo_ms: 50
+      input_required: []
+      input_optional: [status_filter, queue_filter, limit, offset]
+      output_fields: [tasks, total_count, page_info]
+      events_emitted: []
+
+  queue_operations:
+    - id: PCONF-SCH-101
+      name: sched.queue.depth
+      handler: queue.get_queue_depth
+      pure: true
+      slo_ms: 10
+      input_required: [queue_name]
+      output_fields: [depth, oldest_task_age_ms, processing_rate]
+      events_emitted: []
+
+    - id: PCONF-SCH-102
+      name: sched.queue.purge
+      handler: queue.purge_queue
+      pure: false
+      slo_ms: 100
+      input_required: [queue_name]
+      input_optional: [status_filter, older_than]
+      output_fields: [purged_count, dlq_count]
+      events_emitted: [sched.queue.purged]
+
+    - id: PCONF-SCH-103
+      name: sched.worker.status
+      handler: worker.get_worker_status
+      pure: true
+      slo_ms: 15
+      input_required: [worker_id]
+      output_fields: [status, current_task_id, tasks_completed, uptime_ms]
+      events_emitted: []
+      worker_states: [IDLE, BUSY, DRAINING, OFFLINE]
+
+  circuit_breaker_operations:
+    - id: PCONF-SCH-201
+      name: sched.circuit.status
+      handler: circuit.get_circuit_status
+      pure: true
+      slo_ms: 10
+      input_required: [circuit_id]
+      output_fields: [state, failure_count, last_failure_at, next_probe_at]
+      events_emitted: []
+      state_machine: "CLOSED → OPEN → HALF_OPEN → CLOSED"
+
+    - id: PCONF-SCH-202
+      name: sched.circuit.reset
+      handler: circuit.reset_circuit
+      pure: false
+      slo_ms: 20
+      input_required: [circuit_id]
+      input_optional: [force]
+      output_fields: [previous_state, new_state, reset_at]
+      events_emitted: [sched.circuit.closed]
+
+    - id: PCONF-SCH-203
+      name: sched.circuit.list
+      handler: circuit.list_circuits
+      pure: true
+      slo_ms: 25
+      input_required: []
+      input_optional: [state_filter, dependency_type]
+      output_fields: [circuits, open_count, half_open_count]
+      events_emitted: []
+
+  dlq_operations:
+    - id: PCONF-SCH-301
+      name: sched.dlq.list
+      handler: dlq.list_entries
+      pure: true
+      slo_ms: 30
+      input_required: []
+      input_optional: [failure_reason_filter, limit, offset]
+      output_fields: [entries, total_count, oldest_entry_at]
+      events_emitted: []
+
+    - id: PCONF-SCH-302
+      name: sched.dlq.retry
+      handler: dlq.retry_entry
+      pure: false
+      slo_ms: 50
+      input_required: [dlq_entry_id]
+      input_optional: [modified_payload]
+      output_fields: [new_task_id, retry_count]
+      events_emitted: [sched.dlq.entry_retried, sched.task.enqueued]
+
+    - id: PCONF-SCH-303
+      name: sched.dlq.discard
+      handler: dlq.discard_entry
+      pure: false
+      slo_ms: 25
+      input_required: [dlq_entry_id]
+      input_optional: [reason]
+      output_fields: [discarded, archived_at]
+      events_emitted: [sched.dlq.entry_discarded]
+
+  quota_operations:
+    - id: PCONF-SCH-401
+      name: sched.quota.status
+      handler: quota.get_quota_status
+      pure: true
+      slo_ms: 15
+      input_required: [tenant_id]
+      output_fields: [current_usage, quota_limit, remaining, resets_at]
+      events_emitted: []
+      tenant_tiers: [FREE, STARTER, PROFESSIONAL, ENTERPRISE]
+
+    - id: PCONF-SCH-402
+      name: sched.rate.check
+      handler: quota.check_rate_limit
+      pure: true
+      slo_ms: 10
+      input_required: [tenant_id, operation]
+      input_optional: [confidence_score]
+      output_fields: [allowed, tokens_remaining, retry_after_ms]
+      events_emitted: []
+      confidence_rates:
+        high_gte_0.8: 100/min
+        medium_gte_0.5: 30/min
+        low_lt_0.5: 5/min
+
+  priority_operations:
+    - id: PCONF-SCH-501
+      name: sched.priority.calculate
+      handler: priority.calculate_priority
+      pure: true
+      slo_ms: 20
+      input_required: [task_context]
+      output_fields: [priority_score, factors]
+      events_emitted: []
+      formula: "P = (U×0.4) + (C×0.3) + ((1-G)×0.2) + ((1-R)×0.1)"
+      factors: [urgency_U, confidence_C, governance_G, resource_R]
+
+    - id: PCONF-SCH-502
+      name: sched.priority.recalculate_queue
+      handler: priority.recalculate_queue_priorities
+      pure: false
+      slo_ms: 200
+      input_required: [queue_name]
+      input_optional: [decay_factor]
+      output_fields: [tasks_updated, avg_priority_delta]
+      events_emitted: [sched.priority.recalculated]
+
+  dag_operations:
+    - id: PCONF-SCH-601
+      name: sched.dag.create
+      handler: dag.create_dag
+      pure: false
+      slo_ms: 100
+      input_required: [dag_definition]
+      input_optional: [name, metadata]
+      output_fields: [dag_id, node_count, edge_count]
+      events_emitted: [sched.dag.created]
+      validation: "Acyclic verification required"
+
+    - id: PCONF-SCH-602
+      name: sched.dag.start
+      handler: dag.start_execution
+      pure: false
+      slo_ms: 75
+      input_required: [dag_id]
+      input_optional: [input_data, execution_mode]
+      output_fields: [execution_id, root_tasks_started]
+      events_emitted: [sched.dag.started]
+      execution_modes: [sequential, parallel, hybrid]
+
+    - id: PCONF-SCH-603
+      name: sched.dag.status
+      handler: dag.get_execution_status
+      pure: true
+      slo_ms: 25
+      input_required: [execution_id]
+      output_fields: [status, completed_nodes, pending_nodes, failed_nodes, progress_pct]
+      events_emitted: []
+
+  ml_operations:
+    - id: PCONF-SCH-701
+      name: sched.ml.predict_duration
+      handler: ml.predict_task_duration
+      pure: true
+      slo_ms: 50
+      input_required: [task_type, payload_size]
+      input_optional: [historical_context]
+      output_fields: [predicted_ms, confidence, p95_upper_bound]
+      events_emitted: []
+
+    - id: PCONF-SCH-702
+      name: sched.ml.detect_anomaly
+      handler: ml.detect_queue_anomaly
+      pure: true
+      slo_ms: 100
+      input_required: [queue_name]
+      input_optional: [window_minutes]
+      output_fields: [anomaly_detected, anomaly_type, severity, recommendation]
+      events_emitted: [sched.anomaly.detected]
+      anomaly_types: [queue_depth_spike, latency_increase, failure_rate_increase, throughput_drop]
+
+# Governance Primitives (Section 14, per GOV-001/GOV-002, POL-001)
+governance_primitives:
+  _section: "PCONF-001 §14"
+  _reference: "GOV-001 §4, GOV-002 §6, POL-001 §4"
+  namespace: catalog/governance
+  module: syn.synara.primitives
+  primitive_count: 7
+
+  operations:
+    # Rule Evaluation Primitives
+    - id: PCONF-GOV-001
+      name: governance.rule.evaluate
+      handler: rule.evaluate_rule
+      pure: false
+      slo_ms: 50
+      input_required: [rule_id, context_data]
+      output_fields: [judgment, confidence_score, judgment_id, reasoning]
+      events_emitted: [governance.judgment.rendered]
+      compliance: ["21 CFR Part 11 §11.10(d)"]
+
+    - id: PCONF-GOV-002
+      name: governance.rule.create
+      handler: rule.create_rule
+      pure: false
+      slo_ms: 100
+      input_required: [name, trigger_events, condition, confidence_threshold]
+      output_fields: [rule_id, created_at]
+      events_emitted: [governance.rule.created]
+      compliance: ["ISO 9001:2015 §7.5"]
+
+    # Approval Workflow Primitives
+    - id: PCONF-GOV-101
+      name: governance.approval.request
+      handler: approval.request_approval
+      pure: false
+      slo_ms: 75
+      input_required: [target_object, approval_chain]
+      output_fields: [approval_request_id, status, expires_at]
+      events_emitted: [governance.approval.required]
+      compliance: ["21 CFR Part 11 §11.10(e)"]
+
+    - id: PCONF-GOV-102
+      name: governance.approval.sign
+      handler: approval.sign_approval
+      pure: false
+      slo_ms: 50
+      input_required: [approval_request_id, signature]
+      output_fields: [signature_id, valid, approval_status]
+      events_emitted: [governance.approval.signed]
+      compliance: ["21 CFR Part 11 §11.50"]
+
+    # Policy Evaluation Primitives
+    - id: PCONF-POL-001
+      name: governance.policy.evaluate
+      handler: policy.evaluate_policy
+      pure: false
+      slo_ms: 100
+      input_required: [policy_id, input_data]
+      output_fields: [decision_id, result, confidence_score, reasoning_trace]
+      events_emitted: [policy.decision.evaluated]
+      languages: [rego, python, cel]
+      compliance: ["AUD-001 §5.1"]
+
+    - id: PCONF-POL-002
+      name: governance.policy.aggregate
+      handler: policy.aggregate_decisions
+      pure: true
+      slo_ms: 30
+      input_required: [decision_ids]
+      output_fields: [aggregated_result, aggregated_confidence]
+      events_emitted: [policy.decision.aggregated]
+      aggregation_rules: [deny_wins, confidence_min]
+
+    # Escalation Primitives
+    - id: PCONF-GOV-201
+      name: governance.escalation.route
+      handler: escalation.route_escalation
+      pure: false
+      slo_ms: 30
+      input_required: [escalation_config_id, source_judgment_id]
+      output_fields: [routed, target_queue, approval_request_id]
+      events_emitted: [governance.escalation.triggered]
+
+performance_summary:
+  tiers:
+    - name: ultra_fast
+      p95_ms: 5
+      primitives: [federation.consent.verify, federation.trust.query]
+      use_case: Lookup operations
+    - name: fast
+      p95_ms: 10
+      primitives: stdlib.*
+      use_case: String, collection, date operations
+    - name: standard
+      p95_ms: 30
+      primitives: [forms.validate_*, event.emit]
+      use_case: Validation, events
+    - name: extended
+      p95_ms: 100
+      primitives: [forms.approve_*, forms.reject_*]
+      use_case: Approval workflows
+    - name: heavy
+      p95_ms: 200
+      primitives: [forms.export_*]
+      use_case: Export operations
+
+# Reflex Arc Integration (per REF-002 §3.3, PCONF-001 §3.7)
+reflex_arc_integration:
+  _section: "PCONF-001 §3.7"
+  _reference: "REF-002 §3.3, RCONF-001 §3.8"
+  description: "Primitives serve as motor output of reflex arcs - the action execution layer"
+
+  primitive_roles:
+    - role: action_executor
+      description: "Executes domain logic when reflex fires"
+      binding: "reflex.action.primitive"
+    - role: event_emitter
+      description: "Signals completion via events_emitted"
+      binding: "Cascade trigger for downstream arcs"
+    - role: context_consumer
+      description: "Receives arc context for tracing"
+      binding: "correlation_id, tenant_id, timestamp"
+
+  arc_action_primitives:
+    scheduler:
+      - sched.task.enqueue       # RCONF-SCH-001 → TaskFailedRetryReflex
+      - sched.circuit.reset      # RCONF-SCH-005 → CircuitCloseReflex
+      - sched.dlq.retry          # DLQ management arc
+    cognition:
+      - cognition.session.create # COG-RCA-001 → CreateSessionReflex
+      - cognition.graph.add_node # Graph building arc
+      - cognition.validate_root_cause # COG-RCA-003 → DetectRootCauseReflex
+    risk:
+      - risk.calculate_rpn       # RCONF-RISK-001 → RPNRecalculationReflex
+      - risk.update_level        # RCONF-RISK-002 → LevelChangeReflex
+      - task.create              # RCONF-RISK-003 → TaskAutoCreateReflex
+
+  arc_emitting_primitives:
+    - primitive: sched.task.enqueue
+      events_emitted: [sched.task.enqueued]
+      cascade_reflex: GovernancePreflightReflex
+    - primitive: cognition.session.create
+      events_emitted: [cognition.session.started]
+      cascade_reflex: [COG-RCA-002, AuditLogReflex]
+    - primitive: sched.circuit.reset
+      events_emitted: [sched.circuit.closed]
+      cascade_reflex: null
+
+  purity_in_arcs:
+    pure:
+      role: "Read-only arc steps (queries, calculations)"
+      slo_impact: "Faster, no side effects"
+    impure:
+      role: "State-changing arc steps (creates, updates)"
+      slo_impact: "Transactional, requires audit"
+
+# Specification Compliance Tracking
+specification_compliance:
+  coverage_percentage: 87
+  status: COMPLIANT
+  last_audit: "2025-11-29"
+  by_section:
+    base_contract: 100
+    context_dictionary: 100
+    stdlib_primitives: 100
+    event_primitives: 100
+    forms_primitives: 100
+    binder_primitives: 100
+    erm_primitives: 100
+    governance_primitives: 100
+    cognition_primitives: 100
+    scheduler_primitives: 100
+    qms_primitives: 100
+  scg_readiness:
+    yaml_valid: true
+    references_resolved: true
+    io_schemas_complete: true
+
+# Primitive Summary Statistics
+summary:
+  total_primitives: 116  # 72 base + 44 QMS
+  total_enums: 4
+  total_dataclasses: 2
+  by_namespace:
+    stdlib: 8
+    stdlib.event: 2
+    stdlib.federation: 4
+    catalog.forms: 7
+    catalog.binder: 2
+    catalog.erm: 6
+    catalog.governance: 7
+    catalog.cognition: 13  # Session:2, Graph:4, Reasoning:4, Validation:2, Metacognitive:1
+    catalog.scheduler: 23  # Task:5, Queue:3, Circuit:3, DLQ:3, Quota:2, Priority:2, DAG:3, ML:2
+    catalog.qms: 44  # NCR:6, CAPA:5, Complaint:5, Supplier:5, SupplierClaim:6, SCAR:4, Receiving:2, Audit:5, Training:4, Report:2
+  by_category:
+    stdlib: 14
+    catalog: 102  # 58 base + 44 QMS
+
+# SCG Folder Structure
+scg_structure:
+  base_path: standards/primitives
+  folders:
+    - path: _base
+      files: [contract.yaml, context.yaml, performance.yaml]
+    - path: stdlib
+      files: [strings.yaml, collections.yaml, dates.yaml, event.yaml]
+    - path: stdlib/federation
+      files: [consent.yaml, pattern.yaml, trust.yaml]
+    - path: catalog/erm
+      files: [party_register.yaml, party_update.yaml, contact_add.yaml, interaction_log.yaml, health_compute.yaml, party_search.yaml]
+    - path: catalog/forms
+      files: [validation.yaml, submission.yaml, approval.yaml, export.yaml]
+    - path: catalog/binder
+      files: [lifecycle.yaml, versioning.yaml, integrity.yaml]
+    - path: catalog/governance
+      files: [rule.yaml, approval.yaml, policy.yaml, escalation.yaml]
+    - path: catalog/cognition
+      files: [session.yaml, graph.yaml, reasoning.yaml, validation.yaml, metacognitive.yaml]
+    - path: catalog/scheduler
+      files: [task.yaml, queue.yaml, circuit.yaml, dlq.yaml, quota.yaml, priority.yaml, dag.yaml, ml.yaml]
+    - path: catalog/qms
+      files: [ncr.yaml, capa.yaml, complaint.yaml, supplier.yaml, audit.yaml, training.yaml, report.yaml]
+    - path: marketplace
+      files: []
+
+# Taxonomy Scope (PCONF-001 §3.6, SYS-100 §8.7)
+taxonomy_scope:
+  _section: "PCONF-001 §3.6"
+  principle: "Primitive configuration taxonomies are system infrastructure, not user-facing domain concepts"
+  polymorphic_taxonomy_reference: "SYS-100 §8.7"
+
+  system_level_constants:
+    _note: "Fixed infrastructure - NOT user-customizable"
+    - { taxonomy: namespaces, purpose: "Module organization", customizable: false }
+    - { taxonomy: categories, purpose: "Grouping and routing", customizable: false }
+    - { taxonomy: slo_targets, purpose: "Performance contracts", customizable: false }
+
+  user_extensions:
+    _note: "Users extend via catalog/marketplace registration"
+    pattern: "Register custom primitives in config/primitives/custom/"
+    input_output_taxonomies: "Reference registries for domain values in schemas"
+
+# Acceptance Criteria
+acceptance_criteria:
+  definition:
+    - id: ACC-PRM-001
+      criterion: Primitives implement base execution contract
+      method: signature_validation
+    - id: ACC-PRM-002
+      criterion: Context contains required fields
+      method: field_check
+    - id: ACC-PRM-003
+      criterion: Input schemas valid JSON Schema
+      method: schema_validation
+    - id: ACC-PRM-004
+      criterion: Output schemas valid JSON Schema
+      method: schema_validation
+    - id: ACC-PRM-005
+      criterion: Primitive names follow namespace pattern
+      method: regex_validation
+    - id: ACC-PRM-006
+      criterion: Version follows semantic versioning
+      method: regex_validation
+  performance:
+    - id: ACC-PRF-001
+      criterion: stdlib primitives meet ≤10ms p95
+      method: load_test
+    - id: ACC-PRF-002
+      criterion: event primitives meet ≤25ms p95
+      method: load_test
+    - id: ACC-PRF-003
+      criterion: catalog primitives meet SLO tier
+      method: load_test
+    - id: ACC-PRF-004
+      criterion: federation primitives meet ≤50ms p95
+      method: load_test
+  security:
+    - id: ACC-SEC-001
+      criterion: Tenant isolation enforced
+      method: penetration_test
+    - id: ACC-SEC-002
+      criterion: Audit trail maintained
+      method: log_verification
+    - id: ACC-SEC-003
+      criterion: No SQL injection vulnerabilities
+      method: sast_scan
+  scg_integration:
+    - id: ACC-SCG-001
+      criterion: YAML files parseable by SCG
+      method: scg_parse_test
+    - id: ACC-SCG-002
+      criterion: Generated classes compile
+      method: build_test
+    - id: ACC-SCG-003
+      criterion: Generated primitives pass type check
+      method: mypy_validation
+
+# Compliance Mapping
+compliance:
+  soc2:
+    - control: CC5.1
+      implementation: Primitive access controls
+    - control: CC5.2
+      implementation: federation.consent.verify
+    - control: CC6.1
+      implementation: stdlib.event.emit
+    - control: CC6.6
+      implementation: All event-emitting primitives
+  iso27001:
+    - control: A.5.15
+      implementation: All catalog.* primitives
+    - control: A.8.9
+      implementation: SCG-generated primitives
+    - control: A.8.15
+      implementation: stdlib.event.emit
+    - control: A.8.24
+      implementation: binder.integrity.*
+  cfr21_part11:
+    - requirement: "§11.10(a)"
+      implementation: forms.validate_data, forms.validate_choice
+    - requirement: "§11.10(d)"
+      implementation: All primitives via context.correlation_id
+    - requirement: "§11.50"
+      implementation: binder.signature_meaning enum
+    - requirement: "§11.70"
+      implementation: binder.compute_hash
+
+# Cross-References
+cross_references:
+  - section: S3
+    standards: [PRM-001, PRM-002]
+    topic: Primitive Architecture
+  - section: S4
+    standards: [DAT-001, EVT-001]
+    topic: Core Primitives
+  - section: S5
+    standards: [EVT-002]
+    topic: Event Primitives
+  - section: S6
+    standards: [FORM-001, FORM-002]
+    topic: Forms Primitives
+  - section: S7
+    standards: [BIND-001, BIND-002]
+    topic: Binder Primitives
+  - section: S8
+    standards: [FED-001, FED-002]
+    topic: Federation Primitives
+
+# Supersedes
+supersedes:
+  - standard: PRM-002
+    section: "§5 Primitives"
+  - standard: FORM-002
+    section: "§5 Primitives"
+  - standard: BIND-002
+    section: "§5 Primitives"
+  - standard: FED-002
+    section: "§6 Primitives"
+  - standard: EVT-002
+    section: "§10 Event Primitives"
+
+# Revision History
+revision_history:
+  - version: 1.0.0
+    date: "2025-11-29"
+    author: Synara Standards Committee
+    changes: Initial primitives configuration standard

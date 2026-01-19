@@ -1,0 +1,587 @@
+# LST-001: Linting Standard for Generated & Manual Code
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: LST-001
+  title: "Linting Standard for Generated & Manual Code"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-18"
+  supersedes: "None (Foundation Document)"
+  author: "Claude (Systems Architect)"
+  machine_readable: LST-001.yaml
+
+compliance:
+  internal:
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§6.2"
+      requirement: "Pure Function Enforcement"
+    - standard: REF-001
+      version: "≥ 1.0"
+      requirement: "Reflex Orchestration - Safety Rules"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§12.3"
+      requirement: "Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§5.1"
+      requirement: "Vulnerability Scanning - ENC Code Integration"
+    - standard: ENC-001
+      version: "≥ 1.0"
+      section: "§9"
+      requirement: "Encryption Code Taxonomy (ENC-001 through ENC-014)"
+    - standard: API-001
+      version: "≥ 1.0"
+      section: "§7"
+      requirement: "Authentication and Authorization"
+    - standard: SCG-001
+      version: "≥ 1.0"
+      section: "§4.6"
+      requirement: "Stage 4.5 Post-Generation Validation"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Exception Hierarchy"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      requirement: "Layer Constraints"
+    - standard: DOC-001
+      version: "≥ 2.0"
+      requirement: "Canonical Documentation Structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§4-6"
+      requirement: "Validates Code Comment References"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§8.1"
+      requirement: "Operational Planning and Control"
+    - standard: "ISO 27001:2022"
+      section: "A.8.28"
+      requirement: "Secure Coding"
+    - standard: "PEP 8"
+      requirement: "Python Style Guide"
+
+related_standards:
+  - standard: PRM-001
+    relationship: "Purity check enforcement"
+  - standard: SEC-001
+    relationship: "Tenant isolation validation"
+  - standard: SEC-002
+    relationship: "Vulnerability scanning integration"
+  - standard: ENC-001
+    relationship: "Encryption code detection (ENC-001 through ENC-014)"
+  - standard: REF-001
+    relationship: "Reflex safety rules"
+  - standard: SCG-001
+    relationship: "Stage 4.5 post-generation validation"
+  - standard: XRF-001
+    relationship: "Cross-reference validation in code comments"
+  - standard: ERR-001
+    relationship: "Exception handling patterns"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is Linting?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "SCG-001 and XRF-001 Integration"
+        type: normative
+      - number: "2.3"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Linting Terms"
+        type: normative
+
+  - number: 4
+    title: "NAMING CONVENTIONS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Python Naming Standards"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Special Naming Patterns"
+        type: normative
+
+  - number: 5
+    title: "FORBIDDEN PATTERNS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Dangerous Query Patterns"
+        type: normative
+        rule: prohibited
+      - number: "5.2"
+        title: "Impure Primitives"
+        type: normative
+        rule: prohibited
+      - number: "5.3"
+        title: "Hardcoded Secrets"
+        type: normative
+        rule: prohibited
+      - number: "5.4"
+        title: "Mutable Default Arguments"
+        type: normative
+        rule: prohibited
+
+  - number: 6
+    title: "COMPLEXITY THRESHOLDS"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Cyclomatic Complexity"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Line Limits"
+        type: normative
+      - number: "6.3"
+        title: "Nesting Depth"
+        type: normative
+
+  - number: 7
+    title: "TYPE SAFETY RULES"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Type Annotations"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Type Checking"
+        type: normative
+
+  - number: 8
+    title: "SECURITY RULES"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Tenant Isolation Validation"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "SQL Injection Prevention"
+        type: normative
+        rule: mandatory
+      - number: "8.3"
+        title: "XSS Prevention"
+        type: normative
+      - number: "8.4"
+        title: "Encryption Code Detection (ENC-001 §9)"
+        type: normative
+        rule: mandatory
+
+  - number: 9
+    title: "INTEGRATION WITH TOOLING"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Pre-commit Hooks"
+        type: normative
+      - number: "9.2"
+        title: "Ruff Configuration"
+        type: normative
+      - number: "9.3"
+        title: "SCG Integration: Stage 4.5 Post-Generation Validation"
+        type: normative
+      - number: "9.4"
+        title: "CLI Integration: Pipeline-Aware Commands"
+        type: normative
+      - number: "9.5"
+        title: "Development Pipeline Flow"
+        type: normative
+
+  - number: 10
+    title: "GOVERNANCE INTEGRATION"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Governance Layer Validation"
+        type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Print Debugging"
+        type: normative
+        rule: prohibited
+      - number: "11.2"
+        title: "Bare Except Clauses"
+        type: normative
+        rule: prohibited
+      - number: "11.3"
+        title: "Star Imports"
+        type: normative
+        rule: prohibited
+
+  - number: 12
+    title: "TESTING"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Lint Rule Testing"
+        type: normative
+      - number: "12.2"
+        title: "Pre-commit Hook Testing"
+        type: normative
+
+  - number: 13
+    title: "MIGRATION PATH"
+    type: informative
+    subsections:
+      - number: "13.1"
+        title: "Phased Rollout"
+        type: informative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "14.2"
+        title: "Quality Gates"
+        type: normative
+      - number: "14.3"
+        title: "Operational Readiness"
+        type: normative
+
+  - number: 15
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "15.1"
+        title: "ISO 27001:2022 Integration"
+        type: normative
+      - number: "15.2"
+        title: "ISO 9001:2015 Integration"
+        type: normative
+      - number: "15.3"
+        title: "Synara Standards Mapping"
+        type: normative
+      - number: "15.4"
+        title: "SCG-001 Bidirectional Integration"
+        type: normative
+      - number: "15.5"
+        title: "XRF-001 Bidirectional Integration"
+        type: normative
+      - number: "15.6"
+        title: "Three-Way Integration Summary"
+        type: normative
+
+# Naming conventions
+naming_conventions:
+  functions:
+    style: "snake_case"
+    example: "calculate_total_price"
+  classes:
+    style: "PascalCase"
+    example: "DocumentSerializer"
+  variables:
+    style: "snake_case"
+    example: "user_count"
+  constants:
+    style: "SCREAMING_SNAKE_CASE"
+    example: "MAX_RETRIES"
+  files:
+    style: "snake_case"
+    example: "document_operations.py"
+  primitives:
+    suffix: null
+    naming: "Action verbs, semantic names"
+    example: "read_document"
+  reflexes:
+    suffix: "_reflex"
+    example: "document_approval_reflex"
+
+# Complexity thresholds
+complexity_thresholds:
+  cyclomatic:
+    functions: 10
+    methods: 8
+    critical_paths: 5
+  line_length:
+    code: 120
+    comment: 100
+    docstring: 100
+  function_length:
+    functions: 50
+    methods: 40
+    primitives: 30
+  nesting_depth:
+    control_flow: 4
+    try_except: 3
+
+# Forbidden patterns
+forbidden_patterns:
+  - code: "LST-001-SEC-001"
+    pattern: "Unscoped queries (Model.objects.all())"
+    severity: "ERROR"
+    reason: "SEC-001 tenant isolation violation"
+  - code: "LST-001-SEC-002"
+    pattern: "Filter without tenant_id"
+    severity: "ERROR"
+    reason: "Cross-tenant data leakage risk"
+  - code: "LST-001-PRM-001"
+    pattern: "Database write in primitive"
+    severity: "ERROR"
+    reason: "PRM-001 purity violation"
+  - code: "LST-001-PRM-002"
+    pattern: "External API call in primitive"
+    severity: "ERROR"
+    reason: "PRM-001 side effect in pure function"
+  - code: "LST-001-SEC-003"
+    pattern: "Hardcoded API keys"
+    severity: "ERROR"
+    reason: "Security vulnerability"
+  - code: "LST-001-SEC-004"
+    pattern: "Hardcoded passwords"
+    severity: "ERROR"
+    reason: "Security vulnerability"
+  - code: "LST-001-PY-001"
+    pattern: "Mutable default arguments"
+    severity: "ERROR"
+    reason: "Shared state across calls"
+  - code: "LST-001-CPX-001"
+    pattern: "Cyclomatic complexity too high"
+    severity: "ERROR"
+    reason: "Maintainability risk"
+  - code: "LST-001-TYPE-001"
+    pattern: "Missing type annotations"
+    severity: "ERROR"
+    reason: "Type safety requirement"
+  - code: "LST-001-LOG-001"
+    pattern: "Print debugging"
+    severity: "ERROR"
+    reason: "Use logger instead"
+  - code: "LST-001-ERR-001"
+    pattern: "Bare except clauses"
+    severity: "ERROR"
+    reason: "Swallows all exceptions"
+  - code: "LST-001-IMP-001"
+    pattern: "Star imports"
+    severity: "ERROR"
+    reason: "Namespace pollution"
+
+# Encryption code detection (ENC-001 §9)
+enc_detection_rules:
+  - code: "ENC-001"
+    name: "Prohibited Algorithm"
+    patterns:
+      - 'DES\s*\('
+      - 'RC4'
+      - 'MD5\s*\('
+      - 'SHA1\s*\('
+      - 'Blowfish'
+      - '\.MODE_ECB'
+    severity: "ERROR"
+    message: "Prohibited cryptographic algorithm detected (ENC-001 §4.2)"
+
+  - code: "ENC-002"
+    name: "Weak Key Size"
+    patterns:
+      - 'RSA.*1024'
+      - 'RSA.*2048'
+      - 'AES.*128'
+    severity: "WARNING"
+    message: "Weak key size detected - recommend stronger (ENC-001 §4.1)"
+
+  - code: "ENC-005"
+    name: "Hardcoded Encryption Key"
+    patterns:
+      - '(ENCRYPTION_KEY|SECRET_KEY|API_KEY)\s*=\s*["\'][^"\']{8,}["\']'
+      - 'key\s*=\s*b?["\'][0-9a-fA-F]{32,}["\']'
+    severity: "ERROR"
+    message: "Hardcoded encryption key detected (ENC-001 §11.1)"
+
+  - code: "ENC-006"
+    name: "Key Material in Logs"
+    patterns:
+      - 'log(ger)?\..*\b(key|secret|password|dek|kek)\b'
+      - 'print\(.*\b(key|secret|password)\b'
+    severity: "ERROR"
+    message: "Key material may be logged (ENC-001 §11.4)"
+
+  - code: "ENC-007"
+    name: "IV Reuse"
+    patterns:
+      - 'STATIC_IV\s*='
+      - 'IV\s*=\s*b?["\']'
+    severity: "ERROR"
+    message: "Potential IV/nonce reuse detected (ENC-001 §11.3)"
+
+  - code: "ENC-009"
+    name: "Weak Random Number Generator"
+    patterns:
+      - 'random\.random\('
+      - 'random\.randint\('
+      - 'random\.choice\('
+    severity: "ERROR"
+    message: "Non-cryptographic RNG used (ENC-001 §4.1)"
+    suggestion: "Use secrets.token_bytes() or os.urandom()"
+
+  - code: "ENC-013"
+    name: "Deprecated TLS Version"
+    patterns:
+      - 'ssl\.PROTOCOL_TLSv1\b'
+      - 'ssl\.PROTOCOL_TLSv1_1\b'
+      - 'TLSv1_0'
+      - 'TLSv1_1'
+      - 'SSLv3'
+    severity: "ERROR"
+    message: "Deprecated TLS version detected - use TLS 1.3 (ENC-001 §6.1)"
+
+# Severity levels
+severity_levels:
+  - level: "ERROR"
+    description: "Blocks commit/merge (must fix)"
+  - level: "WARNING"
+    description: "Should fix (not blocking)"
+  - level: "INFO"
+    description: "Suggestion (optional)"
+
+# Pipeline integration
+pipeline_integration:
+  scg_stage_4_5:
+    description: "Post-generation validation before emission"
+    validations:
+      - "Syntax validation (AST parsing)"
+      - "LST-001 linting (type, naming, complexity)"
+      - "Ruff checks"
+      - "Mypy type checking"
+      - "Bandit security scan"
+      - "XRF-001 cross-reference validation"
+    outcome:
+      pass: "Proceed to Stage 5 (Emit)"
+      fail: "Block emission, log violations"
+
+  pre_commit:
+    hooks:
+      - id: "ruff"
+        description: "Style and formatting"
+      - id: "ruff-format"
+        description: "Auto-formatting"
+      - id: "mypy"
+        description: "Type checking"
+      - id: "synara-lint"
+        description: "Custom Synara lint rules"
+      - id: "xrf-validate"
+        description: "Cross-reference validation"
+
+# CLI commands
+cli_commands:
+  - command: "synara lint [FILES...]"
+    description: "Lint Python files"
+    options:
+      - "--fix: Auto-fix violations"
+      - "--generated-only: Only lint SCG outputs"
+      - "--rules: Comma-separated rule codes"
+      - "--format: Output format (text|json|junit|sarif)"
+      - "--with-xrf: Validate cross-references"
+  - command: "synara pipeline validate"
+    description: "Validate entire development pipeline"
+    phases:
+      - "XRF-001 cross-reference validation"
+      - "SCG-001 code generation (dry-run)"
+      - "LST-001 linting validation"
+  - command: "synara pipeline status"
+    description: "Show pipeline validation status"
+
+# Exit codes
+exit_codes:
+  - code: 0
+    meaning: "Success - no errors"
+  - code: 1
+    meaning: "Linting errors found"
+  - code: 2
+    meaning: "Configuration error"
+  - code: 3
+    meaning: "Pipeline integration error"
+  - code: 4
+    meaning: "Internal error"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Ruff configured with LST-001 rules"
+    - criterion: "Mypy strict mode enabled"
+    - criterion: "Pre-commit hooks installed and active"
+    - criterion: "CI/CD lint checks block merges"
+    - criterion: "SCG outputs pass all lint rules"
+    - criterion: "Custom Synara lint rules implemented"
+    - criterion: "CLI synara lint command operational"
+
+  quality_gates:
+    - criterion: "0 lint violations in main branch"
+    - criterion: "100% type annotation coverage"
+    - criterion: "No functions with complexity > 10"
+    - criterion: "No unscoped database queries"
+    - criterion: "Pre-commit hooks pass on all files"
+
+  operational_readiness:
+    - criterion: "Lint violation dashboard created"
+    - criterion: "Developer training completed"
+    - criterion: "Lint rule documentation published"
+    - criterion: "Suppression process documented"
+
+# Cross-references
+cross_references:
+  - source: "LST-001 §5.2"
+    target: "PRM-001 §6.2"
+    relationship: "Primitive purity enforcement"
+
+  - source: "LST-001 §8.1"
+    target: "SEC-001 §12.3"
+    relationship: "Tenant isolation validation"
+
+  - source: "LST-001 §9.3"
+    target: "SCG-001 §4.6"
+    relationship: "Stage 4.5 post-generation validation"
+
+  - source: "LST-001 §9.4"
+    target: "XRF-001 §10.1"
+    relationship: "CLI pattern consistency"
+
+  - source: "LST-001 §11.2"
+    target: "ERR-001 §5"
+    relationship: "Exception handling rules"
+
+  - source: "LST-001 §8.4"
+    target: "ENC-001 §9"
+    relationship: "Encryption code detection patterns"
+
+  - source: "LST-001 §8.4"
+    target: "SEC-002 §5.1"
+    relationship: "Vulnerability scanning integration"

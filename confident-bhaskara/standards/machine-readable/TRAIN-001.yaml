@@ -1,0 +1,885 @@
+# =============================================================================
+# TRAIN-001: Training Record System Standard (Machine-Readable)
+# =============================================================================
+# Format: Machine-readable YAML per DOC-001 standards canon requirements
+# Version: 1.0.0
+# Status: DRAFT
+# =============================================================================
+
+standard:
+  id: "TRAIN-001"
+  title: "Training Record System Standard"
+  version: "1.0.0"
+  status: "DRAFT"
+  effective_date: null
+  owner: "Claude_doc_mgr"
+  last_updated: "2025-12-17"
+
+# =============================================================================
+# METADATA
+# =============================================================================
+metadata:
+  category: "Compliance"
+  layer: "L2 - Supporting Systems"
+  domain: "training"
+  keywords:
+    - "training"
+    - "certification"
+    - "recertification"
+    - "competency"
+    - "e-signature"
+    - "compliance"
+
+  compliance_frameworks:
+    - framework: "21 CFR Part 11"
+      controls:
+        - "§11.10(e) - Training record authority"
+        - "§11.50 - Signature meaning"
+        - "§11.70 - Signature/record linkage"
+
+    - framework: "ISO 9001:2015"
+      controls:
+        - "§7.2 - Competence"
+        - "§7.3 - Awareness"
+
+    - framework: "ISO 27001:2022"
+      controls:
+        - "A.6.3 - Information security training"
+
+    - framework: "GMP"
+      controls:
+        - "§211.25 - Personnel qualifications"
+
+# =============================================================================
+# NORMATIVE REFERENCES
+# =============================================================================
+normative_references:
+  - standard: "SYS-100"
+    title: "System Architecture"
+    sections: ["Layer placement"]
+
+  - standard: "SDK-001"
+    title: "Entity Patterns"
+    sections: ["Base model requirements"]
+
+  - standard: "DAT-001"
+    title: "Data Model Standard"
+    sections: ["Model design"]
+
+  - standard: "EVT-001"
+    title: "Event Taxonomy"
+    sections: ["Event patterns"]
+
+  - standard: "SIG-001"
+    title: "E-Signature Standard"
+    sections: ["Signature requirements"]
+
+  - standard: "BIND-001"
+    title: "Binder Document Control"
+    sections: ["Document integration"]
+
+  - standard: "SCH-001"
+    title: "Tempora Scheduler"
+    sections: ["Scheduling integration"]
+
+  - standard: "ORG-001"
+    title: "Organization Hierarchy"
+    sections: ["Domain scoping"]
+
+  - standard: "REF-001"
+    title: "Reflex Standard"
+    sections: ["Reflex patterns"]
+
+  - standard: "PRM-001"
+    title: "Primitive Standard"
+    sections: ["Primitive patterns"]
+
+  - standard: "RCONF-001"
+    title: "Reflex Configuration"
+    sections: ["QMS reflexes"]
+
+  - standard: "ECONF-001"
+    title: "Event Configuration"
+    sections: ["Event registration"]
+
+# =============================================================================
+# TERMINOLOGY
+# =============================================================================
+terminology:
+  definitions:
+    training_module:
+      term: "Training Module"
+      definition: "A defined unit of training content that can be assigned to users"
+
+    training_assignment:
+      term: "Training Assignment"
+      definition: "The assignment of a training module to a specific user"
+
+    training_certification:
+      term: "Training Certification"
+      definition: "A record of completed training with verification signatures"
+
+    training_record:
+      term: "Training Record"
+      definition: "A detailed record of individual training sessions"
+
+    recertification:
+      term: "Recertification"
+      definition: "The process of renewing an expired or expiring certification"
+
+    esignature_evidence:
+      term: "E-Signature Evidence"
+      definition: "Tamper-evident JSON payload containing signature verification data"
+
+    org_domain:
+      term: "Org Domain"
+      definition: "Organizational unit to which training modules and users belong"
+
+  abbreviations:
+    CTG: "Causal Trace Graph"
+    SBL: "Synara Biological Layer"
+    TRN: "Training"
+    CERT: "Certification"
+
+# =============================================================================
+# DATA MODEL
+# =============================================================================
+data_model:
+  entities:
+    # =========================================================================
+    # TrainingModule
+    # =========================================================================
+    TrainingModule:
+      description: "Defines a training module that can be assigned to users"
+      base_class: "SynaraEntity"
+      layer: "L2"
+      location: "syn/training/models.py"
+
+      fields:
+        required:
+          - name: "id"
+            type: "UUIDField"
+            primary_key: true
+
+          - name: "title"
+            type: "CharField"
+            max_length: 255
+            description: "Module title"
+
+          - name: "code"
+            type: "CharField"
+            max_length: 50
+            description: "Unique code (e.g., TRN-001)"
+            indexed: true
+
+          - name: "org_domain_id"
+            type: "ForeignKey"
+            to: "org.OrgDomain"
+            on_delete: "CASCADE"
+
+          - name: "status"
+            type: "CharField"
+            max_length: 20
+            choices: ["draft", "active", "retired"]
+            default: "draft"
+
+          - name: "tenant_id"
+            type: "UUIDField"
+            indexed: true
+
+        optional:
+          - name: "description"
+            type: "TextField"
+
+          - name: "binder_document_id"
+            type: "ForeignKey"
+            to: "binder.BinderDocument"
+            on_delete: "SET_NULL"
+
+          - name: "recert_interval_days"
+            type: "PositiveIntegerField"
+
+          - name: "is_required"
+            type: "BooleanField"
+            default: false
+
+          - name: "requires_instructor"
+            type: "BooleanField"
+            default: false
+
+          - name: "passing_score"
+            type: "PositiveIntegerField"
+
+          - name: "version"
+            type: "CharField"
+            max_length: 20
+            default: "1.0.0"
+
+      indexes:
+        - fields: ["tenant_id", "status"]
+        - fields: ["org_domain_id", "status"]
+        - fields: ["tenant_id", "code"]
+          unique: true
+
+    # =========================================================================
+    # TrainingAssignment
+    # =========================================================================
+    TrainingAssignment:
+      description: "Assigns a training module to a specific user"
+      base_class: "SynaraEntity"
+      layer: "L2"
+      location: "syn/training/models.py"
+
+      fields:
+        required:
+          - name: "id"
+            type: "UUIDField"
+            primary_key: true
+
+          - name: "module_id"
+            type: "ForeignKey"
+            to: "training.TrainingModule"
+            on_delete: "CASCADE"
+
+          - name: "user_id"
+            type: "UUIDField"
+            indexed: true
+
+          - name: "assigned_by"
+            type: "UUIDField"
+
+          - name: "assigned_at"
+            type: "DateTimeField"
+            auto_now_add: true
+
+          - name: "status"
+            type: "CharField"
+            max_length: 20
+            choices: ["assigned", "in_progress", "completed", "expired", "revoked"]
+            default: "assigned"
+
+          - name: "assignment_source"
+            type: "CharField"
+            max_length: 30
+            choices: ["manual", "event", "recertification", "workflow", "onboarding"]
+            default: "manual"
+
+        optional:
+          - name: "due_date"
+            type: "DateTimeField"
+            indexed: true
+
+          - name: "started_at"
+            type: "DateTimeField"
+
+          - name: "completed_at"
+            type: "DateTimeField"
+
+          - name: "score"
+            type: "PositiveIntegerField"
+
+      state_machine:
+        initial: "assigned"
+        transitions:
+          - from: "assigned"
+            to: "in_progress"
+            trigger: "start_training"
+
+          - from: "in_progress"
+            to: "completed"
+            trigger: "complete_training"
+
+          - from: "assigned"
+            to: "expired"
+            trigger: "expire"
+
+          - from: "in_progress"
+            to: "expired"
+            trigger: "expire"
+
+          - from: "assigned"
+            to: "revoked"
+            trigger: "revoke"
+
+          - from: "in_progress"
+            to: "revoked"
+            trigger: "revoke"
+
+    # =========================================================================
+    # TrainingCertification
+    # =========================================================================
+    TrainingCertification:
+      description: "Records completed training with certification details"
+      base_class: "SynaraEntity"
+      layer: "L2"
+      location: "syn/training/models.py"
+
+      fields:
+        required:
+          - name: "id"
+            type: "UUIDField"
+            primary_key: true
+
+          - name: "assignment_id"
+            type: "OneToOneField"
+            to: "training.TrainingAssignment"
+            on_delete: "CASCADE"
+
+          - name: "module_id"
+            type: "ForeignKey"
+            to: "training.TrainingModule"
+            on_delete: "CASCADE"
+
+          - name: "user_id"
+            type: "UUIDField"
+            indexed: true
+
+          - name: "certified_at"
+            type: "DateTimeField"
+
+          - name: "signature_evidence"
+            type: "JSONField"
+            schema: "SignatureEvidenceSchema"
+
+        optional:
+          - name: "expires_at"
+            type: "DateTimeField"
+            indexed: true
+
+          - name: "trainee_signature_id"
+            type: "ForeignKey"
+            to: "forms.SignatureRecord"
+            on_delete: "SET_NULL"
+
+          - name: "instructor_signature_id"
+            type: "ForeignKey"
+            to: "forms.SignatureRecord"
+            on_delete: "SET_NULL"
+
+          - name: "certificate_number"
+            type: "CharField"
+            max_length: 50
+            indexed: true
+
+          - name: "score"
+            type: "PositiveIntegerField"
+
+          - name: "is_expired"
+            type: "BooleanField"
+            default: false
+            indexed: true
+
+    # =========================================================================
+    # TrainingRecord
+    # =========================================================================
+    TrainingRecord:
+      description: "Records individual training session details"
+      base_class: "SynaraEntity"
+      layer: "L2"
+      location: "syn/training/models.py"
+
+      fields:
+        required:
+          - name: "id"
+            type: "UUIDField"
+            primary_key: true
+
+          - name: "certification_id"
+            type: "ForeignKey"
+            to: "training.TrainingCertification"
+            on_delete: "CASCADE"
+
+          - name: "session_date"
+            type: "DateTimeField"
+
+          - name: "duration_minutes"
+            type: "PositiveIntegerField"
+
+          - name: "session_type"
+            type: "CharField"
+            max_length: 30
+            choices: ["classroom", "online", "on_the_job", "self_study", "practical"]
+            default: "classroom"
+
+        optional:
+          - name: "instructor_user_id"
+            type: "UUIDField"
+
+          - name: "location"
+            type: "CharField"
+            max_length: 255
+
+          - name: "topics_covered"
+            type: "JSONField"
+            default: "[]"
+
+          - name: "notes"
+            type: "TextField"
+
+# =============================================================================
+# E-SIGNATURE EVIDENCE
+# =============================================================================
+esignature:
+  schema:
+    name: "SignatureEvidenceSchema"
+    version: "1.0.0"
+    properties:
+      schema_version:
+        type: "string"
+        default: "1.0.0"
+
+      trainee_signature:
+        type: "object"
+        required: true
+        properties:
+          signature_record_id:
+            type: "uuid"
+          signer_user_id:
+            type: "uuid"
+          signed_at:
+            type: "datetime"
+          signature_meaning:
+            type: "string"
+            enum: ["completion", "acknowledgment"]
+          signature_hash:
+            type: "string"
+            pattern: "^sha256:[a-f0-9]{64}$"
+          ip_address:
+            type: "string"
+          user_agent:
+            type: "string"
+
+      instructor_signature:
+        type: "object"
+        required: false
+        properties:
+          signature_record_id:
+            type: "uuid"
+          signer_user_id:
+            type: "uuid"
+          signed_at:
+            type: "datetime"
+          signature_meaning:
+            type: "string"
+            enum: ["acknowledgment", "witnessed"]
+          signature_hash:
+            type: "string"
+
+      content_hash:
+        type: "string"
+        pattern: "^sha256:[a-f0-9]{64}$"
+
+      verification_chain:
+        type: "array"
+        items:
+          type: "object"
+
+  signature_requirements:
+    trainee:
+      required: true
+      role: "TRAINEE"
+      meaning: "COMPLETION"
+
+    instructor:
+      required: false  # Configurable per module
+      role: "INSTRUCTOR"
+      meaning: "ACKNOWLEDGMENT"
+
+# =============================================================================
+# LIFECYCLE
+# =============================================================================
+lifecycle:
+  certification:
+    states:
+      - name: "ASSIGNED"
+        description: "Training assigned, not started"
+
+      - name: "IN_PROGRESS"
+        description: "User has started training"
+
+      - name: "COMPLETED"
+        description: "Training completed with signatures"
+
+      - name: "CERTIFIED"
+        description: "Certification active"
+
+      - name: "EXPIRED"
+        description: "Certification expired"
+
+      - name: "RECERT_NEEDED"
+        description: "Recertification required"
+
+    events:
+      - transition: "→ ASSIGNED"
+        event: "workflow.training.assignment.assigned"
+
+      - transition: "→ IN_PROGRESS"
+        event: "workflow.training.assignment.started"
+
+      - transition: "→ COMPLETED"
+        event: "compliance.training.assignment.completed"
+
+      - transition: "→ CERTIFIED"
+        event: "compliance.training.certification.created"
+
+      - transition: "→ EXPIRED"
+        event: "compliance.training.certification.expired"
+
+      - transition: "→ RECERT_NEEDED"
+        event: "workflow.training.recertification.due"
+
+# =============================================================================
+# RECERTIFICATION
+# =============================================================================
+recertification:
+  tempora_integration:
+    task_type: "training_recertification"
+    handler: "syn.training.tasks.process_recertification_check"
+
+  temporal_behavior:
+    anticipation:
+      enabled: true
+      warning_days: [30, 14, 7, 1]
+
+    auto_reassign:
+      enabled: true
+      on_due: true
+
+  configuration:
+    default_anticipation_days: [30, 14, 7, 1]
+    auto_reassign: true
+    grace_period_days: 0
+
+# =============================================================================
+# EVENT CATALOG
+# =============================================================================
+event_catalog:
+  domain: "training"
+  grammar: "{category}.{domain}.{resource}.{action}"
+
+  events:
+    # Module events
+    - event_type: "compliance.training.module.created"
+      category: "compliance"
+      description: "Training module created"
+
+    - event_type: "compliance.training.module.updated"
+      category: "compliance"
+      description: "Training module updated"
+
+    - event_type: "compliance.training.module.activated"
+      category: "compliance"
+      description: "Training module activated"
+
+    - event_type: "compliance.training.module.retired"
+      category: "compliance"
+      description: "Training module retired"
+
+    # Assignment events
+    - event_type: "workflow.training.assignment.assigned"
+      category: "workflow"
+      description: "Training assigned to user"
+
+    - event_type: "workflow.training.assignment.started"
+      category: "workflow"
+      description: "User started training"
+
+    - event_type: "compliance.training.assignment.completed"
+      category: "compliance"
+      description: "Training completed with signatures"
+
+    - event_type: "compliance.training.assignment.expired"
+      category: "compliance"
+      description: "Assignment expired"
+
+    - event_type: "compliance.training.assignment.revoked"
+      category: "compliance"
+      description: "Assignment revoked"
+
+    # Certification events
+    - event_type: "compliance.training.certification.created"
+      category: "compliance"
+      description: "Certification created"
+
+    - event_type: "compliance.training.certification.expired"
+      category: "compliance"
+      description: "Certification expired"
+
+    # Recertification events
+    - event_type: "workflow.training.recertification.warning"
+      category: "workflow"
+      description: "Recertification warning"
+
+    - event_type: "workflow.training.recertification.due"
+      category: "workflow"
+      description: "Recertification due"
+
+    - event_type: "workflow.training.recertification.scheduled"
+      category: "workflow"
+      description: "Recertification scheduled"
+
+# =============================================================================
+# PRIMITIVES
+# =============================================================================
+primitives:
+  - name: "AssignTrainingPrimitive"
+    type: "V2 Calculate Primitive"
+    location: "cognition/primitives/training/assign_training.py"
+    description: "Assign training module to users"
+    inputs:
+      - name: "module_id"
+        type: "UUID"
+      - name: "user_ids"
+        type: "List[UUID]"
+      - name: "due_date"
+        type: "Optional[DateTime]"
+      - name: "assigned_by"
+        type: "UUID"
+    outputs:
+      - name: "assignment_ids"
+        type: "List[UUID]"
+      - name: "events_emitted"
+        type: "int"
+
+  - name: "CompleteTrainingPrimitive"
+    type: "V2 Calculate Primitive"
+    location: "cognition/primitives/training/complete_training.py"
+    description: "Complete training with signature evidence"
+    inputs:
+      - name: "assignment_id"
+        type: "UUID"
+      - name: "trainee_signature"
+        type: "SignatureData"
+      - name: "instructor_signature"
+        type: "Optional[SignatureData]"
+    outputs:
+      - name: "certification_id"
+        type: "UUID"
+      - name: "expires_at"
+        type: "Optional[DateTime]"
+      - name: "recert_scheduled"
+        type: "bool"
+
+  - name: "CheckRecertificationPrimitive"
+    type: "V2 Calculate Primitive"
+    location: "cognition/primitives/training/check_recertification.py"
+    description: "Check for expiring certifications"
+    inputs:
+      - name: "days_ahead"
+        type: "int"
+        default: 30
+      - name: "tenant_id"
+        type: "UUID"
+    outputs:
+      - name: "expiring_count"
+        type: "int"
+      - name: "warnings_sent"
+        type: "int"
+      - name: "reassignments_triggered"
+        type: "int"
+
+  - name: "IdentifyTrainingNeedsPrimitive"
+    type: "V2 Calculate Primitive"
+    location: "cognition/primitives/training/identify_needs.py"
+    description: "Identify training needs from document changes"
+
+# =============================================================================
+# REFLEXES
+# =============================================================================
+reflexes:
+  - id: "TRAIN-REF-001"
+    name: "training_assigned_notification"
+    trigger: "workflow.training.assignment.assigned"
+    primitive: "notify_user"
+    description: "Notify user of new training assignment"
+
+  - id: "TRAIN-REF-002"
+    name: "training_recertification_assignment"
+    trigger: "workflow.training.recertification.due"
+    primitive: "AssignTrainingPrimitive"
+    description: "Auto-assign training for recertification"
+
+  - id: "TRAIN-REF-003"
+    name: "schedule_recertification"
+    trigger: "compliance.training.certification.created"
+    primitive: "schedule_tempora_task"
+    description: "Schedule recertification check in Tempora"
+
+  - id: "TRAIN-REF-004"
+    name: "expired_training_escalation"
+    trigger: "compliance.training.certification.expired"
+    primitive: "escalate_compliance_issue"
+    description: "Escalate expired training certification"
+    reference: "QMS-TRN-002"
+
+  - id: "TRAIN-REF-005"
+    name: "recertification_warning_notification"
+    trigger: "workflow.training.recertification.warning"
+    primitive: "notify_user"
+    description: "Notify user of upcoming certification expiry"
+
+  - id: "TRAIN-REF-006"
+    name: "document_revision_training_check"
+    trigger: "compliance.binder.document.approved"
+    primitive: "identify_training_needs"
+    description: "Check if document revision requires retraining"
+    reference: "QMS-TRN-001"
+
+# =============================================================================
+# CTG INTEGRATION
+# =============================================================================
+ctg_integration:
+  edge_types:
+    - type: "trained_on"
+      source: "TrainingCertification"
+      target: "BinderDocument"
+
+    - type: "certified_by"
+      source: "TrainingCertification"
+      target: "SignatureRecord"
+
+    - type: "recertification_for"
+      source: "TrainingCertification"
+      target: "TrainingCertification"
+
+    - type: "assigned_to"
+      source: "TrainingAssignment"
+      target: "User"
+
+  lineage_pattern: |
+    TrainingModule
+      ← assigned_as → TrainingAssignment
+      ← completed_as → TrainingCertification
+      ← signed_by → SignatureRecord
+      ← trained_on → BinderDocument
+
+# =============================================================================
+# GOVERNANCE
+# =============================================================================
+governance:
+  rules:
+    - id: "TRN-GOV-001"
+      description: "Required training must be completed by due date"
+      enforcement: "Warning + escalation"
+
+    - id: "TRN-GOV-002"
+      description: "Expired certifications prevent certain actions"
+      enforcement: "Policy enforcement"
+
+    - id: "TRN-GOV-003"
+      description: "Instructor signature required for certain modules"
+      enforcement: "Form validation"
+
+  permissions:
+    - name: "training.view_module"
+      description: "View training modules"
+
+    - name: "training.add_module"
+      description: "Create training modules"
+
+    - name: "training.change_module"
+      description: "Modify training modules"
+
+    - name: "training.assign_training"
+      description: "Assign training to users"
+
+    - name: "training.complete_training"
+      description: "Complete own training"
+
+    - name: "training.view_certifications"
+      description: "View certifications"
+
+    - name: "training.manage_certifications"
+      description: "Manage certifications"
+
+# =============================================================================
+# ANTI-PATTERNS
+# =============================================================================
+anti_patterns:
+  - id: "TRAIN-AP-001"
+    name: "Unsigned Completion"
+    description: "Completing training without proper signature evidence"
+    detection: "Certification with empty signature_evidence"
+    prevention: "CompleteTrainingPrimitive validates signatures"
+
+  - id: "TRAIN-AP-002"
+    name: "Manual Expiry Override"
+    description: "Manually extending certification expiry without recertification"
+    detection: "expires_at modified without new certification"
+    prevention: "Certification records are immutable"
+
+  - id: "TRAIN-AP-003"
+    name: "Cross-Tenant Assignment"
+    description: "Assigning training from one tenant to user in another"
+    detection: "module.tenant_id != assignment.tenant_id"
+    prevention: "Tenant isolation enforced in AssignTrainingPrimitive"
+
+  - id: "TRAIN-AP-004"
+    name: "Direct Database Modification"
+    description: "Modifying training records directly instead of via primitives"
+    detection: "Records without corresponding events"
+    prevention: "Use V2 primitives with persistence intents"
+
+# =============================================================================
+# ACCEPTANCE CRITERIA
+# =============================================================================
+acceptance_criteria:
+  functional:
+    - id: "TRAIN-AC-001"
+      requirement: "Training modules can be created and assigned"
+      verification: "Integration test"
+
+    - id: "TRAIN-AC-002"
+      requirement: "Training completion captures e-signatures"
+      verification: "Integration test"
+
+    - id: "TRAIN-AC-003"
+      requirement: "Certifications track expiration correctly"
+      verification: "Unit test"
+
+    - id: "TRAIN-AC-004"
+      requirement: "Recertification schedules via Tempora"
+      verification: "Integration test"
+
+    - id: "TRAIN-AC-005"
+      requirement: "Events emit for all state transitions"
+      verification: "Unit test"
+
+    - id: "TRAIN-AC-006"
+      requirement: "Reflexes trigger on appropriate events"
+      verification: "Integration test"
+
+  performance:
+    - id: "TRAIN-PERF-001"
+      requirement: "Training assignment"
+      target: "< 100ms"
+
+    - id: "TRAIN-PERF-002"
+      requirement: "Certification lookup"
+      target: "< 50ms"
+
+    - id: "TRAIN-PERF-003"
+      requirement: "Recertification batch (1000 records)"
+      target: "< 5s"
+
+  security:
+    - id: "TRAIN-SEC-001"
+      requirement: "All queries scoped by tenant_id"
+      verification: "Code review"
+
+    - id: "TRAIN-SEC-002"
+      requirement: "E-signatures verified per SIG-001"
+      verification: "Integration test"
+
+    - id: "TRAIN-SEC-003"
+      requirement: "CTG edges created for training events"
+      verification: "Integration test"
+
+# =============================================================================
+# REVISION HISTORY
+# =============================================================================
+revision_history:
+  - version: "1.0.0"
+    date: "2025-12-17"
+    author: "Claude"
+    changes: "Initial draft"

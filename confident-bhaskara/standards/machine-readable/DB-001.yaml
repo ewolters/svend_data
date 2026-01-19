@@ -1,0 +1,504 @@
+# DB-001: Database Patterns and Optimization Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: DB-001
+  title: "Database Patterns and Optimization Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: "DB-001 v1.0 (Added Security/Encryption Stack Integration)"
+  author: "Claude (Systems Architect)"
+  machine_readable: DB-001.yaml
+
+compliance:
+  internal:
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§11"
+      requirement: "Indexing Strategy"
+    - standard: MOD-001
+      version: "≥ 1.0"
+      requirement: "Django Model Patterns - Manager Optimization"
+    - standard: MIG-001
+      version: "≥ 1.0"
+      section: "§8"
+      requirement: "Database Migration - Index Management"
+    - standard: MGR-001
+      version: "≥ 1.0"
+      section: "§5.3"
+      requirement: "Query Optimization"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2, §9.3"
+      requirement: "Tenant Isolation"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4.2"
+      requirement: "Tenant ORM Enforcement"
+    - standard: ENC-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Encrypted Column Patterns"
+    - standard: SCHEMA-001
+      version: "≥ 1.0"
+      section: "§18"
+      requirement: "Schema-Driven Index Validation"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§8.5"
+      requirement: "Production Process Control"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "SC-28"
+      requirement: "Data at Rest Protection"
+
+related_standards:
+  - standard: DAT-001
+    relationship: "Indexing strategy, relationship patterns, mandatory fields"
+  - standard: MIG-001
+    relationship: "Index management, zero-downtime patterns"
+  - standard: MOD-001
+    relationship: "Correlation ID architecture, tenant-scoped managers"
+  - standard: MGR-001
+    relationship: "Performance optimization (select_related, prefetch_related)"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "Tenant isolation requires indexed tenant_id"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "Tenant ORM enforcement, security logging"
+  - standard: ENC-001
+    version: "≥ 1.0"
+    relationship: "Column-level encryption patterns"
+  - standard: SCHEMA-001
+    version: "≥ 1.1"
+    relationship: "Schema-driven index generation"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "Query performance audit logging"
+  - standard: SBL-001
+    relationship: "Layer 9 CTG persistence requires optimized temporal queries"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What are Database Patterns?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Component Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "INDEX STRATEGY"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Pattern Overview"
+        type: normative
+      - number: "4.2"
+        title: "Composite Index Patterns"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "GIN Indexes for JSONB"
+        type: normative
+      - number: "4.4"
+        title: "Partial and Covering Indexes"
+        type: normative
+
+  - number: 5
+    title: "MIGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Zero-Downtime Index Creation"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Tenant-Aware Data Migrations"
+        type: normative
+
+  - number: 6
+    title: "QUERY OPTIMIZATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "N+1 Query Prevention"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Advanced Patterns"
+        type: normative
+
+  - number: 7
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Overview"
+        type: normative
+      - number: "7.2"
+        title: "Missing Indexes on Filtered Fields"
+        type: normative
+        rule: prohibited
+      - number: "7.3"
+        title: "Non-Concurrent Index Creation in Production"
+        type: normative
+        rule: prohibited
+      - number: "7.4"
+        title: "N+1 Queries in Loops"
+        type: normative
+        rule: prohibited
+      - number: "7.5"
+        title: "Missing WHERE Clause in Partial Indexes"
+        type: normative
+        rule: prohibited
+      - number: "7.6"
+        title: "Using iterator() Without chunk_size"
+        type: normative
+        rule: prohibited
+      - number: "7.7"
+        title: "Missing bulk_update() for Batch Operations"
+        type: normative
+        rule: prohibited
+      - number: "7.8"
+        title: "Ignoring EXPLAIN ANALYZE"
+        type: normative
+        rule: prohibited
+      - number: "7.9"
+        title: "Anti-Pattern Detection"
+        type: normative
+
+  - number: 8
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Index Coverage Tests"
+        type: normative
+      - number: "8.2"
+        title: "N+1 Query Prevention Tests"
+        type: normative
+      - number: "8.3"
+        title: "Migration Performance Tests"
+        type: normative
+
+  - number: 9
+    title: "MIGRATION PATH"
+    type: informative
+    subsections:
+      - number: "9.1"
+        title: "Adoption Strategy"
+        type: informative
+      - number: "9.2"
+        title: "Rollout Phases"
+        type: informative
+      - number: "9.3"
+        title: "Success Criteria"
+        type: normative
+      - number: "9.4"
+        title: "Backward Compatibility"
+        type: informative
+
+  - number: 10
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "10.2"
+        title: "Quality Gates"
+        type: normative
+      - number: "10.3"
+        title: "Validation Evidence"
+        type: normative
+      - number: "10.4"
+        title: "Operational Readiness"
+        type: normative
+
+  - number: 11
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "DAT-001 Data Model Design Integration"
+        type: normative
+      - number: "11.2"
+        title: "MIG-001 Database Migration Integration"
+        type: normative
+      - number: "11.3"
+        title: "MGR-001 Django Manager Patterns Integration"
+        type: normative
+      - number: "11.4"
+        title: "SEC-001 Security Architecture Integration"
+        type: normative
+      - number: "11.5"
+        title: "ISO 9001:2015 Integration"
+        type: normative
+      - number: "11.6"
+        title: "NIST SP 800-53 Rev. 5 Integration"
+        type: normative
+
+  - number: 12
+    title: "ENCRYPTED DATA PATTERNS"
+    type: normative
+    cross_references:
+      - standard: ENC-001
+        section: "§5"
+      - standard: SEC-001
+        section: "§9.3"
+    subsections:
+      - number: "12.1"
+        title: "Column-Level Encryption (ENC-001 §5)"
+        type: normative
+        rule: mandatory
+      - number: "12.2"
+        title: "Tenant-Scoped Encryption Keys (ENC-001 §5.2)"
+        type: normative
+      - number: "12.3"
+        title: "JSONB Encryption Patterns"
+        type: normative
+      - number: "12.4"
+        title: "Query Performance with Encryption"
+        type: normative
+
+  - number: 13
+    title: "SCHEMA-001 INTEGRATION"
+    type: normative
+    cross_references:
+      - standard: SCHEMA-001
+        section: "§18"
+    subsections:
+      - number: "13.1"
+        title: "Schema-Driven Index Creation"
+        type: normative
+      - number: "13.2"
+        title: "Schema Validation for Index Changes"
+        type: normative
+
+# Encryption patterns
+encryption_patterns:
+  - pattern: "Column-Level Encryption"
+    algorithm: "AES-256-GCM"
+    reference: "ENC-001 §4.2"
+    indexable: false
+    use_case: "PII/PHI fields like SSN, DOB"
+  - pattern: "Tenant-Scoped DEK"
+    algorithm: "Per-tenant encryption key"
+    reference: "ENC-001 §5.2"
+    use_case: "Tenant data isolation"
+  - pattern: "Searchable Metadata"
+    indexable: true
+    use_case: "Non-sensitive metadata for GIN index queries"
+  - pattern: "Blind Index"
+    algorithm: "HMAC-SHA256"
+    reference: "ENC-001 §5.5"
+    use_case: "Searchable encrypted fields"
+
+# Database patterns
+database_patterns:
+  - pattern: "Composite Index"
+    problem: "Multi-column filters slow"
+    use_case: "Index on (tenant_id, created_at) for tenant queries"
+  - pattern: "GIN Index"
+    problem: "JSONB queries scan full table"
+    use_case: "Index on payload JSONB field for event searches"
+  - pattern: "Select Related"
+    problem: "N+1 queries kill performance"
+    use_case: "Load author with documents in single query"
+  - pattern: "Prefetch Related"
+    problem: "M2M queries cause query explosion"
+    use_case: "Load all tags for documents efficiently"
+  - pattern: "Concurrent Index"
+    problem: "Index creation blocks writes"
+    use_case: "CREATE INDEX CONCURRENTLY (PostgreSQL)"
+  - pattern: "Partial Index"
+    problem: "Index too large for subset queries"
+    use_case: "Index only is_deleted=False records"
+  - pattern: "Covering Index"
+    problem: "Query must access table after index lookup"
+    use_case: "Index includes all columns needed, avoiding table access"
+
+# Index column order rules
+index_column_order:
+  - order: 1
+    rule: "Equality first"
+    description: "Fields in WHERE equality clauses (tenant_id=X)"
+  - order: 2
+    rule: "Range second"
+    description: "Fields in WHERE range clauses (created_at > Y)"
+  - order: 3
+    rule: "Sort last"
+    description: "Fields in ORDER BY clauses"
+
+# Performance thresholds
+performance_thresholds:
+  query_latency:
+    p95: "50ms"
+    p99: "200ms"
+  query_count_per_view: 5
+  migration_performance: "<5 min per 1M records"
+  index_bloat_threshold: "30%"
+  slow_query_threshold: "100ms"
+  slow_queries_per_day_max: 10
+  connection_pool_utilization_max: "80%"
+  table_bloat_threshold: "20%"
+
+# Anti-patterns
+anti_patterns:
+  - code: "DB-001-IDX-001"
+    pattern: "Missing indexes on filtered fields"
+    severity: "ERROR"
+    reason: "Causes full table scan"
+
+  - code: "DB-001-MIG-001"
+    pattern: "Non-concurrent index creation in production"
+    severity: "ERROR"
+    reason: "Blocks writes, violates MIG-001 §8"
+
+  - code: "DB-001-NP1-001"
+    pattern: "N+1 queries in loops"
+    severity: "ERROR"
+    reason: "Performance catastrophe"
+
+  - code: "DB-001-IDX-002"
+    pattern: "Full index when partial index appropriate"
+    severity: "WARNING"
+    reason: "Wasted disk space and slower lookups"
+
+  - code: "DB-001-MEM-001"
+    pattern: "iterator() without chunk_size"
+    severity: "ERROR"
+    reason: "Memory explosion on large datasets"
+
+  - code: "DB-001-BLK-001"
+    pattern: "Missing bulk_update for batch operations"
+    severity: "WARNING"
+    reason: "N separate UPDATE queries"
+
+  - code: "DB-001-QRY-001"
+    pattern: "Deploying queries without EXPLAIN analysis"
+    severity: "WARNING"
+    reason: "Unknown performance characteristics"
+
+# Rollout phases
+rollout_phases:
+  - phase: 1
+    name: "Baseline Assessment"
+    duration: "Week 1"
+    activities:
+      - "Profile database with pg_stat_statements"
+      - "Run EXPLAIN ANALYZE on all ORM queries"
+      - "Identify top 10 slow queries (P95 >100ms)"
+    success_criteria: "Baseline performance metrics captured, bottlenecks identified"
+
+  - phase: 2
+    name: "Index Creation"
+    duration: "Weeks 2-3"
+    activities:
+      - "Create composite indexes for high-traffic patterns"
+      - "Add partial indexes for soft-delete models"
+      - "Implement GIN indexes for JSONB fields"
+    success_criteria: "All indexes created via AddIndexConcurrently, zero production downtime"
+
+  - phase: 3
+    name: "Query Optimization"
+    duration: "Weeks 4-5"
+    activities:
+      - "Refactor N+1 queries to use select_related/prefetch_related"
+      - "Replace .save() loops with bulk_update operations"
+      - "Add .iterator(chunk_size) to data migrations"
+    success_criteria: "Query count reduced by ≥50%, N+1 patterns eliminated"
+
+  - phase: 4
+    name: "Testing and Validation"
+    duration: "Week 6"
+    activities:
+      - "Add query count tests (≤5 queries per view)"
+      - "Add EXPLAIN assertions for critical queries"
+      - "Performance testing: P95 latency regression tests"
+    success_criteria: "≥95% test coverage, all tests passing"
+
+  - phase: 5
+    name: "Production Rollout"
+    duration: "Week 7"
+    activities:
+      - "Deploy optimized queries to production"
+      - "Monitor slow query log and performance dashboards"
+      - "Measure improvement: P95 latency reduction ≥40%"
+    success_criteria: "Zero performance regressions, P95 <50ms for indexed queries"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Index strategy documented for ≥95% of models"
+    - criterion: "Composite indexes for all tenant-scoped query patterns"
+    - criterion: "All production indexes via AddIndexConcurrently"
+    - criterion: "Partial indexes for ≥80% of soft-delete models"
+    - criterion: "GIN indexes for all JSONB containment queries"
+    - criterion: "N+1 queries eliminated (query count ≤5 per view)"
+    - criterion: "Data migrations use .iterator(chunk_size=1000)"
+    - criterion: "Bulk operations replace loops >100 items"
+    - criterion: "EXPLAIN tests validate Index Scan usage"
+    - criterion: "Anti-pattern detection scripts operational"
+
+  quality_gates:
+    - criterion: "P95 query latency ≤50ms for indexed queries"
+    - criterion: "P99 query latency ≤200ms for complex queries"
+    - criterion: "Query count ≤5 per view"
+    - criterion: "Data migration <5 min per 1M records"
+    - criterion: "Zero production downtime for index creation"
+
+  database_health:
+    - criterion: "Index bloat <30%"
+    - criterion: "Slow query log: <10 queries per day exceeding 100ms"
+    - criterion: "Table bloat <20%"
+    - criterion: "Connection pool utilization <80%"
+
+  operational_readiness:
+    - criterion: "Dashboard tracking slow queries"
+    - criterion: "Alert on index bloat >30%"
+    - criterion: "Alert on connection pool >80%"
+    - criterion: "Runbook for slow query debugging"
+    - criterion: "On-call training includes DB troubleshooting"
+
+# Cross-references
+cross_references:
+  - source: "DB-001 §4.2"
+    target: "DAT-001 §11"
+    relationship: "Composite index patterns"
+
+  - source: "DB-001 §5.1"
+    target: "MIG-001 §8"
+    relationship: "Zero-downtime index creation"
+
+  - source: "DB-001 §6.1"
+    target: "MGR-001 §5.3"
+    relationship: "N+1 prevention with select_related"
+
+  - source: "DB-001 §7"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation requires indexed tenant_id"

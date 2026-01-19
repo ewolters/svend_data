@@ -1,0 +1,611 @@
+# SPEC-001: Synara Capability Specification Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: SPEC-001
+  title: "Synara Capability Specification Standard"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-11-17"
+  supersedes: "None (Foundation Document)"
+  author: "Eric Wilson (Founder & CTO) / Claude (Systems Architect)"
+  machine_readable: SPEC-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.0"
+      section: "§4, §6, §7"
+      requirement: "Canonical Documentation Structure"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "System Architecture - Integration Patterns"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Biological Layering - Component Placement"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Primitive Architecture - Pure Function Design"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Reflex Orchestration - Event Flow"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event Taxonomy - Naming Conventions"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Systems Thinking - Decomposition"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 04.4"
+      requirement: "Governance Architecture - Compliance Mapping"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented Information"
+    - standard: "ISO 27001:2022"
+      section: "A.5.1"
+      requirement: "Information Security Policies"
+
+related_standards:
+  - standard: SYS-100
+    relationship: "Architectural hierarchy and integration patterns"
+  - standard: SBL-001
+    relationship: "10-layer biological pipeline, layer placement"
+  - standard: SST-001
+    relationship: "Systems decomposition methodology"
+  - standard: PRM-001
+    relationship: "Pure function contract for primitives"
+  - standard: REF-001
+    relationship: "Reflex model and pattern matching"
+  - standard: EVT-001
+    relationship: "Event naming taxonomy"
+  - standard: IO-001
+    relationship: "Input/output validation requirements"
+  - standard: CGS-1001
+    relationship: "Governance architecture, preflight pipeline"
+  - standard: SEC-001
+    relationship: "Tenant isolation patterns"
+  - standard: TST-001
+    relationship: "Test coverage requirements"
+  - standard: SPEC-002
+    relationship: "Domain-specific business implementations"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is a Synara Capability?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Component Standards"
+        type: normative
+      - number: "2.3"
+        title: "Governance Standards"
+        type: normative
+      - number: "2.4"
+        title: "Cross-Cutting Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Definitions"
+        type: normative
+      - number: "3.2"
+        title: "Domain-Specific Terms"
+        type: normative
+
+  - number: 4
+    title: "MANDATORY SPECIFICATION SECTIONS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Mandatory Section Checklist"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Strongly Recommended Sections"
+        type: normative
+      - number: "4.3"
+        title: "Optional Sections"
+        type: informative
+
+  - number: "4A"
+    title: "ARCHITECTURAL INVARIANTS"
+    type: normative
+    subsections:
+      - number: "4A.1"
+        title: "Core Invariants"
+        type: normative
+        rule: mandatory
+      - number: "4A.2"
+        title: "Invariant Validation"
+        type: normative
+
+  - number: 5
+    title: "MODEL ARCHITECTURE SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Overview and Design Principles"
+        type: normative
+      - number: "5.2"
+        title: "Model Specification Template"
+        type: normative
+      - number: "5.3"
+        title: "Relationship Documentation"
+        type: normative
+      - number: "5.4"
+        title: "Migration Strategy"
+        type: normative
+
+  - number: 6
+    title: "EVENT TAXONOMY SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Event Naming Convention"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Event Taxonomy Template"
+        type: normative
+      - number: "6.3"
+        title: "Event Lifecycle States"
+        type: normative
+
+  - number: 7
+    title: "PRIMITIVE DEFINITIONS SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Primitive Architecture Overview"
+        type: normative
+      - number: "7.2"
+        title: "Primitive Categories"
+        type: normative
+      - number: "7.3"
+        title: "Primitive Specification Template"
+        type: normative
+      - number: "7.4"
+        title: "Primitive Registration"
+        type: normative
+
+  - number: 8
+    title: "REFLEX PATTERNS SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Reflex Architecture Overview"
+        type: normative
+      - number: "8.2"
+        title: "Reflex Lifecycle"
+        type: normative
+      - number: "8.3"
+        title: "Reflex Specification Template"
+        type: normative
+      - number: "8.4"
+        title: "Reflex Families"
+        type: normative
+
+  - number: 9
+    title: "TESTING REQUIREMENTS SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Test Coverage Targets"
+        type: normative
+      - number: "9.2"
+        title: "Test Organization"
+        type: normative
+      - number: "9.3"
+        title: "Test Fixture Patterns"
+        type: normative
+      - number: "9.4"
+        title: "Test Specification Template"
+        type: normative
+      - number: "9.5"
+        title: "Test Validation Criteria"
+        type: normative
+
+  - number: 10
+    title: "GOVERNANCE RULES SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Preflight Validation Rules"
+        type: normative
+      - number: "10.2"
+        title: "Governance Rule Template"
+        type: normative
+
+  - number: 11
+    title: "INTEGRATION CONTRACTS SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "CTG Integration"
+        type: normative
+      - number: "11.2"
+        title: "Tenant Isolation"
+        type: normative
+        rule: mandatory
+      - number: "11.3"
+        title: "Cross-Capability Interfaces"
+        type: normative
+
+  - number: 12
+    title: "DIRECTORY STRUCTURE SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Django App Structure"
+        type: normative
+      - number: "12.2"
+        title: "Django Settings Integration"
+        type: normative
+
+  - number: 13
+    title: "IMPLEMENTATION ROADMAP SPECIFICATION"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Phased Delivery Timeline"
+        type: informative
+      - number: "13.2"
+        title: "Phase Specification Template"
+        type: normative
+      - number: "13.3"
+        title: "Rollout Strategy"
+        type: normative
+
+  - number: 14
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Model Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "14.2"
+        title: "Primitive Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "14.3"
+        title: "Reflex Anti-Patterns"
+        type: normative
+        rule: prohibited
+      - number: "14.4"
+        title: "Integration Anti-Patterns"
+        type: normative
+        rule: prohibited
+
+  - number: 15
+    title: "MIGRATION PATH"
+    type: informative
+    subsections:
+      - number: "15.1"
+        title: "Adoption Strategy"
+        type: informative
+      - number: "15.2"
+        title: "Validation Checkpoints"
+        type: normative
+      - number: "15.3"
+        title: "Rollout Phases"
+        type: informative
+
+  - number: 16
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "16.1"
+        title: "Specification Completeness"
+        type: normative
+      - number: "16.2"
+        title: "Implementation Quality Gates"
+        type: normative
+      - number: "16.3"
+        title: "SCG Readiness"
+        type: normative
+
+  - number: 17
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "17.1"
+        title: "ISO 27001:2022 Information Security"
+        type: normative
+      - number: "17.2"
+        title: "SOC 2 Trust Services Criteria"
+        type: normative
+      - number: "17.3"
+        title: "CGS-1001 Cognitive Governance Systems"
+        type: normative
+      - number: "17.4"
+        title: "Canonical Standards Compliance"
+        type: normative
+
+  - number: 18
+    title: "AUTOMATED ENFORCEMENT"
+    type: normative
+    subsections:
+      - number: "18.1"
+        title: "Pre-Commit Hooks"
+        type: normative
+      - number: "18.2"
+        title: "CI/CD Validation"
+        type: normative
+
+  - number: 19
+    title: "FUTURE EXTENSIONS"
+    type: informative
+    subsections:
+      - number: "19.1"
+        title: "SCG Enhancement Roadmap"
+        type: informative
+      - number: "19.2"
+        title: "Federation Mesh Integration"
+        type: informative
+
+# Mandatory specification sections
+mandatory_sections:
+  - section: "§1"
+    title: "PURPOSE & SCOPE"
+    description: "Capability definition, reasoning modes/domains, scope boundaries"
+  - section: "§2"
+    title: "STANDARDS INTEGRATION"
+    description: "Foundation, component, governance, cross-cutting standard references"
+  - section: "§3"
+    title: "MODEL ARCHITECTURE"
+    description: "Django model definitions with fields, constraints, indexes, tenant isolation"
+  - section: "§4"
+    title: "EVENT TAXONOMY"
+    description: "Domain events with EVT-001-compliant naming"
+  - section: "§5"
+    title: "PRIMITIVE DEFINITIONS"
+    description: "Pure function specs with InputSchema, OutputSchema, execution contracts"
+  - section: "§6"
+    title: "REFLEX PATTERNS"
+    description: "Event-driven workflows with trigger, condition, action, payload, next_emission"
+  - section: "§7"
+    title: "TESTING REQUIREMENTS"
+    description: "Coverage targets, fixture patterns, unit/integration/performance tests"
+  - section: "§8"
+    title: "GOVERNANCE RULES"
+    description: "Preflight validation rules, compliance checks, security controls"
+  - section: "§9"
+    title: "INTEGRATION CONTRACTS"
+    description: "CTG integration, tenant isolation, cross-capability interfaces"
+  - section: "§10"
+    title: "DIRECTORY STRUCTURE"
+    description: "File organization, Django app structure, migration paths"
+  - section: "§11"
+    title: "IMPLEMENTATION ROADMAP"
+    description: "Phased delivery with owners and deliverables"
+  - section: "§12"
+    title: "ANTI-PATTERNS"
+    description: "Forbidden patterns with ✅ CORRECT / ❌ WRONG examples"
+  - section: "§13"
+    title: "MIGRATION PATH"
+    description: "Adoption strategy, rollout phases, validation checkpoints"
+  - section: "§14"
+    title: "ACCEPTANCE CRITERIA"
+    description: "Measurable completion criteria, quality gates, validation evidence"
+  - section: "§15"
+    title: "COMPLIANCE MAPPING"
+    description: "ISO 27001, SOC 2, CGS-1001 control mappings"
+
+# Architectural invariants
+architectural_invariants:
+  - invariant: 1
+    name: "Tenant Isolation MUST Be Universal"
+    description: "Every model includes tenant_id with index"
+    enforcement: "SEC-001 §4, pre-commit hooks"
+
+  - invariant: 2
+    name: "Primitives MUST Be Pure Functions"
+    description: "No side effects, no database writes, no event emissions"
+    enforcement: "PRM-001 §6.2, code review checklist"
+
+  - invariant: 3
+    name: "Event Emission MUST Occur at Layer 10 (Cascade)"
+    description: "Reflexes handle event emission, not primitives"
+    enforcement: "SBL-001 §6.10, REF-001 §4"
+
+  - invariant: 4
+    name: "Events MUST Follow EVT-001 Taxonomy"
+    description: "domain.entity.action format"
+    enforcement: "EVT-001 §4, automated lint checks"
+
+  - invariant: 5
+    name: "All Models MUST Include Audit Fields"
+    description: "created_at, updated_at, created_by, updated_by"
+    enforcement: "CGS-1001 Clause 06, FLD-001 §4.1"
+
+  - invariant: 6
+    name: "Specifications MUST Be SCG-Ready"
+    description: "Machine-readable Django/Pydantic syntax"
+    enforcement: "SPEC-001 §16.3, validation scripts"
+
+  - invariant: 7
+    name: "Correlation ID MUST Propagate Through All Layers"
+    description: "correlation_id field in all models for CTG linkage"
+    enforcement: "SBL-001 §6.1, AUD-001"
+
+# Capability types
+capability_types:
+  - type: "Cognitive Module"
+    description: "Extends reasoning capabilities"
+    examples: ["COG-001"]
+  - type: "Primitive Family"
+    description: "Domain-specific computation functions"
+    examples: ["MAT-001", "IO-001"]
+  - type: "Integration System"
+    description: "Connects to external platforms"
+    examples: ["ERP integration", "CRM integration"]
+  - type: "Infrastructure Component"
+    description: "Foundational services"
+    examples: ["CTG-001", "FED-001"]
+  - type: "Reflex Family"
+    description: "Coordinated workflow orchestration"
+    examples: ["RCA workflow reflexes"]
+
+# Primitive categories
+primitive_categories:
+  - category: "Session Management"
+    description: "Create, read, update, close capability sessions"
+  - category: "Graph Manipulation"
+    description: "Add, remove, query graph structures"
+  - category: "Computation"
+    description: "Domain-specific calculations"
+  - category: "Analysis"
+    description: "Higher-order reasoning, inference, detection, scoring"
+  - category: "I/O Operations"
+    description: "Read/write for external data sources"
+  - category: "Communication"
+    description: "Email, notifications, API calls"
+  - category: "Validation"
+    description: "Schema validation, business rule checking"
+
+# Test coverage targets
+test_coverage_targets:
+  models:
+    minimum: "95%"
+    critical: "100% for tenant isolation"
+    tools: ["pytest", "pytest-django"]
+  primitives:
+    minimum: "100%"
+    critical: "100%"
+    tools: ["pytest", "hypothesis"]
+  reflexes:
+    minimum: "90%"
+    critical: "95% for critical workflows"
+    tools: ["pytest", "pytest-django"]
+  migrations:
+    minimum: "100%"
+    critical: "100% (reversibility)"
+    tools: ["pytest-django migrations"]
+  integration:
+    minimum: "85%"
+    critical: "90% for cross-capability"
+    tools: ["pytest integration markers"]
+
+# Implementation phases
+implementation_phases:
+  - phase: 1
+    name: "Foundation"
+    duration: "Week 1"
+    deliverables: ["Models", "migrations", "basic tests", "admin"]
+    validation: "Model tests pass, migrations reversible"
+
+  - phase: 2
+    name: "Primitives"
+    duration: "Week 2"
+    deliverables: ["Core primitives", "input/output schemas", "unit tests"]
+    validation: "Primitive tests pass, 100% coverage"
+
+  - phase: 3
+    name: "Reflexes"
+    duration: "Week 3"
+    deliverables: ["Reflex definitions", "integration tests", "workflow validation"]
+    validation: "Integration tests pass, cascade verified"
+
+  - phase: 4
+    name: "Governance"
+    duration: "Week 4"
+    deliverables: ["Governance rules", "compliance tests", "security review"]
+    validation: "Governance tests pass, audit evidence"
+
+  - phase: 5
+    name: "Polish"
+    duration: "Week 5"
+    deliverables: ["Documentation", "performance optimization", "deployment"]
+    validation: "All acceptance criteria met, production-ready"
+
+# Acceptance criteria
+acceptance_criteria:
+  specification_completeness:
+    - "All 15 mandatory sections present and detailed"
+    - "All models fully defined with fields, constraints, indexes"
+    - "All events comply with EVT-001 taxonomy"
+    - "All primitives include InputSchema, OutputSchema, execution contract"
+    - "All reflexes include trigger, condition, action, payload, next_emission"
+    - "All tests defined with coverage targets"
+    - "All governance rules documented"
+    - "Implementation roadmap with phases, owners, criteria"
+    - "Anti-patterns documented with examples"
+    - "Compliance mapping includes ISO 27001, SOC 2, CGS-1001"
+
+  implementation_quality_gates:
+    - "Test coverage ≥95% for models, 100% for primitives"
+    - "All models include tenant_id and correlation_id"
+    - "All primitives are pure functions"
+    - "All reflexes flow through SBL-001 10-layer pipeline"
+    - "All events follow EVT-001 naming"
+    - "All governance rules enforced in preflight"
+    - "Django migrations reversible and tested"
+    - "Performance benchmarks met (<100ms p95 for primitives)"
+    - "Security review completed"
+    - "Documentation reviewed (≥2 peer reviewers)"
+
+  scg_readiness:
+    - "Model definitions include complete field specifications"
+    - "Primitive schemas use Pydantic V2 BaseModel"
+    - "Reflex definitions follow REF-001 §4 structure"
+    - "Event schemas follow EVT-001 §4 structure"
+    - "Directory structure documented with file-level detail"
+    - "Test fixtures follow canonical patterns"
+    - "Governance rules use JSONLogic syntax"
+    - "All artifacts are machine-readable"
+
+# Cross-references
+cross_references:
+  - source: "SPEC-001 §4A.1"
+    target: "SEC-001 §4"
+    relationship: "Tenant isolation invariant"
+
+  - source: "SPEC-001 §4A.1"
+    target: "PRM-001 §6.2"
+    relationship: "Primitive purity invariant"
+
+  - source: "SPEC-001 §6"
+    target: "EVT-001 §4"
+    relationship: "Event taxonomy compliance"
+
+  - source: "SPEC-001 §8"
+    target: "REF-001 §4"
+    relationship: "Reflex architecture compliance"
+
+  - source: "SPEC-001 §10"
+    target: "CGS-1001 Clause 04"
+    relationship: "Governance integration"
+
+  - source: "SPEC-001 §17"
+    target: "ISO 27001:2022"
+    relationship: "Security compliance mapping"

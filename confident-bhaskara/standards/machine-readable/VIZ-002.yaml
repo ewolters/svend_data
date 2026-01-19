@@ -1,0 +1,354 @@
+# VIZ-002: Visualization Engine Implementation
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-08
+
+schema_version: VIZ-002-v1.0
+
+metadata:
+  code: VIZ-002
+  title: "Visualization Engine Implementation"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-08"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: visualization
+  machine_readable_source: VIZ-002.md
+  generated_at: "2025-12-08T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: VIZ-001
+      min_version: "1.0"
+      section: "§1-11"
+      description: "Core visualization architecture"
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4-7"
+      description: "Documentation structure"
+    - standard: DOC-002
+      min_version: "1.0"
+      section: "§4-5"
+      description: "Cross-reference patterns"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§4"
+      description: "Tenant isolation"
+    - standard: PRF-001
+      min_version: "1.0"
+      section: "§3"
+      description: "Performance standards"
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: "Documented information"
+    - framework: "WCAG 2.1 AA"
+      reference: "w3.org/WAI/WCAG21"
+      description: "Accessibility compliance"
+    - framework: "W3C SVG 1.1"
+      reference: "w3.org/TR/SVG11"
+      description: "SVG rendering"
+
+advanced_primitives:
+  taxonomy:
+    - name: SankeyDiagram
+      category: flow
+      complexity: high
+      location: "syn/viz/primitives/sankey.py"
+      algorithm: "Iterative relaxation"
+    - name: Treemap
+      category: hierarchy
+      complexity: medium
+      location: "syn/viz/primitives/treemap.py"
+      algorithm: "Squarified layout"
+    - name: Sunburst
+      category: hierarchy
+      complexity: medium
+      location: "syn/viz/primitives/sunburst.py"
+    - name: FunnelChart
+      category: conversion
+      complexity: low
+      location: "syn/viz/primitives/funnel.py"
+    - name: WaterfallChart
+      category: delta
+      complexity: medium
+      location: "syn/viz/primitives/waterfall.py"
+    - name: RadarChart
+      category: multivariate
+      complexity: medium
+      location: "syn/viz/primitives/radar.py"
+    - name: BulletChart
+      category: indicator
+      complexity: low
+      location: "syn/viz/primitives/bullet.py"
+    - name: BoxPlot
+      category: statistical
+      complexity: medium
+      location: "syn/viz/primitives/boxplot.py"
+    - name: CandlestickChart
+      category: financial
+      complexity: medium
+      location: "syn/viz/primitives/candlestick.py"
+    - name: ChordDiagram
+      category: relationship
+      complexity: high
+      location: "syn/viz/primitives/chord.py"
+    - name: NetworkGraph
+      category: graph
+      complexity: high
+      location: "syn/viz/primitives/network.py"
+    - name: GeoMap
+      category: geographic
+      complexity: high
+      location: "syn/viz/primitives/geomap.py"
+
+svg_algorithms:
+  curves:
+    location: "syn/viz/algorithms/curves.py"
+    types:
+      - linear
+      - monotone-x
+      - monotone-y
+      - cardinal
+      - catmull-rom
+      - step-before
+      - step-after
+      - basis
+      - natural
+    reference: "Fritsch-Carlson monotone interpolation"
+  shapes:
+    location: "syn/viz/algorithms/shapes.py"
+    generators:
+      - arc_path
+      - rounded_rect_path
+      - polygon_path
+
+axis_engine:
+  ticks:
+    location: "syn/viz/axes/ticks.py"
+    algorithms:
+      linear: "Wilkinson's extended algorithm"
+      time: "Automatic interval selection"
+    config:
+      min_ticks: 3
+      max_ticks: 10
+      nice_numbers: true
+  collision:
+    location: "syn/viz/axes/collision.py"
+    strategies:
+      - skip_labels
+      - rotate_labels
+      - stagger_labels
+      - truncate_labels
+
+animation:
+  easing:
+    location: "syn/viz/animation/easing.py"
+    functions:
+      - linear
+      - ease-in-quad
+      - ease-out-quad
+      - ease-in-out-quad
+      - ease-in-cubic
+      - ease-out-cubic
+      - ease-in-out-cubic
+      - ease-in-elastic
+      - ease-out-elastic
+      - ease-out-bounce
+  transitions:
+    location: "syn/viz/animation/transitions.py"
+    presets:
+      instant:
+        duration_ms: 0
+        easing: linear
+      fast:
+        duration_ms: 150
+        easing: ease-out-quad
+      normal:
+        duration_ms: 300
+        easing: ease-out-cubic
+      slow:
+        duration_ms: 500
+        easing: ease-in-out-cubic
+      dramatic:
+        duration_ms: 800
+        easing: ease-out-elastic
+
+accessibility:
+  aria:
+    location: "syn/viz/accessibility/aria.py"
+    roles:
+      - img
+      - graphics-document
+      - application
+    live_regions:
+      - "off"
+      - polite
+      - assertive
+  keyboard:
+    location: "syn/viz/accessibility/keyboard.py"
+    bindings:
+      next_element: ArrowRight
+      prev_element: ArrowLeft
+      activate: Enter
+      escape: Escape
+  color:
+    location: "syn/viz/accessibility/color.py"
+    palettes:
+      - categorical-safe
+      - wong
+      - sequential-safe
+      - diverging-safe
+    contrast_requirements:
+      AA_normal_text: 4.5
+      AA_large_text: 3.0
+      AAA_normal_text: 7.0
+      AAA_large_text: 4.5
+
+performance:
+  virtualization:
+    location: "syn/viz/performance/virtualization.py"
+    threshold: 1000
+    algorithms:
+      spatial_index: "R-tree"
+      downsampling: "LTTB (Largest-Triangle-Three-Buckets)"
+    target: "60fps with 100k+ points"
+  caching:
+    location: "syn/viz/performance/caching.py"
+    levels:
+      - name: data_cache
+        storage: redis
+        ttl_seconds: 300
+      - name: svg_cache
+        storage: redis
+        ttl_seconds: 60
+      - name: browser_cache
+        storage: service_worker
+
+transforms:
+  pipeline:
+    location: "syn/viz/transforms/pipeline.py"
+  built_in:
+    - name: FilterTransform
+      operators:
+        - eq
+        - ne
+        - gt
+        - gte
+        - lt
+        - lte
+        - in
+        - contains
+    - name: AggregateTransform
+      operations:
+        - sum
+        - avg
+        - min
+        - max
+        - count
+    - name: WindowTransform
+      types:
+        - rolling_avg
+        - rolling_sum
+        - cumulative
+
+interaction:
+  brush:
+    location: "syn/viz/interaction/brush.py"
+    modes:
+      - x
+      - y
+      - xy
+  crossfilter:
+    location: "syn/viz/interaction/crossfilter.py"
+    features:
+      - linked_views
+      - propagate_hover
+      - propagate_selection
+
+localization:
+  numbers:
+    location: "syn/viz/localization/numbers.py"
+    presets:
+      - en-US
+      - de-DE
+      - ja-JP
+    formats:
+      - decimal
+      - currency
+      - percent
+      - abbreviated
+  datetime:
+    location: "syn/viz/localization/datetime.py"
+    presets:
+      - en-US
+      - en-GB
+      - de-DE
+      - ja-JP
+    features:
+      - relative_time
+
+states:
+  skeleton:
+    location: "syn/viz/states/skeleton.py"
+    supported_types:
+      - LineChart
+      - BarChart
+      - PieChart
+      - Gauge
+      - StatCard
+      - Table
+  error:
+    location: "syn/viz/states/error.py"
+    types:
+      - data_error
+      - network_error
+      - permission_error
+      - timeout_error
+
+export:
+  print:
+    location: "syn/viz/static/css/print.css"
+    features:
+      - force_white_background
+      - hide_interactive_elements
+      - page_break_handling
+      - high_contrast_mode
+  pdf:
+    location: "syn/viz/export/pdf.py"
+    page_sizes:
+      - A4
+      - Letter
+      - Legal
+      - A3
+    orientations:
+      - portrait
+      - landscape
+    dpi_options:
+      screen: 150
+      print: 300
+
+module_structure:
+  base: "syn/viz/"
+  directories:
+    - primitives
+    - algorithms
+    - axes
+    - animation
+    - accessibility
+    - performance
+    - transforms
+    - interaction
+    - localization
+    - states
+    - export
+    - static/css
+    - static/js
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-08"
+    changes: "Initial implementation specification: advanced primitives, SVG algorithms, axis engine, animation, accessibility, performance, transforms, interaction, localization, error states, print optimization"
+    author: "Claude"

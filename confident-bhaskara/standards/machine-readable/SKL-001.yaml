@@ -1,0 +1,873 @@
+# SKL-001: Synara Kernel Loop Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: SKL-001-v1.0
+
+metadata:
+  standard_id: SKL-001
+  title: "Synara Kernel Loop Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: "Eric Wolters, Claude"
+    role: "Systems Architect"
+  category: Core/OS
+  module_path: "syn/os/kernel/"
+  machine_readable: SKL-001.yaml
+
+compliance:
+  internal:
+    - standard: SOL-001
+      min_version: "1.0"
+      section: "§4-8"
+      requirement: "Full interlink layer integration"
+    - standard: SOM-001
+      min_version: "1.0"
+      section: "§4-5"
+      requirement: "Stage outputs map to meta-objects"
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Event taxonomy compliance"
+    - standard: DCS-001
+      min_version: "1.0"
+      section: "§4-6"
+      requirement: "Classification stage"
+    - standard: GOV-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Governance stage"
+    - standard: REF-001
+      min_version: "1.0"
+      section: "§3-7"
+      requirement: "Reflex stage"
+    - standard: WFL-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Workflow stage"
+    - standard: CTG-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "CTG recording stage"
+    - standard: ADT-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Anomaly detection stage"
+    - standard: POL-001
+      min_version: "1.0"
+      section: "§4"
+      requirement: "Policy framework"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5.2"
+      requirement: "Security architecture"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4"
+      requirement: "Audit logging"
+    - standard: DOC-001
+      min_version: "3.0"
+      section: "§4"
+      requirement: "Document structure compliance"
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      requirement: "Documented information"
+    - framework: "ISO 27001:2022"
+      clause: "A.8.1"
+      requirement: "Classification controls"
+
+related_standards:
+  - standard: SOL-001
+    min_version: "1.0"
+    relationship: "interlink substrate"
+  - standard: SOM-001
+    min_version: "1.0"
+    relationship: "meta-model output"
+  - standard: EVT-001
+    min_version: "1.0"
+    relationship: "event input"
+  - standard: SYNARA-OS-1.0
+    min_version: "1.0"
+    relationship: "OS release specification"
+
+# =============================================================================
+# SECTIONS
+# =============================================================================
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "The Kernel Loop Equation"
+        type: normative
+      - number: "1.3"
+        title: "Architectural Position"
+        type: informative
+      - number: "1.4"
+        title: "Scope"
+        type: normative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Internal Standards"
+        type: normative
+      - number: "2.2"
+        title: "Subsystems by Stage"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "KERNEL LOOP STAGES"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Stage Overview"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Stage 1: EVENT_INPUT"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Stage 2: CLASSIFICATION"
+        type: normative
+        rule: mandatory
+      - number: "4.4"
+        title: "Stage 3: GOVERNANCE"
+        type: normative
+        rule: mandatory
+      - number: "4.5"
+        title: "Stage 4: REFLEX"
+        type: normative
+        rule: mandatory
+      - number: "4.6"
+        title: "Stage 5: WORKFLOW"
+        type: normative
+        rule: mandatory
+      - number: "4.7"
+        title: "Stage 6: CTG_RECORDING"
+        type: normative
+        rule: mandatory
+      - number: "4.8"
+        title: "Stage 7: ANOMALY"
+        type: normative
+        rule: mandatory
+      - number: "4.9"
+        title: "Stage 8: FEEDBACK"
+        type: normative
+        rule: mandatory
+
+  - number: 5
+    title: "PIPELINE CONTEXT"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Pipeline Context Structure"
+        type: normative
+      - number: "5.2"
+        title: "Context Propagation"
+        type: normative
+
+  - number: 6
+    title: "ORCHESTRATION"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Pipeline Executor"
+        type: normative
+      - number: "6.2"
+        title: "Stage Interface"
+        type: normative
+      - number: "6.3"
+        title: "Error Handling"
+        type: normative
+
+  - number: 7
+    title: "CIRCUIT BREAKERS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Per-Stage Circuit Breakers"
+        type: normative
+      - number: "7.2"
+        title: "Circuit Breaker Thresholds"
+        type: normative
+
+  - number: 8
+    title: "PERFORMANCE REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Latency SLAs"
+        type: normative
+      - number: "8.2"
+        title: "Throughput Requirements"
+        type: normative
+      - number: "8.3"
+        title: "Metrics Emitted"
+        type: normative
+
+  - number: 9
+    title: "INTEGRATION POINTS"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "SOL-001 Integration"
+        type: normative
+      - number: "9.2"
+        title: "SOM-001 Integration"
+        type: normative
+      - number: "9.3"
+        title: "Event Flow"
+        type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Bypassing Stages"
+        type: normative
+        rule: prohibited
+      - number: "10.2"
+        title: "Direct Subsystem Calls"
+        type: normative
+        rule: prohibited
+      - number: "10.3"
+        title: "Unbounded Cascades"
+        type: normative
+        rule: prohibited
+      - number: "10.4"
+        title: "Ignoring Circuit Breakers"
+        type: normative
+        rule: prohibited
+      - number: "10.5"
+        title: "Blocking Feedback"
+        type: normative
+        rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# =============================================================================
+# KERNEL LOOP STAGES
+# =============================================================================
+
+kernel_stages:
+  - number: 1
+    name: EVENT_INPUT
+    description: "Receive and validate incoming event"
+    subsystem: EVT-001
+    supporting_standards:
+      - SOL-001
+    inputs:
+      - name: raw_event
+        type: "Dict[str, Any]"
+        description: "Raw event data from source"
+    outputs:
+      - name: synara_event
+        type: SynaraEvent
+        description: "Normalized Synara event"
+      - name: context
+        type: UnifiedContextEnvelope
+        description: "UCE for this operation"
+      - name: opid
+        type: str
+        description: "Generated Operation ID"
+    invariants_checked:
+      - INV-SEC-001
+      - INV-EVT-001
+    events_emitted:
+      - "os.kernel.event_input.completed"
+
+  - number: 2
+    name: CLASSIFICATION
+    description: "Apply data classification rules and redact sensitive data"
+    subsystem: DCS-001
+    supporting_standards:
+      - POL-002
+    inputs:
+      - name: event
+        type: SynaraEvent
+      - name: context
+        type: UnifiedContextEnvelope
+    outputs:
+      - name: classified_event
+        type: SynaraEvent
+        description: "Event with classification metadata"
+      - name: classifications
+        type: "List[Classification]"
+        description: "Field-level classifications applied"
+      - name: redactions_applied
+        type: "List[str]"
+        description: "Fields that were redacted"
+      - name: classification_confidence
+        type: float
+        description: "Overall classification confidence"
+    invariants_checked:
+      - INV-DCS-001
+      - INV-DCS-002
+    events_emitted:
+      - "classification.scan.completed"
+
+  - number: 3
+    name: GOVERNANCE
+    description: "Evaluate governance rules and make policy decisions"
+    subsystem: GOV-001
+    supporting_standards:
+      - POL-001
+      - RBAC-001
+    inputs:
+      - name: event
+        type: SynaraEvent
+      - name: context
+        type: UnifiedContextEnvelope
+      - name: classifications
+        type: "List[Classification]"
+    outputs:
+      - name: decision
+        type: Decision
+        description: "Governance decision"
+      - name: policies_evaluated
+        type: "List[Policy]"
+        description: "Policies that were evaluated"
+      - name: governance_flags
+        type: "List[str]"
+        description: "Flags set by governance"
+      - name: should_continue
+        type: bool
+        description: "Whether pipeline should proceed"
+    invariants_checked:
+      - INV-GOV-001
+      - INV-SEC-002
+    events_emitted:
+      - "governance.decision.access.allowed"
+      - "governance.decision.access.blocked"
+      - "governance.decision.access.escalated"
+    decision_outcomes:
+      - outcome: ALLOWED
+        description: "Pipeline continues normally"
+      - outcome: BLOCKED
+        description: "Pipeline halts, event rejected"
+      - outcome: ESCALATED
+        description: "Pipeline pauses, awaits approval"
+      - outcome: AUDIT_ONLY
+        description: "Pipeline continues, decision logged"
+
+  - number: 4
+    name: REFLEX
+    description: "Execute matching reflexes and cognitive primitives"
+    subsystem: REF-001
+    supporting_standards:
+      - PRM-001
+    inputs:
+      - name: event
+        type: SynaraEvent
+      - name: context
+        type: UnifiedContextEnvelope
+      - name: decision
+        type: Decision
+    outputs:
+      - name: triggered_reflexes
+        type: "List[ReflexExecution]"
+        description: "Reflexes that were triggered"
+      - name: primitive_results
+        type: "List[PrimitiveResult]"
+        description: "Results from primitive executions"
+      - name: cascade_events
+        type: "List[SynaraEvent]"
+        description: "Events generated by reflex cascades"
+      - name: confidence_updates
+        type: "List[ConfidenceUpdate]"
+        description: "Bayesian confidence updates"
+    invariants_checked:
+      - INV-REF-001
+      - INV-WFL-001
+    events_emitted:
+      - "reflex.primitive.triggered"
+      - "reflex.cascade.started"
+      - "reflex.learning.updated"
+    cascade_guard:
+      max_depth: 10
+      exception: CascadeDepthExceeded
+
+  - number: 5
+    name: WORKFLOW
+    description: "Orchestrate workflow tasks and state transitions"
+    subsystem: WFL-001
+    supporting_standards: []
+    inputs:
+      - name: event
+        type: SynaraEvent
+      - name: context
+        type: UnifiedContextEnvelope
+      - name: reflex_results
+        type: "List[ReflexExecution]"
+    outputs:
+      - name: workflow_actions
+        type: "List[WorkflowAction]"
+        description: "Workflow actions taken"
+      - name: tasks_created
+        type: "List[Task]"
+        description: "New tasks created"
+      - name: tasks_completed
+        type: "List[Task]"
+        description: "Tasks marked complete"
+      - name: state_transitions
+        type: "List[StateTransition]"
+        description: "Workflow state transitions"
+    invariants_checked: []
+    events_emitted:
+      - "workflow.process.started"
+      - "workflow.task.completed"
+      - "workflow.state.transition.completed"
+
+  - number: 6
+    name: CTG_RECORDING
+    description: "Record all operations to the Causal Trace Graph"
+    subsystem: CTG-001
+    supporting_standards:
+      - SOL-001
+    inputs:
+      - name: event
+        type: SynaraEvent
+      - name: context
+        type: UnifiedContextEnvelope
+      - name: all_stage_outputs
+        type: "Dict[str, Any]"
+    outputs:
+      - name: ctg_node
+        type: CTGNode
+        description: "Created CTG node"
+      - name: lineage_edges
+        type: "List[LineageEdge]"
+        description: "Lineage relationships created"
+      - name: correlation_updated
+        type: bool
+        description: "Whether correlation chain was updated"
+    invariants_checked: []
+    events_emitted:
+      - "lineage.trace.recorded"
+    lineage_types:
+      - type: causation
+        description: "Event A caused Event B"
+      - type: derivation
+        description: "Data D derived from Data C"
+      - type: correlation
+        description: "Events related by correlation_id"
+
+  - number: 7
+    name: ANOMALY
+    description: "Detect anomalies and update risk scores"
+    subsystem: ADT-001
+    supporting_standards: []
+    inputs:
+      - name: event
+        type: SynaraEvent
+      - name: context
+        type: UnifiedContextEnvelope
+      - name: pipeline_metrics
+        type: PipelineMetrics
+    outputs:
+      - name: anomalies_detected
+        type: "List[Finding]"
+        description: "Anomaly findings"
+      - name: risk_score_updates
+        type: "List[Confidence]"
+        description: "Updated risk scores"
+      - name: alerts_triggered
+        type: "List[Alert]"
+        description: "Alerts that were triggered"
+      - name: baseline_updates
+        type: "List[BaselineUpdate]"
+        description: "Baseline model updates"
+    invariants_checked: []
+    events_emitted:
+      - "anomaly.detection.outlier_found"
+      - "anomaly.risk.score_updated"
+      - "anomaly.alert.triggered"
+    anomaly_types:
+      - type: statistical
+        description: "Z-score > threshold"
+      - type: behavioral
+        description: "Deviation from actor patterns"
+      - type: temporal
+        description: "Unusual timing/frequency"
+      - type: structural
+        description: "Unexpected data patterns"
+
+  - number: 8
+    name: FEEDBACK
+    description: "Emit feedback events and propagate learning"
+    subsystem: SOL-001
+    supporting_standards:
+      - EVT-001
+    inputs:
+      - name: event
+        type: SynaraEvent
+      - name: context
+        type: UnifiedContextEnvelope
+      - name: all_stage_outputs
+        type: "Dict[str, Any]"
+    outputs:
+      - name: feedback_events
+        type: "List[SynaraEvent]"
+        description: "Events emitted for downstream processing"
+      - name: confidence_propagations
+        type: "List[ConfidenceUpdate]"
+        description: "Confidence updates propagated to reflexes"
+      - name: metrics_emitted
+        type: PipelineMetrics
+        description: "Performance metrics for this execution"
+      - name: loop_complete
+        type: bool
+        description: "Whether kernel loop completed successfully"
+    invariants_checked: []
+    events_emitted:
+      - "os.kernel.loop.completed"
+      - "os.kernel.feedback.propagated"
+    feedback_types:
+      - type: success
+        description: "Reinforces reflex confidence"
+      - type: failure
+        description: "Decreases reflex confidence"
+      - type: anomaly
+        description: "May disable problematic reflexes"
+      - type: learning
+        description: "Updates baseline models"
+
+# =============================================================================
+# CIRCUIT BREAKERS
+# =============================================================================
+
+circuit_breakers:
+  - stage: EVENT_INPUT
+    failure_threshold: 10
+    reset_timeout_seconds: 30
+  - stage: CLASSIFICATION
+    failure_threshold: 5
+    reset_timeout_seconds: 60
+  - stage: GOVERNANCE
+    failure_threshold: 5
+    reset_timeout_seconds: 60
+  - stage: REFLEX
+    failure_threshold: 10
+    reset_timeout_seconds: 30
+  - stage: WORKFLOW
+    failure_threshold: 5
+    reset_timeout_seconds: 60
+  - stage: CTG_RECORDING
+    failure_threshold: 20
+    reset_timeout_seconds: 30
+  - stage: ANOMALY
+    failure_threshold: 10
+    reset_timeout_seconds: 30
+  - stage: FEEDBACK
+    failure_threshold: 20
+    reset_timeout_seconds: 30
+
+circuit_breaker_states:
+  - state: closed
+    description: "Normal operation, requests allowed"
+  - state: open
+    description: "Failures exceeded threshold, requests blocked"
+  - state: half_open
+    description: "Testing if service recovered, one request allowed"
+
+# =============================================================================
+# PERFORMANCE REQUIREMENTS
+# =============================================================================
+
+latency_slas:
+  - metric: "Total pipeline latency (p50)"
+    target_ms: 50
+    alert_threshold_ms: 100
+  - metric: "Total pipeline latency (p95)"
+    target_ms: 200
+    alert_threshold_ms: 500
+  - metric: "Total pipeline latency (p99)"
+    target_ms: 500
+    alert_threshold_ms: 1000
+  - metric: "Per-stage latency (p95)"
+    target_ms: 50
+    alert_threshold_ms: 100
+  - metric: "Feedback propagation"
+    target_ms: 100
+    alert_threshold_ms: 200
+
+throughput_requirements:
+  - metric: "Events per second (sustained)"
+    target: 1000
+  - metric: "Events per second (burst)"
+    target: 5000
+  - metric: "Concurrent pipelines"
+    target: 100
+  - metric: "Cascade depth support"
+    target: 10
+
+metrics:
+  pipeline:
+    - name: skl_pipeline_duration_ms
+      type: histogram
+      labels: ["stage"]
+      description: "Pipeline execution duration by stage"
+  stage:
+    - name: skl_stage_executions_total
+      type: counter
+      labels: ["stage", "status"]
+      description: "Total stage executions"
+    - name: skl_stage_errors_total
+      type: counter
+      labels: ["stage", "error_type"]
+      description: "Total stage errors"
+    - name: skl_circuit_breaker_state
+      type: gauge
+      labels: ["stage"]
+      description: "Circuit breaker state (0=closed, 1=open, 2=half_open)"
+  cascade:
+    - name: skl_cascade_depth_max
+      type: gauge
+      labels: []
+      description: "Maximum cascade depth observed"
+    - name: skl_cascade_events_total
+      type: counter
+      labels: []
+      description: "Total cascade events generated"
+  feedback:
+    - name: skl_confidence_updates_total
+      type: counter
+      labels: ["direction"]
+      description: "Total confidence updates"
+    - name: skl_feedback_events_total
+      type: counter
+      labels: ["type"]
+      description: "Total feedback events emitted"
+
+# =============================================================================
+# PIPELINE STATES
+# =============================================================================
+
+pipeline_states:
+  - state: CREATED
+    description: "Pipeline initialized, not yet started"
+    transitions_to:
+      - EXECUTING
+  - state: EXECUTING
+    description: "Pipeline processing stages"
+    transitions_to:
+      - COMPLETED
+      - BLOCKED
+      - ESCALATED
+      - FAILED
+  - state: COMPLETED
+    description: "Pipeline finished successfully"
+    transitions_to: []
+  - state: BLOCKED
+    description: "Pipeline halted by governance decision"
+    transitions_to: []
+  - state: ESCALATED
+    description: "Pipeline awaiting approval"
+    transitions_to:
+      - EXECUTING
+      - BLOCKED
+  - state: FAILED
+    description: "Pipeline failed due to error"
+    transitions_to: []
+
+# =============================================================================
+# EVENTS EMITTED
+# =============================================================================
+
+kernel_events:
+  - event_type: "os.kernel.pipeline.started"
+    stage: "all"
+    description: "Pipeline execution started"
+  - event_type: "os.kernel.stage.completed"
+    stage: "all"
+    description: "Stage completed successfully"
+  - event_type: "os.kernel.pipeline.completed"
+    stage: "all"
+    description: "Pipeline finished successfully"
+  - event_type: "os.kernel.pipeline.failed"
+    stage: "all"
+    description: "Pipeline failed due to error"
+  - event_type: "os.kernel.circuit_breaker.opened"
+    stage: "all"
+    description: "Circuit breaker opened for stage"
+  - event_type: "os.kernel.circuit_breaker.closed"
+    stage: "all"
+    description: "Circuit breaker closed for stage"
+  - event_type: "os.kernel.cascade.started"
+    stage: "REFLEX"
+    description: "Cascade execution started"
+  - event_type: "os.kernel.cascade.completed"
+    stage: "REFLEX"
+    description: "Cascade execution completed"
+  - event_type: "os.kernel.feedback.propagated"
+    stage: "FEEDBACK"
+    description: "Feedback propagated to reflexes"
+
+# =============================================================================
+# META-OBJECT MAPPINGS
+# =============================================================================
+
+stage_meta_object_mappings:
+  - stage: CLASSIFICATION
+    meta_objects:
+      - Classification
+  - stage: GOVERNANCE
+    meta_objects:
+      - Decision
+      - Policy
+  - stage: REFLEX
+    meta_objects:
+      - Action
+      - Confidence
+  - stage: WORKFLOW
+    meta_objects:
+      - Process
+      - State
+      - Action
+  - stage: CTG_RECORDING
+    meta_objects:
+      - Lineage
+  - stage: ANOMALY
+    meta_objects:
+      - Finding
+      - Confidence
+  - stage: FEEDBACK
+    meta_objects:
+      - Event
+      - Confidence
+
+# =============================================================================
+# ANTI-PATTERNS
+# =============================================================================
+
+anti_patterns:
+  - id: "AP-SKL-001"
+    name: "Bypassing Stages"
+    description: "Skipping stages or executing out of order"
+    rule: prohibited
+
+  - id: "AP-SKL-002"
+    name: "Direct Subsystem Calls"
+    description: "Calling subsystems directly instead of through the kernel loop"
+    rule: prohibited
+
+  - id: "AP-SKL-003"
+    name: "Unbounded Cascades"
+    description: "Allowing unlimited cascade depth without guard"
+    rule: prohibited
+
+  - id: "AP-SKL-004"
+    name: "Ignoring Circuit Breakers"
+    description: "Bypassing circuit breaker checks"
+    rule: prohibited
+
+  - id: "AP-SKL-005"
+    name: "Blocking Feedback"
+    description: "Not propagating feedback events, breaking the learning loop"
+    rule: prohibited
+
+# =============================================================================
+# ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  - criterion: "All 8 stages implemented"
+    metric: "100%"
+    validation: "Code review"
+
+  - criterion: "Stage contracts validated"
+    metric: "All stages"
+    validation: "Contract tests"
+
+  - criterion: "Pipeline execution tests"
+    metric: ">95% coverage"
+    validation: "pytest coverage"
+
+  - criterion: "Latency SLA compliance"
+    metric: "p95 <200ms"
+    validation: "Performance tests"
+
+  - criterion: "Circuit breaker tests"
+    metric: "All stages"
+    validation: "Integration tests"
+
+  - criterion: "Cascade depth enforcement"
+    metric: "Verified"
+    validation: "Unit tests"
+
+  - criterion: "Feedback propagation"
+    metric: "Verified"
+    validation: "Integration tests"
+
+  - criterion: "SOL-001 integration"
+    metric: "Complete"
+    validation: "Integration tests"
+
+  - criterion: "SOM-001 meta-object mapping"
+    metric: "Complete"
+    validation: "Mapping validation"
+
+  - criterion: "Metrics emission"
+    metric: "All metrics"
+    validation: "Metrics tests"
+
+# =============================================================================
+# CROSS-REFERENCES
+# =============================================================================
+
+cross_references:
+  - source: "SKL-001 §4"
+    target: "SOL-001 §4"
+    relationship: "Events follow interlink grammar"
+
+  - source: "SKL-001 §4.3"
+    target: "DCS-001 §4"
+    relationship: "Classification stage uses DCS-001"
+
+  - source: "SKL-001 §4.4"
+    target: "GOV-001 §4"
+    relationship: "Governance stage uses GOV-001"
+
+  - source: "SKL-001 §4.5"
+    target: "REF-001 §3"
+    relationship: "Reflex stage uses REF-001"
+
+  - source: "SKL-001 §4.6"
+    target: "WFL-001 §4"
+    relationship: "Workflow stage uses WFL-001"
+
+  - source: "SKL-001 §4.7"
+    target: "CTG-001 §4"
+    relationship: "CTG stage uses CTG-001"
+
+  - source: "SKL-001 §4.8"
+    target: "ADT-001 §4"
+    relationship: "Anomaly stage uses ADT-001"
+
+  - source: "SKL-001 §9.2"
+    target: "SOM-001 §4"
+    relationship: "Stage outputs map to meta-objects"

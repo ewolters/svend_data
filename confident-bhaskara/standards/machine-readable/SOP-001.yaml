@@ -1,0 +1,617 @@
+# SOP-001: Hierarchical Standards Engine
+# Machine-Readable Specification
+# Version: 1.0
+# Status: Draft
+
+metadata:
+  standard_id: SOP-001
+  title: "Hierarchical Standards Engine"
+  version: "1.0"
+  status: draft
+  effective_date: "2025-11-29"
+  classification: internal
+  owner: "Standards Committee"
+
+  normative_references:
+    - DOC-001  # Documentation Standard
+    - XRF-001  # Cross-Reference Standard
+    - ORG-001  # Organization Model
+    - BIND-001 # Binder Standard
+    - FORM-001 # Forms Standard
+    - EVT-001  # Event Taxonomy
+    - CTG-001  # Causal Trace Graph
+    - SEC-001  # Security Architecture
+    - SYS-100  # System Foundation
+
+  related_standards:
+    - SOP-002  # Implementation standard
+
+# Document Type Registry (§4)
+document_type_registry:
+  name: DocumentType
+  table: sop_document_type_registry
+  module: syn.sop
+  description: "Document type taxonomy per SOP-001 §4.1"
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: code
+      type: CharField
+      max_length: 32
+      unique: true
+    - name: label
+      type: CharField
+      max_length: 128
+    - name: description
+      type: TextField
+      blank: true
+    - name: template_schema
+      type: JSONField
+      default: {}
+      description: "Default section structure"
+    - name: numbering_pattern
+      type: CharField
+      max_length: 64
+      description: "Document ID pattern"
+    - name: requires_approval
+      type: BooleanField
+      default: true
+    - name: approval_levels
+      type: IntegerField
+      default: 1
+    - name: retention_days
+      type: IntegerField
+      nullable: true
+    - name: is_system
+      type: BooleanField
+      default: false
+    - name: is_active
+      type: BooleanField
+      default: true
+    - name: weight
+      type: IntegerField
+      default: 0
+
+  default_entries:
+    - code: standard
+      label: "Standard"
+      requires_approval: true
+      approval_levels: 2
+      numbering_pattern: "STD-{seq:03d}"
+    - code: sop
+      label: "Standard Operating Procedure"
+      requires_approval: true
+      approval_levels: 2
+      numbering_pattern: "SOP-{seq:03d}"
+    - code: work_instruction
+      label: "Work Instruction"
+      requires_approval: true
+      approval_levels: 1
+      numbering_pattern: "WI-{seq:03d}"
+    - code: policy
+      label: "Policy"
+      requires_approval: true
+      approval_levels: 3
+      numbering_pattern: "POL-{seq:03d}"
+    - code: process_doc
+      label: "Process Document"
+      requires_approval: false
+      approval_levels: 0
+      numbering_pattern: "PRC-{seq:03d}"
+    - code: template
+      label: "Template"
+      requires_approval: false
+      approval_levels: 0
+      numbering_pattern: "TPL-{seq:03d}"
+    - code: form_spec
+      label: "Form Specification"
+      requires_approval: true
+      approval_levels: 1
+      numbering_pattern: "FRM-{seq:03d}"
+
+# Document Status Registry (§5.3)
+document_status_registry:
+  name: DocumentStatus
+  table: sop_document_status_registry
+
+  default_entries:
+    - code: draft
+      label: "Draft"
+      is_terminal: false
+      weight: 0
+    - code: in_review
+      label: "In Review"
+      is_terminal: false
+      weight: 50
+    - code: approved
+      label: "Approved"
+      is_terminal: false
+      weight: 100
+    - code: superseded
+      label: "Superseded"
+      is_terminal: true
+      weight: 200
+    - code: archived
+      label: "Archived"
+      is_terminal: true
+      weight: 300
+    - code: rejected
+      label: "Rejected"
+      is_terminal: false
+      weight: 25
+
+# Document Entity (§5.2)
+document:
+  name: Document
+  table: sop_document
+  module: syn.sop
+  inherits: [TenantScopedModel, AuditableMixin]
+  manager: DocumentManager
+  description: "Authored document entity per SOP-001 §5.2"
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: correlation_id
+      type: UUIDField
+      db_index: true
+      description: "CTG node identifier"
+    - name: parent_correlation_id
+      type: UUIDField
+      nullable: true
+      db_index: true
+    - name: document_id
+      type: CharField
+      max_length: 32
+      description: "Human-readable ID (e.g., SOP-001)"
+    - name: document_type
+      type: ForeignKey
+      to: DocumentType
+      on_delete: PROTECT
+    - name: parent_document
+      type: ForeignKey
+      to: self
+      on_delete: SET_NULL
+      nullable: true
+      related_name: child_documents
+    - name: title
+      type: CharField
+      max_length: 255
+    - name: description
+      type: TextField
+      blank: true
+    - name: status
+      type: ForeignKey
+      to: DocumentStatus
+      on_delete: PROTECT
+    - name: owner
+      type: ForeignKey
+      to: auth.User
+      on_delete: PROTECT
+      related_name: owned_documents
+    - name: owner_org_unit
+      type: ForeignKey
+      to: org.OrgUnit
+      on_delete: SET_NULL
+      nullable: true
+    - name: effective_date
+      type: DateField
+      nullable: true
+    - name: review_date
+      type: DateField
+      nullable: true
+    - name: classification
+      type: ForeignKey
+      to: ClassificationLevel
+      on_delete: PROTECT
+      nullable: true
+    - name: current_version
+      type: ForeignKey
+      to: DocumentVersion
+      on_delete: SET_NULL
+      nullable: true
+      related_name: "+"
+    - name: is_deleted
+      type: BooleanField
+      default: false
+
+  constraints:
+    - type: UniqueConstraint
+      fields: [tenant_id, document_id]
+      name: unique_document_id_per_tenant
+
+  indexes:
+    - fields: [tenant_id, status]
+    - fields: [tenant_id, document_type]
+    - fields: [correlation_id]
+
+# Section Entity (§6.1)
+section:
+  name: Section
+  table: sop_section
+  module: syn.sop
+  inherits: [TenantScopedModel, AuditableMixin]
+  description: "Versioned content block per SOP-001 §6.1"
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: correlation_id
+      type: UUIDField
+      db_index: true
+    - name: document
+      type: ForeignKey
+      to: Document
+      on_delete: CASCADE
+      related_name: sections
+    - name: code
+      type: CharField
+      max_length: 32
+    - name: title
+      type: CharField
+      max_length: 255
+    - name: content
+      type: TextField
+      blank: true
+    - name: section_number
+      type: CharField
+      max_length: 16
+      blank: true
+    - name: weight
+      type: IntegerField
+      default: 0
+    - name: parent_section
+      type: ForeignKey
+      to: self
+      on_delete: CASCADE
+      nullable: true
+      related_name: child_sections
+    - name: is_required
+      type: BooleanField
+      default: false
+    - name: is_locked
+      type: BooleanField
+      default: false
+    - name: version
+      type: IntegerField
+      default: 1
+
+  constraints:
+    - type: UniqueConstraint
+      fields: [document, code, version]
+      name: unique_section_version
+
+# DocumentVersion Entity (§8.3)
+document_version:
+  name: DocumentVersion
+  table: sop_document_version
+  module: syn.sop
+  inherits: [TenantScopedModel]
+  immutable: true
+  description: "Immutable version snapshot per SOP-001 §8.3"
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: correlation_id
+      type: UUIDField
+      db_index: true
+    - name: document
+      type: ForeignKey
+      to: Document
+      on_delete: CASCADE
+      related_name: versions
+    - name: version_number
+      type: CharField
+      max_length: 16
+    - name: content_snapshot
+      type: JSONField
+    - name: section_versions
+      type: JSONField
+      description: "Map of section_code → version"
+    - name: content_hash
+      type: CharField
+      max_length: 64
+    - name: approved_at
+      type: DateTimeField
+    - name: approved_by
+      type: ForeignKey
+      to: auth.User
+      on_delete: PROTECT
+    - name: effective_from
+      type: DateField
+      nullable: true
+    - name: effective_until
+      type: DateField
+      nullable: true
+    - name: change_summary
+      type: TextField
+      blank: true
+
+# Export Entity (§9.2)
+export:
+  name: DocumentExport
+  table: sop_export
+  module: syn.sop
+  inherits: [TenantScopedModel]
+  description: "Export record per SOP-001 §9.2"
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: correlation_id
+      type: UUIDField
+      db_index: true
+    - name: parent_correlation_id
+      type: UUIDField
+      db_index: true
+    - name: document_version
+      type: ForeignKey
+      to: DocumentVersion
+      on_delete: CASCADE
+    - name: format
+      type: CharField
+      max_length: 16
+      choices: [markdown, pdf, docx, html]
+    - name: file_path
+      type: CharField
+      max_length: 512
+    - name: file_hash
+      type: CharField
+      max_length: 64
+    - name: file_size
+      type: IntegerField
+    - name: generated_at
+      type: DateTimeField
+      auto_now_add: true
+    - name: generated_by
+      type: ForeignKey
+      to: auth.User
+      on_delete: PROTECT
+    - name: options
+      type: JSONField
+      default: {}
+
+# DocumentApproval Entity (§10.2)
+document_approval:
+  name: DocumentApproval
+  table: sop_approval
+  module: syn.sop
+  inherits: [TenantScopedModel]
+  description: "Approval record per SOP-001 §10.2"
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: correlation_id
+      type: UUIDField
+      db_index: true
+    - name: document
+      type: ForeignKey
+      to: Document
+      on_delete: CASCADE
+    - name: version_snapshot
+      type: ForeignKey
+      to: DocumentVersion
+      on_delete: CASCADE
+    - name: stage
+      type: IntegerField
+    - name: approver
+      type: ForeignKey
+      to: auth.User
+      on_delete: PROTECT
+    - name: status
+      type: CharField
+      max_length: 16
+      choices: [pending, approved, rejected]
+      default: pending
+    - name: decision_at
+      type: DateTimeField
+      nullable: true
+    - name: comments
+      type: TextField
+      blank: true
+    - name: signature
+      type: ForeignKey
+      to: binder.Signature
+      on_delete: SET_NULL
+      nullable: true
+
+# DocumentAuditAssignment Entity (§7.3)
+document_audit_assignment:
+  name: DocumentAuditAssignment
+  table: sop_audit_assignment
+  module: syn.sop
+  inherits: [TenantScopedModel]
+  description: "Audit form assignment per SOP-001 §7.3"
+
+  fields:
+    - name: id
+      type: UUIDField
+      primary_key: true
+    - name: document
+      type: ForeignKey
+      to: Document
+      on_delete: CASCADE
+    - name: form_schema
+      type: ForeignKey
+      to: forms.FormSchemaVersion
+      on_delete: PROTECT
+    - name: audit_type
+      type: ForeignKey
+      to: AuditType
+      on_delete: PROTECT
+    - name: frequency
+      type: CharField
+      max_length: 32
+      nullable: true
+    - name: next_due
+      type: DateField
+      nullable: true
+    - name: assigned_to
+      type: ForeignKey
+      to: auth.User
+      on_delete: SET_NULL
+      nullable: true
+    - name: is_active
+      type: BooleanField
+      default: true
+
+# Events (§13)
+events:
+  document:
+    - name: sop.document.created
+      trigger: "Document creation"
+      payload: [document_id, correlation_id, document_type, owner_id]
+    - name: sop.document.updated
+      trigger: "Document field change"
+      payload: [document_id, correlation_id, changed_fields]
+    - name: sop.document.submitted
+      trigger: "Submit for approval"
+      payload: [document_id, version_number, approvers]
+    - name: sop.document.approved
+      trigger: "Final approval"
+      payload: [document_id, version_id, approved_by, effective_date]
+    - name: sop.document.rejected
+      trigger: "Approval rejected"
+      payload: [document_id, rejector_id, reason]
+    - name: sop.document.superseded
+      trigger: "Version replaced"
+      payload: [document_id, old_version, new_version]
+    - name: sop.document.archived
+      trigger: "Document archived"
+      payload: [document_id, archived_by]
+
+  section:
+    - name: sop.section.created
+      trigger: "Section added"
+      payload: [document_id, section_code, section_id]
+    - name: sop.section.updated
+      trigger: "Content changed"
+      payload: [document_id, section_code, version]
+    - name: sop.section.deleted
+      trigger: "Section removed"
+      payload: [document_id, section_code]
+
+  approval:
+    - name: sop.approval.requested
+      trigger: "Approval assigned"
+      payload: [document_id, approver_id, stage]
+    - name: sop.approval.approved
+      trigger: "Approver approves"
+      payload: [document_id, approver_id, stage]
+    - name: sop.approval.rejected
+      trigger: "Approver rejects"
+      payload: [document_id, approver_id, reason]
+    - name: sop.approval.reminder
+      trigger: "Reminder sent"
+      payload: [document_id, approver_id, days_pending]
+
+  export:
+    - name: sop.export.requested
+      trigger: "Export initiated"
+      payload: [document_id, format, requested_by]
+    - name: sop.export.completed
+      trigger: "Export generated"
+      payload: [document_id, format, file_path, file_hash]
+    - name: sop.export.failed
+      trigger: "Export error"
+      payload: [document_id, format, error]
+
+# Lifecycle State Machine (§8)
+lifecycle:
+  states:
+    - code: draft
+      transitions: [in_review]
+    - code: in_review
+      transitions: [approved, rejected]
+    - code: approved
+      transitions: [superseded, archived]
+    - code: rejected
+      transitions: [draft]
+    - code: superseded
+      transitions: [archived]
+    - code: archived
+      transitions: []
+
+  transitions:
+    - from: draft
+      to: in_review
+      trigger: submit
+      validation: "All required sections complete"
+    - from: in_review
+      to: approved
+      trigger: approve
+      validation: "Approval quorum met"
+    - from: in_review
+      to: rejected
+      trigger: reject
+      validation: "Rejection reason required"
+    - from: rejected
+      to: draft
+      trigger: revise
+      validation: "Owner initiates"
+    - from: approved
+      to: superseded
+      trigger: supersede
+      validation: "Newer version exists"
+    - from: approved
+      to: archived
+      trigger: archive
+      validation: "Owner or admin action"
+
+# Binder Integration (§11)
+binder_integration:
+  trigger_event: sop.document.approved
+  creates: BinderDocument
+  mapping:
+    content_hash: "DocumentVersion.content_hash"
+    effective_date: "DocumentVersion.effective_from"
+    access_level: "Document.classification"
+
+# Acceptance Criteria (§14)
+acceptance_criteria:
+  entity_compliance:
+    - criterion: "Document correlation_id"
+      metric: "100% documents have correlation_id"
+      method: "Model inspection"
+    - criterion: "Section versioning"
+      metric: "All edits create new version"
+      method: "Unit test"
+    - criterion: "DocumentVersion immutability"
+      metric: "save() blocks updates"
+      method: "Unit test"
+    - criterion: "Export content_hash"
+      metric: "SHA-256 matches file content"
+      method: "Integration test"
+    - criterion: "Tenant isolation"
+      metric: "No cross-tenant document access"
+      method: "Security test"
+
+  workflow_compliance:
+    - criterion: "Required sections"
+      metric: "Cannot submit with incomplete required sections"
+      method: "Integration test"
+    - criterion: "Approval stages"
+      metric: "All stages complete before approval"
+      method: "Integration test"
+    - criterion: "Binder integration"
+      metric: "Approved documents create binder entry"
+      method: "Integration test"
+    - criterion: "Event emission"
+      metric: "All lifecycle changes emit events"
+      method: "Integration test"
+
+# Revision History
+revision_history:
+  - version: "1.0"
+    date: "2025-11-29"
+    author: Claude
+    changes: "Initial release"

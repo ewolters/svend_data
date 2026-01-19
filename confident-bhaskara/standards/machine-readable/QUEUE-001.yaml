@@ -1,0 +1,460 @@
+# QUEUE-001: Message Queue Patterns Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: QUEUE-001
+  title: "Message Queue Patterns Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-18"
+  supersedes: "None (Foundation Document)"
+  author: "Claude (Systems Architect)"
+  machine_readable: QUEUE-001.yaml
+
+compliance:
+  internal:
+    - standard: CEL-001
+      version: "≥ 1.0"
+      requirement: "Celery Task Patterns - Async Task Processing"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      requirement: "Event Taxonomy - Event-Driven Architecture"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      requirement: "Error Handling - Retry Strategies"
+    - standard: LOG-001
+      version: "≥ 1.0"
+      requirement: "General Logging - Distributed Operations"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      requirement: "Biological Layering - Async Layer"
+    - standard: DOC-001
+      version: "≥ 2.0"
+      requirement: "Canonical Documentation Structure"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§8.5"
+      requirement: "Production Process Control"
+
+related_standards:
+  - standard: CEL-001
+    relationship: "Concrete implementation using Celery"
+  - standard: EVT-001
+    relationship: "Event naming and structure for pub/sub"
+  - standard: ERR-001
+    relationship: "Retry strategies for queue errors"
+  - standard: LOG-001
+    relationship: "Correlation and distributed tracing"
+  - standard: SBL-001
+    relationship: "Async processing layer placement"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "QUEUE-001 vs. CEL-001"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Queue Terms"
+        type: normative
+
+  - number: 4
+    title: "QUEUE TYPES"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Task Queue"
+        type: normative
+      - number: "4.2"
+        title: "Event Queue (Pub/Sub)"
+        type: normative
+      - number: "4.3"
+        title: "Priority Queue"
+        type: normative
+
+  - number: 5
+    title: "MESSAGE PATTERNS"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Fire-and-Forget"
+        type: normative
+      - number: "5.2"
+        title: "Request-Reply"
+        type: normative
+      - number: "5.3"
+        title: "Delayed Processing"
+        type: normative
+      - number: "5.4"
+        title: "Batching"
+        type: normative
+
+  - number: 6
+    title: "DELIVERY GUARANTEES"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "At-Most-Once"
+        type: normative
+      - number: "6.2"
+        title: "At-Least-Once"
+        type: normative
+      - number: "6.3"
+        title: "Exactly-Once"
+        type: normative
+
+  - number: 7
+    title: "ERROR HANDLING"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Retry Policy"
+        type: normative
+      - number: "7.2"
+        title: "Dead Letter Queue (DLQ)"
+        type: normative
+      - number: "7.3"
+        title: "Circuit Breaker for External Services"
+        type: normative
+
+  - number: 8
+    title: "MESSAGE STRUCTURE"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Standard Message Format"
+        type: normative
+      - number: "8.2"
+        title: "Message Serialization"
+        type: normative
+
+  - number: 9
+    title: "QUEUE MONITORING"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Queue Health Metrics"
+        type: normative
+      - number: "9.2"
+        title: "Queue Monitoring Implementation"
+        type: normative
+
+  - number: 10
+    title: "INTEGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Event-Driven Queue Integration"
+        type: normative
+      - number: "10.2"
+        title: "API → Queue Pattern"
+        type: normative
+
+  - number: 11
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Synchronous Wait for Async Task"
+        type: normative
+        rule: prohibited
+      - number: "11.2"
+        title: "Large Message Payloads"
+        type: normative
+        rule: prohibited
+      - number: "11.3"
+        title: "Non-Idempotent Tasks"
+        type: normative
+        rule: prohibited
+
+  - number: 12
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Queue Testing Utilities"
+        type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "ISO 9001:2015 Integration"
+        type: normative
+
+  - number: 14
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "14.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "14.2"
+        title: "Quality Gates"
+        type: normative
+
+# Queue types
+queue_types:
+  - type: "Task Queue"
+    purpose: "Execute background tasks asynchronously"
+    characteristics:
+      - "Point-to-point (one consumer per message)"
+      - "FIFO ordering (within priority level)"
+      - "Idempotent processing preferred"
+    use_cases:
+      - "Send emails"
+      - "Generate reports"
+      - "Process uploaded files"
+      - "Data transformations"
+
+  - type: "Event Queue (Pub/Sub)"
+    purpose: "Distribute events to multiple subscribers"
+    characteristics:
+      - "Publish-Subscribe pattern"
+      - "Multiple consumers receive same message"
+      - "Event-driven architecture"
+    use_cases:
+      - "Notify multiple systems"
+      - "Trigger multiple workflows"
+      - "Fan-out processing"
+
+  - type: "Priority Queue"
+    purpose: "Process high-priority messages first"
+    characteristics:
+      - "Multiple priority levels (critical, high, normal, low)"
+      - "High-priority messages jump queue"
+      - "Prevents low-priority starvation"
+    use_cases:
+      - "User-facing operations (high priority)"
+      - "Batch processing (low priority)"
+      - "Emergency tasks (critical priority)"
+
+# Message patterns
+message_patterns:
+  - pattern: "Fire-and-Forget"
+    description: "Send message, don't wait for result"
+    delivery_guarantee: "At-most-once (message may be lost)"
+    use_cases:
+      - "Non-critical notifications"
+      - "Logging, analytics"
+      - "Best-effort operations"
+
+  - pattern: "Request-Reply"
+    description: "Send message, wait for result"
+    delivery_guarantee: "At-least-once (with retries)"
+    use_cases:
+      - "Generate reports and return data"
+      - "Data transformations"
+      - "External API calls"
+    caution: "Blocking wait negates async benefits. Use sparingly."
+
+  - pattern: "Delayed Processing"
+    description: "Schedule message for future processing"
+    use_cases:
+      - "Scheduled reminders"
+      - "Delayed retries"
+      - "Time-based workflows"
+
+  - pattern: "Batching"
+    description: "Accumulate messages, process in batch"
+    use_cases:
+      - "Bulk database operations"
+      - "Batch API calls"
+      - "Aggregations"
+
+# Delivery guarantees
+delivery_guarantees:
+  - guarantee: "At-Most-Once"
+    description: "Message delivered 0 or 1 times (may be lost)"
+    implementation: "No acknowledgment, no retries"
+    use_cases:
+      - "Non-critical logging"
+      - "Best-effort notifications"
+      - "Performance-critical, tolerate loss"
+
+  - guarantee: "At-Least-Once"
+    description: "Message delivered 1+ times (duplicates possible)"
+    implementation: "Acknowledge after processing, retry on failure"
+    use_cases:
+      - "Idempotent operations"
+      - "Most background tasks"
+      - "Event processing"
+    requirement: "Tasks must be idempotent (ERR-001 §7)"
+
+  - guarantee: "Exactly-Once"
+    description: "Message delivered exactly 1 time (no loss, no duplicates)"
+    implementation: "Idempotency keys + deduplication"
+    use_cases:
+      - "Financial transactions"
+      - "Critical data operations"
+      - "Non-idempotent tasks"
+
+# Retry decision matrix
+retry_decisions:
+  - error_type: "Network timeout"
+    retry: true
+    max_retries: 5
+    backoff: "Exponential"
+
+  - error_type: "Database unavailable"
+    retry: true
+    max_retries: 3
+    backoff: "Exponential"
+
+  - error_type: "Invalid input"
+    retry: false
+    max_retries: 0
+    backoff: "N/A"
+
+  - error_type: "External API 5xx"
+    retry: true
+    max_retries: 5
+    backoff: "Exponential"
+
+  - error_type: "External API 4xx"
+    retry: false
+    max_retries: 0
+    backoff: "N/A"
+
+# Message structure
+message_structure:
+  identification:
+    - field: "message_id"
+      type: "UUID v4"
+      required: true
+    - field: "correlation_id"
+      type: "string"
+      required: true
+      description: "For distributed tracing"
+    - field: "timestamp"
+      type: "datetime"
+      required: true
+
+  content:
+    - field: "event_type"
+      type: "string"
+      required: true
+      description: "EVT-001 event name"
+    - field: "payload"
+      type: "dict"
+      required: true
+
+  metadata:
+    - field: "tenant_id"
+      type: "string"
+      required: false
+    - field: "user_id"
+      type: "string"
+      required: false
+    - field: "priority"
+      type: "int (0-9)"
+      required: false
+      default: 5
+    - field: "ttl"
+      type: "int (seconds)"
+      required: false
+
+  retry_tracking:
+    - field: "attempt"
+      type: "int"
+      default: 1
+    - field: "max_attempts"
+      type: "int"
+      default: 3
+
+# Alerting thresholds
+alerting_thresholds:
+  - metric: "Queue depth"
+    warning: ">1000"
+    critical: ">5000"
+
+  - metric: "Wait time"
+    warning: ">30s"
+    critical: ">60s"
+
+  - metric: "Failed messages"
+    warning: ">10/min"
+    critical: ">50/min"
+
+  - metric: "DLQ size"
+    warning: ">100"
+    critical: ">500"
+
+  - metric: "Active workers"
+    warning: "<50% capacity"
+    critical: "<25% capacity"
+
+# Anti-patterns
+anti_patterns:
+  - code: "QUEUE-001-SYNC"
+    pattern: "Synchronous wait for async task (blocking .get())"
+    severity: "ERROR"
+    correct: "Return task_id to client, poll status endpoint"
+
+  - code: "QUEUE-001-PAYLOAD"
+    pattern: "Large message payloads (>1MB)"
+    severity: "ERROR"
+    correct: "Store large data externally, pass reference"
+
+  - code: "QUEUE-001-IDEMPOTENT"
+    pattern: "Non-idempotent tasks without deduplication"
+    severity: "ERROR"
+    correct: "Use idempotency keys or deduplication"
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - "Message queue broker configured (Redis/RabbitMQ)"
+    - "Celery workers deployed with appropriate concurrency"
+    - "Dead letter queue implemented"
+    - "Retry policies configured per task type"
+    - "Queue monitoring dashboards created"
+    - "Correlation IDs propagated through queue messages"
+
+  quality_gates:
+    - "Message processing latency P95 < 5s"
+    - "Failed message rate < 1%"
+    - "DLQ processed within 24 hours"
+    - "All tasks idempotent or use deduplication"
+    - "100% test coverage for queue tasks"
+
+# Cross-references
+cross_references:
+  - source: "QUEUE-001 §4"
+    target: "CEL-001"
+    relationship: "Celery implements QUEUE-001 patterns"
+
+  - source: "QUEUE-001 §4.2"
+    target: "EVT-001"
+    relationship: "Event naming for pub/sub queues"
+
+  - source: "QUEUE-001 §7"
+    target: "ERR-001 §7"
+    relationship: "Retry strategies"
+
+  - source: "QUEUE-001 §8"
+    target: "LOG-001 §6"
+    relationship: "Correlation ID propagation"

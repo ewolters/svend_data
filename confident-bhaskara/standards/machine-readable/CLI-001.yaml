@@ -1,0 +1,542 @@
+# CLI-001: Synara Command-Line Interface Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: CLI-001
+  title: "Synara Command-Line Interface Standard"
+  version: "1.2"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: "CLI-001 v1.1 (2025-11-27)"
+  author: "Claude (Systems Architect)"
+  machine_readable: CLI-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Biological Layering"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event Taxonomy"
+    - standard: REF-001
+      version: "≥ 1.1"
+      section: "§4"
+      requirement: "Reflex Orchestration"
+    - standard: PRM-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Primitive Architecture"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Input/Output Contract"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Security Architecture - Governance-Before-Autonomy"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4-7"
+      requirement: "Security Operations - SIEM, Incident Response"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§4-6"
+      requirement: "Error Classification & Handling"
+    - standard: ERR-002
+      version: "≥ 0.1"
+      section: "§3-5"
+      requirement: "Error Envelope Standard"
+    - standard: LOG-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Structured Logging"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Audit Trail & Compliance"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4-6"
+      requirement: "Causality Tracking Graph"
+    - standard: VAL-001
+      version: "≥ 1.1"
+      section: "§4-6"
+      requirement: "Validation Patterns"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 5"
+      requirement: "Governance"
+    - standard: SYS-100
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "System of Systems"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Systems Thinking"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-6"
+      requirement: "Documentation Standard"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Cross-Reference Engine"
+    - standard: IAM-001
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Identity & Access Management"
+    - standard: AUTH-001
+      version: "≥ 1.0"
+      section: "§4.1"
+      requirement: "Authentication & Password Policy"
+  external: []
+
+related_standards:
+  - standard: IO-001
+    version: "≥ 1.0"
+    relationship: "I/O contracts"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "event emission"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations integration"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "error classification"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "error envelope format"
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "structured logging"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit trail integration"
+  - standard: MGR-001
+    version: "≥ 1.0"
+    relationship: "manager patterns for admin commands"
+  - standard: IAM-001
+    version: "≥ 1.0"
+    relationship: "user and role management"
+  - standard: AUTH-001
+    version: "≥ 1.0"
+    relationship: "password policy for user provisioning"
+
+sections:
+  - number: 1
+    title: "PURPOSE & SCOPE"
+    type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "COMMAND ARCHITECTURE"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "SESSION MANAGEMENT"
+    type: normative
+
+  - number: 6
+    title: "CORE COMMANDS"
+    type: normative
+    rule: mandatory
+
+  - number: 7
+    title: "OUTPUT FORMATS"
+    type: normative
+
+  - number: 8
+    title: "ERROR HANDLING"
+    type: normative
+    subsections:
+      - number: "8.4"
+        title: "ERR-001 Integration: Error Classification"
+        type: normative
+        rule: mandatory
+      - number: "8.5"
+        title: "ERR-002 Integration: Error Envelope"
+        type: normative
+        rule: mandatory
+      - number: "8.6"
+        title: "Error Code Registry"
+        type: normative
+
+  - number: 9
+    title: "SECURITY & AUTHENTICATION"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "9.4"
+        title: "SEC-002 Integration: Security Operations"
+        type: normative
+        rule: mandatory
+      - number: "9.5"
+        title: "Security Event Taxonomy"
+        type: normative
+      - number: "9.6"
+        title: "Credential Security"
+        type: normative
+        rule: mandatory
+      - number: "9.7"
+        title: "Session Security"
+        type: normative
+
+  - number: 10
+    title: "SCRIPTING & AUTOMATION"
+    type: normative
+
+  - number: 11
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: "11A"
+    title: "LOGGING & AUDIT (LOG-001/AUD-001 Integration)"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "11A.1"
+        title: "Structured Logging (LOG-001)"
+        type: normative
+        rule: mandatory
+      - number: "11A.2"
+        title: "Log Correlation"
+        type: normative
+        rule: mandatory
+      - number: "11A.3"
+        title: "Log Level Mapping"
+        type: normative
+      - number: "11A.4"
+        title: "Audit Trail (AUD-001)"
+        type: normative
+        rule: mandatory
+      - number: "11A.5"
+        title: "Audit Query Commands"
+        type: informative
+      - number: "11A.6"
+        title: "CTG Node Creation"
+        type: normative
+        rule: mandatory
+
+  - number: 12
+    title: "ADMINISTRATIVE CONTROL (MGR-001 Integration)"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Manager Pattern Integration"
+        type: normative
+        rule: mandatory
+      - number: "12.2"
+        title: "Administrative Command Security"
+        type: normative
+        rule: mandatory
+      - number: "12.3"
+        title: "Administrative Command Taxonomy"
+        type: normative
+      - number: "12.4"
+        title: "Batch Operations"
+        type: informative
+
+  - number: 13
+    title: "DIRECTORY STRUCTURE"
+    type: informative
+
+  - number: 14
+    title: "INSTALLATION & SETUP"
+    type: informative
+
+  - number: 15
+    title: "ANTI-PATTERNS (FORBIDDEN)"
+    type: normative
+    rule: prohibited
+
+  - number: 16
+    title: "MIGRATION PATH"
+    type: informative
+
+  - number: 17
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 18
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 19
+    title: "REVISION HISTORY"
+    type: informative
+
+# Command categories
+command_categories:
+  - category: system
+    description: "System administration"
+    commands:
+      - "syn system status"
+      - "syn system health"
+      - "syn system config"
+
+  - category: event
+    description: "Event management"
+    commands:
+      - "syn event publish"
+      - "syn event list"
+      - "syn event replay"
+
+  - category: reflex
+    description: "Reflex management"
+    commands:
+      - "syn reflex list"
+      - "syn reflex enable"
+      - "syn reflex disable"
+
+  - category: primitive
+    description: "Primitive management"
+    commands:
+      - "syn primitive register"
+      - "syn primitive list"
+      - "syn primitive execute"
+
+  - category: tenant
+    description: "Tenant administration (IAM-001 compliant)"
+    commands:
+      - "syn admin tenant create"
+      - "syn admin tenant provision"
+      - "syn admin tenant bootstrap"
+      - "syn admin tenant list"
+      - "syn admin tenant activate"
+      - "syn admin tenant deactivate"
+
+  - category: user
+    description: "User management (IAM-001/AUTH-001 compliant)"
+    commands:
+      - "syn admin user create"
+      - "syn admin user list"
+      - "syn admin user info"
+      - "syn admin user assign-role"
+      - "syn admin user revoke-role"
+      - "syn admin user activate"
+      - "syn admin user deactivate"
+      - "syn admin user reset-password"
+
+  - category: dev
+    description: "Development workflows"
+    commands:
+      - "syn dev migrate"
+      - "syn dev test"
+      - "syn dev shell"
+
+  - category: audit
+    description: "Audit trail operations (NEW v1.1)"
+    commands:
+      - "syn audit list"
+      - "syn audit query"
+      - "syn audit verify"
+      - "syn audit export"
+
+  - category: security
+    description: "Security operations (NEW v1.1)"
+    commands:
+      - "syn session logout --clear-credentials"
+      - "syn security events"
+
+# Output formats
+output_formats:
+  - format: table
+    description: "Human-readable table"
+    flag: "--format table"
+    default: true
+
+  - format: json
+    description: "Machine-readable JSON"
+    flag: "--format json"
+    default: false
+
+  - format: yaml
+    description: "YAML output"
+    flag: "--format yaml"
+    default: false
+
+  - format: csv
+    description: "CSV for spreadsheets"
+    flag: "--format csv"
+    default: false
+
+# Exit codes (updated for ERR-001 integration)
+exit_codes:
+  - code: 0
+    meaning: "Success"
+    severity: null
+    recoverability: null
+
+  - code: 1
+    meaning: "Validation error"
+    err_code_prefix: "CLI-VAL"
+    severity: "MEDIUM"
+    recoverability: "user_fixable"
+
+  - code: 2
+    meaning: "Authentication failed"
+    err_code_prefix: "CLI-AUTH"
+    severity: "HIGH"
+    recoverability: "retryable"
+
+  - code: 3
+    meaning: "Authorization denied"
+    err_code_prefix: "CLI-PERM"
+    severity: "HIGH"
+    recoverability: "admin_required"
+
+  - code: 4
+    meaning: "Resource not found"
+    err_code_prefix: "CLI-RES"
+    severity: "MEDIUM"
+    recoverability: "user_fixable"
+
+  - code: 5
+    meaning: "Governance blocked"
+    err_code_prefix: "CLI-GOV"
+    severity: "CRITICAL"
+    recoverability: "admin_required"
+
+  - code: 6
+    meaning: "Timeout"
+    err_code_prefix: "CLI-TIME"
+    severity: "MEDIUM"
+    recoverability: "retryable"
+
+  - code: 99
+    meaning: "System error"
+    err_code_prefix: "CLI-SYS"
+    severity: "CRITICAL"
+    recoverability: "permanent"
+
+# Security event taxonomy (SEC-002 integration)
+security_events:
+  - event_type: "cli.security.auth.success"
+    siem_severity: "INFO"
+    description: "Successful authentication"
+
+  - event_type: "cli.security.auth.failure"
+    siem_severity: "WARN"
+    description: "Failed authentication attempt"
+
+  - event_type: "cli.security.auth.expired"
+    siem_severity: "WARN"
+    description: "Token/session expired"
+
+  - event_type: "cli.security.permission.denied"
+    siem_severity: "WARN"
+    description: "Permission check failed"
+
+  - event_type: "cli.security.tenant.access_denied"
+    siem_severity: "ERROR"
+    description: "Cross-tenant access attempt"
+
+  - event_type: "cli.security.anomaly.credential_misuse"
+    siem_severity: "CRITICAL"
+    description: "Credential abuse detected"
+
+  - event_type: "cli.security.admin.action"
+    siem_severity: "INFO"
+    description: "Administrative command executed"
+
+# Anti-patterns
+anti_patterns:
+  - id: "CLI-001-AP-001"
+    name: "Direct DB Access"
+    description: "Bypassing the 10-layer pipeline"
+    rule: prohibited
+
+  - id: "CLI-001-AP-002"
+    name: "Hardcoded Credentials"
+    description: "Embedding secrets in scripts"
+    rule: prohibited
+
+  - id: "CLI-001-AP-003"
+    name: "Missing Audit Trail"
+    description: "Operations without CTG logging"
+    rule: prohibited
+
+  - id: "CLI-001-AP-004"
+    name: "Synchronous Blocking"
+    description: "Long operations without progress indicators"
+    rule: prohibited
+
+  - id: "CLI-001-AP-005"
+    name: "Unmasked Sensitive Data"
+    description: "Logging credentials or secrets in plaintext"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "CLI-001 §4"
+    target: "SBL-001 §5"
+    relationship: "Pipeline integration"
+
+  - source: "CLI-001 §6"
+    target: "EVT-001 §4"
+    relationship: "Event command naming"
+
+  - source: "CLI-001 §8.4"
+    target: "ERR-001 §4"
+    relationship: "Error classification"
+
+  - source: "CLI-001 §8.5"
+    target: "ERR-002 §3"
+    relationship: "Error envelope format"
+
+  - source: "CLI-001 §9.4"
+    target: "SEC-002 §4-5"
+    relationship: "Security operations integration"
+
+  - source: "CLI-001 §9.6"
+    target: "SEC-001 §4.3"
+    relationship: "Credential protection"
+
+  - source: "CLI-001 §11A.1"
+    target: "LOG-001 §4"
+    relationship: "Structured logging"
+
+  - source: "CLI-001 §11A.4"
+    target: "AUD-001 §4-5"
+    relationship: "Audit trail requirements"
+
+  - source: "CLI-001 §11A.6"
+    target: "CTG-001 §4"
+    relationship: "CTG node creation"
+
+  - source: "CLI-001 §12"
+    target: "MGR-001 §4"
+    relationship: "Manager pattern integration"
+
+# Revision history
+revision_history:
+  - version: "1.0"
+    date: "2025-11-16"
+    author: "Claude"
+    changes: "Initial CLI-001 release"
+
+  - version: "1.1"
+    date: "2025-11-27"
+    author: "Claude"
+    changes: |
+      - SEC-002 security operations integration (§9.4-9.7)
+      - ERR-001/ERR-002 error handling (§8.4-8.6)
+      - LOG-001/AUD-001 logging & audit (§11A)
+      - MGR-001 administrative control (§12)
+      - Updated compliance mapping (§18)
+      - Added security event taxonomy
+      - Added audit command category

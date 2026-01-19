@@ -1,0 +1,460 @@
+# BIND-001: Document Binder Control System
+# Machine-readable specification per SCG-001/SCG-002
+
+standard_id: BIND-001
+title: Document Binder Control System
+version: 1.0.0
+status: draft
+category: document_control
+
+metadata:
+  author: Synara Standards Committee
+  created: "2025-11-28"
+  last_updated: "2025-11-28"
+
+dependencies:
+  - SEC-001   # Security Core
+  - SEC-002   # Security Implementation
+  - AUD-001   # Audit Trail Core
+  - AUD-002   # Audit Trail Implementation
+  - EVT-001   # Event Architecture
+  - EVT-002   # Event Implementation
+  - CTG-001   # Categorization
+  - LOG-001   # Logging
+
+compliance_targets:
+  - standard: ISO 27001:2022
+    clauses:
+      - id: A.5.1
+        description: Information security policies
+      - id: A.7.2.2
+        description: Information security awareness education and training
+      - id: A.12.1.2
+        description: Change management
+  - standard: SOC 2
+    clauses:
+      - id: CC2.2
+        description: Communication with stakeholders
+      - id: CC5.2
+        description: Control activities
+      - id: CC8.1
+        description: Change management procedures
+  - standard: 21 CFR Part 11
+    clauses:
+      - id: "11.10"
+        description: Electronic records controls
+      - id: "11.50"
+        description: Signature manifestations
+      - id: "11.70"
+        description: Signature/record linking
+      - id: "11.100"
+        description: General requirements for electronic signatures
+  - standard: ISO 9001:2015
+    clauses:
+      - id: "7.5"
+        description: Documented information
+
+# Document Lifecycle
+lifecycle:
+  states:
+    - name: draft
+      description: Initial creation, editable
+      editable: true
+      terminal: false
+    - name: review
+      description: Under review, read-only
+      editable: false
+      terminal: false
+    - name: approved
+      description: Active, effective document
+      editable: false
+      terminal: false
+    - name: superseded
+      description: Replaced by newer version
+      editable: false
+      terminal: false
+    - name: obsolete
+      description: No longer valid, retained for audit
+      editable: false
+      terminal: false
+    - name: archived
+      description: Long-term storage
+      editable: false
+      terminal: true
+    - name: rejected
+      description: Failed review/approval
+      editable: false
+      terminal: true
+
+  transitions:
+    - from: draft
+      to: review
+      required_signatures: [author]
+      required_permissions: [binder.document.submit_review]
+      audit_event: binder.document.submitted_for_review
+    - from: draft
+      to: rejected
+      required_signatures: []
+      required_permissions: [binder.document.reject]
+      audit_event: binder.document.draft_rejected
+    - from: review
+      to: approved
+      required_signatures: [reviewer, approver]
+      required_permissions: [binder.document.approve]
+      audit_event: binder.document.approved
+    - from: review
+      to: draft
+      required_signatures: []
+      required_permissions: [binder.document.return_to_draft]
+      audit_event: binder.document.returned_to_draft
+    - from: review
+      to: rejected
+      required_signatures: [reviewer]
+      required_permissions: [binder.document.reject]
+      audit_event: binder.document.rejected
+    - from: approved
+      to: superseded
+      required_signatures: []
+      required_permissions: [binder.document.supersede]
+      audit_event: binder.document.superseded
+    - from: approved
+      to: obsolete
+      required_signatures: [owner, approver]
+      required_permissions: [binder.document.obsolete]
+      audit_event: binder.document.obsoleted
+    - from: superseded
+      to: archived
+      required_signatures: []
+      required_permissions: [binder.document.archive]
+      audit_event: binder.document.archived
+    - from: obsolete
+      to: archived
+      required_signatures: []
+      required_permissions: [binder.document.archive]
+      audit_event: binder.document.archived
+    - from: obsolete
+      to: draft
+      required_signatures: [owner]
+      required_permissions: [binder.document.reactivate]
+      audit_event: binder.document.reactivated
+
+# Document Types
+document_types:
+  - id: policy
+    name: Policy
+    ctg_category: DOC.POLICY
+  - id: sop
+    name: Standard Operating Procedure
+    ctg_category: DOC.PROCEDURE
+  - id: wi
+    name: Work Instruction
+    ctg_category: DOC.PROCEDURE
+  - id: form
+    name: Form
+    ctg_category: DOC.FORM
+  - id: spec
+    name: Specification
+    ctg_category: DOC.TECHNICAL
+  - id: protocol
+    name: Protocol
+    ctg_category: DOC.QUALITY
+  - id: report
+    name: Report
+    ctg_category: DOC.QUALITY
+  - id: training
+    name: Training Material
+    ctg_category: DOC.TRAINING
+  - id: competency
+    name: Competency Record
+    ctg_category: DOC.TRAINING
+  - id: submission
+    name: Regulatory Submission
+    ctg_category: DOC.REGULATORY
+  - id: certificate
+    name: Certificate
+    ctg_category: DOC.REGULATORY
+  - id: diagram
+    name: Diagram
+    ctg_category: DOC.TECHNICAL
+  - id: schema
+    name: Schema
+    ctg_category: DOC.TECHNICAL
+
+# Electronic Signatures
+signatures:
+  meanings:
+    - id: authorship
+      description: Document creation
+    - id: review
+      description: Technical review completed
+    - id: approval
+      description: Formal approval granted
+    - id: acknowledgment
+      description: Read and understood
+    - id: witness
+      description: Witnessed signature
+    - id: verification
+      description: Data verification
+
+  roles:
+    - id: author
+      description: Document author
+    - id: reviewer
+      description: Technical reviewer
+    - id: approver
+      description: Approval authority
+    - id: owner
+      description: Document owner
+    - id: witness
+      description: Witness to signature
+    - id: trainee
+      description: Training recipient
+    - id: trainer
+      description: Training provider
+
+  workflows:
+    - id: sop_approval
+      document_type: sop
+      from_state: review
+      to_state: approved
+      requirements:
+        - role: author
+          meaning: authorship
+          order: 1
+        - role: reviewer
+          meaning: review
+          order: 2
+        - role: approver
+          meaning: approval
+          order: 3
+    - id: policy_approval
+      document_type: policy
+      from_state: review
+      to_state: approved
+      requirements:
+        - role: author
+          meaning: authorship
+        - role: reviewer
+          meaning: review
+        - role: owner
+          meaning: approval
+        - role: approver
+          meaning: approval
+
+# Training Management
+training:
+  methods:
+    - id: classroom
+      description: Instructor-led classroom
+    - id: self_study
+      description: Self-paced reading
+    - id: hands_on
+      description: Practical demonstration
+    - id: online
+      description: E-learning module
+    - id: ojt
+      description: On-the-job training
+    - id: assessment
+      description: Competency assessment only
+
+  statuses:
+    - id: assigned
+      description: Training assigned, not started
+    - id: in_progress
+      description: Training started
+    - id: completed
+      description: Training completed successfully
+    - id: failed
+      description: Assessment failed
+    - id: expired
+      description: Training expired, retraining required
+    - id: waived
+      description: Training waived with justification
+
+  defaults:
+    passing_score: 80.0
+    expiration_months: 12
+
+# Change Control
+change_control:
+  change_types:
+    - document_created
+    - document_updated
+    - document_approved
+    - document_rejected
+    - document_superseded
+    - document_obsoleted
+    - document_archived
+    - signature_added
+    - training_assigned
+    - training_completed
+    - workflow_transition
+
+# Security Permissions
+permissions:
+  document:
+    - binder.document.create
+    - binder.document.read
+    - binder.document.update
+    - binder.document.delete
+    - binder.document.submit_review
+    - binder.document.approve
+    - binder.document.reject
+    - binder.document.supersede
+    - binder.document.obsolete
+    - binder.document.archive
+    - binder.document.reactivate
+  signature:
+    - binder.signature.create
+    - binder.signature.read
+    - binder.signature.verify
+  training:
+    - binder.training.assign
+    - binder.training.complete
+    - binder.training.read
+    - binder.training.waive
+  change_control:
+    - binder.change.read
+    - binder.change.export
+  admin:
+    - binder.admin.verify_chain
+    - binder.admin.export_certificate
+
+  role_mappings:
+    binder_reader:
+      - binder.document.read
+      - binder.signature.read
+      - binder.training.read
+      - binder.change.read
+    binder_author:
+      - binder.document.create
+      - binder.document.read
+      - binder.document.update
+      - binder.document.submit_review
+      - binder.signature.create
+      - binder.signature.read
+      - binder.training.read
+      - binder.change.read
+    binder_reviewer:
+      - binder.document.read
+      - binder.document.update
+      - binder.signature.create
+      - binder.signature.read
+      - binder.signature.verify
+      - binder.training.read
+      - binder.change.read
+    binder_approver:
+      - binder.document.read
+      - binder.document.approve
+      - binder.document.reject
+      - binder.signature.create
+      - binder.signature.read
+      - binder.signature.verify
+      - binder.training.read
+      - binder.training.assign
+      - binder.change.read
+    binder_admin:
+      - "*"  # All permissions
+
+# Events
+events:
+  document:
+    - binder.document.created
+    - binder.document.updated
+    - binder.document.submitted
+    - binder.document.approved
+    - binder.document.rejected
+    - binder.document.superseded
+    - binder.document.archived
+  signature:
+    - binder.signature.created
+    - binder.signature.verified
+  training:
+    - binder.training.assigned
+    - binder.training.completed
+    - binder.training.expired
+  integrity:
+    - binder.integrity.verified
+    - binder.integrity.violation
+
+# Hash Chain Configuration
+integrity:
+  algorithm: SHA-256
+  chain_fields:
+    - content_hash      # Hash of content only
+    - integrity_hash    # Hash of content + metadata
+    - previous_hash     # Link to prior version
+    - diff_hash         # Hash of changes from previous
+
+# Acceptance Criteria
+acceptance_criteria:
+  functional:
+    - id: BIND-F01
+      requirement: Document lifecycle follows state machine
+      verification: Unit test state transitions
+    - id: BIND-F02
+      requirement: Hash chain verified on read
+      verification: Integration test chain verification
+    - id: BIND-F03
+      requirement: Electronic signatures per 21 CFR Part 11
+      verification: Compliance audit checklist
+    - id: BIND-F04
+      requirement: Training records linked to documents
+      verification: Integration test training flow
+    - id: BIND-F05
+      requirement: Change control log immutable
+      verification: Audit trail verification
+    - id: BIND-F06
+      requirement: PDF certificates generated
+      verification: Export test with signature table
+
+  non_functional:
+    - id: BIND-NF01
+      requirement: Document create < 100ms
+      metric: p95 latency
+    - id: BIND-NF02
+      requirement: Chain verification < 500ms
+      metric: p95 for 100 versions
+    - id: BIND-NF03
+      requirement: Certificate generation < 2s
+      metric: p95 with reportlab
+    - id: BIND-NF04
+      requirement: Training query < 50ms
+      metric: p95 per trainee
+
+# Cross-References
+cross_references:
+  - section: S3
+    references: [CTG-001]
+    integration: Document type categorization
+  - section: S4
+    references: []
+    integration: Hash chain implementation
+  - section: S5
+    references: [AUD-001, AUD-002]
+    integration: Signature audit logging
+  - section: S6
+    references: [EVT-001, EVT-002]
+    integration: Training event integration
+  - section: S7
+    references: [LOG-001]
+    integration: Change control logging
+  - section: S8
+    references: [SEC-001, SEC-002]
+    integration: Permission enforcement
+  - section: S9
+    references: []
+    integration: Certificate generation
+  - section: S10
+    references: [EVT-001, EVT-002]
+    integration: Event-driven architecture
+  - section: S11
+    references: [All]
+    integration: Unified API
+
+# Revision History
+revision_history:
+  - version: 1.0.0
+    date: "2025-11-28"
+    author: Synara Standards Committee
+    changes: Initial release

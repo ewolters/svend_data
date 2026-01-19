@@ -1,0 +1,161 @@
+# OBS-001: Observability Standard (Alias to TEL-001)
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: OBS-001
+  title: "Observability Standard (Alias)"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-25"
+  supersedes: None
+  author: "Claude (Systems Architect)"
+  machine_readable: OBS-001.yaml
+  alias_for: TEL-001
+  alias_reason: >
+    OBS-001 was originally planned as a standalone observability standard.
+    Analysis revealed that TEL-001 (Telemetry & Observability Standard) already
+    provides comprehensive coverage of the MELT framework (Metrics, Events, Logs,
+    Traces), alerting, dashboards, and compliance monitoring. To avoid duplication
+    and maintain DRY principles, OBS-001 is established as a formal alias with
+    section mappings for backward compatibility.
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.0"
+      section: "§4, §6"
+      requirement: "Canonical documentation structure"
+    - standard: TEL-001
+      version: "≥ 1.0"
+      section: "§1-14"
+      requirement: "Primary standard (alias target)"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.12.4"
+      requirement: "Logging and monitoring"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2"
+      requirement: "System monitoring"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "CA-7"
+      requirement: "Continuous monitoring"
+
+# Alias mapping: OBS-001 section → TEL-001 section
+alias_mappings:
+  - legacy_reference: "OBS-001 §1"
+    canonical_reference: "TEL-001 §1"
+    topic: "Scope and Purpose"
+
+  - legacy_reference: "OBS-001 §2"
+    canonical_reference: "TEL-001 §2"
+    topic: "Normative References"
+
+  - legacy_reference: "OBS-001 §3"
+    canonical_reference: "TEL-001 §3"
+    topic: "Terminology"
+
+  - legacy_reference: "OBS-001 §4"
+    canonical_reference: "TEL-001 §4"
+    topic: "Telemetry Architecture"
+
+  - legacy_reference: "OBS-001 §5"
+    canonical_reference: "TEL-001 §5"
+    topic: "Metrics Specification"
+
+  - legacy_reference: "OBS-001 §6"
+    canonical_reference: "TEL-001 §5, §6, §7"
+    topic: "Metrics, Logs, Traces (Observability Pillars)"
+    notes: >
+      Legacy OBS-001 §6 references typically mean observability features.
+      Map to TEL-001 §5 (Metrics), §6 (Logs), or §7 (Traces) based on context.
+
+  - legacy_reference: "OBS-001 §7"
+    canonical_reference: "TEL-001 §8"
+    topic: "Alerting Framework"
+
+  - legacy_reference: "OBS-001 §8"
+    canonical_reference: "TEL-001 §9"
+    topic: "Dashboards Specification"
+
+  - legacy_reference: "OBS-001 §9"
+    canonical_reference: "TEL-001 §10"
+    topic: "Anti-Patterns"
+
+  - legacy_reference: "OBS-001 §10"
+    canonical_reference: "TEL-001 §11, §12"
+    topic: "Testing Requirements & Compliance"
+
+# Specific reference migrations for SCH-001.md
+reference_migrations:
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 ≥ 1.0 §6"
+    canonical_pattern: "TEL-001 ≥ 1.0 §5 (Metrics)"
+    context: "Metrics emission requirements"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §6 (Metrics)"
+    canonical_pattern: "TEL-001 §5 (Metrics)"
+    context: "Metrics specification"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §6 (Metrics & Monitoring)"
+    canonical_pattern: "TEL-001 §5 (Metrics) + §8 (Alerting)"
+    context: "Combined metrics and alerting"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §6 (Observability)"
+    canonical_pattern: "TEL-001 §4 (Architecture)"
+    context: "General observability requirements"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §6 (Audit Trail)"
+    canonical_pattern: "TEL-001 §6 (Logs) + AUD-001 §4"
+    context: "Audit logging requirements"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §6 (Structured Logging)"
+    canonical_pattern: "TEL-001 §6 (Logs)"
+    context: "Log format specification"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §6 (Distributed Tracing)"
+    canonical_pattern: "TEL-001 §7 (Traces)"
+    context: "Distributed tracing requirements"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §6 (Metrics Exposition)"
+    canonical_pattern: "TEL-001 §5.1 (Core Metrics)"
+    context: "Prometheus metrics exposition"
+
+  - file: "SCH-001.md"
+    legacy_pattern: "OBS-001 §7 (Alerting)"
+    canonical_pattern: "TEL-001 §8 (Alerting)"
+    context: "Alerting framework"
+
+# Cross-references to canonical standard
+cross_references:
+  - source: "OBS-001"
+    target: "TEL-001"
+    relationship: "alias"
+    notes: "OBS-001 is a formal alias for TEL-001"
+
+  - source: "OBS-001 §6"
+    target: "TEL-001 §5-7"
+    relationship: "maps_to"
+    notes: "Legacy observability pillar references"
+
+  - source: "OBS-001 §7"
+    target: "TEL-001 §8"
+    relationship: "maps_to"
+    notes: "Alerting requirements"
+
+# Deprecation notice
+deprecation:
+  deprecated: false
+  notes: >
+    OBS-001 is not deprecated but serves as a permanent alias to TEL-001.
+    New implementations SHOULD reference TEL-001 directly. Existing references
+    to OBS-001 remain valid through the alias mapping mechanism.
+  migration_path: "Use TEL-001 directly for new references"
+  migration_deadline: null

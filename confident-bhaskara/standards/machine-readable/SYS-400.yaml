@@ -1,0 +1,496 @@
+metadata:
+  code: SYS-400
+  title: SUPPORTING SYSTEMS INTEGRATION STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: 2025-11-25
+  supersedes: specs/SYS-400.md (Inventory to Standard)
+  author: Claude (Systems Architect)
+  compliance:
+  - standard: DOC-001
+    min_version: '3.0'
+    description: Documentation Structure - Mandatory Sections
+    section: §4
+  - standard: DOC-002
+    min_version: '1.0'
+    description: Cross-Reference Patterns - Machine-Readable Markers
+    section: §5
+  - standard: XRF-001
+    min_version: '1.0'
+    description: Cross-Reference Engine - Validation
+    section: §6
+  - standard: SPEC-001
+    min_version: '1.0'
+    description: Capability Specification - Architectural Invariants
+    section: §4A
+  - standard: SPEC-002
+    min_version: '1.0'
+    description: Domain Implementation - Workflow Patterns
+    section: §9
+  - standard: SCG-001
+    min_version: '1.0'
+    description: Standards-Compliant Code Generation
+  - standard: SYS-100
+    min_version: '2.0'
+    description: Abstract System Architecture - Layer 2
+    section: §6
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering - 10-Layer Pipeline
+    section: §6
+  - standard: ISO 9001:2015
+    description: Quality Management Systems
+    section: §7.5
+  - standard: ISO 27001:2022
+    description: Information Security Management
+    section: A.12.4.1
+  - standard: 21 CFR Part 11
+    description: Electronic Records
+    section: §11.10(e)
+  related_standards:
+  - standard: SYS-101
+    min_version: '1.0'
+    description: Layer Specifications - Layer 2 Details
+  - standard: SEC-001
+    min_version: '1.0'
+    description: Security Architecture - Tenant Isolation
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy - Supporting System Events
+  machine_readable_source: SYS-400.md
+  generated_at: 2025-11-25 00:00:00+00:00
+
+supporting_systems:
+  description: Layer 2 components providing reusable infrastructure with zero domain semantics
+  systems:
+  - code: Forms
+    module: syn/forms/
+    purpose: Schema-driven form creation, validation, approval
+    spec_integration: SPEC-002 §6 domain data capture
+    models:
+    - FormSchemaVersion
+    - FormInstance
+    - FormField
+  - code: Binder
+    module: syn/synara/binder.py
+    purpose: Self-certifying document control with signatures
+    spec_integration: SPEC-002 §10 compliance artifacts
+    models:
+    - BinderDocument
+    - BinderSignature
+    - ChangeControlLog
+  - code: TaskManager
+    module: syn/task/
+    purpose: Correlation-first task management
+    spec_integration: SPEC-002 §7 workflow orchestration
+    models:
+    - Task
+    - TaskStatus
+    - TaskLog
+  - code: Risk
+    module: syn/risk/
+    purpose: FMEA-based risk management with RPN
+    spec_integration: SPEC-002 §10 compliance framework
+    models:
+    - Risk
+    - Mitigation
+    - RiskReview
+  - code: Org
+    module: syn/org/
+    purpose: Hierarchical organizational structure
+    spec_integration: SPEC-002 §13 RBAC integration
+    models:
+    - OrgDomain
+    - DomainMembership
+
+sections:
+- title: SCOPE AND PURPOSE
+  content: Defines integration standard for Layer 2 supporting systems
+  subsections:
+  - title: Purpose
+    content: Integration patterns, invariants, compliance requirements for supporting systems
+  - title: What are Supporting Systems
+    content: Layer 2 components with zero domain semantics
+  - title: Scope
+    content: All Layer 2 systems, SPEC-001/002 implementations, SCG-001 targets
+
+- title: NORMATIVE REFERENCES
+  content: Standards and documents referenced by SYS-400
+  cross_references:
+  - target: SYS-100
+    type: external
+    description: Abstract System Architecture - Layer 2 position
+  - target: SPEC-001
+    type: external
+    description: Capability Specification - consumption patterns
+  - target: SPEC-002
+    type: external
+    description: Domain Implementation - composition patterns
+  - target: SCG-001
+    type: external
+    description: Code Generation - supporting system templates
+  - target: EVT-001
+    type: external
+    description: Event Taxonomy - event naming
+  - target: SEC-001
+    type: external
+    description: Security Architecture - tenant isolation
+
+- title: TERMINOLOGY
+  content: Core definitions for supporting systems, invariants, correlation-first architecture
+
+- title: INTEGRATION INVARIANTS
+  content: Mandatory integration constraints for all supporting systems
+  subsections:
+  - title: Universal Invariants
+    requirements:
+    - id: INV-4.1-1
+      rule_type: mandatory
+      content: Tenant Isolation MUST Be Universal - All models include tenant_id
+    - id: INV-4.1-2
+      rule_type: mandatory
+      content: Audit Fields MUST Be Complete - created_at, updated_at
+    - id: INV-4.1-3
+      rule_type: recommended
+      content: Correlation ID MUST Propagate - CTG integration
+    - id: INV-4.1-4
+      rule_type: mandatory
+      content: Zero Cross-Module Foreign Keys - correlation-based linking
+    - id: INV-4.1-5
+      rule_type: mandatory
+      content: Events MUST Follow EVT-001 Taxonomy
+  - title: Forms System Invariants
+    requirements:
+    - id: INV-F1
+      rule_type: mandatory
+      content: Schema Validation at Submission
+    - id: INV-F2
+      rule_type: mandatory
+      content: Approval Creates Binder Document
+    - id: INV-F3
+      rule_type: mandatory
+      content: Governance Evaluation Required
+  - title: Binder System Invariants
+    requirements:
+    - id: INV-B1
+      rule_type: mandatory
+      content: Content Hash on Save
+    - id: INV-B2
+      rule_type: mandatory
+      content: Signature Verification Against Hash
+    - id: INV-B3
+      rule_type: mandatory
+      content: ChangeControlLog Immutability
+  - title: Task Manager Invariants
+    requirements:
+    - id: INV-T1
+      rule_type: mandatory
+      content: Correlation-Only References
+    - id: INV-T2
+      rule_type: mandatory
+      content: TaskLog Immutability
+    - id: INV-T3
+      rule_type: mandatory
+      content: Registry-Based Enums
+  - title: Risk System Invariants
+    requirements:
+    - id: INV-R1
+      rule_type: mandatory
+      content: Automatic RPN Calculation
+    - id: INV-R2
+      rule_type: mandatory
+      content: High-RPN Governance Alert
+  - title: Org System Invariants
+    requirements:
+    - id: INV-O1
+      rule_type: mandatory
+      content: Materialized Path Maintenance
+    - id: INV-O2
+      rule_type: mandatory
+      content: Maximum Depth Enforcement
+
+- title: INTER-SYSTEM CONTRACTS
+  content: Communication patterns between supporting systems
+  subsections:
+  - title: Forms to Binder Contract
+    content: Form approval creates Binder document with signature
+  - title: Task to Risk Contract
+    content: High-RPN risks create mitigation tasks
+  - title: Task to Forms Contract
+    content: Tasks link to form instances via correlation
+  - title: Binder to ChangeControlLog Contract
+    content: All document changes logged in ChangeControlLog
+
+- title: EVENT TAXONOMY INTEGRATION
+  content: EVT-001 compliant event naming for supporting systems
+  event_pattern: supporting.{system}.{entity}.{action}
+  event_types:
+  - system: forms
+    events:
+    - supporting.forms.schema.created
+    - supporting.forms.schema.updated
+    - supporting.forms.schema.published
+    - supporting.forms.instance.created
+    - supporting.forms.instance.submitted
+    - supporting.forms.instance.approved
+    - supporting.forms.instance.rejected
+  - system: binder
+    events:
+    - supporting.binder.document.created
+    - supporting.binder.document.updated
+    - supporting.binder.document.signed
+    - supporting.binder.document.approved
+    - supporting.binder.document.obsoleted
+  - system: task
+    events:
+    - supporting.task.task.created
+    - supporting.task.task.assigned
+    - supporting.task.task.status_changed
+    - supporting.task.task.completed
+    - supporting.task.comment.created
+    - supporting.task.comment.deleted
+  - system: risk
+    events:
+    - supporting.risk.risk.created
+    - supporting.risk.risk.recalculated
+    - supporting.risk.risk.mitigated
+    - supporting.risk.mitigation.created
+    - supporting.risk.mitigation.completed
+    - supporting.risk.mitigation.failed
+  - system: org
+    events:
+    - supporting.org.domain.created
+    - supporting.org.domain.moved
+    - supporting.org.domain.archived
+
+- title: SPEC-001/SPEC-002 BRIDGE
+  content: Integration patterns with capability and domain specifications
+  subsections:
+  - title: Capability Integration (SPEC-001)
+    content: How capabilities consume supporting systems
+    cross_references:
+    - target: SPEC-001
+      sections: [§5, §6, §7, §8, §9]
+  - title: Domain Implementation (SPEC-002)
+    content: How domain implementations compose supporting systems
+    cross_references:
+    - target: SPEC-002
+      sections: [§6, §7, §8, §10, §13]
+  - title: SCG-001 Bridge Patterns
+    content: Code generation targeting supporting system patterns
+
+- title: SCG-001 INTEGRATION
+  content: Code generation patterns for supporting systems
+  subsections:
+  - title: Supporting System Code Generation
+    content: Templates and patterns for SCG
+  - title: SCG Validation Rules
+    content: Validation of generated code against SYS-400 invariants
+
+- title: ANTI-PATTERNS
+  content: Common integration mistakes and violations
+  anti_patterns:
+  - id: AP-1
+    name: Cross-Module Foreign Keys
+    rule_type: prohibited
+    wrong: Foreign keys between supporting systems
+    correct: Correlation-based references
+    enforcement: Code review, pre-commit hooks
+  - id: AP-2
+    name: Missing Tenant Isolation
+    rule_type: prohibited
+    wrong: Queries without tenant filter
+    correct: Always filter by tenant_id
+    enforcement: Custom manager, middleware validation
+  - id: AP-3
+    name: Mutable Audit Logs
+    rule_type: prohibited
+    wrong: Updating or deleting audit entries
+    correct: Append-only audit, correction entries
+    enforcement: Model-level overrides, database triggers
+  - id: AP-4
+    name: Domain Logic in Supporting Systems
+    rule_type: prohibited
+    wrong: Business rules in supporting system code
+    correct: Domain logic in governance rules or SPEC-002
+    enforcement: Code review, architecture review
+  - id: AP-5
+    name: Missing Event Emission
+    rule_type: prohibited
+    wrong: State changes without events
+    correct: Events for all state changes
+    enforcement: Signals, post_save hooks
+
+- title: ACCEPTANCE CRITERIA
+  content: Completion requirements for SYS-400 compliance
+  criteria:
+  - id: AC-1
+    criterion: Tenant Isolation
+    metric: 100% of models have tenant_id
+    validation: Model audit script
+  - id: AC-2
+    criterion: Audit Fields
+    metric: 100% of models have created_at/updated_at
+    validation: Model audit script
+  - id: AC-3
+    criterion: Correlation ID
+    metric: ≥90% of models have correlation_id
+    validation: Model audit script
+  - id: AC-4
+    criterion: Zero Cross-Module FK
+    metric: 0 foreign keys between supporting systems
+    validation: Django check constraint
+  - id: AC-5
+    criterion: Event Naming
+    metric: 100% compliance with EVT-001
+    validation: XRF-001 validation
+  - id: AC-6
+    criterion: Immutable Audit Logs
+    metric: 0 update/delete on audit tables
+    validation: Database trigger validation
+  - id: AC-7
+    criterion: Integration Tests
+    metric: ≥95% coverage on inter-system contracts
+    validation: pytest coverage report
+  - id: AC-8
+    criterion: SCG Compatibility
+    metric: All models SCG-ready
+    validation: SCG validation script
+
+- title: COMPLIANCE MAPPING
+  content: Mapping to internal and external standards
+  compliance:
+    internal:
+    - standard: SYS-100
+      section: §6
+      requirement: Layer 2 specification
+      implementation: §1.2, §4
+    - standard: SPEC-001
+      section: §4A
+      requirement: Architectural invariants
+      implementation: §4
+    - standard: SPEC-002
+      section: §9
+      requirement: Workflow reflexes
+      implementation: §6
+    - standard: SCG-001
+      section: §4
+      requirement: Code generation
+      implementation: §8
+    - standard: EVT-001
+      section: §4
+      requirement: Event taxonomy
+      implementation: §6.1
+    - standard: SEC-001
+      section: §4
+      requirement: Tenant isolation
+      implementation: §4.1 Invariant 1
+    iso_9001:
+    - control: §7.5
+      requirement: Documented information
+      implementation: Binder system
+      evidence: BinderDocument records
+    - control: §7.5.3
+      requirement: Control of documented info
+      implementation: ChangeControlLog
+      evidence: Immutable audit trail
+    iso_27001:
+    - control: A.9.2
+      requirement: Access management
+      implementation: OrgDomain RBAC
+      evidence: Domain membership
+    - control: A.12.4.1
+      requirement: Event logging
+      implementation: EventTrace, TaskLog
+      evidence: Audit records
+    cfr_part_11:
+    - control: §11.10(c)
+      requirement: Authority checks
+      implementation: OrgDomain permissions
+      evidence: Permission matrix
+    - control: §11.10(e)
+      requirement: Audit trails
+      implementation: ChangeControlLog, TaskLog
+      evidence: Immutable logs
+    - control: §11.50
+      requirement: Electronic signatures
+      implementation: BinderSignature
+      evidence: Signature records
+    - control: §11.70
+      requirement: Signature uniqueness
+      implementation: UUID-based signature IDs
+      evidence: Database constraints
+    soc_2:
+    - criteria: CC6.1
+      requirement: Logical access
+      implementation: Tenant isolation
+      evidence: tenant_id filtering
+    - criteria: CC7.2
+      requirement: System monitoring
+      implementation: Task, Risk tracking
+      evidence: Status dashboards
+    - criteria: CC8.1
+      requirement: Change management
+      implementation: ChangeControlLog
+      evidence: Change history
+
+- title: DIRECTORY STRUCTURE
+  content: Location of supporting system modules
+  directories:
+  - path: syn/forms/
+    system: Forms
+    purpose: Schema-driven form management
+  - path: syn/forms/models.py
+    system: Forms
+    purpose: FormSchemaVersion, FormInstance, FormField
+  - path: syn/synara/binder.py
+    system: Binder
+    purpose: BinderAPI, document control
+  - path: syn/synara/models.py
+    system: Binder
+    purpose: BinderDocument, BinderSignature, ChangeControlLog
+  - path: syn/task/
+    system: Task Manager
+    purpose: Correlation-first task management
+  - path: syn/task/models.py
+    system: Task Manager
+    purpose: Task, TaskStatus, TaskLog
+  - path: syn/risk/
+    system: Risk
+    purpose: FMEA-based risk management
+  - path: syn/risk/models.py
+    system: Risk
+    purpose: Risk, Mitigation, RiskReview
+  - path: syn/org/
+    system: Org
+    purpose: Organizational hierarchy
+  - path: syn/org/models.py
+    system: Org
+    purpose: OrgDomain, DomainMembership
+
+schema_version: '1.0'
+xrefs:
+- target: SYS-100
+  sections: [§6]
+  relationship: implements
+- target: SYS-101
+  sections: [§6]
+  relationship: details
+- target: SPEC-001
+  sections: [§4A, §5, §6, §7, §8, §9]
+  relationship: consumed_by
+- target: SPEC-002
+  sections: [§4A, §6, §7, §8, §9, §10, §13]
+  relationship: composed_by
+- target: SCG-001
+  sections: [§4]
+  relationship: generates_for
+- target: EVT-001
+  sections: [§4]
+  relationship: follows
+- target: SEC-001
+  sections: [§4, §5.2]
+  relationship: enforces
+- target: specs/SYS-400.md
+  relationship: supersedes
+  description: Original inventory document

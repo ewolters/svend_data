@@ -1,0 +1,361 @@
+# SCG-002: Standards Compilation and Build Reporting Standard
+# Machine-readable specification per DOC-001 S8 and XRF-001 S3
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: SCG-002
+  title: Standards Compilation and Build Reporting Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  author: Claude (Systems Architect)
+  machine_readable: SCG-002.yaml
+
+compliance:
+  required:
+    - standard: DOC-001
+      version: ">=3.0"
+      sections: ["S4"]
+      purpose: Documentation structure
+    - standard: XRF-001
+      version: ">=1.0"
+      sections: ["S3"]
+      purpose: Cross-reference patterns
+    - standard: SCG-001
+      version: ">=1.1"
+      sections: ["S4"]
+      purpose: Pipeline architecture
+    - standard: DEP-001
+      version: ">=1.0"
+      sections: ["S6", "S7"]
+      purpose: Deployment validation
+    - standard: TST-001
+      version: ">=1.0"
+      sections: ["S5"]
+      purpose: Coverage requirements
+    - standard: PRF-001
+      version: ">=1.0"
+      sections: ["S3"]
+      purpose: Performance metrics
+
+  related:
+    - standard: CONFIG-001
+      version: ">=1.0"
+      sections: ["S6"]
+      purpose: Settings validation
+    - standard: LOG-001
+      version: ">=1.1"
+      sections: ["S5"]
+      purpose: JSON logging
+
+relationship_to_scg001:
+  type: extension
+  scg001_capabilities:
+    - Input from SPEC-001/SPEC-002 YAML
+    - Django model generation
+    - Primitive generation
+    - XRF Phase 1/2 validation
+  scg002_additions:
+    - Input from standards/*.md files
+    - Build report generation (markdown)
+    - Repeatability tracking (content hash)
+    - Coverage analysis
+    - Deployment validation
+
+compilation_pipeline:
+  scg001_stages:
+    - stage: 1
+      name: Parse
+      description: Parse YAML specifications
+    - stage: 2
+      name: Validate
+      description: Validate architectural invariants
+    - stage: 3
+      name: Expand
+      description: Expand shorthand syntax
+    - stage: 4
+      name: Generate
+      description: Generate code from templates
+    - stage: 4.5
+      name: Post-Validate
+      description: XRF Phase 2 validation
+    - stage: 5
+      name: Emit
+      description: Write files to filesystem
+
+  scg002_stages:
+    - stage: 6
+      name: Analyze
+      description: Coverage and hash analysis
+      outputs:
+        - coverage_metrics
+        - content_hash
+        - diff_from_previous
+    - stage: 7
+      name: Report
+      description: Generate build reports
+      outputs:
+        - markdown_report
+        - json_export
+        - metrics_summary
+    - stage: 8
+      name: Verify
+      description: Deployment validation
+      outputs:
+        - bootstrap_validation
+        - health_check_status
+        - deployment_readiness
+
+standards_categories:
+  code_generating:
+    description: Standards that generate code implementations
+    standards:
+      - MOD-001
+      - DAT-001
+      - DAT-002
+      - DAT-003
+      - SER-001
+      - VAL-001
+      - VAL-002
+      - PRM-001
+      - PRM-002
+      - REF-001
+      - REF-002
+      - EVT-001
+      - EVT-002
+      - SBL-001
+      - SBL-002
+      - API-001
+      - API-002
+      - SEC-001
+      - SEC-002
+      - ERR-001
+      - ERR-002
+      - LOG-001
+      - LOG-002
+      - AUD-001
+      - AUD-002
+      - TST-001
+      - TST-002
+      - TST-003
+      - TST-004
+      - TST-005
+      - CONFIG-001
+      - DEP-001
+      - CLI-001
+      - CEL-001
+      - CACHE-001
+      - MIG-001
+      - DB-001
+    count: 38
+
+  meta_standards:
+    description: Standards that define structure but don't generate code
+    standards:
+      - DOC-001
+      - DOC-002
+      - DOC-003
+      - XRF-001
+      - SCG-001
+      - SCG-002
+      - LST-001
+      - FLD-001
+      - FMT-001
+      - FMT-002
+      - SPEC-001
+      - SPEC-002
+      - GOV-001
+      - GOV-002
+      - SYS-100
+      - SYS-101
+      - SYS-102
+      - SYS-200
+      - SYS-400
+    count: 19
+
+build_report:
+  format: markdown
+  sections:
+    - name: Summary
+      fields:
+        - build_id
+        - timestamp
+        - duration
+        - status
+        - git_commit
+        - git_branch
+    - name: Metrics
+      fields:
+        - standards_parsed
+        - code_files_generated
+        - lines_of_code
+        - test_files_generated
+        - coverage_score
+        - compliance_score
+    - name: Build Hash
+      fields:
+        - content_hash
+        - previous_hash
+        - idempotent
+    - name: Standards Compilation
+      fields:
+        - compiled_standards
+        - skipped_standards
+        - failed_standards
+    - name: Validation Results
+      fields:
+        - xrf_phase1
+        - xrf_phase2
+        - lint_check
+        - type_check
+    - name: Errors and Warnings
+      fields:
+        - error_count
+        - error_list
+        - warning_count
+        - warning_list
+
+coverage_metrics:
+  targets:
+    standards_coverage:
+      description: Percentage of standards with code implementation
+      target: ">=85%"
+    section_coverage:
+      description: Percentage of standard sections with code
+      target: ">=75%"
+    requirement_coverage:
+      description: Percentage of MUST requirements implemented
+      target: ">=95%"
+    code_block_coverage:
+      description: Percentage of code blocks extracted and used
+      target: ">=80%"
+
+repeatability:
+  hash_algorithm: sha256
+  hash_file: .codex-cache/build_hash.json
+  diff_tracking:
+    - added_files
+    - removed_files
+    - modified_files
+    - unchanged_count
+
+deployment_validation:
+  checks:
+    - name: Bootstrap Script
+      file: scripts/synara-init.sh
+      required: true
+    - name: Environment Template
+      file: .env.example
+      required: true
+    - name: Docker Compose
+      file: docker-compose.yml
+      required: true
+    - name: Docker CI
+      file: docker-compose.ci.yml
+      required: true
+    - name: Docker Load Test
+      file: docker-compose.loadtest.yml
+      required: false
+    - name: Health Endpoint
+      pattern: "health"
+      location: synara_core/urls.py
+      required: true
+    - name: Settings File
+      file: synara_core/settings.py
+      required_patterns:
+        - DJANGO_SECRET_KEY
+        - DATABASE
+        - CELERY_BROKER_URL
+
+cli_commands:
+  - command: "python manage.py scg build"
+    description: Full build
+    options:
+      - name: --report
+        description: Generate markdown build report
+      - name: --validate-deploy
+        description: Run DEP-001 validation
+      - name: --output
+        description: Output file for report
+
+  - command: "python manage.py scg report"
+    description: Generate report only
+    options:
+      - name: --output
+        description: Output file path
+      - name: --format
+        description: Report format (markdown, json)
+
+  - command: "python manage.py scg coverage"
+    description: Coverage analysis
+    options:
+      - name: --format
+        description: Output format
+      - name: --fail-below
+        description: Fail if below threshold
+
+  - command: "python manage.py scg verify"
+    description: Verify build
+    options:
+      - name: --compare-hash
+        description: Compare with previous build
+
+anti_patterns:
+  - pattern: Non-deterministic output
+    issue: Build hash changes on each run
+    correct: Use deterministic ID generation
+
+  - pattern: Skipping validation
+    issue: Missing deployment checks
+    correct: Always validate bootstrap
+
+  - pattern: No build reports
+    issue: No audit trail
+    correct: Generate reports on every build
+
+acceptance_criteria:
+  - id: AC-SCG2-001
+    requirement: Build completes in <30 seconds
+    verification: Timing measurement
+
+  - id: AC-SCG2-002
+    requirement: Report generated in markdown
+    verification: Output inspection
+
+  - id: AC-SCG2-003
+    requirement: Content hash computed correctly
+    verification: Hash verification
+
+  - id: AC-SCG2-004
+    requirement: Idempotent builds match hash
+    verification: Re-run comparison
+
+  - id: AC-SCG2-005
+    requirement: Coverage >= 85% of code-generating standards
+    verification: Coverage report
+
+  - id: AC-SCG2-006
+    requirement: DEP-001 bootstrap validation passes
+    verification: Validation results
+
+  - id: AC-SCG2-007
+    requirement: All Docker Compose files exist
+    verification: File existence
+
+  - id: AC-SCG2-008
+    requirement: Health endpoint implemented
+    verification: URL check
+
+  - id: AC-SCG2-009
+    requirement: JSON export available
+    verification: Format validation
+
+  - id: AC-SCG2-010
+    requirement: CLI commands work
+    verification: Integration test
+
+revision_history:
+  - version: "1.0"
+    date: "2025-11-28"
+    author: Claude
+    changes: Initial release - Standards compilation, build reports, coverage

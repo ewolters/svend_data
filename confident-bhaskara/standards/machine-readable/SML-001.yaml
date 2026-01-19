@@ -1,0 +1,201 @@
+# SML-001: Synara Markdown Language Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-25
+
+metadata:
+  standard_id: SML-001
+  title: "Synara Markdown Language Standard"
+  version: "1.0"
+  status: DRAFT
+  date: "2025-11-18"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: SML-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: "≥ 2.1"
+      section: "§4, §7"
+      requirement: "Canonical Documentation Structure"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§3, §8"
+      requirement: "Cross-Reference Engine - Validates SML References"
+    - standard: SCG-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Schema Code Generator - Parses SML YAML Blocks"
+    - standard: LST-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Linting Standard - Validates SML Syntax"
+  external:
+    - standard: "CommonMark Specification"
+      section: "0.31"
+      requirement: "Markdown Base Syntax"
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented Information"
+
+related_standards:
+  - standard: DOC-001
+    version: "≥ 2.1"
+    relationship: "documentation structure"
+  - standard: DOC-002
+    version: "≥ 1.0"
+    relationship: "cross-reference syntax"
+  - standard: XRF-001
+    version: "≥ 1.0"
+    relationship: "reference validation"
+  - standard: LST-001
+    version: "≥ 1.0"
+    relationship: "syntax linting"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is SML?"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "SML SYNTAX SPECIFICATION"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "SML VALIDATION PIPELINE"
+    type: normative
+
+  - number: 6
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 7
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 8
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# SML extensions over CommonMark
+sml_extensions:
+  - feature: "Headers"
+    commonmark: "# Header"
+    sml: '## **N. SECTION TITLE** with § numbering'
+
+  - feature: "Code Blocks"
+    commonmark: "```python"
+    sml: "```python # Compliance: PRM-001 §6.2"
+
+  - feature: "Links"
+    commonmark: "[text](url)"
+    sml: "[PRM-001 §6.2](standards/PRM-001.md#62)"
+
+  - feature: "Metadata"
+    commonmark: "None"
+    sml: "⟡ **STANDARD: Description** header block"
+
+  - feature: "Cross-Refs"
+    commonmark: "None"
+    sml: "PRM-001 §6.2 Pure Function Contract"
+
+  - feature: "YAML Blocks"
+    commonmark: "None"
+    sml: "```yaml # SML:spec for SCG extraction"
+
+  - feature: "Compliance"
+    commonmark: "None"
+    sml: "Inline # Compliance: XXX-001 §Y.Z"
+
+  - feature: "Events"
+    commonmark: "None"
+    sml: "domain.entity.action taxonomy validation"
+
+# SML sigils
+sigils:
+  - sigil: "⟡"
+    meaning: "Standard header marker"
+    usage: "Document title"
+
+  - sigil: "§"
+    meaning: "Section reference"
+    usage: "Cross-references"
+
+  - sigil: "→"
+    meaning: "Flow/mapping indicator"
+    usage: "Architecture diagrams"
+
+# Validation rules
+validation_rules:
+  - rule: "Header format"
+    pattern: '## \*\*[0-9]+\. [A-Z]+'
+    description: "Section headers must be numbered and uppercase"
+
+  - rule: "Cross-reference format"
+    pattern: '[A-Z]{2,4}-[0-9]{3} §[0-9]+(\.[0-9]+)*'
+    description: "References must follow standard format"
+
+  - rule: "Table markers"
+    pattern: '<!-- table: [a-z-]+ -->'
+    description: "Tables must have schema markers"
+
+  - rule: "Normative blocks"
+    pattern: '<!-- begin: normative -->.*<!-- end: normative -->'
+    description: "Normative content must be marked"
+
+# Anti-patterns
+anti_patterns:
+  - id: "SML-001-AP-001"
+    name: "Unmarked Tables"
+    description: "Tables without schema markers"
+    rule: prohibited
+
+  - id: "SML-001-AP-002"
+    name: "Invalid References"
+    description: "Cross-references to non-existent standards"
+    rule: prohibited
+
+  - id: "SML-001-AP-003"
+    name: "Non-Canonical Headers"
+    description: "Section titles not matching DOC-001"
+    rule: prohibited
+
+  - id: "SML-001-AP-004"
+    name: "Missing Metadata"
+    description: "Documents without ⟡ header block"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "SML-001 §4"
+    target: "DOC-001 §4"
+    relationship: "Section structure requirements"
+
+  - source: "SML-001 §4"
+    target: "DOC-002 §5"
+    relationship: "Cross-reference syntax"
+
+  - source: "SML-001 §5"
+    target: "XRF-001 §3"
+    relationship: "Reference validation"
+
+  - source: "SML-001 §5"
+    target: "LST-001 §5"
+    relationship: "Syntax linting"

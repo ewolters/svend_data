@@ -1,0 +1,511 @@
+# TEL-002: Telemetry Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Version: 1.0.0
+# Generated: 2025-11-29
+
+metadata:
+  standard_id: TEL-002
+  title: "Telemetry Implementation Standard"
+  version: "1.0.0"
+  status: DRAFT
+  date: "2025-11-29"
+  supersedes: null
+  author: "Synara Standards Committee"
+  machine_readable: TEL-002.yaml
+  parent_standard: TEL-001
+
+compliance:
+  internal:
+    - standard: TEL-001
+      version: ">= 2.0"
+      section: "all"
+      requirement: "Conceptual foundation for implementation"
+    - standard: DOC-001
+      version: ">= 2.2"
+      section: "§4, §8"
+      requirement: "Documentation structure, cross-reference syntax"
+    - standard: XRF-001
+      version: ">= 1.0"
+      section: "§1.1, §3.2"
+      requirement: "Cross-reference validation"
+    - standard: SBL-001
+      version: ">= 1.0"
+      section: "§6.7"
+      requirement: "Layer 7 primitives"
+    - standard: REF-001
+      version: ">= 1.0"
+      section: "§4"
+      requirement: "Reflex patterns"
+    - standard: PRM-001
+      version: ">= 1.0"
+      section: "§7"
+      requirement: "Pure function primitives"
+    - standard: DAT-001
+      version: ">= 1.0"
+      section: "§4"
+      requirement: "Model patterns"
+    - standard: EVT-001
+      version: ">= 1.0"
+      section: "§4"
+      requirement: "Event naming"
+    - standard: SEC-001
+      version: ">= 2.0"
+      section: "§5.2"
+      requirement: "Tenant isolation"
+    - standard: AUD-001
+      version: ">= 1.1"
+      section: "§5"
+      requirement: "Immutable records (hash chain)"
+
+related_standards:
+  - standard: TEL-001
+    version: ">= 2.0"
+    relationship: "conceptual foundation (parent standard)"
+  - standard: MCONF-001
+    version: ">= 1.0"
+    relationship: "model configuration"
+  - standard: ECONF-001
+    version: ">= 1.0"
+    relationship: "event configuration"
+  - standard: RCONF-001
+    version: ">= 1.0"
+    relationship: "reflex configuration"
+  - standard: PCONF-001
+    version: ">= 1.0"
+    relationship: "primitive configuration"
+  - standard: AUD-001
+    version: ">= 1.1"
+    relationship: "audit trail integration"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+  - number: 3
+    title: "DJANGO MODEL IMPLEMENTATIONS"
+    type: normative
+  - number: 4
+    title: "MANAGER IMPLEMENTATIONS"
+    type: normative
+  - number: 5
+    title: "SIGNAL HANDLERS"
+    type: normative
+  - number: 6
+    title: "REFLEX IMPLEMENTATIONS"
+    type: normative
+  - number: 7
+    title: "PRIMITIVE IMPLEMENTATIONS"
+    type: normative
+  - number: 8
+    title: "TESTING REQUIREMENTS"
+    type: normative
+  - number: 9
+    title: "COMPLIANCE MAPPING"
+    type: informative
+  - number: 10
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+# Model Definitions
+models:
+  - name: MetricSample
+    table: telemetry_metric_sample
+    module: syn.telemetry.models
+    mixins:
+      - TenantScopedModel
+    description: "Time-series metric sample per MELT framework"
+    fields:
+      - name: metric_name
+        type: CharField
+        max_length: 255
+        db_index: true
+      - name: metric_type
+        type: CharField
+        max_length: 20
+        choices: [counter, gauge, histogram, summary, energy]
+      - name: value
+        type: FloatField
+      - name: labels
+        type: JSONField
+        default: {}
+      - name: layer
+        type: SmallIntegerField
+        nullable: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+      - name: timestamp
+        type: DateTimeField
+        db_index: true
+      - name: energy_cost
+        type: FloatField
+        default: 0.1
+
+  - name: LogEntry
+    table: telemetry_log_entry
+    module: syn.telemetry.models
+    mixins:
+      - TenantScopedModel
+      - ImmutableMixin
+    description: "Immutable log entry with hash chain verification"
+    fields:
+      - name: level
+        type: CharField
+        max_length: 10
+        choices: [DEBUG, INFO, WARNING, ERROR, CRITICAL]
+      - name: message
+        type: TextField
+      - name: context
+        type: JSONField
+        default: {}
+      - name: hash_chain
+        type: CharField
+        max_length: 64
+      - name: previous_hash
+        type: CharField
+        max_length: 64
+        nullable: true
+      - name: layer
+        type: SmallIntegerField
+        nullable: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+      - name: timestamp
+        type: DateTimeField
+        db_index: true
+      - name: energy_cost
+        type: FloatField
+        default: 0.2
+
+  - name: TraceSpan
+    table: telemetry_trace_span
+    module: syn.telemetry.models
+    mixins:
+      - TenantScopedModel
+    description: "Distributed trace span"
+    fields:
+      - name: trace_id
+        type: UUIDField
+        db_index: true
+      - name: span_id
+        type: UUIDField
+        unique: true
+      - name: parent_span_id
+        type: UUIDField
+        nullable: true
+      - name: operation_name
+        type: CharField
+        max_length: 255
+      - name: service_name
+        type: CharField
+        max_length: 128
+      - name: status
+        type: CharField
+        max_length: 20
+        default: "ACTIVE"
+      - name: start_time
+        type: DateTimeField
+      - name: end_time
+        type: DateTimeField
+        nullable: true
+      - name: duration_ms
+        type: FloatField
+        nullable: true
+      - name: tags
+        type: JSONField
+        default: {}
+      - name: layer
+        type: SmallIntegerField
+        nullable: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+      - name: energy_cost
+        type: FloatField
+        default: 0.15
+
+  - name: EnergyConsumption
+    table: telemetry_energy_consumption
+    module: syn.telemetry.models
+    mixins:
+      - TenantScopedModel
+    description: "Energy budget tracking (ECU/ESU/ETU/EQU)"
+    fields:
+      - name: unit_type
+        type: CharField
+        max_length: 3
+        choices: [ECU, ESU, ETU, EQU]
+      - name: amount
+        type: FloatField
+      - name: operation
+        type: CharField
+        max_length: 255
+      - name: layer
+        type: SmallIntegerField
+        nullable: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+      - name: timestamp
+        type: DateTimeField
+        db_index: true
+
+  - name: AlertInstance
+    table: telemetry_alert_instance
+    module: syn.telemetry.models
+    mixins:
+      - TenantScopedModel
+    description: "Alert lifecycle management"
+    fields:
+      - name: alert_name
+        type: CharField
+        max_length: 255
+        db_index: true
+      - name: severity
+        type: CharField
+        max_length: 20
+        choices: [info, warning, error, critical]
+      - name: status
+        type: CharField
+        max_length: 20
+        default: "firing"
+      - name: source_metric
+        type: CharField
+        max_length: 255
+        nullable: true
+      - name: reflex_id
+        type: CharField
+        max_length: 64
+        nullable: true
+      - name: fired_at
+        type: DateTimeField
+      - name: acknowledged_at
+        type: DateTimeField
+        nullable: true
+      - name: resolved_at
+        type: DateTimeField
+        nullable: true
+      - name: correlation_id
+        type: UUIDField
+        db_index: true
+      - name: notes
+        type: TextField
+        nullable: true
+
+# Event Specifications
+events:
+  - namespace: telemetry
+    category: system
+    events:
+      - name: telemetry.metric.recorded
+        priority: LOW
+        audit: false
+      - name: telemetry.metric.threshold_exceeded
+        priority: HIGH
+        audit: true
+      - name: telemetry.metric.pipeline.duration
+        priority: NORMAL
+        audit: false
+      - name: telemetry.log.created
+        priority: NORMAL
+        audit: true
+      - name: telemetry.log.error
+        priority: HIGH
+        audit: true
+      - name: telemetry.log.integrity_violation
+        priority: CRITICAL
+        audit: true
+      - name: telemetry.trace.started
+        priority: LOW
+        audit: false
+      - name: telemetry.trace.completed
+        priority: LOW
+        audit: false
+      - name: telemetry.trace.error
+        priority: HIGH
+        audit: true
+      - name: telemetry.energy.consumed
+        priority: LOW
+        audit: false
+      - name: telemetry.energy.budget_warning
+        priority: HIGH
+        audit: true
+      - name: telemetry.energy.budget_exceeded
+        priority: CRITICAL
+        audit: true
+      - name: telemetry.alert.fired
+        priority: HIGH
+        audit: true
+      - name: telemetry.alert.resolved
+        priority: NORMAL
+        audit: true
+      - name: telemetry.alert.acknowledged
+        priority: NORMAL
+        audit: true
+
+# Reflex Definitions
+reflexes:
+  - id: RCONF-TEL-001
+    name: HighPipelineLatencyReflex
+    type: event_driven
+    trigger: telemetry.metric.pipeline.duration
+    description: "Alert on high pipeline latency (p95 >= 150ms for 10+ min)"
+    slo: "< 200ms"
+
+  - id: RCONF-TEL-002
+    name: ErrorRateReflex
+    type: event_driven
+    trigger: telemetry.metric.recorded
+    description: "Alert on error rate exceeding 5%"
+    slo: "< 100ms"
+
+  - id: RCONF-TEL-003
+    name: EnergyBudgetWarningReflex
+    type: event_driven
+    trigger: telemetry.energy.consumed
+    description: "Warn when energy budget reaches 80%"
+    slo: "< 500ms"
+
+  - id: RCONF-TEL-004
+    name: EnergyBudgetExceededReflex
+    type: event_driven
+    trigger: telemetry.energy.consumed
+    description: "Critical alert when energy budget exceeded"
+    slo: "< 100ms"
+
+  - id: RCONF-TEL-005
+    name: LogIntegrityReflex
+    type: event_driven
+    trigger: telemetry.log.created
+    description: "Security alert on hash chain integrity violation"
+    slo: "< 50ms"
+
+  - id: RCONF-TEL-006
+    name: TraceDurationSLAReflex
+    type: event_driven
+    trigger: telemetry.trace.completed
+    description: "Alert on trace duration SLA breach (> 5s)"
+    slo: "< 100ms"
+
+# Primitive Definitions
+primitives:
+  - id: catalog.telemetry.record_metric
+    name: record_metric
+    type: function
+    pure: false
+    slo: "10ms p95"
+    description: "Records metric sample to TelemetryStore"
+
+  - id: catalog.telemetry.query_metrics
+    name: query_metrics
+    type: function
+    pure: true
+    slo: "50ms p95"
+    description: "Query metrics with aggregation support"
+
+  - id: catalog.telemetry.record_log
+    name: record_log
+    type: function
+    pure: false
+    slo: "15ms p95"
+    description: "Records immutable log entry with hash chain"
+
+  - id: catalog.telemetry.verify_log_chain
+    name: verify_log_chain
+    type: function
+    pure: true
+    slo: "100ms p95"
+    description: "Verifies hash chain integrity"
+
+  - id: catalog.telemetry.start_span
+    name: start_span
+    type: function
+    pure: false
+    slo: "5ms p95"
+    description: "Starts a new trace span"
+
+  - id: catalog.telemetry.end_span
+    name: end_span
+    type: function
+    pure: false
+    slo: "5ms p95"
+    description: "Completes a trace span"
+
+  - id: catalog.telemetry.record_energy
+    name: record_energy
+    type: function
+    pure: false
+    slo: "10ms p95"
+    description: "Records energy consumption"
+
+  - id: catalog.telemetry.check_budget
+    name: check_budget
+    type: function
+    pure: true
+    slo: "20ms p95"
+    description: "Checks energy budget usage"
+
+# Energy Budget Units
+energy_units:
+  ECU:
+    name: "Energy Compute Unit"
+    description: "CPU cycle consumption"
+    cost_per_unit: 1.0
+  ESU:
+    name: "Energy Storage Unit"
+    description: "Storage I/O consumption"
+    cost_per_unit: 0.5
+  ETU:
+    name: "Energy Transfer Unit"
+    description: "Network transfer consumption"
+    cost_per_unit: 0.3
+  EQU:
+    name: "Energy Query Unit"
+    description: "Database query consumption"
+    cost_per_unit: 0.8
+
+# Acceptance Criteria
+acceptance_criteria:
+  - id: ACC-TEL-001
+    criterion: "All models pass Django check"
+    method: "python manage.py check"
+  - id: ACC-TEL-002
+    criterion: "Hash chain verification works"
+    method: "Unit test"
+  - id: ACC-TEL-003
+    criterion: "Energy budget tracking accurate"
+    method: "Integration test"
+  - id: ACC-TEL-004
+    criterion: "Reflexes fire on threshold breach"
+    method: "Integration test"
+  - id: ACC-TEL-005
+    criterion: "All primitives meet SLO"
+    method: "Load test"
+  - id: ACC-TEL-006
+    criterion: "Tenant isolation enforced"
+    method: "Penetration test"
+
+# Compliance Mapping
+compliance_mapping:
+  ISO_27001_2022:
+    - control: "A.8.15"
+      requirement: "Logging"
+      implementation: "LogEntry with hash chain"
+    - control: "A.8.16"
+      requirement: "Monitoring activities"
+      implementation: "MetricSample, AlertInstance"
+  SOC_2:
+    - control: "CC7.2"
+      requirement: "System monitoring"
+      implementation: "MELT framework, reflexes"
+    - control: "CC7.3"
+      requirement: "Anomaly detection"
+      implementation: "Threshold-based alerting"
+  CFR_21_Part_11:
+    - requirement: "§11.10(b)"
+      description: "Audit trail accuracy"
+      implementation: "Hash chain verification"

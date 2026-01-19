@@ -1,0 +1,1020 @@
+# VAL-002: Validation Implementation Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-28
+
+metadata:
+  standard_id: VAL-002
+  title: "Validation Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-28"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: VAL-002.yaml
+
+compliance:
+  internal:
+    - standard: VAL-001
+      version: "≥ 1.1"
+      section: "All"
+      requirement: "Validation Patterns and Enforcement - Policy Foundation"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-7"
+      requirement: "Documentation Structure"
+    - standard: DOC-002
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Cross-Reference Syntax"
+    - standard: DOC-003
+      version: "≥ 1.1"
+      section: "§4-5"
+      requirement: "Compliance Validation"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "All"
+      requirement: "Cross-Reference Engine"
+    - standard: PRM-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Primitive Architecture"
+    - standard: PRM-002
+      version: "≥ 1.0"
+      section: "§5.2"
+      requirement: "Primitive Performance - stdlib SLOs"
+    - standard: REF-001
+      version: "≥ 1.0"
+      section: "§4-7"
+      requirement: "Reflex Orchestration"
+    - standard: DB-001
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Database Standards - Model Design"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Biological Layering - Pipeline Integration"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Event Taxonomy - Event Naming"
+    - standard: IO-001
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Input/Output Contract - Schema Validation"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2, §7"
+      requirement: "Security Architecture - Tenant Isolation, Input Sanitization"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Security Operations - Runtime Access Controls"
+    - standard: SCHEMA-001
+      version: "≥ 1.1"
+      section: "§6"
+      requirement: "Schema Framework - Validation Integration"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§5"
+      requirement: "Audit Logging - Validation Failure Audit"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Error Handling - RFC 7807 Responses"
+    - standard: TST-001
+      version: "≥ 1.0"
+      section: "§5-6"
+      requirement: "Testing Standard - Validation Test Coverage"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§8.5"
+      requirement: "Production Process Control"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6.1"
+      requirement: "Logical and Physical Access Controls"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "SI-10, SI-15"
+      requirement: "Information Input Validation, Output Filtering"
+
+related_standards:
+  - standard: VAL-001
+    version: "≥ 1.1"
+    relationship: "policy foundation"
+  - standard: PRM-001
+    version: "≥ 1.1"
+    relationship: "primitive architecture"
+  - standard: PRM-002
+    version: "≥ 1.0"
+    relationship: "primitive SLOs"
+  - standard: REF-001
+    version: "≥ 1.0"
+    relationship: "reflex framework"
+  - standard: DB-001
+    version: "≥ 1.0"
+    relationship: "model patterns"
+  - standard: SBL-001
+    version: "≥ 1.0"
+    relationship: "pipeline integration"
+  - standard: SCHEMA-001
+    version: "≥ 1.1"
+    relationship: "schema framework"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security architecture"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit logging"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "error handling"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "VAL-001 vs. VAL-002"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: normative
+        rule: mandatory
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Foundation Standards"
+        type: normative
+      - number: "2.2"
+        title: "Architecture Standards"
+        type: normative
+      - number: "2.3"
+        title: "Security Standards"
+        type: normative
+      - number: "2.4"
+        title: "Observability Standards"
+        type: normative
+      - number: "2.5"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Implementation Terms"
+        type: normative
+      - number: "3.2"
+        title: "Architecture Terms"
+        type: normative
+      - number: "3.3"
+        title: "Performance Terms"
+        type: normative
+
+  - number: 4
+    title: "DJANGO MODELS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.1"
+        title: "Core Model Architecture"
+        type: normative
+      - number: "4.2"
+        title: "ValidationResult Model"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "ValidationError Model"
+        type: normative
+        rule: mandatory
+      - number: "4.4"
+        title: "EventSchema Model"
+        type: normative
+        rule: mandatory
+      - number: "4.5"
+        title: "ValidationRule Model"
+        type: normative
+        rule: mandatory
+      - number: "4.6"
+        title: "Model Requirements Summary"
+        type: normative
+
+  - number: 5
+    title: "VALIDATION REFLEXES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5.1"
+        title: "Reflex Architecture"
+        type: normative
+      - number: "5.2"
+        title: "PreEmissionValidationReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "Layer3SchemaValidationReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.4"
+        title: "SchemaViolationReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.5"
+        title: "ASTViolationReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.6"
+        title: "ValidationAlertReflex"
+        type: normative
+        rule: mandatory
+      - number: "5.7"
+        title: "Reflex Registration"
+        type: normative
+
+  - number: 6
+    title: "VALIDATION PRIMITIVES"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "6.1"
+        title: "Primitive Architecture"
+        type: normative
+      - number: "6.2"
+        title: "ValidateEventPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.3"
+        title: "SchemaCheckPrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.4"
+        title: "RuleEvaluatePrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.5"
+        title: "ASTValidatePrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.6"
+        title: "FieldValidatePrimitive"
+        type: normative
+        rule: mandatory
+      - number: "6.7"
+        title: "Primitive Registration"
+        type: normative
+
+  - number: 7
+    title: "INTEGRATION PATTERNS"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "SBL-001 Pipeline Integration"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Django Settings Integration"
+        type: normative
+      - number: "7.3"
+        title: "Schema Cache Implementation"
+        type: normative
+        rule: mandatory
+      - number: "7.4"
+        title: "Django App Configuration"
+        type: normative
+
+  - number: 8
+    title: "PERFORMANCE REQUIREMENTS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "8.1"
+        title: "Primitive SLOs"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Database Query Performance"
+        type: normative
+        rule: mandatory
+      - number: "8.3"
+        title: "Reflex Performance"
+        type: normative
+        rule: mandatory
+      - number: "8.4"
+        title: "Cache Performance"
+        type: normative
+
+  - number: 9
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+    subsections:
+      - number: "9.1"
+        title: "Direct Model Access"
+        type: normative
+        rule: prohibited
+      - number: "9.2"
+        title: "Skipping Pre-Emission Validation"
+        type: normative
+        rule: prohibited
+      - number: "9.3"
+        title: "Synchronous Validation in Async Context"
+        type: normative
+        rule: prohibited
+      - number: "9.4"
+        title: "Missing AST Validation for User Rules"
+        type: normative
+        rule: prohibited
+      - number: "9.5"
+        title: "Ignoring Validation Failures"
+        type: normative
+        rule: prohibited
+      - number: "9.6"
+        title: "Anti-Pattern Detection Checklist"
+        type: normative
+
+  - number: 10
+    title: "DIRECTORY STRUCTURE"
+    type: normative
+
+  - number: 11
+    title: "TESTING REQUIREMENTS"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Unit Tests"
+        type: normative
+        rule: mandatory
+      - number: "11.2"
+        title: "Integration Tests"
+        type: normative
+      - number: "11.3"
+        title: "Performance Tests"
+        type: normative
+      - number: "11.4"
+        title: "Test Coverage Requirements"
+        type: normative
+        rule: mandatory
+
+  - number: 12
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "Model Implementation"
+        type: normative
+      - number: "12.2"
+        title: "Primitive Implementation"
+        type: normative
+      - number: "12.3"
+        title: "Reflex Implementation"
+        type: normative
+      - number: "12.4"
+        title: "Integration"
+        type: normative
+      - number: "12.5"
+        title: "Quality Gates"
+        type: normative
+
+  - number: 13
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "13.1"
+        title: "Internal Standards Mapping"
+        type: normative
+      - number: "13.2"
+        title: "Cross-References"
+        type: normative
+      - number: "13.3"
+        title: "External Standards Mapping"
+        type: normative
+
+  - number: 14
+    title: "REVISION HISTORY"
+    type: informative
+
+# Django Models
+django_models:
+  - name: ValidationResult
+    table: syn_validation_result
+    description: "Stores validation operation outcomes per VAL-001 §4.4"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+        indexed: true
+        description: "Unique validation result identifier"
+      - name: status
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["valid", "invalid", "error", "skipped"]
+        description: "Validation outcome status"
+      - name: validation_type
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["pre_emission", "layer3_schema", "ast_rule", "field_level", "cross_field", "schema"]
+        description: "Type of validation performed"
+      - name: correlation_id
+        type: UUIDField
+        required: true
+        indexed: true
+        description: "Request correlation ID for tracing"
+      - name: tenant_id
+        type: UUIDField
+        required: true
+        indexed: true
+        description: "Tenant identifier for isolation"
+      - name: target_type
+        type: CharField
+        required: true
+        indexed: true
+        description: "Type of object validated"
+      - name: target_identifier
+        type: CharField
+        required: true
+        indexed: true
+        description: "Identifier of validated object"
+      - name: started_at
+        type: DateTimeField
+        required: true
+        description: "Validation start timestamp"
+      - name: completed_at
+        type: DateTimeField
+        required: false
+        description: "Validation completion timestamp"
+      - name: duration_ms
+        type: PositiveIntegerField
+        required: true
+        default: 0
+        description: "Validation duration in milliseconds"
+      - name: layer
+        type: PositiveSmallIntegerField
+        required: false
+        indexed: true
+        description: "SBL-001 biological layer (1-10)"
+      - name: schema_version
+        type: CharField
+        required: false
+        description: "Schema version used for validation"
+      - name: context
+        type: JSONField
+        required: false
+        description: "Additional validation context"
+    indexes:
+      - name: idx_valresult_tenant_time
+        fields: ["tenant_id", "started_at"]
+      - name: idx_valresult_corr_time
+        fields: ["correlation_id", "started_at"]
+      - name: idx_valresult_status_type_time
+        fields: ["status", "validation_type", "started_at"]
+      - name: idx_valresult_target
+        fields: ["target_type", "target_identifier"]
+
+  - name: ValidationError
+    table: syn_validation_error
+    description: "Stores individual validation errors per RFC 7807"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+      - name: result
+        type: ForeignKey
+        required: true
+        reference: ValidationResult
+        description: "Parent validation result"
+      - name: error_code
+        type: CharField
+        required: true
+        indexed: true
+        description: "Machine-readable error code"
+      - name: field_path
+        type: CharField
+        required: true
+        indexed: true
+        description: "JSON path to invalid field"
+      - name: message
+        type: TextField
+        required: true
+        description: "Human-readable error message"
+      - name: severity
+        type: CharField
+        required: true
+        choices: ["error", "warning", "info"]
+        description: "Error severity level"
+      - name: invalid_value
+        type: TextField
+        required: false
+        description: "Sanitized invalid value"
+      - name: constraint_type
+        type: CharField
+        required: false
+        description: "Type of constraint violated"
+      - name: expected_value
+        type: TextField
+        required: false
+        description: "Expected value or constraint"
+
+  - name: EventSchema
+    table: syn_event_schema
+    description: "Event schema registry for pre-emission validation per VAL-001 §4.5"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+      - name: event_name
+        type: CharField
+        required: true
+        unique: true
+        indexed: true
+        description: "Event name per EVT-001 taxonomy"
+      - name: schema
+        type: JSONField
+        required: true
+        description: "JSON Schema definition"
+      - name: version
+        type: CharField
+        required: true
+        default: "1.0.0"
+        description: "Schema version (semver)"
+      - name: status
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["draft", "active", "deprecated", "archived"]
+        description: "Schema lifecycle status"
+      - name: strict_mode
+        type: BooleanField
+        required: true
+        default: true
+        description: "Reject unknown properties"
+      - name: owner_app
+        type: CharField
+        required: true
+        indexed: true
+        description: "Django app that owns this schema"
+      - name: schema_hash
+        type: CharField
+        required: true
+        indexed: true
+        description: "SHA-256 hash for cache invalidation"
+
+  - name: ValidationRule
+    table: syn_validation_rule
+    description: "JSONLogic validation rules with AST security per VAL-001 §5"
+    primary_key: id (UUID)
+    fields:
+      - name: id
+        type: UUIDField
+        required: true
+      - name: name
+        type: CharField
+        required: true
+        indexed: true
+        description: "Human-readable rule name"
+      - name: code
+        type: CharField
+        required: true
+        unique: true
+        indexed: true
+        description: "Machine-readable rule code"
+      - name: condition
+        type: JSONField
+        required: true
+        description: "JSONLogic condition (AST-validated)"
+      - name: status
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["draft", "active", "disabled", "archived"]
+        description: "Rule lifecycle status"
+      - name: scope
+        type: CharField
+        required: true
+        indexed: true
+        choices: ["event", "model", "field", "cross_field", "governance"]
+        description: "Rule application scope"
+      - name: target_event
+        type: CharField
+        required: false
+        indexed: true
+        description: "Event name this rule applies to"
+      - name: target_model
+        type: CharField
+        required: false
+        indexed: true
+        description: "Model path this rule applies to"
+      - name: error_code
+        type: CharField
+        required: true
+        description: "Error code when rule fails"
+      - name: error_message
+        type: TextField
+        required: true
+        description: "Error message when rule fails"
+      - name: priority
+        type: PositiveIntegerField
+        required: true
+        default: 100
+        description: "Execution priority"
+      - name: ast_validated
+        type: BooleanField
+        required: true
+        default: false
+        description: "AST validation passed"
+      - name: ast_depth
+        type: PositiveSmallIntegerField
+        required: true
+        default: 0
+        description: "Maximum AST nesting depth"
+      - name: operators_used
+        type: JSONField
+        required: true
+        default: []
+        description: "List of operators in condition"
+
+# Validation Reflexes
+reflexes:
+  - id: validation.pre_emission
+    name: PreEmissionValidationReflex
+    trigger_events: ["event.pre_emission"]
+    layer: 1
+    description: "Validates events before SBL-001 pipeline entry"
+    evaluation_target_ms: 5
+    execution_target_ms: 15
+
+  - id: validation.layer3_schema
+    name: Layer3SchemaValidationReflex
+    trigger_events: ["event.layer3_received"]
+    layer: 3
+    description: "Defense-in-depth schema validation at Layer 3"
+    evaluation_target_ms: 5
+    execution_target_ms: 20
+
+  - id: validation.schema_violation
+    name: SchemaViolationReflex
+    trigger_events: ["validation.pre_emission_failed", "validation.layer3_failed"]
+    layer: 4
+    description: "Responds to schema validation failures"
+    evaluation_target_ms: 5
+    execution_target_ms: 30
+
+  - id: validation.ast_violation
+    name: ASTViolationReflex
+    trigger_events: ["validation.ast_failed"]
+    layer: 4
+    description: "Responds to AST/security validation failures"
+    evaluation_target_ms: 5
+    execution_target_ms: 50
+
+  - id: validation.alert
+    name: ValidationAlertReflex
+    trigger_events: ["validation.metrics_computed"]
+    layer: 4
+    description: "Alerts when validation failure thresholds are exceeded"
+    evaluation_target_ms: 10
+    execution_target_ms: 100
+
+# Validation Primitives
+primitives:
+  - id: validation.event
+    name: ValidateEventPrimitive
+    category: stdlib/validation
+    version: "1.0"
+    description: "Validates event payloads against registered schemas"
+    slo:
+      p50_ms: 5
+      p95_ms: 10
+      p99_ms: 20
+      cpu_ms: 15
+      memory_mb: 8
+    input_schema:
+      required:
+        - event_name
+        - payload
+      optional:
+        - validation_type
+        - strict_mode
+    output_schema:
+      - valid
+      - validation_id
+      - errors
+      - schema_version
+      - duration_ms
+
+  - id: validation.schema_check
+    name: SchemaCheckPrimitive
+    category: stdlib/validation
+    version: "1.0"
+    description: "Validates payload against JSON Schema"
+    slo:
+      p50_ms: 3
+      p95_ms: 8
+      p99_ms: 15
+      cpu_ms: 10
+      memory_mb: 8
+    input_schema:
+      required:
+        - event_name
+        - payload
+      optional:
+        - schema_override
+    output_schema:
+      - valid
+      - errors
+      - schema_hash
+
+  - id: validation.rule_evaluate
+    name: RuleEvaluatePrimitive
+    category: stdlib/validation
+    version: "1.0"
+    description: "Evaluates JSONLogic validation rules"
+    slo:
+      p50_ms: 8
+      p95_ms: 15
+      p99_ms: 30
+      cpu_ms: 20
+      memory_mb: 12
+    input_schema:
+      required:
+        - rule_code
+        - data
+      optional:
+        - fail_fast
+    output_schema:
+      - passed
+      - rule_code
+      - errors
+      - execution_ms
+
+  - id: validation.ast_validate
+    name: ASTValidatePrimitive
+    category: stdlib/validation
+    version: "1.0"
+    description: "AST-validates JSONLogic conditions for security"
+    slo:
+      p50_ms: 10
+      p95_ms: 20
+      p99_ms: 40
+      cpu_ms: 25
+      memory_mb: 16
+    input_schema:
+      required:
+        - condition
+      optional:
+        - max_depth
+        - allowed_operators
+    output_schema:
+      - valid
+      - max_depth
+      - operators_used
+      - errors
+      - forbidden_operators
+      - sensitive_paths
+
+  - id: validation.field
+    name: FieldValidatePrimitive
+    category: stdlib/validation
+    version: "1.0"
+    description: "Executes field-level validators"
+    slo:
+      p50_ms: 2
+      p95_ms: 5
+      p99_ms: 10
+      cpu_ms: 5
+      memory_mb: 4
+    input_schema:
+      required:
+        - field_name
+        - value
+        - validators
+      optional: []
+    output_schema:
+      - valid
+      - field_name
+      - errors
+
+# Anti-patterns
+anti_patterns:
+  - id: VAL-002-AP-001
+    name: "Direct Model Access"
+    description: "Bypassing validation primitives for direct model access"
+    rule: prohibited
+
+  - id: VAL-002-AP-002
+    name: "Skipping Pre-Emission Validation"
+    description: "Publishing events without pre-emission validation"
+    rule: prohibited
+
+  - id: VAL-002-AP-003
+    name: "Synchronous Validation in Async Context"
+    description: "Using synchronous validation methods in async handlers"
+    rule: prohibited
+
+  - id: VAL-002-AP-004
+    name: "Missing AST Validation"
+    description: "Accepting JSONLogic rules without AST validation"
+    rule: prohibited
+
+  - id: VAL-002-AP-005
+    name: "Ignoring Validation Failures"
+    description: "Proceeding after validation failure without handling"
+    rule: prohibited
+
+# Performance SLOs
+performance:
+  primitive_slos:
+    validation.event:
+      p50_ms: 5
+      p95_ms: 10
+      p99_ms: 20
+    validation.schema_check:
+      p50_ms: 3
+      p95_ms: 8
+      p99_ms: 15
+    validation.rule_evaluate:
+      p50_ms: 8
+      p95_ms: 15
+      p99_ms: 30
+    validation.ast_validate:
+      p50_ms: 10
+      p95_ms: 20
+      p99_ms: 40
+    validation.field:
+      p50_ms: 2
+      p95_ms: 5
+      p99_ms: 10
+
+  query_targets:
+    by_correlation_id: 5ms
+    by_tenant_time_range: 10ms
+    event_schema_by_name: 5ms
+    validation_rule_by_code: 5ms
+    validation_rule_by_event: 10ms
+
+  cache_targets:
+    schema_cache_hit: 2ms
+    schema_cache_miss: 10ms
+    cache_invalidation: 5ms
+
+  reflex_targets:
+    PreEmissionValidationReflex:
+      max_evaluation_ms: 5
+      max_execution_ms: 15
+    Layer3SchemaValidationReflex:
+      max_evaluation_ms: 5
+      max_execution_ms: 20
+    SchemaViolationReflex:
+      max_evaluation_ms: 5
+      max_execution_ms: 30
+    ASTViolationReflex:
+      max_evaluation_ms: 5
+      max_execution_ms: 50
+    ValidationAlertReflex:
+      max_evaluation_ms: 10
+      max_execution_ms: 100
+
+# Alert Thresholds
+alert_thresholds:
+  layer3_failure_rate: 0.05  # >5%
+  ast_rejection_rate: 0.10   # >10% (potential attack)
+  validation_latency_p95_ms: 50
+
+# Cross-references
+cross_references:
+  - source: "VAL-002 §4"
+    target: "VAL-001 §4.4"
+    relationship: "Model implements validation error handling"
+
+  - source: "VAL-002 §4.4"
+    target: "VAL-001 §4.5"
+    relationship: "EventSchema implements schema registry"
+
+  - source: "VAL-002 §4.5"
+    target: "VAL-001 §5"
+    relationship: "ValidationRule implements AST validation"
+
+  - source: "VAL-002 §5.2"
+    target: "VAL-001 §4.1"
+    relationship: "PreEmissionValidationReflex implements pre-emission"
+
+  - source: "VAL-002 §5.3"
+    target: "VAL-001 §4.3"
+    relationship: "Layer3SchemaValidationReflex implements defense-in-depth"
+
+  - source: "VAL-002 §5.5"
+    target: "SEC-002 §4"
+    relationship: "ASTViolationReflex implements security response"
+
+  - source: "VAL-002 §6"
+    target: "PRM-001 §4"
+    relationship: "Primitives follow primitive architecture"
+
+  - source: "VAL-002 §6"
+    target: "PRM-002 §5.2"
+    relationship: "stdlib SLO compliance"
+
+  - source: "VAL-002 §7.1"
+    target: "SBL-001 §6"
+    relationship: "Pipeline integration at Layers 1, 3, 5"
+
+  - source: "VAL-002 §8"
+    target: "PRM-002 §4"
+    relationship: "Performance baselines"
+
+# External Standards Compliance
+iso_9001_mapping:
+  - control: "§8.5"
+    description: "Production Process Control"
+    val_002_section: "§4, §6"
+    implementation: "Validation ensures process control through schema enforcement"
+
+soc2_mapping:
+  - control: "CC6.1"
+    description: "Logical and Physical Access Controls"
+    val_002_section: "§4.5, §5.5, §6.5"
+    implementation: "AST validation prevents code injection attacks"
+
+nist_mapping:
+  - control: SI-10
+    description: "Information Input Validation"
+    val_002_section: "§4, §6"
+    implementation: "Comprehensive input validation via primitives"
+
+  - control: SI-15
+    description: "Information Output Filtering"
+    val_002_section: "§4.3"
+    implementation: "RFC 7807 error responses with sanitized values"
+
+schema_version: "1.0"
+
+xrefs:
+  - id: VAL-001
+    type: standard
+    target: standards/machine-readable/VAL-001.yaml
+  - id: DOC-001
+    type: standard
+    target: standards/machine-readable/DOC-001.yaml
+  - id: DOC-002
+    type: standard
+    target: standards/machine-readable/DOC-002.yaml
+  - id: DOC-003
+    type: standard
+    target: standards/machine-readable/DOC-003.yaml
+  - id: XRF-001
+    type: standard
+    target: standards/machine-readable/XRF-001.yaml
+  - id: PRM-001
+    type: standard
+    target: standards/machine-readable/PRM-001.yaml
+  - id: PRM-002
+    type: standard
+    target: standards/machine-readable/PRM-002.yaml
+  - id: REF-001
+    type: standard
+    target: standards/machine-readable/REF-001.yaml
+  - id: DB-001
+    type: standard
+    target: standards/machine-readable/DB-001.yaml
+  - id: SBL-001
+    type: standard
+    target: standards/machine-readable/SBL-001.yaml
+  - id: EVT-001
+    type: standard
+    target: standards/machine-readable/EVT-001.yaml
+  - id: IO-001
+    type: standard
+    target: standards/machine-readable/IO-001.yaml
+  - id: SEC-001
+    type: standard
+    target: standards/machine-readable/SEC-001.yaml
+  - id: SEC-002
+    type: standard
+    target: standards/machine-readable/SEC-002.yaml
+  - id: SCHEMA-001
+    type: standard
+    target: standards/machine-readable/SCHEMA-001.yaml
+  - id: AUD-001
+    type: standard
+    target: standards/machine-readable/AUD-001.yaml
+  - id: ERR-001
+    type: standard
+    target: standards/machine-readable/ERR-001.yaml
+  - id: TST-001
+    type: standard
+    target: standards/machine-readable/TST-001.yaml

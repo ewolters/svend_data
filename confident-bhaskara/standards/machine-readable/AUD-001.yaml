@@ -1,0 +1,528 @@
+# AUD-001: Audit Logging Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-26
+
+metadata:
+  standard_id: AUD-001
+  title: "Audit Logging Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: AUD-001.yaml
+
+compliance:
+  internal:
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§5.9"
+      requirement: "Biological Layering - Layer 9 Memory/CTG"
+    - standard: SEC-001
+      version: "≥ 1.0"
+      section: "§6"
+      requirement: "Security Architecture - Audit Requirements"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§8"
+      requirement: "Security Operations - SIEM Integration"
+    - standard: ENC-001
+      version: "≥ 1.0"
+      section: "§5, §6"
+      requirement: "Encryption Controls - Data at Rest, TLS"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4"
+      requirement: "Catalog - Schema Registration"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "Clause 6"
+      requirement: "Cognitive Governance - Evidence Trail"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Data Model Design - Audit Field Requirements"
+  external:
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "AU-2, AU-3, AU-6, AU-9, AU-12"
+      requirement: "Audit and Accountability Controls"
+    - standard: "ISO 27001:2022"
+      section: "A.12.4"
+      requirement: "Logging and Monitoring"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC7.2"
+      requirement: "System Monitoring"
+    - standard: "ISO 9001:2015"
+      section: "§9.1"
+      requirement: "Monitoring and Measurement"
+
+split_architecture:
+  pattern: "dyad"
+  family_id: "AUD"
+  members:
+    - id: "AUD-001"
+      role: "Conceptual Standard"
+      scope: "Architecture, patterns, compliance mapping"
+    - id: "AUD-002"
+      role: "Implementation Standard"
+      scope: "Django models, reflexes, events, admin"
+  delineation:
+    AUD-001: "WHAT audit logging accomplishes, WHY it matters"
+    AUD-002: "HOW to implement audit logging in Django/Synara"
+
+related_standards:
+  - standard: AUD-002
+    version: "≥ 1.0"
+    relationship: "implementation standard (models, reflexes, events)"
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "general logging"
+  - standard: TEL-001
+    version: "≥ 1.0"
+    relationship: "telemetry integration"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "hash chain persistence"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations"
+  - standard: ENC-001
+    version: "≥ 1.0"
+    relationship: "encryption controls"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "error logging §8, correlation §6, severity §4"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "error event tracking §12, request ID §6"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What is an Audit Log?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "LOG STRUCTURE"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "AUDIT EVENT CATEGORIES"
+    type: normative
+    rule: mandatory
+
+  - number: 6
+    title: "RETENTION POLICIES"
+    type: normative
+    rule: mandatory
+
+  - number: 7
+    title: "QUERYING PATTERNS"
+    type: normative
+
+  - number: 8
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 9
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 12
+    title: "MIGRATION PATH"
+    type: informative
+
+  - number: 13
+    title: "FUTURE EXTENSIONS"
+    type: informative
+
+  - number: 14
+    title: "SIEM INTEGRATION (REQUIRED)"
+    type: normative
+    rule: mandatory
+
+  - number: 15
+    title: "ENCRYPTION REQUIREMENTS"
+    type: normative
+    rule: mandatory
+
+  - number: 16
+    title: "AUTOMATED SELF-AUDITING"
+    type: normative
+    rule: mandatory
+
+  - number: 17
+    title: "CTG-001 INTEGRATION"
+    type: normative
+    rule: mandatory
+
+  - number: 18
+    title: "COMPLIANCE MAPPING (EXTENDED)"
+    type: normative
+
+# SIEM Integration Configuration
+siem_integration:
+  enabled: true
+  mode: realtime
+  platforms:
+    - name: Splunk
+      protocol: HEC
+      format: JSON
+    - name: Elastic
+      protocol: Bulk API
+      format: JSON
+    - name: Microsoft Sentinel
+      protocol: Data Collector API
+      format: JSON
+    - name: Datadog
+      protocol: Log Intake API
+      format: JSON
+  export_filters:
+    - pattern: "security.*"
+      severity: ["INFO", "WARNING", "ERROR", "CRITICAL"]
+    - pattern: "governance.rule.*"
+      severity: ["WARNING", "ERROR"]
+    - pattern: "data.*.{created,updated,deleted}"
+      resource_types: ["Patient", "Order", "Payment", "User"]
+  alert_integration:
+    critical_sla_minutes: 1
+    error_sla_minutes: 5
+    warning_sla_minutes: 15
+
+# Encryption Requirements (ENC-001 Integration)
+encryption_requirements:
+  data_at_rest:
+    algorithm: AES-256-GCM
+    key_management: AWS_KMS
+    tiers:
+      hot: TDE
+      warm: SSE-KMS
+      cold: SSE-KMS
+      archive: SSE-KMS
+  data_in_transit:
+    tls_version: "1.3"
+    cipher_suites:
+      - TLS_AES_256_GCM_SHA384
+      - TLS_CHACHA20_POLY1305_SHA256
+    mtls_required: true
+  key_logging_prevention:
+    enc_006_compliance: true
+    prohibited_patterns:
+      - "(encryption|private|secret|api|kms|master)_key"
+      - "-----BEGIN.*KEY-----"
+
+# Automated Self-Auditing Configuration
+self_auditing:
+  hash_chain_verification:
+    frequency: hourly
+    sla_minutes: 5
+  audit_completeness:
+    frequency: daily
+    sla_minutes: 30
+    targets:
+      security_events: 1.00
+      data_modifications: 0.95
+      governance_events: 1.00
+  retention_compliance:
+    frequency: daily
+    sla_hours: 1
+  siem_sync:
+    frequency_minutes: 5
+    sla_minutes: 1
+  encryption_verification:
+    frequency: weekly
+    sla_hours: 2
+
+# CTG-001 Catalog Registration
+ctg_integration:
+  registered_schemas:
+    - id: audit-log-v1
+      type: data_schema
+      version: "1.0"
+    - id: audit-event-taxonomy
+      type: taxonomy
+      version: "1.0"
+    - id: retention-policy-v1
+      type: policy
+      version: "1.0"
+    - id: siem-export-schema
+      type: export_format
+      version: "1.0"
+    - id: self-audit-report
+      type: report_schema
+      version: "1.0"
+
+# Audit event categories
+audit_event_categories:
+  - category: AUTHENTICATION
+    description: "Login, logout, session events"
+    retention: "7 years"
+    examples:
+      - "user.login.success"
+      - "user.login.failed"
+      - "user.logout"
+
+  - category: AUTHORIZATION
+    description: "Permission checks, role changes"
+    retention: "7 years"
+    examples:
+      - "permission.granted"
+      - "permission.denied"
+      - "role.assigned"
+
+  - category: DATA_ACCESS
+    description: "Read operations on sensitive data"
+    retention: "3 years"
+    examples:
+      - "record.viewed"
+      - "report.generated"
+
+  - category: DATA_MODIFICATION
+    description: "Create, update, delete operations"
+    retention: "7 years"
+    examples:
+      - "record.created"
+      - "record.updated"
+      - "record.deleted"
+
+  - category: GOVERNANCE
+    description: "Rule evaluations, policy decisions"
+    retention: "7 years"
+    examples:
+      - "governance.rule.evaluated"
+      - "governance.judgment.made"
+
+  - category: SYSTEM
+    description: "System events, configuration changes"
+    retention: "3 years"
+    examples:
+      - "system.started"
+      - "config.changed"
+
+# Required audit log fields
+required_fields:
+  - field: audit_id
+    type: UUID
+    description: "Unique audit entry identifier"
+
+  - field: timestamp
+    type: ISO8601
+    description: "Event occurrence time (UTC)"
+
+  - field: actor_id
+    type: UUID
+    description: "User/service performing action"
+
+  - field: actor_type
+    type: enum
+    values: ["user", "service", "system"]
+
+  - field: tenant_id
+    type: UUID
+    description: "Multi-tenant isolation"
+
+  - field: action
+    type: string
+    description: "EVT-001 compliant event name"
+
+  - field: resource_type
+    type: string
+    description: "Entity type affected"
+
+  - field: resource_id
+    type: UUID
+    description: "Entity identifier"
+
+  - field: correlation_id
+    type: UUID
+    description: "Request chain tracking"
+
+  - field: outcome
+    type: enum
+    values: ["success", "failure", "partial"]
+
+  - field: details
+    type: object
+    description: "Event-specific context"
+
+# Retention policies
+retention_policies:
+  - category: "Security events"
+    retention: "7 years"
+    rationale: "ISO 27001, SOC 2 compliance"
+
+  - category: "Data modifications"
+    retention: "7 years"
+    rationale: "Regulatory requirements"
+
+  - category: "Access logs"
+    retention: "3 years"
+    rationale: "Operational needs"
+
+  - category: "System events"
+    retention: "1 year"
+    rationale: "Debugging, performance"
+
+# Anti-patterns
+anti_patterns:
+  - id: "AUD-001-AP-001"
+    name: "Missing Actor"
+    description: "Audit entries without actor identification"
+    rule: prohibited
+
+  - id: "AUD-001-AP-002"
+    name: "PII in Details"
+    description: "Logging sensitive data in audit details"
+    rule: prohibited
+
+  - id: "AUD-001-AP-003"
+    name: "Mutable Audit Logs"
+    description: "Allowing modification of audit records"
+    rule: prohibited
+
+  - id: "AUD-001-AP-004"
+    name: "Missing Correlation"
+    description: "Audit entries without correlation_id"
+    rule: prohibited
+
+# ORG-001 Integration
+org_integration:
+  description: "Domain-scoped audit logging per ORG-001 §4.1-4.2"
+
+  required_fields:
+    - field: org_domain_id
+      type: UUID
+      description: "Domain scope for audit entry (ORG-001 §4.1)"
+      nullable: true
+
+    - field: org_domain_path
+      type: string
+      description: "Materialized path for hierarchy queries (ORG-001 §4.2)"
+      nullable: true
+
+  domain_indexes:
+    - name: idx_audit_domain
+      columns: ["tenant_id", "org_domain_id", "timestamp DESC"]
+      purpose: "Domain-scoped audit queries"
+
+    - name: idx_audit_domain_actor
+      columns: ["tenant_id", "org_domain_id", "actor_id", "timestamp DESC"]
+      purpose: "User activity within domain hierarchy"
+
+    - name: idx_audit_domain_path
+      columns: ["tenant_id", "org_domain_path"]
+      type: "text_pattern_ops"
+      purpose: "O(1) ancestry queries"
+
+  query_patterns:
+    - name: "Domain hierarchy query"
+      description: "Query logs for domain and all descendants"
+      filter: "org_domain_path LIKE '/engineering/platform/%'"
+
+    - name: "Exact domain query"
+      description: "Query logs for specific domain only"
+      filter: "org_domain_id = 'd789'"
+
+    - name: "Domain compliance aggregation"
+      description: "Aggregate events by domain for reporting"
+      group_by: "org_domain_id"
+
+# Cross-references
+cross_references:
+  - source: "AUD-001 §4"
+    target: "CTG-001 §4"
+    relationship: "Hash chain persistence"
+
+  - source: "AUD-001 §5"
+    target: "EVT-001 §4"
+    relationship: "Event naming taxonomy"
+
+  - source: "AUD-001 §6"
+    target: "SEC-001 §6"
+    relationship: "Security retention requirements"
+
+  - source: "AUD-001 §7.4"
+    target: "ORG-001 §4.1"
+    relationship: "Domain-scoped indexes"
+
+  - source: "AUD-001 §7.6"
+    target: "ORG-001 §4.2"
+    relationship: "Domain hierarchy queries"
+
+  - source: "AUD-001 §14"
+    target: "SEC-002 §8"
+    relationship: "SIEM integration requirements"
+
+  - source: "AUD-001 §15.1"
+    target: "ENC-001 §5"
+    relationship: "Data at rest encryption"
+
+  - source: "AUD-001 §15.2"
+    target: "ENC-001 §6"
+    relationship: "TLS transport encryption"
+
+  - source: "AUD-001 §15.3"
+    target: "ENC-001 §9"
+    relationship: "Key logging prevention (ENC-006)"
+
+  - source: "AUD-001 §16"
+    target: "SEC-002 §7"
+    relationship: "Incident response evidence"
+
+  - source: "AUD-001 §17"
+    target: "CTG-001 §4"
+    relationship: "Catalog schema registration"
+
+# NIST SP 800-53 Compliance Mapping
+nist_mapping:
+  - control: AU-2
+    description: "Audit Events"
+    aud_001_section: "§5"
+    implementation: "All security/data/governance events logged"
+
+  - control: AU-3
+    description: "Content of Audit Records"
+    aud_001_section: "§4.1"
+    implementation: "12+ required fields per entry"
+
+  - control: AU-6
+    description: "Audit Review, Analysis, Reporting"
+    aud_001_section: "§16"
+    implementation: "Daily automated review"
+
+  - control: AU-9
+    description: "Protection of Audit Information"
+    aud_001_section: "§15"
+    implementation: "AES-256-GCM, TLS 1.3"
+
+  - control: AU-12
+    description: "Audit Generation"
+    aud_001_section: "§14"
+    implementation: "Real-time export to SIEM"

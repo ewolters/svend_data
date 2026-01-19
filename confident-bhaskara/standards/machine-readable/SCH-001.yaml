@@ -1,0 +1,291 @@
+# SCH-001: Cognitive Scheduler Standard (Core)
+# Machine-Readable Specification per DOC-001 §5.1
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: SCH-001
+  title: COGNITIVE SCHEDULER STANDARD (CORE)
+  version: '2.1'
+  status: APPROVED
+  date: '2025-11-27'
+  supersedes: SCH-001 v2.0 (Added Standard Family Disambiguation §1.3)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: scheduler
+  module_location: syn/sched/
+  standard_family:
+    name: Cognitive Scheduler
+    code_pattern: SCH-*
+    domain: Task orchestration, workers, scheduling
+    module: syn/sched/
+    not_related_to:
+      - family: Schema Framework
+        pattern: SCHEMA-*
+        reason: Different domain - SCHEMA handles data structures, SCH handles task scheduling
+  machine_readable_source: SCH-001.md
+  generated_at: '2025-11-27T12:00:00Z'
+  compliance:
+    - standard: DOC-001
+      min_version: '3.0'
+      description: Documentation Structure - Mandatory Sections
+      sections: ['§4']
+    - standard: SBL-001
+      min_version: '1.0'
+      description: Biological Layering - Layer 10 Cascade
+      sections: ['§6.10']
+    - standard: PRM-001
+      min_version: '1.0'
+      description: Primitive Architecture - Pure Functions
+      sections: ['§4']
+    - standard: SYS-100
+      min_version: '1.0'
+      description: System of Systems - Event Bus
+      sections: ['§5.1.1']
+    - standard: SEC-001
+      min_version: '1.0'
+      description: Security Architecture - Tenant Isolation
+      sections: ['§5.2']
+    - standard: ERR-001
+      min_version: '1.0'
+      description: Error Handling - Error Classification
+      sections: ['§4']
+    - framework: ISO 9001:2015
+      clause: '§9.5'
+      description: Production Process Control
+    - framework: SOC 2 (2023 TSC)
+      clause: CC7.2
+      description: Monitoring
+  related_standards:
+    - standard: SCH-002
+      min_version: '1.0'
+      description: Advanced Operations - Circuit Breaker, DLQ, HA, Retry
+    - standard: SCH-003
+      min_version: '1.0'
+      description: Cognitive Features - Prioritization, Governance, ML
+    - standard: LOG-001
+      min_version: '1.1'
+      description: General Logging - Structured Logging
+      sections: ['§4']
+    - standard: AUD-001
+      min_version: '1.1'
+      description: Audit Logging - Task Events
+      sections: ['§4']
+    - standard: TEL-001
+      min_version: '1.0'
+      description: Telemetry - Metrics
+      sections: ['§5']
+    - standard: API-001
+      min_version: '1.0'
+      description: REST API - Health Endpoints
+      sections: ['§7']
+
+split_architecture:
+  sch_001:
+    focus: Core
+    content:
+      - Architecture & module structure
+      - Worker execution model
+      - Temporal scheduling patterns
+      - Testing patterns
+      - Celery migration
+  sch_002:
+    focus: Advanced Operations
+    content:
+      - Circuit breaker patterns
+      - Dead letter queue (DLQ)
+      - High availability
+      - Retry strategies
+      - Deployment & CLI
+  sch_003:
+    focus: Cognitive Intelligence
+    content:
+      - Priority scoring
+      - Governance integration
+      - Confidence-adaptive rate limiting
+      - DAG execution
+      - ML optimization
+
+core_concepts:
+  cognitive_task:
+    definition: Unit of work with cognitive context (confidence score, urgency, governance posture)
+    attributes:
+      - task_id
+      - correlation_id
+      - tenant_id
+      - name
+      - payload
+      - queue
+      - context
+  task_context:
+    definition: Cognitive metadata attached to every task
+    attributes:
+      - task_id
+      - correlation_id
+      - tenant_id
+      - reflex_source
+      - confidence_score
+      - urgency
+      - governance_risk
+      - resource_weight
+      - priority_score
+      - cascade_depth
+      - root_correlation_id
+      - parent_task_id
+      - created_at
+      - scheduled_at
+      - deadline
+      - attempts
+      - max_attempts
+
+architecture:
+  modules:
+    core:
+      path: syn/sched/core.py
+      description: CognitiveScheduler main class
+      components:
+        - CognitiveScheduler
+        - enqueue()
+        - enqueue_at()
+        - enqueue_in()
+    models:
+      path: syn/sched/models.py
+      description: Task and context data models
+      components:
+        - CognitiveTask
+        - TaskContext
+        - TaskState
+    worker:
+      path: syn/sched/worker.py
+      description: Worker execution engine
+      components:
+        - CognitiveWorker
+        - execute_task()
+        - lifecycle hooks
+    temporal:
+      path: syn/sched/temporal.py
+      description: Time-based scheduling patterns
+      components:
+        - CronSchedule
+        - DelayedTask
+        - PeriodicTask
+
+workers:
+  execution_model:
+    tenant_isolation: true
+    lifecycle_hooks:
+      - pre_execute
+      - post_execute
+      - on_failure
+      - on_success
+    context_propagation:
+      - correlation_id
+      - tenant_id
+      - confidence_score
+
+temporal_patterns:
+  cron:
+    description: Standard cron expression scheduling
+    format: minute hour day month weekday
+    examples:
+      - '0 * * * *'  # Every hour
+      - '*/15 * * * *'  # Every 15 minutes
+      - '0 9 * * 1-5'  # 9 AM weekdays
+  delayed:
+    description: One-time delayed execution
+    units:
+      - seconds
+      - minutes
+      - hours
+      - days
+  periodic:
+    description: Recurring interval-based execution
+    interval_types:
+      - fixed_delay
+      - fixed_rate
+
+testing:
+  patterns:
+    unit_tests:
+      - task_context_creation
+      - priority_computation
+      - queue_selection
+    integration_tests:
+      - redis_enqueue_dequeue
+      - worker_execution
+      - temporal_scheduling
+    e2e_tests:
+      - full_task_lifecycle
+      - multi_tenant_isolation
+      - cascade_execution
+
+migration:
+  from: Celery
+  to: CognitiveScheduler
+  mapping:
+    '@app.task': CognitiveTask
+    'delay()': enqueue()
+    'apply_async()': enqueue_at() / enqueue_in()
+    'periodic_task': CronSchedule
+  sunset_date: '2026-01-15'
+
+sections:
+  - number: 1
+    title: Scope and Purpose
+    content:
+      - Standard purpose and scope definition
+      - Split architecture explanation
+  - number: 2
+    title: Normative References
+    content:
+      - Core dependencies
+      - Related standards
+  - number: 3
+    title: Terminology
+    content:
+      - Key concept definitions
+  - number: 4
+    title: Core Architecture
+    content:
+      - Module structure
+      - Data models
+      - Queue management
+  - number: 5
+    title: Worker Execution
+    content:
+      - Execution model
+      - Tenant isolation
+      - Lifecycle hooks
+  - number: 6
+    title: Temporal Patterns
+    content:
+      - Cron scheduling
+      - Delayed execution
+      - Periodic tasks
+  - number: 7
+    title: Testing Patterns
+    content:
+      - Unit tests
+      - Integration tests
+      - E2E tests
+  - number: 8
+    title: Migration Guide
+    content:
+      - Celery to Cognitive migration
+      - Sunset timeline
+  - number: 9
+    title: Anti-Patterns
+    content:
+      - Common mistakes to avoid
+  - number: 10
+    title: Acceptance Criteria
+    content:
+      - Quality gates
+      - Compliance verification
+  - number: 11
+    title: Compliance Mapping
+    content:
+      - ISO 9001 mapping
+      - SOC 2 mapping

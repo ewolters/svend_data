@@ -1,0 +1,428 @@
+# MGR-001: Django Manager Patterns Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+metadata:
+  standard_id: MGR-001
+  title: "Django Manager Patterns Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: "MGR-001 v1.0 (2025-11-17)"
+  author: "Claude (Systems Architect)"
+  machine_readable: MGR-001.yaml
+
+compliance:
+  internal:
+    - standard: MOD-001
+      version: "≥ 1.0"
+      section: "§7"
+      requirement: "Django Model Patterns - Tenant-Scoped Managers"
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5.2.1"
+      requirement: "Security Architecture - Tenant Isolation, Governance-Before-Autonomy"
+    - standard: SEC-002
+      version: "≥ 2.0"
+      section: "§4-7"
+      requirement: "Security Operations - SIEM, Anomaly Detection"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§9"
+      requirement: "Data Model Design - Soft Delete Pattern"
+    - standard: ERR-001
+      version: "≥ 1.0"
+      section: "§4-6"
+      requirement: "Error Classification & Handling"
+    - standard: ERR-002
+      version: "≥ 0.1"
+      section: "§3-5"
+      requirement: "Error Envelope Standard"
+    - standard: LOG-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Structured Logging"
+    - standard: AUD-001
+      version: "≥ 1.1"
+      section: "§4-7"
+      requirement: "Audit Trail & Compliance"
+    - standard: CTG-001
+      version: "≥ 2.0"
+      section: "§4-6"
+      requirement: "Causality Tracking Graph"
+    - standard: VAL-001
+      version: "≥ 1.1"
+      section: "§4-6"
+      requirement: "Validation Patterns"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§5.9"
+      requirement: "Biological Layering - Layer 9 Memory/CTG"
+    - standard: DOC-001
+      version: "≥ 3.0"
+      section: "§4-6"
+      requirement: "Documentation Standard"
+    - standard: XRF-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Cross-Reference Engine"
+  external:
+    - standard: "ISO 9001:2015"
+      section: "§7.5"
+      requirement: "Documented Information"
+    - standard: "ISO 27001:2022"
+      section: "A.8.1"
+      requirement: "Asset Management"
+
+related_standards:
+  - standard: DAT-001
+    version: "≥ 1.0"
+    relationship: "model design"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "tenant isolation"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "security operations integration"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "error classification"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "error envelope format"
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "structured logging"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit trail integration"
+  - standard: CTG-001
+    version: "≥ 2.0"
+    relationship: "causality tracking"
+  - standard: CLI-001
+    version: "≥ 1.1"
+    relationship: "admin command integration"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "What are Manager Patterns?"
+        type: informative
+      - number: "1.3"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "TENANT-SCOPED MANAGERS"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "4.5"
+        title: "SEC-002 Integration: Security Monitoring"
+        type: normative
+        rule: mandatory
+      - number: "4.6"
+        title: "Security Event Taxonomy"
+        type: normative
+
+  - number: 5
+    title: "CUSTOM QUERYSETS"
+    type: normative
+
+  - number: "5A"
+    title: "ERROR HANDLING (ERR-001/ERR-002 Integration)"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5A.1"
+        title: "Manager Error Classification"
+        type: normative
+        rule: mandatory
+      - number: "5A.2"
+        title: "Manager Error Envelope"
+        type: normative
+        rule: mandatory
+      - number: "5A.3"
+        title: "Error Handling in Managers"
+        type: normative
+      - number: "5A.4"
+        title: "Error Code Registry"
+        type: normative
+
+  - number: "5B"
+    title: "LOGGING & AUDIT (LOG-001/AUD-001 Integration)"
+    type: normative
+    rule: mandatory
+    subsections:
+      - number: "5B.1"
+        title: "Structured Query Logging (LOG-001)"
+        type: normative
+        rule: mandatory
+      - number: "5B.2"
+        title: "Query Audit Trail (AUD-001)"
+        type: normative
+        rule: mandatory
+      - number: "5B.3"
+        title: "CTG Integration for Query Lineage"
+        type: normative
+        rule: mandatory
+      - number: "5B.4"
+        title: "Audit Query Commands"
+        type: informative
+
+  - number: 6
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 7
+    title: "TESTING REQUIREMENTS"
+    type: normative
+
+  - number: 8
+    title: "MIGRATION PATH"
+    type: informative
+
+  - number: 9
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 10
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+  - number: 11
+    title: "REVISION HISTORY"
+    type: informative
+
+# Manager patterns
+manager_patterns:
+  - pattern: "TenantScopedManager"
+    purpose: "Automatic tenant filtering"
+    description: "Auto-filters all queries by current tenant"
+    use_case: "All multi-tenant models"
+
+  - pattern: "ActiveManager"
+    purpose: "Soft delete filtering"
+    description: "Excludes soft-deleted records"
+    use_case: "Models with is_deleted field"
+
+  - pattern: "PrefetchManager"
+    purpose: "N+1 query prevention"
+    description: "Auto-prefetches common relations"
+    use_case: "Models with frequent related access"
+
+  - pattern: "AuditedManager"
+    purpose: "Audit trail integration"
+    description: "Logs all queries for compliance"
+    use_case: "Security-sensitive models"
+
+  - pattern: "SecurityMonitoredManager"
+    purpose: "SEC-002 SIEM integration (NEW v1.1)"
+    description: "Monitors queries for security events"
+    use_case: "All tenant-scoped models"
+
+# Required manager methods
+required_methods:
+  - method: "get_queryset"
+    description: "Return filtered QuerySet"
+    required: true
+
+  - method: "for_tenant"
+    description: "Explicit tenant filtering"
+    required: true
+
+  - method: "including_deleted"
+    description: "Include soft-deleted records"
+    required: false
+
+  - method: "only_deleted"
+    description: "Only soft-deleted records"
+    required: false
+
+# Error codes (NEW v1.1)
+error_codes:
+  - code: "MGR-TEN-001"
+    severity: CRITICAL
+    description: "No tenant context"
+    recoverability: "admin_required"
+
+  - code: "MGR-TEN-002"
+    severity: CRITICAL
+    description: "Cross-tenant access attempt"
+    recoverability: "permanent"
+
+  - code: "MGR-TEN-003"
+    severity: HIGH
+    description: "Tenant context mismatch"
+    recoverability: "admin_required"
+
+  - code: "MGR-QRY-001"
+    severity: MEDIUM
+    description: "Query timeout"
+    recoverability: "retryable"
+
+  - code: "MGR-QRY-002"
+    severity: HIGH
+    description: "Query execution failed"
+    recoverability: "admin_required"
+
+  - code: "MGR-QRY-003"
+    severity: LOW
+    description: "N+1 query detected"
+    recoverability: "user_fixable"
+
+  - code: "MGR-DEL-001"
+    severity: HIGH
+    description: "Hard delete on soft-delete model"
+    recoverability: "user_fixable"
+
+  - code: "MGR-VAL-001"
+    severity: MEDIUM
+    description: "Invalid query parameter"
+    recoverability: "user_fixable"
+
+  - code: "MGR-VAL-002"
+    severity: HIGH
+    description: "Forbidden field access"
+    recoverability: "permanent"
+
+# Security event taxonomy (SEC-002 integration - NEW v1.1)
+security_events:
+  - event_type: "manager.security.tenant.query_success"
+    siem_severity: "INFO"
+    description: "Successful tenant-scoped query"
+
+  - event_type: "manager.security.tenant.query_blocked"
+    siem_severity: "WARN"
+    description: "Query blocked (no tenant context)"
+
+  - event_type: "manager.security.tenant.cross_tenant_attempt"
+    siem_severity: "CRITICAL"
+    description: "Cross-tenant access attempt"
+
+  - event_type: "manager.security.unscoped.access_allowed"
+    siem_severity: "INFO"
+    description: "Authorized unscoped access (admin)"
+
+  - event_type: "manager.security.unscoped.access_denied"
+    siem_severity: "ERROR"
+    description: "Unauthorized unscoped access attempt"
+
+  - event_type: "manager.security.anomaly.bulk_access"
+    siem_severity: "WARN"
+    description: "Bulk data access (>1000 records)"
+
+  - event_type: "manager.security.anomaly.sensitive_field"
+    siem_severity: "ERROR"
+    description: "Access to sensitive field detected"
+
+# Anti-patterns
+anti_patterns:
+  - id: "MGR-001-AP-001"
+    name: "Raw SQL for Tenant Filtering"
+    description: "Using raw SQL instead of manager"
+    rule: prohibited
+
+  - id: "MGR-001-AP-002"
+    name: "Manual tenant_id Filtering"
+    description: "Filtering tenant_id in every query"
+    rule: prohibited
+
+  - id: "MGR-001-AP-003"
+    name: "Bypassing Manager"
+    description: "Using Model._default_manager directly"
+    rule: prohibited
+
+  - id: "MGR-001-AP-004"
+    name: "Missing Default Manager"
+    description: "Multi-tenant model without TenantScopedManager"
+    rule: prohibited
+
+  - id: "MGR-001-AP-005"
+    name: "Unlogged Query Operations"
+    description: "Manager operations without audit logging"
+    rule: prohibited
+
+  - id: "MGR-001-AP-006"
+    name: "Missing Error Classification"
+    description: "Manager errors without ERR-001 classification"
+    rule: prohibited
+
+# Cross-references
+cross_references:
+  - source: "MGR-001 §4"
+    target: "SEC-001 §5.2.1"
+    relationship: "Tenant isolation enforcement"
+
+  - source: "MGR-001 §4.5"
+    target: "SEC-002 §4-5"
+    relationship: "Security operations integration"
+
+  - source: "MGR-001 §4"
+    target: "DAT-001 §9"
+    relationship: "Soft delete integration"
+
+  - source: "MGR-001 §5"
+    target: "DAT-001 §13"
+    relationship: "N+1 prevention"
+
+  - source: "MGR-001 §5A"
+    target: "ERR-001 §4"
+    relationship: "Error classification"
+
+  - source: "MGR-001 §5A.2"
+    target: "ERR-002 §3"
+    relationship: "Error envelope format"
+
+  - source: "MGR-001 §5B.1"
+    target: "LOG-001 §4"
+    relationship: "Structured logging"
+
+  - source: "MGR-001 §5B.2"
+    target: "AUD-001 §4-5"
+    relationship: "Audit trail requirements"
+
+  - source: "MGR-001 §5B.3"
+    target: "CTG-001 §4"
+    relationship: "CTG node creation"
+
+  - source: "MGR-001 §10.7"
+    target: "CLI-001 §12"
+    relationship: "Admin command integration"
+
+# Revision history
+revision_history:
+  - version: "1.0"
+    date: "2025-11-17"
+    author: "Claude"
+    changes: "Initial MGR-001 release"
+
+  - version: "1.1"
+    date: "2025-11-27"
+    author: "Claude"
+    changes: |
+      - SEC-002 security operations integration (§4.5-4.6)
+      - ERR-001/ERR-002 error handling (§5A)
+      - LOG-001/AUD-001 logging & audit (§5B)
+      - CTG-001 causality tracking (§5B.3)
+      - VAL-001 validation patterns
+      - CLI-001 admin command integration
+      - Expanded compliance mapping (§10)
+      - DOC-001/XRF-001 compliance
+      - Added security event taxonomy
+      - Added error code registry

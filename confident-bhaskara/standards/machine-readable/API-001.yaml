@@ -1,0 +1,3748 @@
+schema_version: DOC-001-v2.2
+metadata:
+  code: API-001
+  title: REST API DESIGN STANDARD
+  version: '1.0'
+  status: APPROVED
+  date: '2025-11-17'
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: api-design
+  machine_readable_source: standards/API-001.md
+  generated_at: '2025-11-22T23:07:47Z'
+  compliance:
+  - standard: SBL-001
+    min_version: '1.0'
+    description: Biological Layering - Layer 4 Integration
+  - standard: SEC-001
+    min_version: '2.0'
+    description: Security Architecture - Authentication & Authorization
+  - standard: SEC-002
+    min_version: '2.0'
+    description: Security Operations - Rate Limiting, Vulnerability Scanning
+  - standard: ENC-001
+    min_version: '1.0'
+    description: Encryption Controls - TLS 1.3 Requirements §6
+  - standard: SER-001
+    min_version: '1.0'
+    description: Serializer Patterns - Response Formatting
+  - standard: EVT-001
+    min_version: '1.0'
+    description: Event Taxonomy - Webhook Event Standards
+  - standard: DRF-001
+    min_version: '1.0'
+    description: Drift Detection - API Pattern Compliance
+  - standard: CGS-1001
+    min_version: 2025-RC3
+    description: Cognitive Governance - API Audit
+  - standard: ISO 9001:2015 §8.5 (Process Control and Monitoring)
+    min_version: null
+    description: ''
+  - standard: ISO 27001:2022 A.13.1 (Network Security Management)
+    min_version: null
+    description: ''
+  - standard: NIST SP 800-53 Rev. 5 (SC-8 Transmission Confidentiality)
+    min_version: null
+    description: ''
+
+related_standards:
+  - standard: API-002
+    version: "≥ 1.0"
+    relationship: "API implementation patterns"
+  - standard: SER-001
+    version: "≥ 1.0"
+    relationship: "response formatting"
+  - standard: IO-001
+    version: "≥ 1.0"
+    relationship: "request/response schemas"
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "API authentication"
+  - standard: SEC-002
+    version: "≥ 2.0"
+    relationship: "rate limiting"
+  - standard: EVT-001
+    version: "≥ 1.0"
+    relationship: "webhook events"
+  - standard: URL-001
+    version: "≥ 1.0"
+    relationship: "endpoint design"
+
+sections:
+- title: SCOPE AND PURPOSE
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: PURPOSE
+    content: 'API-001 defines the **REST API Design Standard** for Synara—a comprehensive
+      framework for building consistent, versioned, and maintainable HTTP APIs that
+      serve as the primary integration layer for external clients and internal service
+      communication.
+
+
+      This standard establishes:
+
+      - **REST API conventions** for resource naming, HTTP methods, and response structures
+
+      - **Versioning strategy** for backward-compatible API evolution
+
+      - **Client contracts** that define stable interfaces over time
+
+      - **Backward compatibility** requirements and deprecation procedures
+
+      - **Integration patterns** with SBL-001 Layer 4 (Integration/Matcher)
+
+      - **Security requirements** via SEC-001 authentication and authorization
+
+
+      **Core Principle:**
+
+
+      > APIs are contracts.
+
+      > Once published, they must evolve gracefully with client trust preserved through
+      versioning, deprecation notices, and backward compatibility guarantees.
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: WHAT IS A REST API?
+    content: 'A **REST API** (Representational State Transfer Application Programming
+      Interface) is an architectural style for building HTTP-based services that:
+
+
+      1. **Resource-Oriented**: Expose business entities (users, documents, events)
+      as addressable resources
+
+      2. **Stateless**: Each request contains all information needed; server maintains
+      no client session
+
+      3. **HTTP Semantic**: Use HTTP methods (GET, POST, PUT, PATCH, DELETE) according
+      to their defined semantics
+
+      4. **Uniform Interface**: Consistent patterns for resource access, filtering,
+      pagination, and error handling
+
+      5. **Versioned**: Support multiple API versions concurrently to allow client
+      migration
+
+
+      **Examples of REST Resources:**
+
+
+      | Resource | Collection Endpoint | Individual Endpoint | Supported Methods |
+
+      |----------|-------------------|---------------------|-------------------|
+
+      | Users | `/api/v1/users/` | `/api/v1/users/{id}/` | GET, POST, PUT, PATCH,
+      DELETE |
+
+      | Documents | `/api/v1/documents/` | `/api/v1/documents/{id}/` | GET, POST,
+      PUT, PATCH, DELETE |
+
+      | Events | `/api/v1/events/` | `/api/v1/events/{id}/` | GET, POST (immutable)
+      |
+
+      | Reflexes | `/api/v1/reflexes/` | `/api/v1/reflexes/{id}/` | GET, POST, PUT,
+      PATCH, DELETE |
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: SCOPE (COMPLETE)
+    content: "**API-001 v1.0 (APPROVED)** provides comprehensive REST API standards\
+      \ across versioning, security, operations, and advanced features:\n\n**Phase\
+      \ 1 - Versioning and Contracts:**\n1. **URL Structure and Versioning**\n   -\
+      \ Base URL patterns (`/api/v1/`, `/api/v2/`)\n   - Header-based versioning alternatives\n\
+      \   - Version negotiation rules\n\n2. **Client Contract Guarantees**\n   - Backward\
+      \ compatibility requirements\n   - Breaking vs. non-breaking changes\n   - Deprecation\
+      \ timeline (6-month notice period)\n\n3. **Integration with SBL-001 Layer 4**\n\
+      \   - API endpoints as integration entry points\n   - Reflex matcher invocation\
+      \ via API layer\n   - Event emission from API operations\n\n**Phase 2 - Data\
+      \ Operations:**\n4. **Pagination and Filtering** (§8)\n   - Cursor-based and\
+      \ offset-based pagination\n   - Query parameter filters and sorting\n   - Field\
+      \ selection patterns\n\n5. **Response Formats** (§9)\n   - Standard success\
+      \ and error structures\n   - Error code taxonomy\n   - SER-001 integration\n\
+      \n**Phase 3 - Security and Controls:**\n6. **Authentication** (§10)\n   - JWT\
+      \ tokens with 15min/7-day lifetimes\n   - API keys for service accounts\n  \
+      \ - OAuth 2.0 authorization flows\n   - Token refresh and revocation\n   - WWW-Authenticate\
+      \ headers\n\n7. **Authorization** (§11)\n   - Role-based access control (RBAC)\n\
+      \   - Resource-level permissions\n   - Tenant isolation (SEC-001 §12.3)\n  \
+      \ - 403 vs 404 information leak prevention\n\n8. **Rate Limiting** (§12)\n \
+      \  - Per-tenant limits (1000 req/hour)\n   - Per-user limits (100 req/hour)\n\
+      \   - Per-endpoint overrides\n   - 429 responses with Retry-After\n   - X-RateLimit-*\
+      \ headers\n   - Token bucket algorithm\n\n9. **Security Headers** (§13)\n  \
+      \ - CORS (Access-Control-*)\n   - CSP (Content Security Policy)\n   - HSTS (HTTP\
+      \ Strict Transport Security)\n   - X-Content-Type-Options (nosniff)\n   - Additional\
+      \ headers (X-Frame-Options, Referrer-Policy, etc.)\n\n**Phase 4 - Advanced Features:**\n\
+      10. **Idempotency** (§14)\n    - Idempotency-Key header (UUID v4)\n    - 24-hour\
+      \ deduplication window\n    - 409 Conflict on duplicate request with different\
+      \ body\n    - Response caching (status + body + headers)\n    - POST/PATCH/DELETE\
+      \ idempotent via keys\n\n11. **Conditional Requests** (§15)\n    - ETag/If-Match\
+      \ for optimistic locking\n    - If-None-Match for efficient caching\n    - If-Modified-Since\
+      \ for timestamp-based caching\n    - 304 Not Modified responses\n    - 412 Precondition\
+      \ Failed on version mismatch\n\n12. **Batch Operations** (§16)\n    - Bulk create/update/delete\
+      \ endpoints\n    - 207 Multi-Status for partial success\n    - Transaction boundaries\
+      \ (independent vs transactional)\n    - Batch size limits (1000 items max)\n\
+      \    - Rate limit exemptions (batch counts as 1 request)\n\n13. **Webhooks**\
+      \ (§17)\n    - Event subscriptions (EVT-001 integration)\n    - Retry policy\
+      \ (exponential backoff, 6 attempts)\n    - Signature verification (HMAC-SHA256)\n\
+      \    - Delivery guarantees (at-least-once)\n    - Deduplication via X-Webhook-ID\n\
+      \n14. **Implementation Roadmap** (§18)\n    - 4-week implementation timeline\n\
+      \    - Validation criteria per week\n    - DRF-001 drift detection integration\n\
+      \    - Monitoring and observability requirements\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: WHY API STANDARDS MATTER
+    content: "**Business Impact:**\n\n1. **Client Trust and Adoption**\n   - Predictable\
+      \ API behavior reduces integration friction\n   - Clear versioning strategy\
+      \ allows clients to plan migrations\n   - Deprecation notices prevent breaking\
+      \ changes from surprising users\n\n2. **Developer Productivity**\n   - Consistent\
+      \ patterns reduce cognitive load\n   - Standard error responses simplify client-side\
+      \ error handling\n   - Versioning strategy allows parallel development (old\
+      \ + new versions)\n\n3. **Compliance and Auditability**\n   - API access logs\
+      \ via CGS-1001 support audit trails\n   - Versioned APIs preserve evidence of\
+      \ historical interfaces\n   - Deprecation timelines demonstrate governance\n\
+      \n4. **Technical Debt Reduction**\n   - Versioning allows incremental migration\
+      \ vs. \"big bang\" rewrites\n   - Sunset headers automate client migration tracking\n\
+      \   - DRF-001 drift detection catches API pattern violations early\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: NORMATIVE REFERENCES
+  content: 'This standard depends on and references the following canonical standards:
+
+    '
+  requirements: []
+  tables: []
+  subsections:
+  - title: SYNARA STANDARDS
+    content: '**SYS-100: System of Systems Architecture**
+
+      - **§8.2** - Core Subsystems (Reflex System, Governance Layer, CTG)
+
+      - **§15** - Compliance Mapping for API security controls
+
+      - Reference: API-001 implements SYS-100 architectural patterns
+
+
+      **SEC-001: Security Architecture Standard**
+
+      - **§5.1.1** - Authentication (API authentication required via JWT/API keys)
+
+      - **§5.2.3** - Key Management (Token signing keys managed by SEC-001)
+
+      - **§5.4** - Audit & Logging (API access events logged)
+
+      - **§12.3** - Tenant Isolation (API requests scoped to tenant_id)
+
+      - **§15.6** - Tenant ID Field Type Specification (UUIDField requirement)
+
+      - **All API endpoints** - Must enforce SEC-001 authentication and tenant isolation
+
+
+      **IO-001: Input/Output Contract**
+
+      - **§5** - Boundary Invariants (API requests/responses validated at I/O boundary)
+
+      - **§6** - Inbound I/O Requirements (API request validation before processing)
+
+      - **§7** - Outbound I/O Requirements (API responses validated against contracts)
+
+      - **§8** - I/O Contract Registry (API endpoint contracts documented)
+
+      - **All API endpoints** - Must validate inputs/outputs per IO-001 contracts
+
+
+      **REF-001: Reflex Orchestration**
+
+      - **§4** - Reflex Anatomy (API operations trigger reflexes via event emission)
+
+      - **§5** - Reflex Execution Lifecycle (Reflex-driven workflows for API automation)
+
+      - **§6** - Reflex Execution Audit (API-triggered reflex execution tracking)
+
+      - Reference: API endpoints may emit events that trigger REF-001 reflexes
+
+
+      **SBL-001: Biological Layering Standard**
+
+      - **§6** - Layer Specifications (API integrates with biological layers)
+
+      - **§6.4** - Layer 4 (Integration/Matcher) as API gateway entry point
+
+      - **§6.2** - Layer 2 (Governance) API requests pass through governance checks
+
+      - **§6.9** - Layer 9 (Memory) API requests logged in audit trail
+
+      - **All API endpoints** - Must integrate with SBL-001 10-layer pipeline
+
+
+      **SER-001: Serializer Patterns Standard**
+
+      - **§3** - Response Serialization (API responses use standard serializers)
+
+      - **§4** - Request Validation (API inputs validated via serializers)
+
+      - **§5** - Error Serialization (API errors follow standard format)
+
+      - **All API responses** - Must use SER-001 serializer patterns
+
+
+      **EVT-001: Event Taxonomy Standard**
+
+      - **§4** - Event Naming Conventions (API-triggered events follow EVT-001)
+
+      - **§5** - Event Payload Structure (Webhook events use EVT-001 schemas)
+
+      - **§7** - Webhook Delivery (API-to-webhook integration patterns)
+
+      - **All API mutations** - May emit EVT-001 events
+
+
+      **CGS-1001: Cognitive Governance Standard**
+
+      - **§5** - Audit Trail Requirements (API access logs required)
+
+      - **§6** - Compliance Reporting (API usage dashboards)
+
+      - **§7** - Evidence Collection (API version adoption metrics)
+
+      - **All API endpoints** - Must log access for CGS-1001 audit
+
+
+      **DRF-001: Drift Detection and Remediation Framework**
+
+      - **§5** - Pattern Compliance Checks (API endpoints checked for drift)
+
+      - **§6** - Remediation Workflows (API pattern violations auto-detected)
+
+      - **§8** - Governance Integration (API drift escalated if thresholds exceeded)
+
+      - **All API code** - Subject to DRF-001 drift detection
+
+
+      **FLD-001: Field Naming Conventions**
+
+      - **§4.1** - API response timestamp fields (created_at/updated_at)
+
+      - **§5.1** - Boolean field naming in API responses (is_*, has_*, can_*)
+
+      - **§6.1** - Foreign key naming in API request/response payloads
+
+      - **§10.1** - tenant_id field type specification (UUIDField) in API models
+
+
+      **PRM-001: Primitive Architecture**
+
+      - **§6.2** - API endpoints invoke primitives via reflex chains
+
+      - **§8** - API business logic delegated to primitives (not views)
+
+      - **§11** - Primitive governance gates API operations
+
+
+      **URL-001: URL Design Standard**
+
+      - **§5.1** - Path-based API versioning (`/api/v1/`, `/api/v2/`)
+
+      - **§9.1** - HTTPS enforcement with HSTS headers
+
+      - Reference: API-001 URL structure follows URL-001 conventions
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: ISO AND INDUSTRY STANDARDS
+    content: '**ISO 9001:2015 - Quality Management Systems**
+
+      - **§8.5** - Production and Service Provision (API versioning as controlled
+      process)
+
+      - **§8.6** - Release of Products and Services (API releases follow change control)
+
+      - **§7.5** - Documented Information (OpenAPI specifications maintained)
+
+
+      **ISO 27001:2022 - Information Security Management**
+
+      - **A.13.1** - Network Security Management (API authentication and encryption
+      required)
+
+      - **A.12.4** - Logging and Monitoring (API access logs required)
+
+      - **A.9.4.1** - Information Access Restriction (API authorization controls)
+
+      - **A.14.1.3** - Protection of Application Services (API rate limiting, security
+      headers)
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: TERMINOLOGY
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: CORE DEFINITIONS
+    content: '**Endpoint**
+
+      A specific URL path and HTTP method combination that implements a business operation.
+      Example: `GET /api/v1/users/` (list users) vs. `POST /api/v1/users/` (create
+      user). Each endpoint has defined request/response contracts.
+
+
+      **Resource**
+
+      A business entity exposed via the API. Resources have unique identifiers and
+      support CRUD operations. Example: User resource at `/api/v1/users/{user_id}/`
+      supports GET (read), PUT/PATCH (update), DELETE (delete).
+
+
+      **Collection**
+
+      A group of resources of the same type. Collection endpoints support listing
+      and creation. Example: `/api/v1/documents/` returns a paginated list of Document
+      resources and accepts POST to create new documents.
+
+
+      **Versioning**
+
+      The practice of maintaining multiple API interface versions concurrently to
+      allow backward-compatible evolution. Synara uses URL-based versioning (`/api/v1/`,
+      `/api/v2/`) as the primary strategy, with header-based versioning as an alternative.
+
+
+      **Deprecation**
+
+      The process of marking an API endpoint, field, or version as obsolete with a
+      defined sunset timeline. Deprecated APIs remain functional during the deprecation
+      period (default 6 months) but return `Sunset` and `Deprecation` headers to warn
+      clients.
+
+
+      **Rate Limiting**
+
+      The practice of restricting the number of API requests a client can make within
+      a time window (e.g., 1000 requests/hour). Rate limits protect backend resources
+      and ensure fair usage. Enforced via HTTP 429 responses with `Retry-After` headers.
+
+
+      **Idempotency**
+
+      The property that multiple identical requests have the same effect as a single
+      request. PUT and DELETE are naturally idempotent. POST can be made idempotent
+      via `Idempotency-Key` headers to prevent duplicate resource creation on retries.
+
+
+      **Breaking Change**
+
+      An API modification that violates existing client contracts. Examples: removing
+      a field, changing a field type, removing an endpoint, changing required vs.
+      optional status. Breaking changes require a new major version (v1 → v2).
+
+
+      **Non-Breaking Change**
+
+      An API modification that preserves existing client contracts. Examples: adding
+      optional fields, adding new endpoints, adding new query parameters with defaults.
+      Non-breaking changes can occur within a minor version (v1.1 → v1.2).
+
+
+      **Sunset Header**
+
+      An HTTP response header (`Sunset: Sat, 01 Jun 2026 00:00:00 GMT`) that indicates
+      when a deprecated API will be permanently removed. Allows clients to programmatically
+      detect deprecation and plan migration.
+
+
+      **Deprecation Header**
+
+      An HTTP response header (`Deprecation: true` or `Deprecation: @1735689600`)
+      that marks an API as deprecated. Often paired with `Link` header pointing to
+      migration documentation.
+
+
+      **API Gateway Layer**
+
+      The integration tier (SBL-001 Layer 4) that receives API requests, performs
+      authentication/authorization, matches requests to reflexes, and routes to appropriate
+      backend handlers. Acts as the entry point for all external API traffic.
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: XML CONTRACT STANDARDS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: BOUNDARY INVARIANTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: INBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: OUTBOUND I/O REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: I/O CONTRACT REGISTRY
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ANTI-PATTERNS
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'This section documents forbidden API design patterns that violate API-001
+      principles.
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: UNVERSIONED API ENDPOINTS
+    content: "❌ **FORBIDDEN: APIs Without Version Prefix**\n\n```python\n# WRONG -\
+      \ No version in URL\nurlpatterns = [\n    path('api/users/', UserViewSet.as_view()),\
+      \  # Missing /v1/\n    path('api/documents/', DocumentViewSet.as_view()),\n\
+      ]\n```\n\n**Why This is Wrong:** Violates API-001 §4.2 versioning requirement.\
+      \ Breaking changes force all clients to upgrade simultaneously. No graceful\
+      \ migration path.\n\n✅ **CORRECT: Version Prefix in All URLs**\n\n```python\n\
+      # RIGHT - Explicit version prefix\nurlpatterns = [\n    path('api/v1/users/',\
+      \ UserViewSet.as_view()),\n    path('api/v1/documents/', DocumentViewSet.as_view()),\n\
+      ]\n```\n\n**Enforcement:** DRF-001 ENC-013 detects missing `/api/v{N}/` prefix.\
+      \ Pre-commit hook validates URL patterns.\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: INCONSISTENT ERROR RESPONSES
+    content: "❌ **FORBIDDEN: Custom Error Formats Per Endpoint**\n\n```python\n# WRONG\
+      \ - Inconsistent error structures\nreturn Response({\"error\": \"Not found\"\
+      }, status=404)  # Endpoint A\nreturn Response({\"message\": \"Invalid\"}, status=400)\
+      \  # Endpoint B\nreturn Response({\"detail\": \"Forbidden\"}, status=403)  #\
+      \ Endpoint C\n```\n\n**Why This is Wrong:** Violates API-001 §9 standard error\
+      \ format. Clients must handle N different error structures. Breaks SER-001 serializer\
+      \ consistency.\n\n✅ **CORRECT: Standard Error Format**\n\n```python\n# RIGHT\
+      \ - Consistent error structure\nreturn Response({\n    \"error\": \"RESOURCE_NOT_FOUND\"\
+      ,\n    \"message\": \"User with id 123 not found\",\n    \"details\": {\"user_id\"\
+      : 123, \"search_scope\": \"active_users\"},\n    \"timestamp\": \"2025-11-17T10:30:00Z\"\
+      \n}, status=404)\n```\n\n**Enforcement:** SER-001 ErrorSerializer enforced across\
+      \ all endpoints. CI validates error response structure.\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: MISSING IDEMPOTENCY FOR UNSAFE METHODS
+    content: "❌ **FORBIDDEN: Non-Idempotent POST/PATCH/DELETE**\n\n```python\n# WRONG\
+      \ - Duplicate POST creates multiple resources\ndef create(self, request):\n\
+      \    user = User.objects.create(**request.data)  # No idempotency check\n  \
+      \  return Response(UserSerializer(user).data, status=201)\n```\n\n**Why This\
+      \ is Wrong:** Violates API-001 §14 idempotency requirement. Network retries\
+      \ create duplicate resources. Financial operations duplicated.\n\n✅ **CORRECT:\
+      \ Idempotency-Key Header**\n\n```python\n# RIGHT - Deduplication via Idempotency-Key\n\
+      def create(self, request):\n    idempotency_key = request.headers.get('Idempotency-Key')\n\
+      \    if idempotency_key:\n        cached = IdempotencyCache.get(idempotency_key)\n\
+      \        if cached:\n            return cached  # Return cached response\n\n\
+      \    user = User.objects.create(**request.data)\n    response = Response(UserSerializer(user).data,\
+      \ status=201)\n\n    if idempotency_key:\n        IdempotencyCache.set(idempotency_key,\
+      \ response, timeout=86400)\n\n    return response\n```\n\n**Enforcement:** API-001\
+      \ §14 idempotency enforcement. DRF middleware validates Idempotency-Key format\
+      \ (UUID v4).\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: IGNORING RATE LIMITS
+    content: "❌ **FORBIDDEN: Unlimited API Access**\n\n```python\n# WRONG - No rate\
+      \ limiting\nclass UserViewSet(viewsets.ModelViewSet):\n    # No throttle_classes\
+      \ defined\n    queryset = User.objects.all()\n```\n\n**Why This is Wrong:**\
+      \ Violates API-001 §12 rate limiting. Enables DoS attacks. Unfair resource allocation\
+      \ across tenants.\n\n✅ **CORRECT: Per-Tenant and Per-User Rate Limits**\n\n\
+      ```python\n# RIGHT - Throttle classes enforced\nclass UserViewSet(viewsets.ModelViewSet):\n\
+      \    throttle_classes = [TenantRateThrottle, UserRateThrottle]\n    queryset\
+      \ = User.objects.all()\n\n    def get_throttles(self):\n        # 1000 req/hour\
+      \ per tenant, 100 req/hour per user\n        return [throttle() for throttle\
+      \ in self.throttle_classes]\n```\n\n**Enforcement:** API-001 §12 throttle middleware.\
+      \ Returns 429 with Retry-After header.\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: BYPASSING LAYER 4 INTEGRATION
+    content: "❌ **FORBIDDEN: Direct Model Access in Views**\n\n```python\n# WRONG\
+      \ - ViewSet directly modifies models\ndef perform_create(self, serializer):\n\
+      \    form_instance = serializer.save()  # No event emission\n    # No reflex\
+      \ triggering, no governance evaluation\n```\n\n**Why This is Wrong:** Violates\
+      \ API-001 §5.2 Layer 4 integration. Bypasses SBL-001 event pipeline. No CTG\
+      \ audit trail.\n\n✅ **CORRECT: Emit Events via Cortex**\n\n```python\n# RIGHT\
+      \ - Emit event for reflex processing\ndef perform_create(self, serializer):\n\
+      \    form_instance = serializer.save()\n    Cortex.publish(\n        \"forms.instance.created\"\
+      ,\n        payload={\"instance_id\": str(form_instance.id)},\n        tenant_id=self.request.tenant_id\n\
+      \    )\n```\n\n**Enforcement:** DRF-001 ENC-014 detects model saves without\
+      \ events. Code review required.\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: TESTING REQUIREMENTS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: COMPLIANCE MAPPING
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: SYNARA STANDARDS COMPLIANCE
+    content: '| Standard | Requirement | Implementation | Evidence |
+
+      |----------|-------------|----------------|----------|
+
+      | **SBL-001 §6.4** | Layer 4 Integration/Matcher routes all API requests | API
+      endpoints route through Layer 4 `ReflexRouter` | `syn/api/router.py::ReflexRouter`,
+      Layer 4 integration tests |
+
+      | **SEC-001 §5.1.1** | JWT Authentication required for all protected endpoints
+      | All API endpoints enforce JWT/API key authentication | `syn/api/authentication.py::JWTAuthentication`,
+      auth middleware tests |
+
+      | **SEC-001 §12.3** | Tenant isolation enforced via middleware | `tenant_id`
+      validated and scoped on all API requests | `TenantMiddleware`, cross-tenant
+      access tests (0 violations) |
+
+      | **SEC-001 §5 (Security Control Framework)** | No PII in URLs (UUID-based identifiers)
+      | All resource IDs use UUIDs, not sequential integers | URL pattern audit, security
+      review confirms no PII |
+
+      | **EVT-001 §4.1** | Event emission for state changes | API operations emit
+      EVT-001 compliant events to CTG | ViewSet `perform_*` methods, event emission
+      tests |
+
+      | **SER-001 §2.3** | Serializer patterns for data validation | API uses DRF
+      serializers per SER-001 standards | ViewSet `serializer_class`, serializer tests
+      ≥95% coverage |
+
+      | **DRF-001 §4.2** | API pattern drift detection and remediation | URL versioning,
+      Sunset headers, auth patterns validated | DRF-001 ENC-013, ENC-014, drift detection
+      reports |
+
+      | **URL-001 §5.1** | Path-based API versioning (`/api/v1/`, `/api/v2/`) | All
+      endpoints use versioned URL prefix | URL pattern tests, OpenAPI spec versioning
+      |
+
+      | **URL-001 §9.1** | HTTPS enforcement with HSTS headers | Production enforces
+      HTTPS with HSTS (max-age=31536000) | `SECURE_SSL_REDIRECT=True`, HSTS header
+      tests |
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: ISO 27001:2022 MAPPING
+    content: '| ISO 27001 Control | Requirement | Implementation | Evidence |
+
+      |-------------------|-------------|----------------|----------|
+
+      | **A.13.1 Network Security Management** | Secure network routing and API access
+      controls | §10 JWT Authentication, §13 Security Headers (CORS, CSP, HSTS) |
+      Auth tests, security header tests, penetration testing |
+
+      | **A.14.1.3 Protection of Application Services** | Protect APIs against web
+      attacks | §12 Rate Limiting (1000 req/hour tenant), §13 Security Headers | Rate
+      limit tests, DDoS protection enabled |
+
+      | **A.9.4.1 Information Access Restriction** | Restrict API access based on
+      authorization | §11 Authorization (role-based, resource-scoped permissions)
+      | Permission tests, unauthorized access blocked (403) |
+
+      | **A.12.4.1 Event Logging** | Log API access events for audit trail | §6.2
+      CGS-1001 Integration (all API requests logged to CTG) | API access logs, 1-year
+      retention policy |
+
+      | **A.18.1.4 Privacy and PII Protection** | Protect PII from unauthorized disclosure
+      | UUID-based identifiers (no PII in URLs), tenant isolation | Security audit
+      confirms no PII in logs/URLs |
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: ISO 9001:2015 MAPPING
+    content: '| ISO 9001 Clause | Requirement | Implementation | Evidence |
+
+      |-----------------|-------------|----------------|----------|
+
+      | **§8.5 Production and Service Provision** | Process control and monitoring
+      | §7 Testing/Validation, §18 Implementation Roadmap | Test coverage ≥92%, API
+      monitoring dashboards |
+
+      | **§8.5.1 Control of Production** | Defined processes for service delivery
+      | §4 Versioning Strategy, §6 Governance (DRF-001 drift detection) | Version
+      migration guides, drift detection reports |
+
+      | **§7.5 Documented Information** | Maintain documented process information
+      | §8-9 Pagination/Response Formats, §20 Acceptance Criteria | OpenAPI 3.0 spec,
+      API documentation published |
+
+      | **§10.2 Nonconformity and Corrective Action** | Handle API errors and failures
+      | §9 Response Formats (error schemas), §17 Webhooks (retry logic) | Error response
+      tests, webhook retry tests |
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: GDPR (EU GENERAL DATA PROTECTION REGULATION) MAPPING
+    content: '| GDPR Article | Requirement | Implementation | Evidence |
+
+      |--------------|-------------|----------------|----------|
+
+      | **Article 32** | Security of processing - encrypted transmission | §13 Security
+      Headers (HTTPS enforcement, HSTS headers) | TLS 1.3 enforced, HSTS max-age=31536000
+      |
+
+      | **Article 32** | No PII in server logs | UUID-based identifiers (§10 Authentication)
+      | Log review confirms no emails/SSNs in API logs |
+
+      | **Article 25** | Privacy by design - minimize data exposure | §8 Pagination
+      (sparse fieldsets `?fields=id,name`) | Clients request only needed fields, no
+      over-fetching |
+
+      | **Article 30** | Records of processing activities | §6.2 CGS-1001 Audit Trail
+      (API access logging) | Access logs with correlation IDs, 1-year retention |
+
+      | **Article 15** | Right of access (data export) | §16 Batch Operations (export
+      user data in batches) | Batch export tests, JSON/CSV format support |
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: SOC 2 (2023 TRUST SERVICES CRITERIA) MAPPING
+    content: '| TSC Category | Criterion | Implementation | Evidence |
+
+      |--------------|-----------|----------------|----------|
+
+      | **CC6.1** | Logical access controls | §10 JWT Authentication, §11 Authorization
+      (role-based access) | Auth tests, permission tests, unauthorized access blocked
+      |
+
+      | **CC6.6** | Encryption in transit | §13 Security Headers (HTTPS, HSTS, TLS
+      1.3) | Production config: `SECURE_SSL_REDIRECT=True`, TLS 1.3 enabled |
+
+      | **CC7.2** | System monitoring | §6.2 CGS-1001 Integration (API request/response
+      monitoring) | Prometheus metrics, API dashboards, alerting configured |
+
+      | **CC7.3** | Audit log retention | §6.2 CGS-1001 Audit Trail (1-year retention
+      for API logs) | Log retention policy, archival process documented |
+
+      | **CC8.1** | Change management | §4 Versioning Strategy (Sunset headers, migration
+      guides) | Version deprecation process, client migration tracking |
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: OWASP API SECURITY TOP 10 (2023) MAPPING
+    content: '| OWASP Risk | Threat | Implementation | Evidence |
+
+      |------------|--------|----------------|----------|
+
+      | **API1:2023 Broken Object Level Authorization** | Unauthorized resource access
+      | §11 Authorization (resource-scoped permissions, tenant isolation) | Permission
+      tests, cross-tenant access blocked |
+
+      | **API2:2023 Broken Authentication** | Weak authentication mechanisms | §10
+      JWT Authentication (secure token validation, key rotation) | JWT tests, token
+      expiry enforced (1 hour) |
+
+      | **API3:2023 Broken Object Property Level Authorization** | Over-fetching sensitive
+      data | §8 Pagination (sparse fieldsets `?fields=` for granular control) | Sparse
+      fieldset tests, PII fields excluded by default |
+
+      | **API4:2023 Unrestricted Resource Consumption** | DoS via excessive requests
+      | §12 Rate Limiting (1000 req/hour tenant, 100 req/hour user) | Rate limit tests,
+      429 Too Many Requests enforced |
+
+      | **API5:2023 Broken Function Level Authorization** | Privilege escalation |
+      §11 Authorization (role-based permissions, admin-only actions) | Admin action
+      tests, non-admin blocked (403) |
+
+      | **API6:2023 Unrestricted Access to Sensitive Business Flows** | Abuse of business
+      logic | §14 Idempotency (prevent duplicate operations), §15 Conditional Requests
+      | Idempotency tests, duplicate prevention verified |
+
+      | **API7:2023 Server Side Request Forgery (SSRF)** | SSRF vulnerabilities |
+      §17 Webhooks (URL validation, private IP blocking) | Webhook URL validation
+      tests, SSRF prevention |
+
+      | **API8:2023 Security Misconfiguration** | Insecure defaults | §13 Security
+      Headers (CORS, CSP, HSTS configured) | Security header tests, production config
+      audit |
+
+      | **API9:2023 Improper Inventory Management** | Undocumented/deprecated APIs
+      | §4 Versioning Strategy (Sunset headers, version inventory) | API inventory
+      maintained, deprecated APIs tracked |
+
+      | **API10:2023 Unsafe Consumption of APIs** | Trusting external APIs | §17 Webhooks
+      (HMAC-SHA256 signature verification) | Webhook signature tests, unsigned webhooks
+      rejected |
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: DRF-001 DRIFT DETECTION INTEGRATION
+    content: '**API-001 Drift Patterns Monitored:**
+
+
+      | API-001 Pattern | Canonical Form | Drift Example | Severity | Auto-Remediation
+      |
+
+      |-----------------|----------------|---------------|----------|------------------|
+
+      | **§4.2** URL versioning | `/api/v1/{resource}/` | `/api/{resource}/` (no version)
+      | CRITICAL | Add `/api/v1/` prefix |
+
+      | **§4.6** Sunset header | `Sunset: {date}` on deprecated API | Missing `Sunset`
+      header | HIGH | Auto-generate Sunset header based on deprecation_date |
+
+      | **§5.2** Layer 4 routing | `ReflexRouter.route()` | Direct model access in
+      ViewSet | CRITICAL | Refactor to use ReflexRouter |
+
+      | **§10** Authentication | JWT/API key required | No `authentication_classes`
+      on ViewSet | CRITICAL | Add default JWT authentication |
+
+      | **§12** Rate limiting | Throttle classes configured | No `throttle_classes`
+      on ViewSet | HIGH | Add default throttle classes |
+
+      | **§8.2** Pagination | `PageNumberPagination` with `page_size=50` | No `pagination_class`
+      on ViewSet | MEDIUM | Add default pagination |
+
+      | **§9** Error responses | Standard error schema with `type`, `detail`, `field`
+      | Custom error format | MEDIUM | Standardize to API-001 error schema |
+
+
+      **Drift Detection Frequency:** Continuous (on commit via pre-commit hooks, on
+      deploy via CI/CD)
+
+
+      **Remediation SLA:** Critical violations blocked at merge, High violations flagged
+      for review
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: CGS-1001 AUDIT TRAIL REQUIREMENTS
+    content: "**API Access Logging:**\n\nAll API requests are logged via CGS-1001\
+      \ with the following fields:\n\n```python\n{\n  \"event_type\": \"api.request\"\
+      ,\n  \"timestamp\": \"2025-11-16T10:30:00Z\",\n  \"tenant_id\": \"550e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"user_id\": \"660e8400-e29b-41d4-a716-446655440000\",\n  \"correlation_id\"\
+      : \"770e8400-e29b-41d4-a716-446655440000\",\n  \"api_version\": \"v1\",\n  \"\
+      endpoint\": \"/api/v1/users/\",\n  \"method\": \"POST\",\n  \"status_code\"\
+      : 201,\n  \"response_time_ms\": 45,\n  \"deprecated\": false,\n  \"idempotency_key\"\
+      : \"880e8400-e29b-41d4-a716-446655440000\",  # if provided\n  \"rate_limit_remaining\"\
+      : 995,  # requests remaining in current window\n}\n```\n\n**Retention Policy:**\n\
+      - API access logs: 1 year\n- Security events (401, 403, 429): 3 years\n- Webhook\
+      \ delivery logs: 6 months\n\n**Compliance Evidence Location:** `logs/api/compliance/`\n\
+      \n**Audit Trail:** All API access events MUST link to CTG correlation IDs for\
+      \ immutable audit trail per SBL-001 §6.9.\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: COMPLIANCE EVIDENCE REPOSITORY
+    content: '**Evidence Location:** `standards/compliance/API-001/`
+
+
+      **Contents:**
+
+      - Quarterly API compliance audit reports
+
+      - API security test results (penetration testing, auth tests)
+
+      - Performance benchmark results (p95/p99 latency reports)
+
+      - DRF-001 drift detection reports
+
+      - CGS-1001 audit log exports (sample 1000 requests/month)
+
+      - OpenAPI 3.0 spec validation reports
+
+
+      **Retention Period:** 7 years (ISO 27001 §A.12.4.1, SOC 2 CC7.3)
+
+
+      **Access Controls:** Compliance team, Security team, Auditors only
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: DIRECTORY STRUCTURE
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: MIGRATION PATH
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: ACCEPTANCE CRITERIA
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: IMPLEMENTATION COMPLETENESS
+    content: 'API-001 is **fully implemented** when:
+
+
+      **API Versioning:**
+
+      - [ ] ≥90% of API endpoints use `/api/v{N}/` URL prefix
+
+      - [ ] Deprecated API versions have Sunset header (§4.6)
+
+      - [ ] Version migration guides available for ≥2 versions
+
+
+      **Security:**
+
+      - [ ] 100% of endpoints enforce JWT/API key authentication (§10)
+
+      - [ ] tenant_id isolation enforced across all endpoints
+
+      - [ ] Rate limiting operational: 1000 req/hour (tenant), 100 req/hour (user)
+
+      - [ ] Security headers configured: CORS, CSP, HSTS, X-Content-Type-Options
+
+
+      **Idempotency & Reliability:**
+
+      - [ ] Idempotency-Key supported on POST/PATCH/DELETE (§14)
+
+      - [ ] 24-hour deduplication window operational
+
+      - [ ] ETag/If-Match conditional requests supported (§15)
+
+      - [ ] Batch operations support 207 Multi-Status (§16)
+
+
+      **Webhooks:**
+
+      - [ ] Webhook subscriptions operational (§17)
+
+      - [ ] HMAC-SHA256 signature verification enforced
+
+      - [ ] Exponential backoff retry (6 attempts)
+
+      - [ ] Webhook delivery events logged to CTG
+
+
+      **Compliance:**
+
+      - [ ] Test coverage ≥92% for API endpoints
+
+      - [ ] All endpoints emit events to Layer 4 (SBL-001 integration)
+
+      - [ ] DRF-001 drift detection active (≥5 API patterns monitored)
+
+      - [ ] CGS-1001 audit logging operational (≥10,000 API requests logged)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: QUALITY GATES
+    content: '**Performance:**
+
+      - [ ] API response time: p95 <200ms, p99 <500ms
+
+      - [ ] Rate limit enforcement latency <5ms
+
+      - [ ] Idempotency cache hit rate ≥95%
+
+
+      **Documentation:**
+
+      - [ ] OpenAPI 3.0 spec published for all endpoints
+
+      - [ ] ≥20 API examples documented
+
+      - [ ] Webhook integration guide available
+
+
+      **Operational:**
+
+      - [ ] Monitoring dashboards deployed: Request rate, error rate, latency
+
+      - [ ] Alerting configured: Error rate >2%, p95 latency >300ms
+
+      - [ ] API-001 compliance report: ≥95% conformance
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: FUTURE EXTENSIONS
+  content: ''
+  requirements: []
+  subsections: []
+  tables: []
+  cross_references: []
+- title: VERSIONING STRATEGY
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: VERSIONING PHILOSOPHY
+    content: "**Guiding Principles:**\n\n1. **Stability Over Flexibility**\n   - Once\
+      \ an API version is published, its contract is immutable\n   - Clients rely\
+      \ on endpoints remaining stable over multi-year lifecycles\n   - Internal refactoring\
+      \ must not break external contracts\n\n2. **Explicit Over Implicit**\n   - Version\
+      \ is always explicit in URL or headers (never guessed)\n   - No \"latest\" or\
+      \ \"default\" version that changes over time\n   - Clients must opt-in to new\
+      \ versions (no forced upgrades)\n\n3. **Graceful Deprecation**\n   - Minimum\
+      \ 6-month notice before endpoint sunset\n   - Deprecated APIs remain fully functional\
+      \ during deprecation period\n   - Migration guides published before deprecation\
+      \ announcement\n\n4. **Backward Compatibility Within Major Versions**\n   -\
+      \ v1.0 → v1.1 → v1.2 must remain backward compatible\n   - Adding optional fields\
+      \ is safe; removing or changing fields requires v2\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: URL-BASED VERSIONING (PRIMARY STRATEGY)
+    content: '**Format:**
+
+      ```
+
+      /api/{version}/{resource}/
+
+      ```
+
+
+      **Examples:**
+
+      ```
+
+      GET /api/v1/users/
+
+      GET /api/v1/users/550e8400-e29b-41d4-a716-446655440000/
+
+      POST /api/v1/documents/
+
+      GET /api/v2/documents/  # Future version
+
+      ```
+
+
+      **Rules:**
+
+
+      1. **Version Prefix**: All API URLs start with `/api/v{major}/`
+
+      2. **Major Version Only**: URL includes major version only (v1, v2, not v1.2)
+
+      3. **Minor Versions**: Backward-compatible changes within major version (no
+      URL change)
+
+      4. **Resource Plural**: Collection endpoints use plural nouns (`/users/`, not
+      `/user/`)
+
+      5. **Trailing Slash**: All endpoints end with `/` (Django REST Framework convention)
+
+
+      **Advantages:**
+
+      - ✅ Version is immediately visible in URLs
+
+      - ✅ Easy to cache different versions separately
+
+      - ✅ Simple for clients to test new versions in parallel
+
+      - ✅ Clear documentation URLs (`docs.synara.com/api/v1/`)
+
+
+      **Disadvantages:**
+
+      - ❌ URL changes on major version upgrade
+
+      - ❌ Potential for URL pollution with many versions
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: HEADER-BASED VERSIONING (ALTERNATIVE STRATEGY)
+    content: '**Format:**
+
+      ```http
+
+      GET /api/users/
+
+      Accept: application/vnd.synara.v1+json
+
+      ```
+
+
+      **Rules:**
+
+
+      1. **Custom Media Type**: Use vendor-specific media type (`application/vnd.synara.{version}+json`)
+
+      2. **Accept Header**: Client specifies version in `Accept` header
+
+      3. **Fallback**: If no version specified, reject with `406 Not Acceptable`
+
+      4. **Response Header**: Server echoes version in `Content-Type: application/vnd.synara.v1+json`
+
+
+      **Advantages:**
+
+      - ✅ URL remains stable across versions
+
+      - ✅ Follows REST hypermedia principles
+
+      - ✅ Single endpoint serves multiple versions
+
+
+      **Disadvantages:**
+
+      - ❌ Version not visible in browser address bar
+
+      - ❌ Harder to debug (must inspect headers)
+
+      - ❌ Caching complexity (cache key includes Accept header)
+
+
+      **Recommendation for Phase 1:**
+
+      - **Primary Strategy**: URL-based versioning for simplicity and visibility
+
+      - **Alternative Strategy**: Header-based versioning reserved for specialized
+      use cases
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: VERSION LIFECYCLE
+    content: "**Lifecycle Stages:**\n\n```\nDRAFT → BETA → STABLE → DEPRECATED → SUNSET\n\
+      ```\n\n1. **DRAFT**\n   - API version under active development\n   - No stability\
+      \ guarantees\n   - Breaking changes allowed without notice\n   - Example: `/api/v2/`\
+      \ before public release\n\n2. **BETA**\n   - API version feature-complete but\
+      \ not production-ready\n   - Stability improvements in progress\n   - Breaking\
+      \ changes allowed with 30-day notice\n   - Example: `/api/v2-beta/` during preview\
+      \ period\n\n3. **STABLE**\n   - API version ready for production use\n   - Backward\
+      \ compatibility guaranteed within major version\n   - Breaking changes require\
+      \ new major version\n   - Example: `/api/v1/` (current production)\n\n4. **DEPRECATED**\n\
+      \   - API version marked for removal\n   - Sunset date announced (minimum 6\
+      \ months in future)\n   - Returns `Sunset` and `Deprecation` headers\n   - Migration\
+      \ guide published\n   - Example: `/api/v0/` deprecated on 2025-06-01, sunset\
+      \ on 2025-12-01\n\n5. **SUNSET**\n   - API version permanently removed\n   -\
+      \ Requests return `410 Gone` with sunset notice\n   - Historical documentation\
+      \ archived\n   - Example: `/api/v0/` returns 410 after 2025-12-01\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: DEPRECATION TIMELINE
+    content: "**Minimum Notice Period: 6 Months**\n\n**Deprecation Process:**\n\n\
+      1. **T-0: Deprecation Announcement**\n   - API marked as deprecated in documentation\n\
+      \   - `Sunset` header added to all responses: `Sunset: {date 6 months in future}`\n\
+      \   - `Deprecation` header added: `Deprecation: true`\n   - `Link` header points\
+      \ to migration guide: `Link: <https://docs.synara.com/api/v2/migration>; rel=\"\
+      successor-version\"`\n   - Email notification sent to registered API consumers\n\
+      \   - Dashboard published showing v1 → v2 adoption metrics\n\n2. **T+3 Months:\
+      \ Midpoint Check-In**\n   - Usage metrics reviewed (% of traffic still on deprecated\
+      \ version)\n   - High-usage clients contacted directly for migration assistance\n\
+      \   - Migration guide updated based on common issues\n   - Sunset date confirmed\
+      \ or extended if adoption < 50%\n\n3. **T+5 Months: Final Warning**\n   - Sunset\
+      \ date reminder sent to all clients\n   - `Sunset` header now 1 month away\n\
+      \   - Emergency contact info published for blocked migrations\n\n4. **T+6 Months:\
+      \ Sunset**\n   - Deprecated API version removed\n   - Endpoints return `410\
+      \ Gone` with sunset notice\n   - Sunset notice includes:\n     - Sunset date\n\
+      \     - Successor version URL\n     - Migration guide link\n     - Support contact\
+      \ info\n\n**Sunset Response Example:**\n\n```http\nHTTP/1.1 410 Gone\nContent-Type:\
+      \ application/json\n\n{\n  \"error\": \"API_VERSION_SUNSET\",\n  \"message\"\
+      : \"API v1 was sunset on 2025-12-01. Please migrate to v2.\",\n  \"sunset_date\"\
+      : \"2025-12-01T00:00:00Z\",\n  \"successor_version\": \"v2\",\n  \"migration_guide\"\
+      : \"https://docs.synara.com/api/v2/migration\",\n  \"support_contact\": \"api-support@synara.com\"\
+      \n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: SUNSET HEADERS
+    content: "**Sunset Header Specification:**\n\n```http\nSunset: Sat, 01 Dec 2025\
+      \ 00:00:00 GMT\n```\n\n- **Format**: HTTP-date format (RFC 7231)\n- **Meaning**:\
+      \ Date and time when API will be permanently removed\n- **Requirement**: MUST\
+      \ be present on all responses from deprecated APIs\n- **Stability**: Sunset\
+      \ date SHOULD NOT change once announced (except to extend)\n\n**Deprecation\
+      \ Header Specification:**\n\n```http\nDeprecation: true\n```\n\nOr with timestamp:\n\
+      \n```http\nDeprecation: @1733011200\n```\n\n- **Format**: Boolean (`true`) or\
+      \ Unix timestamp (`@{timestamp}`)\n- **Meaning**: Indicates API is deprecated\n\
+      - **Requirement**: MUST be present on all responses from deprecated APIs\n-\
+      \ **Pairing**: Often paired with `Sunset` header\n\n**Link Header for Migration:**\n\
+      \n```http\nLink: <https://docs.synara.com/api/v2/migration>; rel=\"successor-version\"\
+      \n```\n\n- **Format**: URL in angle brackets + relationship type\n- **Meaning**:\
+      \ Points to migration guide or successor API version\n- **Requirement**: SHOULD\
+      \ be present on deprecated API responses\n- **Multiple Links**: Can include\
+      \ multiple `Link` headers for different resources\n\n**Complete Deprecation\
+      \ Response:**\n\n```http\nHTTP/1.1 200 OK\nContent-Type: application/json\n\
+      Sunset: Sat, 01 Dec 2025 00:00:00 GMT\nDeprecation: true\nLink: <https://docs.synara.com/api/v2/migration>;\
+      \ rel=\"successor-version\"\nLink: <https://api.synara.com/v2/users/>; rel=\"\
+      alternate\"\n\n{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"\
+      name\": \"Alice\",\n  ...\n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: BREAKING VS. NON-BREAKING CHANGES
+    content: '**Breaking Changes (Require New Major Version):**
+
+
+      | Change Type | Example | Impact |
+
+      |-------------|---------|--------|
+
+      | Remove endpoint | Delete `GET /api/v1/legacy/` | Clients get 404 |
+
+      | Remove field | Remove `user.legacy_id` | Clients expecting field get `undefined`
+      |
+
+      | Rename field | `user.name` → `user.full_name` | Clients accessing `name` get
+      `undefined` |
+
+      | Change field type | `user.created_at` (string → timestamp) | Clients parsing
+      as string fail |
+
+      | Change required status | `user.email` optional → required | Clients omitting
+      email get 400 |
+
+      | Change validation rules | `user.email` (no validation → email format required)
+      | Previously valid requests fail |
+
+      | Change error codes | `INVALID_INPUT` → `VALIDATION_ERROR` | Clients matching
+      on error code break |
+
+      | Remove query parameter | Remove `?include_deleted` | Clients using parameter
+      get unexpected results |
+
+
+      **Non-Breaking Changes (Safe Within Major Version):**
+
+
+      | Change Type | Example | Impact |
+
+      |-------------|---------|--------|
+
+      | Add endpoint | Add `GET /api/v1/reports/` | No impact (clients ignore new
+      endpoints) |
+
+      | Add optional field | Add `user.avatar_url` (optional) | No impact (clients
+      ignore unknown fields) |
+
+      | Add query parameter | Add `?sort=created_at` (with default) | No impact (existing
+      requests use default) |
+
+      | Add enum value | `status`: `[active, inactive]` → `[active, inactive, suspended]`
+      | Clients should handle unknown values |
+
+      | Loosen validation | `user.email` required → optional | Existing requests still
+      valid |
+
+      | Add error detail | Add `error.details` object | No impact (clients ignore
+      additional fields) |
+
+      | Improve performance | Optimize query | No impact (functional behavior unchanged)
+      |
+
+
+      **Guidance:**
+
+      - **When in doubt, treat as breaking**: Better to over-version than break clients
+
+      - **Document all changes**: Even non-breaking changes should be in changelog
+
+      - **Test with real clients**: Beta period exposes unexpected breaking changes
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: ARCHITECTURAL INTEGRATION
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: INTEGRATION WITH SBL-001 LAYER 4
+    content: "**Layer 4 (Integration/Matcher)** serves as the API gateway layer in\
+      \ Synara's architecture:\n\n```\nExternal Client\n      ↓\n  [HTTPS Request]\n\
+      \      ↓\n┌─────────────────────────────────────────┐\n│ API Endpoints (/api/v1/*)\
+      \               │\n│ - Django REST Framework ViewSets        │\n│ - Route requests\
+      \ to Layer 4             │\n└─────────────────────────────────────────┘\n  \
+      \    ↓\n┌─────────────────────────────────────────┐\n│ Layer 2: Governance (Security\
+      \ Check)    │\n│ - SEC-001 authentication                │\n│ - Tenant isolation\
+      \ verification         │\n│ - Compliance checks                     │\n└─────────────────────────────────────────┘\n\
+      \      ↓\n┌─────────────────────────────────────────┐\n│ Layer 4: Integration/Matcher\
+      \            │ ← API GATEWAY LAYER\n│ - Match request to reflexes          \
+      \   │\n│ - Determine backend handler             │\n│ - Route to Layer 5+ pipeline\
+      \            │\n└─────────────────────────────────────────┘\n      ↓\n┌─────────────────────────────────────────┐\n\
+      │ Layer 5-10: Reflex Execution Pipeline   │\n│ - Condition evaluation      \
+      \            │\n│ - Payload mapping                       │\n│ - Primitive execution\
+      \                   │\n│ - Learning and memory                   │\n└─────────────────────────────────────────┘\n\
+      \      ↓\n  [HTTPS Response]\n      ↓\n  External Client\n```\n\n**API-001 Responsibilities\
+      \ at Layer 4:**\n\n1. **Request Routing**\n   - API endpoints receive HTTP requests\n\
+      \   - Extract version from URL (`/api/v1/`) or headers\n   - Route to appropriate\
+      \ version handler\n   - Pass to Layer 4 matcher for reflex resolution\n\n2.\
+      \ **Version Negotiation**\n   - Validate requested version exists and is not\
+      \ sunset\n   - Return `410 Gone` for sunset versions\n   - Return `Sunset` and\
+      \ `Deprecation` headers for deprecated versions\n   - Forward to version-specific\
+      \ serializer and handler\n\n3. **Response Formatting**\n   - Apply SER-001 serializers\
+      \ to format responses\n   - Add version-specific headers (`Sunset`, `Deprecation`,\
+      \ `Link`)\n   - Ensure backward compatibility within major version\n   - Log\
+      \ API access via Layer 9 (Memory)\n\n4. **Error Handling**\n   - Translate Layer\
+      \ 5-10 errors to HTTP status codes\n   - Format error responses per SER-001\
+      \ standards\n   - Include version-specific error details\n   - Preserve audit\
+      \ trail via CGS-1001\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: API ENDPOINT STRUCTURE
+    content: "**Standard Django REST Framework ViewSet:**\n\n```python\n# synara/api/v1/users.py\n\
+      \nfrom rest_framework import viewsets, status\nfrom rest_framework.response\
+      \ import Response\nfrom synara.api.serializers import UserSerializer\nfrom synara.core.models\
+      \ import User\nfrom synara.syn.engine.pipeline.router import ReflexRouter\n\n\
+      \nclass UserViewSet(viewsets.ModelViewSet):\n    \"\"\"\n    API ViewSet for\
+      \ User resource.\n\n    Endpoints:\n    - GET /api/v1/users/ - List users (paginated)\n\
+      \    - POST /api/v1/users/ - Create user\n    - GET /api/v1/users/{id}/ - Retrieve\
+      \ user\n    - PUT /api/v1/users/{id}/ - Update user (full)\n    - PATCH /api/v1/users/{id}/\
+      \ - Update user (partial)\n    - DELETE /api/v1/users/{id}/ - Delete user\n\n\
+      \    Integration:\n    - Routes to Layer 4 (ReflexRouter) for governance and\
+      \ matching\n    - Emits EVT-001 events for mutations (user.created, user.updated,\
+      \ etc.)\n    - Logs access via Layer 9 (Memory) for audit trail\n    \"\"\"\n\
+      \n    queryset = User.objects.all()\n    serializer_class = UserSerializer\n\
+      \n    def create(self, request, *args, **kwargs):\n        \"\"\"\n        Create\
+      \ user via Layer 4 integration.\n\n        Flow:\n        1. Validate request\
+      \ via SER-001 serializer\n        2. Route to Layer 4 (ReflexRouter)\n     \
+      \   3. Layer 4 matches to 'user.create' reflex\n        4. Layer 5-10 execute\
+      \ primitive and emit events\n        5. Return response with version headers\n\
+      \        \"\"\"\n        serializer = self.get_serializer(data=request.data)\n\
+      \        serializer.is_valid(raise_exception=True)\n\n        # Route through\
+      \ Layer 4 (Integration/Matcher)\n        result = ReflexRouter.route(\n    \
+      \        event_type=\"api.user.create\",\n            payload=serializer.validated_data,\n\
+      \            tenant_id=request.tenant_id,  # From SEC-001 authentication\n \
+      \           correlation_id=request.correlation_id,\n        )\n\n        # Extract\
+      \ created user from primitive result\n        user = result.primitive_result.get(\"\
+      user\")\n        response_serializer = self.get_serializer(user)\n\n       \
+      \ # Add version headers (if deprecated)\n        headers = self._get_version_headers()\n\
+      \n        return Response(\n            response_serializer.data,\n        \
+      \    status=status.HTTP_201_CREATED,\n            headers=headers,\n       \
+      \ )\n\n    def _get_version_headers(self):\n        \"\"\"\n        Add Sunset/Deprecation\
+      \ headers if API version is deprecated.\n        \"\"\"\n        # Phase 2:\
+      \ Implement deprecation logic\n        return {}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: VERSION-SPECIFIC ROUTING
+    content: "**URL Configuration:**\n\n```python\n# synara/api/urls.py\n\nfrom django.urls\
+      \ import path, include\nfrom rest_framework.routers import DefaultRouter\nfrom\
+      \ synara.api.v1 import views as v1_views\n# from synara.api.v2 import views\
+      \ as v2_views  # Future\n\n# Version 1 Router\nrouter_v1 = DefaultRouter()\n\
+      router_v1.register(r'users', v1_views.UserViewSet)\nrouter_v1.register(r'documents',\
+      \ v1_views.DocumentViewSet)\nrouter_v1.register(r'events', v1_views.EventViewSet)\n\
+      router_v1.register(r'reflexes', v1_views.ReflexViewSet)\n\n# Version 2 Router\
+      \ (Future)\n# router_v2 = DefaultRouter()\n# router_v2.register(r'users', v2_views.UserViewSet)\n\
+      \nurlpatterns = [\n    path('api/v1/', include(router_v1.urls)),\n    # path('api/v2/',\
+      \ include(router_v2.urls)),  # Future\n]\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: PHASE 1 DELIVERABLES
+    content: '**Phase 1 (DRAFT)** establishes the foundation. Future phases will add:
+
+
+      **Phase 2: Pagination and Filtering**
+
+      - Pagination strategies (cursor-based, offset-based)
+
+      - Filtering via query parameters (`?status=active`)
+
+      - Sorting (`?sort=-created_at`)
+
+      - Field selection (`?fields=id,name`)
+
+
+      **Phase 3: Rate Limiting and Throttling**
+
+      - Rate limit implementation via Django REST Framework throttling
+
+      - `429 Too Many Requests` responses
+
+      - `Retry-After` headers
+
+      - Per-tenant and per-user rate limits
+
+
+      **Phase 4: Advanced Features**
+
+      - Idempotency keys for POST requests
+
+      - Conditional requests (ETag, If-Modified-Since)
+
+      - Batch operations
+
+      - Async API patterns (webhooks, long-polling)
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: GOVERNANCE
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: DRF-001 INTEGRATION (DRIFT DETECTION)
+    content: '| API-001 Pattern | Canonical Form | Drift Example | Severity | Evidence
+      |
+
+      |-----------------|----------------|---------------|----------|----------|
+
+      | **§4.2** URL versioning | `/api/v1/{resource}/` | `/api/{resource}/` (no version)
+      | CRITICAL | URL pattern validation |
+
+      | **§4.6** Sunset header | `Sunset: {date}` on deprecated API | Missing `Sunset`
+      header | HIGH | Response header check |
+
+      | **§5.2** Layer 4 routing | `ReflexRouter.route()` | Direct model access in
+      ViewSet | CRITICAL | Static code analysis |
+
+      | **§10** Authentication | JWT/API key required | No auth on endpoint | CRITICAL
+      | Middleware validation |
+
+      | **§12** Rate limiting | Throttle classes configured | No throttle_classes
+      | HIGH | ViewSet inspection |
+
+
+      **Auto-Remediation:**
+
+      - DRF-001 detects missing version prefixes in URL patterns
+
+      - Auto-fix: Add `/api/v1/` prefix to non-versioned endpoints
+
+      - Human-review: Determine if endpoint should be v1 or v2
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: CGS-1001 INTEGRATION (AUDIT TRAIL)
+    content: "**API Access Logging:**\n\nAll API requests are logged via CGS-1001:\n\
+      \n```python\n{\n  \"event_type\": \"api.request\",\n  \"timestamp\": \"2025-11-16T10:30:00Z\"\
+      ,\n  \"tenant_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"user_id\"\
+      : \"660e8400-e29b-41d4-a716-446655440000\",\n  \"correlation_id\": \"770e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"api_version\": \"v1\",\n  \"endpoint\": \"/api/v1/users/\",\n  \"method\"\
+      : \"POST\",\n  \"status_code\": 201,\n  \"response_time_ms\": 45,\n  \"deprecated\"\
+      : false,\n}\n```\n\n**Deprecation Metrics:**\n\nCGS-1001 dashboards track API\
+      \ version adoption:\n\n- **v1 Usage**: 95% of traffic (deprecated, sunset in\
+      \ 30 days)\n- **v2 Usage**: 5% of traffic (migration in progress)\n- **Top v1\
+      \ Consumers**: [List of clients still on v1]\n- **Migration Blockers**: [Common\
+      \ errors during v2 migration]\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: TESTING AND VALIDATION
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: API CONTRACT TESTING
+    content: "**Phase 1 Testing Requirements:**\n\n1. **Version Routing Tests**\n\
+      \   - Verify `/api/v1/users/` routes to v1 handler\n   - Verify `/api/v2/users/`\
+      \ returns 404 (v2 not implemented yet)\n   - Verify requests without version\
+      \ prefix return 404\n\n2. **Deprecation Header Tests**\n   - Mark test endpoint\
+      \ as deprecated\n   - Verify `Sunset`, `Deprecation`, `Link` headers present\n\
+      \   - Verify sunset date is correct format (HTTP-date)\n\n3. **Sunset Response\
+      \ Tests**\n   - Simulate sunset date passing\n   - Verify endpoint returns `410\
+      \ Gone`\n   - Verify sunset response includes migration guide link\n\n4. **Layer\
+      \ 4 Integration Tests**\n   - Verify API requests route through `ReflexRouter.route()`\n\
+      \   - Verify SEC-001 tenant_id extracted and passed\n   - Verify Layer 9 audit\
+      \ logs created\n\n**Example Test:**\n\n```python\n# tests/api/test_versioning.py\n\
+      \nimport pytest\nfrom django.utils.http import http_date\nfrom datetime import\
+      \ datetime, timedelta\n\n\ndef test_deprecated_endpoint_returns_sunset_header(api_client):\n\
+      \    \"\"\"Verify deprecated endpoints include Sunset header.\"\"\"\n\n    #\
+      \ Mark /api/v1/legacy/ as deprecated (sunset in 6 months)\n    sunset_date =\
+      \ datetime.now() + timedelta(days=180)\n\n    response = api_client.get('/api/v1/legacy/')\n\
+      \n    assert response.status_code == 200\n    assert 'Sunset' in response.headers\n\
+      \    assert 'Deprecation' in response.headers\n    assert response.headers['Deprecation']\
+      \ == 'true'\n\n    # Verify sunset date format\n    expected_sunset = http_date(sunset_date.timestamp())\n\
+      \    assert response.headers['Sunset'] == expected_sunset\n\n\ndef test_sunset_endpoint_returns_410_gone(api_client):\n\
+      \    \"\"\"Verify sunset endpoints return 410 Gone.\"\"\"\n\n    response =\
+      \ api_client.get('/api/v0/legacy/')  # v0 sunset\n\n    assert response.status_code\
+      \ == 410\n    assert response.json()['error'] == 'API_VERSION_SUNSET'\n    assert\
+      \ 'successor_version' in response.json()\n    assert 'migration_guide' in response.json()\n\
+      ```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: PAGINATION AND FILTERING
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: PAGINATION STRATEGY
+    content: "**Phase 2 Implementation:**\n\nSynara APIs support two pagination strategies:\n\
+      \n1. **Cursor-Based Pagination** (Recommended for large collections)\n2. **Offset-Based\
+      \ Pagination** (For small, stable collections)\n\n**Cursor-Based Pagination:**\n\
+      \n```http\nGET /api/v1/users/?cursor=cD0yMDI1LTExLTE2VDEwOjMwOjAwWg==&limit=100\n\
+      \nResponse:\n{\n  \"results\": [...],\n  \"next\": \"https://api.synara.com/v1/users/?cursor=cD0yMDI1LTExLTE2VDExOjAwOjAwWg==&limit=100\"\
+      ,\n  \"previous\": null,\n  \"count\": null  # Not available for cursor pagination\n\
+      }\n```\n\n**Offset-Based Pagination:**\n\n```http\nGET /api/v1/users/?offset=100&limit=50\n\
+      \nResponse:\n{\n  \"results\": [...],\n  \"next\": \"https://api.synara.com/v1/users/?offset=150&limit=50\"\
+      ,\n  \"previous\": \"https://api.synara.com/v1/users/?offset=50&limit=50\",\n\
+      \  \"count\": 1523\n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: FILTERING AND SORTING
+    content: '**Query Parameter Filters:**
+
+
+      ```http
+
+      # Filter by status
+
+      GET /api/v1/users/?status=active
+
+
+      # Multiple filters (AND logic)
+
+      GET /api/v1/users/?status=active&role=admin
+
+
+      # Date range filtering
+
+      GET /api/v1/events/?created_after=2025-01-01&created_before=2025-12-31
+
+
+      # Search across fields
+
+      GET /api/v1/users/?search=alice
+
+      ```
+
+
+      **Sorting:**
+
+
+      ```http
+
+      # Sort ascending
+
+      GET /api/v1/users/?sort=created_at
+
+
+      # Sort descending
+
+      GET /api/v1/users/?sort=-created_at
+
+
+      # Multiple sort fields
+
+      GET /api/v1/users/?sort=-created_at,name
+
+      ```
+
+
+      **Field Selection:**
+
+
+      ```http
+
+      # Only return specific fields
+
+      GET /api/v1/users/?fields=id,name,email
+
+      ```
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: RESPONSE FORMATS
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: SUCCESS RESPONSE STRUCTURE
+    content: "All successful API responses follow SER-001 serializer patterns:\n\n\
+      ```json\n{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"name\"\
+      : \"Alice Johnson\",\n  \"email\": \"alice@example.com\",\n  \"role\": \"admin\"\
+      ,\n  \"created_at\": \"2025-11-16T10:30:00Z\",\n  \"updated_at\": \"2025-11-16T10:30:00Z\"\
+      \n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: ERROR RESPONSE STRUCTURE
+    content: "All error responses include:\n\n```json\n{\n  \"error\": \"VALIDATION_ERROR\"\
+      ,\n  \"message\": \"Invalid input data\",\n  \"details\": {\n    \"email\":\
+      \ [\"Enter a valid email address.\"],\n    \"password\": [\"This field is required.\"\
+      ]\n  },\n  \"correlation_id\": \"770e8400-e29b-41d4-a716-446655440000\"\n}\n\
+      ```\n\n**Standard Error Codes:**\n\n| HTTP Status | Error Code | Meaning |\n\
+      |-------------|------------|---------|\n| 400 | VALIDATION_ERROR | Request validation\
+      \ failed |\n| 401 | AUTHENTICATION_REQUIRED | No valid credentials provided\
+      \ |\n| 401 | INVALID_TOKEN | Token expired or malformed |\n| 403 | PERMISSION_DENIED\
+      \ | User lacks required permissions |\n| 404 | NOT_FOUND | Resource does not\
+      \ exist |\n| 409 | CONFLICT | Resource conflict (duplicate, state mismatch)\
+      \ |\n| 429 | RATE_LIMIT_EXCEEDED | Too many requests |\n| 500 | INTERNAL_ERROR\
+      \ | Server error (logged for investigation) |\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: AUTHENTICATION
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'Synara APIs enforce **SEC-001 §5.1.1 Authentication** requirements across
+      all endpoints. Authentication establishes client identity and enables tenant-scoped
+      access control.
+
+
+      **Supported Authentication Methods:**
+
+
+      1. **JWT Tokens** (Primary method for user authentication)
+
+      2. **API Keys** (Service-to-service authentication)
+
+      3. **OAuth 2.0** (Third-party integrations)
+
+
+      **Integration with SEC-001:**
+
+
+      All API authentication flows integrate with SEC-001 §5.1.1 (Authentication)
+      and §12.3 (Tenant Isolation):
+
+
+      - JWT tokens include `tenant_id` claim (SEC-001 §12.3)
+
+      - API keys are scoped to specific tenants
+
+      - OAuth 2.0 tokens validate against SEC-001 authorization server
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: JWT TOKEN AUTHENTICATION
+    content: "**Token Lifetimes:**\n\n- **Access Token**: 15 minutes (short-lived,\
+      \ high security)\n- **Refresh Token**: 7 days (long-lived, stored securely)\n\
+      \n**Token Acquisition:**\n\n```http\nPOST /api/v1/auth/token/\nContent-Type:\
+      \ application/json\n\n{\n  \"username\": \"alice@example.com\",\n  \"password\"\
+      : \"secure-password\"\n}\n\nResponse:\n{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\
+      ,\n  \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\"\
+      : \"Bearer\",\n  \"expires_in\": 900,\n  \"scope\": \"read write\"\n}\n```\n\
+      \n**JWT Payload (Access Token):**\n\n```json\n{\n  \"user_id\": \"550e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"tenant_id\": \"660e8400-e29b-41d4-a716-446655440000\",\n  \"email\":\
+      \ \"alice@example.com\",\n  \"roles\": [\"admin\"],\n  \"exp\": 1700140800,\n\
+      \  \"iat\": 1700140000,\n  \"iss\": \"https://api.synara.com\",\n  \"aud\":\
+      \ \"synara-api\"\n}\n```\n\n**Using Access Token:**\n\n```http\nGET /api/v1/users/\n\
+      Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n```\n\n**SEC-001\
+      \ Integration:**\n\n- Token signing key managed by SEC-001 §5.2.3 (Key Management)\n\
+      - `tenant_id` claim enforces SEC-001 §12.3 (Tenant Isolation)\n- Token validation\
+      \ integrates with SEC-001 authentication middleware\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: TOKEN REFRESH FLOW
+    content: "When access token expires (after 15 minutes), clients refresh using\
+      \ refresh token:\n\n```http\nPOST /api/v1/auth/token/refresh/\nContent-Type:\
+      \ application/json\n\n{\n  \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\
+      \n}\n\nResponse:\n{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\
+      ,\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900\n}\n```\n\n**Refresh\
+      \ Token Rotation (Security Best Practice):**\n\n- Each refresh returns a new\
+      \ refresh token\n- Old refresh token is invalidated (one-time use)\n- Prevents\
+      \ token replay attacks\n\n**Token Revocation:**\n\n```http\nPOST /api/v1/auth/token/revoke/\n\
+      Content-Type: application/json\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n\
+      \n{\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}\n\nResponse:\n\
+      {\n  \"message\": \"Token revoked successfully\"\n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: API KEY AUTHENTICATION
+    content: "**Use Case:** Service-to-service authentication (no user context)\n\n\
+      **API Key Format:**\n\n```\nsynara_sk_live_1234567890abcdef1234567890abcdef\n\
+      ```\n\n**Prefix Convention:**\n- `synara_sk_live_` - Production API key\n- `synara_sk_test_`\
+      \ - Test/sandbox API key\n\n**Usage:**\n\n```http\nGET /api/v1/users/\nAuthorization:\
+      \ Api-Key synara_sk_live_1234567890abcdef1234567890abcdef\n```\n\n**API Key\
+      \ Management:**\n\n```http\n# Create API key\nPOST /api/v1/auth/api-keys/\n\
+      Content-Type: application/json\nAuthorization: Bearer {admin_token}\n\n{\n \
+      \ \"name\": \"Production Service Key\",\n  \"scopes\": [\"users:read\", \"documents:write\"\
+      ],\n  \"tenant_id\": \"660e8400-e29b-41d4-a716-446655440000\"\n}\n\nResponse:\n\
+      {\n  \"id\": \"770e8400-e29b-41d4-a716-446655440000\",\n  \"key\": \"synara_sk_live_1234567890abcdef1234567890abcdef\"\
+      ,\n  \"name\": \"Production Service Key\",\n  \"created_at\": \"2025-11-16T10:30:00Z\"\
+      ,\n  \"expires_at\": null,\n  \"scopes\": [\"users:read\", \"documents:write\"\
+      ]\n}\n```\n\n**Security Requirements:**\n\n- API keys stored hashed (SHA-256)\
+      \ in database\n- Keys transmitted only once at creation\n- Support key rotation\
+      \ and expiration\n- Audit log all API key usage (CGS-1001)\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: OAUTH 2.0 AUTHENTICATION
+    content: "**Supported Flows:**\n\n1. **Authorization Code Flow** (Web applications)\n\
+      2. **Client Credentials Flow** (Service accounts)\n3. **Refresh Token Flow**\
+      \ (Token refresh)\n\n**Authorization Code Flow:**\n\n```http\n# Step 1: Authorization\
+      \ request (user redirected to Synara)\nGET /api/v1/oauth/authorize?\n  response_type=code&\n\
+      \  client_id=client_abc123&\n  redirect_uri=https://app.example.com/callback&\n\
+      \  scope=users:read documents:write&\n  state=random_state_value\n\n# Step 2:\
+      \ User approves, redirected back with code\nhttps://app.example.com/callback?\n\
+      \  code=auth_code_xyz789&\n  state=random_state_value\n\n# Step 3: Exchange\
+      \ code for token\nPOST /api/v1/oauth/token/\nContent-Type: application/x-www-form-urlencoded\n\
+      \ngrant_type=authorization_code&\ncode=auth_code_xyz789&\nclient_id=client_abc123&\n\
+      client_secret=secret_def456&\nredirect_uri=https://app.example.com/callback\n\
+      \nResponse:\n{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\
+      ,\n  \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\"\
+      : \"Bearer\",\n  \"expires_in\": 900,\n  \"scope\": \"users:read documents:write\"\
+      \n}\n```\n\n**Client Credentials Flow:**\n\n```http\nPOST /api/v1/oauth/token/\n\
+      Content-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&\n\
+      client_id=client_abc123&\nclient_secret=secret_def456&\nscope=users:read\n\n\
+      Response:\n{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\
+      ,\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"scope\": \"users:read\"\
+      \n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: WWW-AUTHENTICATE HEADER
+    content: "When authentication fails, APIs return `401 Unauthorized` with `WWW-Authenticate`\
+      \ header:\n\n**Missing Credentials:**\n\n```http\nHTTP/1.1 401 Unauthorized\n\
+      WWW-Authenticate: Bearer realm=\"Synara API\"\nContent-Type: application/json\n\
+      \n{\n  \"error\": \"AUTHENTICATION_REQUIRED\",\n  \"message\": \"Authentication\
+      \ credentials were not provided.\"\n}\n```\n\n**Invalid Token:**\n\n```http\n\
+      HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer realm=\"Synara API\", error=\"\
+      invalid_token\", error_description=\"Token has expired\"\nContent-Type: application/json\n\
+      \n{\n  \"error\": \"INVALID_TOKEN\",\n  \"message\": \"Token has expired. Please\
+      \ refresh your token.\"\n}\n```\n\n**Insufficient Scope:**\n\n```http\nHTTP/1.1\
+      \ 403 Forbidden\nWWW-Authenticate: Bearer realm=\"Synara API\", error=\"insufficient_scope\"\
+      , error_description=\"Token lacks required scope: users:write\"\nContent-Type:\
+      \ application/json\n\n{\n  \"error\": \"PERMISSION_DENIED\",\n  \"message\"\
+      : \"Insufficient permissions. Required scope: users:write\"\n}\n```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: AUTHORIZATION
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'Authorization determines **what authenticated users can access**. Synara
+      implements:
+
+
+      1. **Role-Based Access Control (RBAC)** - Permissions assigned via roles
+
+      2. **Resource-Level Permissions** - Fine-grained access to specific resources
+
+      3. **Tenant Isolation** - SEC-001 §12.3 enforcement at API layer
+
+
+      **Authorization Flow:**
+
+
+      ```
+
+      Request → Authentication (§10) → Authorization (§11) → Business Logic
+
+      ```
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: ROLE-BASED ACCESS CONTROL (RBAC)
+    content: "**Standard Roles:**\n\n| Role | Permissions | Use Case |\n|------|-------------|----------|\n\
+      | `admin` | Full access to all resources within tenant | System administrators\
+      \ |\n| `manager` | Read/write access to managed resources | Team leads, supervisors\
+      \ |\n| `user` | Read/write own resources, read shared resources | Standard users\
+      \ |\n| `viewer` | Read-only access to shared resources | Auditors, observers\
+      \ |\n| `service` | API key authentication, scoped permissions | Service accounts\
+      \ |\n\n**Role Assignment:**\n\n```json\n{\n  \"user_id\": \"550e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"tenant_id\": \"660e8400-e29b-41d4-a716-446655440000\",\n  \"roles\":\
+      \ [\"admin\", \"manager\"]\n}\n```\n\n**Permission Checks:**\n\n```python\n\
+      # Example: Check if user can delete document\n@require_permission('documents:delete')\n\
+      def delete_document(request, document_id):\n    # Permission decorator checks:\n\
+      \    # 1. User is authenticated\n    # 2. User has 'documents:delete' permission\n\
+      \    # 3. Document belongs to user's tenant\n    ...\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: RESOURCE-LEVEL PERMISSIONS
+    content: "**Ownership-Based Access:**\n\nUsers can modify resources they own:\n\
+      \n```http\n# User alice@example.com can update her own profile\nPATCH /api/v1/users/550e8400-e29b-41d4-a716-446655440000/\n\
+      Authorization: Bearer {alice_token}\n\n{\n  \"name\": \"Alice Johnson (Updated)\"\
+      \n}\n\nResponse: 200 OK (allowed - user owns resource)\n```\n\n```http\n# User\
+      \ alice@example.com cannot update bob's profile\nPATCH /api/v1/users/660e8400-e29b-41d4-a716-446655440000/\n\
+      Authorization: Bearer {alice_token}\n\nResponse: 403 FORBIDDEN (denied - user\
+      \ does not own resource)\n```\n\n**Shared Resource Access:**\n\nResources can\
+      \ be shared with explicit permissions:\n\n```json\n{\n  \"document_id\": \"\
+      770e8400-e29b-41d4-a716-446655440000\",\n  \"owner_id\": \"550e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"shared_with\": [\n    {\n      \"user_id\": \"660e8400-e29b-41d4-a716-446655440000\"\
+      ,\n      \"permission\": \"read\"\n    },\n    {\n      \"user_id\": \"770e8400-e29b-41d4-a716-446655440000\"\
+      ,\n      \"permission\": \"write\"\n    }\n  ]\n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: TENANT ISOLATION (SEC-001 §12.3)
+    content: "**Enforcement at API Layer:**\n\nAll API requests are scoped to authenticated\
+      \ user's `tenant_id`:\n\n```python\n# Example: List users (automatically filtered\
+      \ by tenant)\ndef list_users(request):\n    # Extract tenant_id from JWT token\
+      \ (SEC-001 §5.1.1)\n    tenant_id = request.user.tenant_id\n\n    # Filter queryset\
+      \ by tenant (SEC-001 §12.3)\n    users = User.objects.filter(tenant_id=tenant_id)\n\
+      \n    return Response(UserSerializer(users, many=True).data)\n```\n\n**Cross-Tenant\
+      \ Access Prevention:**\n\nRequests for resources in different tenant return\
+      \ `404 Not Found` (see §11.5):\n\n```http\n# User from tenant_id=AAA tries to\
+      \ access resource in tenant_id=BBB\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      Authorization: Bearer {tenant_AAA_token}\n\nResponse: 404 NOT FOUND (tenant\
+      \ isolation - resource exists but not in user's tenant)\n```\n\n**Tenant Isolation\
+      \ Requirements:**\n\n1. All database queries MUST filter by `tenant_id`\n2.\
+      \ JWT tokens MUST include `tenant_id` claim\n3. API keys MUST be scoped to specific\
+      \ tenant\n4. Cross-tenant access MUST be explicitly authorized (rare exception)\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 403 VS 404 (INFORMATION LEAK PREVENTION)
+    content: "**Security Principle:** Do not reveal resource existence to unauthorized\
+      \ users.\n\n**Rules:**\n\n1. **403 Forbidden** - Resource exists in user's tenant,\
+      \ but user lacks permissions\n2. **404 Not Found** - Resource does not exist\
+      \ OR exists in different tenant\n\n**Examples:**\n\n```http\n# Scenario 1: Document\
+      \ exists in user's tenant, but user lacks permission\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      Authorization: Bearer {viewer_token}  # viewer role, document requires write\
+      \ permission\n\nResponse: 403 FORBIDDEN\n{\n  \"error\": \"PERMISSION_DENIED\"\
+      ,\n  \"message\": \"You do not have permission to access this resource.\"\n\
+      }\n```\n\n```http\n# Scenario 2: Document exists in different tenant\nGET /api/v1/documents/660e8400-e29b-41d4-a716-446655440000/\n\
+      Authorization: Bearer {tenant_AAA_token}  # Document belongs to tenant_BBB\n\
+      \nResponse: 404 NOT FOUND\n{\n  \"error\": \"NOT_FOUND\",\n  \"message\": \"\
+      Resource not found.\"\n}\n```\n\n```http\n# Scenario 3: Document does not exist\
+      \ at all\nGET /api/v1/documents/999e8400-e29b-41d4-a716-446655440000/\nAuthorization:\
+      \ Bearer {tenant_AAA_token}\n\nResponse: 404 NOT FOUND\n{\n  \"error\": \"NOT_FOUND\"\
+      ,\n  \"message\": \"Resource not found.\"\n}\n```\n\n**Implementation:**\n\n\
+      ```python\ndef get_document(request, document_id):\n    # Attempt to retrieve\
+      \ document within user's tenant\n    try:\n        document = Document.objects.get(\n\
+      \            id=document_id,\n            tenant_id=request.user.tenant_id \
+      \ # Tenant filter\n        )\n    except Document.DoesNotExist:\n        # Return\
+      \ 404 (could be wrong tenant OR doesn't exist)\n        return Response(\n \
+      \           {\"error\": \"NOT_FOUND\", \"message\": \"Resource not found.\"\
+      },\n            status=404\n        )\n\n    # Check permissions\n    if not\
+      \ request.user.has_permission('documents:read', document):\n        # Return\
+      \ 403 (resource exists in tenant, but no permission)\n        return Response(\n\
+      \            {\"error\": \"PERMISSION_DENIED\", \"message\": \"You do not have\
+      \ permission to access this resource.\"},\n            status=403\n        )\n\
+      \n    return Response(DocumentSerializer(document).data)\n```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: RATE LIMITING
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'Rate limiting protects API infrastructure and ensures fair usage across
+      tenants and users.
+
+
+      **Rate Limit Tiers:**
+
+
+      1. **Per-Tenant Limits** - Shared across all users in tenant
+
+      2. **Per-User Limits** - Individual user quotas
+
+      3. **Per-Endpoint Limits** - Specific endpoint overrides
+
+
+      **Algorithm:** Token bucket (allows bursts, smooths over time window)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: DEFAULT RATE LIMITS
+    content: "**Per-Tenant Limits:**\n\n- **1000 requests per hour** per tenant\n\
+      - Shared across all users in tenant\n- Resets every hour (rolling window)\n\n\
+      **Per-User Limits:**\n\n- **100 requests per hour** per user\n- Individual quota\
+      \ (not shared)\n- Resets every hour (rolling window)\n\n**Hierarchy:**\n\nUser\
+      \ must satisfy **both** tenant-level and user-level limits:\n\n```\nRequest\
+      \ allowed IF:\n  (tenant_request_count < 1000/hour) AND (user_request_count\
+      \ < 100/hour)\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: PER-ENDPOINT OVERRIDES
+    content: 'Some endpoints have stricter or more relaxed limits:
+
+
+      | Endpoint | Limit | Reason |
+
+      |----------|-------|--------|
+
+      | `POST /api/v1/auth/token/` | 10/hour per user | Prevent brute-force attacks
+      |
+
+      | `GET /api/v1/events/` | 500/hour per user | High-volume event streaming |
+
+      | `POST /api/v1/documents/` | 50/hour per user | Resource-intensive operation
+      |
+
+      | `GET /api/v1/health/` | Unlimited | Monitoring endpoint |
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: RATE LIMIT HEADERS
+    content: "**X-RateLimit-* Headers:**\n\nAll API responses include rate limit headers:\n\
+      \n```http\nHTTP/1.1 200 OK\nContent-Type: application/json\nX-RateLimit-Limit:\
+      \ 100\nX-RateLimit-Remaining: 87\nX-RateLimit-Reset: 1700144400\n\n{\n  \"id\"\
+      : \"550e8400-e29b-41d4-a716-446655440000\",\n  ...\n}\n```\n\n**Header Definitions:**\n\
+      \n- `X-RateLimit-Limit` - Maximum requests allowed in window (e.g., 100)\n-\
+      \ `X-RateLimit-Remaining` - Requests remaining in current window (e.g., 87)\n\
+      - `X-RateLimit-Reset` - Unix timestamp when window resets (e.g., 1700144400)\n\
+      \n**Client Usage:**\n\n```python\nimport requests\nfrom datetime import datetime\n\
+      \nresponse = requests.get('https://api.synara.com/v1/users/', headers={'Authorization':\
+      \ 'Bearer ...'})\n\nlimit = int(response.headers['X-RateLimit-Limit'])\nremaining\
+      \ = int(response.headers['X-RateLimit-Remaining'])\nreset_timestamp = int(response.headers['X-RateLimit-Reset'])\n\
+      reset_time = datetime.fromtimestamp(reset_timestamp)\n\nprint(f\"Rate limit:\
+      \ {remaining}/{limit} remaining\")\nprint(f\"Resets at: {reset_time}\")\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 429 TOO MANY REQUESTS RESPONSE
+    content: "When rate limit exceeded, API returns `429 Too Many Requests`:\n\n```http\n\
+      HTTP/1.1 429 Too Many Requests\nContent-Type: application/json\nRetry-After:\
+      \ 3600\nX-RateLimit-Limit: 100\nX-RateLimit-Remaining: 0\nX-RateLimit-Reset:\
+      \ 1700144400\n\n{\n  \"error\": \"RATE_LIMIT_EXCEEDED\",\n  \"message\": \"\
+      Rate limit exceeded. Maximum 100 requests per hour.\",\n  \"retry_after\": 3600,\n\
+      \  \"reset_at\": \"2025-11-16T12:00:00Z\"\n}\n```\n\n**Retry-After Header:**\n\
+      \n- **Format**: Seconds until retry allowed (e.g., `3600` = 1 hour)\n- **Usage**:\
+      \ Clients should wait before retrying\n- **Specification**: RFC 6585 (HTTP Status\
+      \ Code 429)\n\n**Client Retry Logic:**\n\n```python\nimport requests\nimport\
+      \ time\n\ndef api_request_with_retry(url, headers):\n    response = requests.get(url,\
+      \ headers=headers)\n\n    if response.status_code == 429:\n        retry_after\
+      \ = int(response.headers.get('Retry-After', 60))\n        print(f\"Rate limited.\
+      \ Retrying after {retry_after} seconds...\")\n        time.sleep(retry_after)\n\
+      \        return api_request_with_retry(url, headers)\n\n    return response\n\
+      ```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: TOKEN BUCKET ALGORITHM
+    content: "**Algorithm Overview:**\n\n1. Each user/tenant has a \"bucket\" with\
+      \ maximum capacity (e.g., 100 tokens)\n2. Bucket refills at constant rate (e.g.,\
+      \ 100 tokens per hour = ~1.67 tokens per minute)\n3. Each request consumes 1\
+      \ token\n4. Request allowed if bucket has ≥ 1 token\n5. Request denied if bucket\
+      \ empty (429 response)\n\n**Advantages:**\n\n- ✅ Allows bursts (user can make\
+      \ 100 requests immediately if bucket full)\n- ✅ Smooths traffic over time (refill\
+      \ rate prevents sustained abuse)\n- ✅ Simple to implement and understand\n\n\
+      **Implementation Pseudocode:**\n\n```python\ndef check_rate_limit(user_id, limit=100,\
+      \ window=3600):\n    bucket = get_bucket(user_id)\n    now = time.time()\n\n\
+      \    # Refill tokens based on time elapsed\n    elapsed = now - bucket.last_refill\n\
+      \    refill_amount = (elapsed / window) * limit\n    bucket.tokens = min(limit,\
+      \ bucket.tokens + refill_amount)\n    bucket.last_refill = now\n\n    # Check\
+      \ if request allowed\n    if bucket.tokens >= 1:\n        bucket.tokens -= 1\n\
+      \        save_bucket(bucket)\n        return True  # Allow request\n    else:\n\
+      \        return False  # Deny request (429)\n```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: SECURITY HEADERS
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'All API responses include security headers to protect against common
+      web vulnerabilities:
+
+
+      1. **CORS** (Cross-Origin Resource Sharing)
+
+      2. **CSP** (Content Security Policy)
+
+      3. **HSTS** (HTTP Strict Transport Security)
+
+      4. **X-Content-Type-Options** (MIME type sniffing prevention)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: CORS (CROSS-ORIGIN RESOURCE SHARING)
+    content: "**Purpose:** Control which domains can access API from browsers\n\n\
+      **Headers:**\n\n```http\nAccess-Control-Allow-Origin: https://app.synara.com\n\
+      Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS\nAccess-Control-Allow-Headers:\
+      \ Authorization, Content-Type, X-Request-ID\nAccess-Control-Allow-Credentials:\
+      \ true\nAccess-Control-Max-Age: 86400\n```\n\n**Preflight Request (OPTIONS):**\n\
+      \nBrowsers send preflight for cross-origin requests:\n\n```http\nOPTIONS /api/v1/users/\n\
+      Origin: https://app.synara.com\nAccess-Control-Request-Method: POST\nAccess-Control-Request-Headers:\
+      \ Authorization, Content-Type\n\nResponse:\nHTTP/1.1 204 No Content\nAccess-Control-Allow-Origin:\
+      \ https://app.synara.com\nAccess-Control-Allow-Methods: GET, POST, PUT, PATCH,\
+      \ DELETE, OPTIONS\nAccess-Control-Allow-Headers: Authorization, Content-Type,\
+      \ X-Request-ID\nAccess-Control-Max-Age: 86400\n```\n\n**Configuration:**\n\n\
+      ```python\n# Django CORS settings\nCORS_ALLOWED_ORIGINS = [\n    \"https://app.synara.com\"\
+      ,\n    \"https://admin.synara.com\",\n]\n\nCORS_ALLOW_CREDENTIALS = True  #\
+      \ Allow cookies/auth headers\n\nCORS_ALLOW_METHODS = [\n    \"GET\", \"POST\"\
+      , \"PUT\", \"PATCH\", \"DELETE\", \"OPTIONS\"\n]\n\nCORS_ALLOW_HEADERS = [\n\
+      \    \"Authorization\",\n    \"Content-Type\",\n    \"X-Request-ID\",\n    \"\
+      X-Correlation-ID\",\n]\n```\n\n**Security Best Practices:**\n\n- ❌ **Never**\
+      \ use `Access-Control-Allow-Origin: *` with credentials\n- ✅ Whitelist specific\
+      \ origins (e.g., `https://app.synara.com`)\n- ✅ Validate `Origin` header matches\
+      \ whitelist\n- ✅ Set `Access-Control-Max-Age` to cache preflight (reduce overhead)\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: CONTENT SECURITY POLICY (CSP)
+    content: '**Purpose:** Prevent XSS attacks by restricting resource loading
+
+
+      **Header:**
+
+
+      ```http
+
+      Content-Security-Policy: default-src ''self''; script-src ''self''; object-src
+      ''none''; base-uri ''self''; frame-ancestors ''none''
+
+      ```
+
+
+      **Directives:**
+
+
+      - `default-src ''self''` - Only load resources from same origin
+
+      - `script-src ''self''` - Only execute scripts from same origin
+
+      - `object-src ''none''` - Block Flash, Java applets
+
+      - `base-uri ''self''` - Prevent base tag injection
+
+      - `frame-ancestors ''none''` - Prevent clickjacking (similar to X-Frame-Options)
+
+
+      **API-Specific CSP:**
+
+
+      APIs typically return JSON (not HTML), so CSP is less critical but still recommended:
+
+
+      ```http
+
+      Content-Security-Policy: default-src ''none''; frame-ancestors ''none''
+
+      ```
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: HTTP STRICT TRANSPORT SECURITY (HSTS)
+    content: '**Purpose:** Force HTTPS connections, prevent downgrade attacks
+
+
+      **Header:**
+
+
+      ```http
+
+      Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+
+      ```
+
+
+      **Directives:**
+
+
+      - `max-age=31536000` - Enforce HTTPS for 1 year (31,536,000 seconds)
+
+      - `includeSubDomains` - Apply to all subdomains (e.g., `api.synara.com`, `admin.synara.com`)
+
+      - `preload` - Submit to HSTS preload list (browsers enforce before first visit)
+
+
+      **HSTS Lifecycle:**
+
+
+      1. First visit: Client connects via HTTPS, receives HSTS header
+
+      2. Browser caches HSTS policy for `max-age` duration
+
+      3. Subsequent visits: Browser automatically upgrades HTTP → HTTPS
+
+      4. Prevents SSL stripping attacks (attacker downgrades HTTPS → HTTP)
+
+
+      **Preload List Submission:**
+
+
+      Submit domain to https://hstspreload.org for inclusion in browser preload lists.
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: X-CONTENT-TYPE-OPTIONS
+    content: "**Purpose:** Prevent MIME type sniffing (browser guessing content type)\n\
+      \n**Header:**\n\n```http\nX-Content-Type-Options: nosniff\n```\n\n**Security\
+      \ Risk:**\n\nWithout `nosniff`, browsers may execute responses as JavaScript\
+      \ if they \"look like\" JavaScript, even if `Content-Type: application/json`.\n\
+      \n**Example Attack Prevention:**\n\n```http\n# Attacker uploads malicious JSON\
+      \ disguised as JavaScript\nPOST /api/v1/documents/\nContent-Type: application/json\n\
+      \n{\n  \"name\": \"<!-- <script>alert('XSS')</script> -->\"\n}\n\n# Without\
+      \ X-Content-Type-Options, browser might execute as script\n# With X-Content-Type-Options:\
+      \ nosniff, browser respects Content-Type: application/json\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: ADDITIONAL SECURITY HEADERS
+    content: '**X-Frame-Options:**
+
+
+      ```http
+
+      X-Frame-Options: DENY
+
+      ```
+
+
+      Prevents API responses from being embedded in `<iframe>` (clickjacking protection).
+
+
+      **X-XSS-Protection (Legacy):**
+
+
+      ```http
+
+      X-XSS-Protection: 1; mode=block
+
+      ```
+
+
+      Enables browser XSS filter (deprecated in favor of CSP, but still used for older
+      browsers).
+
+
+      **Referrer-Policy:**
+
+
+      ```http
+
+      Referrer-Policy: strict-origin-when-cross-origin
+
+      ```
+
+
+      Controls `Referer` header sent to other sites (privacy protection).
+
+
+      **Permissions-Policy:**
+
+
+      ```http
+
+      Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+      ```
+
+
+      Disables browser features (geolocation, camera, etc.) for API responses.
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: COMPLETE SECURITY HEADER EXAMPLE
+    content: "**Recommended Headers for All API Responses:**\n\n```http\nHTTP/1.1\
+      \ 200 OK\nContent-Type: application/json\n\n# CORS\nAccess-Control-Allow-Origin:\
+      \ https://app.synara.com\nAccess-Control-Allow-Credentials: true\n\n# Security\n\
+      Strict-Transport-Security: max-age=31536000; includeSubDomains; preload\nContent-Security-Policy:\
+      \ default-src 'none'; frame-ancestors 'none'\nX-Content-Type-Options: nosniff\n\
+      X-Frame-Options: DENY\nReferrer-Policy: strict-origin-when-cross-origin\nPermissions-Policy:\
+      \ geolocation=(), microphone=(), camera=()\n\n# Rate Limiting\nX-RateLimit-Limit:\
+      \ 100\nX-RateLimit-Remaining: 87\nX-RateLimit-Reset: 1700144400\n\n{\n  \"id\"\
+      : \"550e8400-e29b-41d4-a716-446655440000\",\n  ...\n}\n```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: IDEMPOTENCY
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'Idempotency ensures that multiple identical requests have the same effect
+      as a single request. This is critical for:
+
+
+      1. **Network Retry Safety** - Clients can safely retry failed requests without
+      side effects
+
+      2. **Duplicate Prevention** - Prevent accidental double-charges, duplicate records,
+      etc.
+
+      3. **At-Least-Once Delivery** - Enable reliable message processing
+
+
+      **Naturally Idempotent Methods:**
+
+      - `GET`, `HEAD`, `OPTIONS` - Read-only operations
+
+      - `PUT` - Replace entire resource (same result regardless of repetition)
+
+      - `DELETE` - Remove resource (deleting already-deleted resource is idempotent)
+
+
+      **Non-Idempotent by Default:**
+
+      - `POST` - Create new resource (multiple requests create multiple resources)
+
+      - `PATCH` - Partial update (may have cumulative effects)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: IDEMPOTENCY-KEY HEADER
+    content: "Synara APIs support **Idempotency-Key** header to make `POST`, `PATCH`,\
+      \ and `DELETE` operations idempotent.\n\n**Format:**\n\n```http\nPOST /api/v1/documents/\n\
+      Content-Type: application/json\nIdempotency-Key: 550e8400-e29b-41d4-a716-446655440000\n\
+      \n{\n  \"title\": \"Q4 Report\",\n  \"content\": \"...\"\n}\n```\n\n**Requirements:**\n\
+      \n- **Format**: UUID v4 (RFC 4122)\n- **Uniqueness**: Client-generated, unique\
+      \ per logical request\n- **Scope**: Scoped to tenant + endpoint + method\n-\
+      \ **Retention**: Server stores keys for 24 hours\n- **Header Name**: `Idempotency-Key`\
+      \ (case-insensitive)\n\n**Client Generation:**\n\n```python\nimport uuid\nimport\
+      \ requests\n\nidempotency_key = str(uuid.uuid4())\n\nresponse = requests.post(\n\
+      \    'https://api.synara.com/v1/documents/',\n    headers={\n        'Authorization':\
+      \ 'Bearer ...',\n        'Idempotency-Key': idempotency_key\n    },\n    json={'title':\
+      \ 'Q4 Report', 'content': '...'}\n)\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: DEDUPLICATION WINDOW
+    content: "**24-Hour Retention:**\n\n- Idempotency keys stored for 24 hours from\
+      \ first request\n- After 24 hours, key expires and can be reused\n- Prevents\
+      \ indefinite storage growth\n\n**Storage Schema:**\n\n```python\n{\n  \"idempotency_key\"\
+      : \"550e8400-e29b-41d4-a716-446655440000\",\n  \"tenant_id\": \"660e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"endpoint\": \"/api/v1/documents/\",\n  \"method\": \"POST\",\n  \"request_hash\"\
+      : \"sha256(request_body)\",\n  \"response_status\": 201,\n  \"response_body\"\
+      : \"{...}\",\n  \"created_at\": \"2025-11-16T10:30:00Z\",\n  \"expires_at\"\
+      : \"2025-11-17T10:30:00Z\"\n}\n```\n\n**Key Scope:**\n\nIdempotency is scoped\
+      \ to:\n1. **Tenant ID** - Keys isolated per tenant (SEC-001 §12.3)\n2. **Endpoint**\
+      \ - `/api/v1/documents/` vs `/api/v1/users/`\n3. **HTTP Method** - `POST` vs\
+      \ `PATCH`\n\nSame key can be used across different tenants/endpoints/methods.\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: DUPLICATE REQUEST HANDLING
+    content: "**First Request (Cache Miss):**\n\n```http\nPOST /api/v1/documents/\n\
+      Content-Type: application/json\nIdempotency-Key: 550e8400-e29b-41d4-a716-446655440000\n\
+      \n{\n  \"title\": \"Q4 Report\"\n}\n\nResponse:\nHTTP/1.1 201 Created\nContent-Type:\
+      \ application/json\nIdempotent-Replayed: false\n\n{\n  \"id\": \"770e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"title\": \"Q4 Report\",\n  \"created_at\": \"2025-11-16T10:30:00Z\"\n\
+      }\n```\n\nServer actions:\n1. Check if idempotency key exists (cache lookup)\n\
+      2. Key not found → process request normally\n3. Execute business logic (create\
+      \ document)\n4. Store idempotency key + response in cache (24-hour TTL)\n5.\
+      \ Return response with `Idempotent-Replayed: false`\n\n**Duplicate Request (Cache\
+      \ Hit):**\n\n```http\nPOST /api/v1/documents/\nContent-Type: application/json\n\
+      Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000\n\n{\n  \"title\": \"\
+      Q4 Report\"\n}\n\nResponse:\nHTTP/1.1 201 Created\nContent-Type: application/json\n\
+      Idempotent-Replayed: true\n\n{\n  \"id\": \"770e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"title\": \"Q4 Report\",\n  \"created_at\": \"2025-11-16T10:30:00Z\"\n\
+      }\n```\n\nServer actions:\n1. Check if idempotency key exists (cache lookup)\n\
+      2. Key found → return cached response\n3. **No business logic executed** (duplicate\
+      \ prevented)\n4. Return cached response with `Idempotent-Replayed: true`\n\n\
+      **Request Body Mismatch (409 Conflict):**\n\n```http\nPOST /api/v1/documents/\n\
+      Content-Type: application/json\nIdempotency-Key: 550e8400-e29b-41d4-a716-446655440000\n\
+      \n{\n  \"title\": \"Q1 Report\"  # Different body than original request\n}\n\
+      \nResponse:\nHTTP/1.1 409 Conflict\nContent-Type: application/json\n\n{\n  \"\
+      error\": \"IDEMPOTENCY_KEY_CONFLICT\",\n  \"message\": \"Idempotency key already\
+      \ used with different request body\",\n  \"original_request_hash\": \"abc123...\"\
+      ,\n  \"current_request_hash\": \"def456...\"\n}\n```\n\n**Why 409?** Client\
+      \ is reusing an idempotency key with different request data, indicating a client-side\
+      \ bug.\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: RESPONSE CACHING
+    content: "**Cached Response Contents:**\n\n- **Status Code**: Original HTTP status\
+      \ (201, 400, 500, etc.)\n- **Response Body**: Complete JSON response\n- **Headers**:\
+      \ Selected headers (Content-Type, Location, etc.)\n\n**Cache Storage:**\n\n\
+      ```python\n# Redis example\nredis.setex(\n    key=f\"idempotency:{tenant_id}:{endpoint}:{method}:{idempotency_key}\"\
+      ,\n    value=json.dumps({\n        \"status\": 201,\n        \"headers\": {\"\
+      Content-Type\": \"application/json\"},\n        \"body\": {\"id\": \"770e8400-...\"\
+      , \"title\": \"Q4 Report\"}\n    }),\n    time=86400  # 24 hours\n)\n```\n\n\
+      **Error Response Caching:**\n\nEven error responses are cached to ensure idempotency:\n\
+      \n```http\nPOST /api/v1/documents/\nIdempotency-Key: 550e8400-e29b-41d4-a716-446655440000\n\
+      \n{\n  \"title\": \"\"  # Validation error: title required\n}\n\nResponse:\n\
+      HTTP/1.1 400 Bad Request\nIdempotent-Replayed: false\n\n{\n  \"error\": \"VALIDATION_ERROR\"\
+      ,\n  \"details\": {\"title\": [\"This field is required.\"]}\n}\n```\n\nRetry\
+      \ with same key returns cached 400 error.\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: IDEMPOTENT OPERATIONS
+    content: "**POST (Create):**\n\n```http\n# Idempotent document creation\nPOST\
+      \ /api/v1/documents/\nIdempotency-Key: 550e8400-e29b-41d4-a716-446655440000\n\
+      \n{\n  \"title\": \"Q4 Report\"\n}\n\n# Retry (network failure) → same document,\
+      \ no duplicate\nPOST /api/v1/documents/\nIdempotency-Key: 550e8400-e29b-41d4-a716-446655440000\n\
+      \n{\n  \"title\": \"Q4 Report\"\n}\n```\n\n**PATCH (Partial Update):**\n\n```http\n\
+      # Idempotent status update\nPATCH /api/v1/documents/770e8400-e29b-41d4-a716-446655440000/\n\
+      Idempotency-Key: 660e8400-e29b-41d4-a716-446655440000\n\n{\n  \"status\": \"\
+      published\"\n}\n\n# Retry → same result, no double-update\n```\n\n**DELETE (Removal):**\n\
+      \n```http\n# Idempotent deletion\nDELETE /api/v1/documents/770e8400-e29b-41d4-a716-446655440000/\n\
+      Idempotency-Key: 770e8400-e29b-41d4-a716-446655440000\n\n# Retry → 204 No Content\
+      \ (cached), document not re-deleted\n```\n\n**When to Use:**\n\n- ✅ Payment\
+      \ processing (prevent double-charge)\n- ✅ Order placement (prevent duplicate\
+      \ orders)\n- ✅ Critical state changes (publish, approve, etc.)\n- ❌ Read operations\
+      \ (GET already idempotent)\n- ❌ Bulk operations (use batch endpoints instead)\n\
+      \n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: CONDITIONAL REQUESTS
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'Conditional requests enable:
+
+
+      1. **Optimistic Locking** - Prevent lost updates when multiple clients edit
+      same resource
+
+      2. **Efficient Caching** - Avoid transferring unchanged data
+
+      3. **Bandwidth Optimization** - 304 Not Modified responses save bandwidth
+
+
+      **HTTP Headers:**
+
+
+      - **ETag** - Entity tag (version identifier for resource)
+
+      - **If-Match** - Only execute if ETag matches (optimistic locking)
+
+      - **If-None-Match** - Only return if ETag doesn''t match (caching)
+
+      - **Last-Modified** - Timestamp of last modification
+
+      - **If-Modified-Since** - Only return if modified after timestamp
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: ETAG (ENTITY TAG)
+    content: "**Purpose:** Unique identifier for specific version of resource\n\n\
+      **Format:**\n\n```http\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      \nResponse:\nHTTP/1.1 200 OK\nETag: \"686897696a7c876b7e\"\nLast-Modified: Sat,\
+      \ 16 Nov 2025 10:30:00 GMT\n\n{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"title\": \"Q4 Report\",\n  \"status\": \"draft\",\n  \"version\": 5\n\
+      }\n```\n\n**ETag Generation:**\n\n```python\nimport hashlib\n\ndef generate_etag(resource):\n\
+      \    \"\"\"Generate ETag from resource version or content hash.\"\"\"\n\n  \
+      \  # Option 1: Use version number\n    if hasattr(resource, 'version'):\n  \
+      \      return f'\"{resource.version}\"'\n\n    # Option 2: Hash resource content\n\
+      \    content = json.dumps(serialize(resource), sort_keys=True)\n    hash_value\
+      \ = hashlib.sha256(content.encode()).hexdigest()[:16]\n    return f'\"{hash_value}\"\
+      '\n```\n\n**Strong vs Weak ETags:**\n\n- **Strong ETag**: `\"686897696a7c876b7e\"\
+      ` - Byte-for-byte identical\n- **Weak ETag**: `W/\"686897696a7c876b7e\"` - Semantically\
+      \ equivalent (rarely used)\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: IF-MATCH (OPTIMISTIC LOCKING)
+    content: "**Purpose:** Prevent lost updates when multiple clients edit same resource\n\
+      \n**Scenario: Lost Update Problem**\n\n```\nTime    Client A               \
+      \     Client B                    Server\n10:00   GET /documents/123/      \
+      \   GET /documents/123/         version=5\n        (receives version 5)    \
+      \    (receives version 5)\n\n10:01   User edits title\n\n10:02   PATCH /documents/123/\
+      \                                   version=6\n        (updates title)     \
+      \                                    (Client A's update)\n\n10:03          \
+      \                     PATCH /documents/123/       version=7\n              \
+      \                      (updates status)            (Client B's update overwrites\
+      \ A's title!)\n```\n\n**Solution: If-Match Header**\n\n```http\n# Client A:\
+      \ Get document\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      \nResponse:\nHTTP/1.1 200 OK\nETag: \"5\"\n\n{\n  \"id\": \"550e8400-...\",\n\
+      \  \"title\": \"Q4 Report\",\n  \"status\": \"draft\",\n  \"version\": 5\n}\n\
+      \n# Client A: Update title (include If-Match)\nPATCH /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      If-Match: \"5\"\n\n{\n  \"title\": \"Q4 Report (Updated)\"\n}\n\nResponse:\n\
+      HTTP/1.1 200 OK\nETag: \"6\"\n\n{\n  \"id\": \"550e8400-...\",\n  \"title\"\
+      : \"Q4 Report (Updated)\",\n  \"status\": \"draft\",\n  \"version\": 6\n}\n\n\
+      # Client B: Update status (If-Match still has old ETag)\nPATCH /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      If-Match: \"5\"\n\n{\n  \"status\": \"published\"\n}\n\nResponse:\nHTTP/1.1\
+      \ 412 Precondition Failed\nETag: \"6\"\n\n{\n  \"error\": \"PRECONDITION_FAILED\"\
+      ,\n  \"message\": \"Resource has been modified by another client\",\n  \"current_version\"\
+      : 6,\n  \"provided_version\": 5\n}\n```\n\n**Client B Resolution:**\n\n```http\n\
+      # Client B: Refetch latest version\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      \nResponse:\nETag: \"6\"\n\n{\n  \"title\": \"Q4 Report (Updated)\",  # Client\
+      \ A's change\n  \"status\": \"draft\",\n  \"version\": 6\n}\n\n# Client B: Reapply\
+      \ update with new ETag\nPATCH /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      If-Match: \"6\"\n\n{\n  \"status\": \"published\"\n}\n\nResponse:\nHTTP/1.1\
+      \ 200 OK\nETag: \"7\"\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: IF-NONE-MATCH (EFFICIENT CACHING)
+    content: "**Purpose:** Avoid transferring unchanged data\n\n**Initial Request:**\n\
+      \n```http\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\nResponse:\n\
+      HTTP/1.1 200 OK\nETag: \"686897696a7c876b7e\"\nCache-Control: private, must-revalidate\n\
+      \n{\n  \"id\": \"550e8400-...\",\n  \"title\": \"Q4 Report\",\n  \"content\"\
+      : \"... (large payload)\"\n}\n```\n\nClient caches response + ETag.\n\n**Conditional\
+      \ Request (Resource Unchanged):**\n\n```http\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      If-None-Match: \"686897696a7c876b7e\"\n\nResponse:\nHTTP/1.1 304 Not Modified\n\
+      ETag: \"686897696a7c876b7e\"\nCache-Control: private, must-revalidate\n\n# No\
+      \ response body (saves bandwidth)\n```\n\nClient uses cached response.\n\n**Conditional\
+      \ Request (Resource Changed):**\n\n```http\nGET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/\n\
+      If-None-Match: \"686897696a7c876b7e\"\n\nResponse:\nHTTP/1.1 200 OK\nETag: \"\
+      abc123def456\"\nCache-Control: private, must-revalidate\n\n{\n  \"id\": \"550e8400-...\"\
+      ,\n  \"title\": \"Q4 Report (Updated)\",\n  \"content\": \"... (new payload)\"\
+      \n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: IF-MODIFIED-SINCE
+    content: '**Purpose:** Timestamp-based conditional requests
+
+
+      **Usage:**
+
+
+      ```http
+
+      GET /api/v1/documents/550e8400-e29b-41d4-a716-446655440000/
+
+      If-Modified-Since: Sat, 16 Nov 2025 10:30:00 GMT
+
+
+      # If document modified after timestamp:
+
+      Response:
+
+      HTTP/1.1 200 OK
+
+      Last-Modified: Sat, 16 Nov 2025 11:00:00 GMT
+
+
+      {...}
+
+
+      # If document NOT modified:
+
+      Response:
+
+      HTTP/1.1 304 Not Modified
+
+      Last-Modified: Sat, 16 Nov 2025 10:30:00 GMT
+
+      ```
+
+
+      **ETag vs Last-Modified:**
+
+
+      | ETag | Last-Modified |
+
+      |------|---------------|
+
+      | Version-based or content hash | Timestamp-based |
+
+      | Stronger consistency | Weaker (1-second granularity) |
+
+      | Preferred for APIs | Legacy HTTP/1.0 support |
+
+      | Works with sub-second changes | May miss rapid updates |
+
+
+      **Recommendation:** Use both (ETag primary, Last-Modified fallback).
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 412 PRECONDITION FAILED
+    content: "**Returned When:**\n\n1. **If-Match** - Provided ETag doesn't match\
+      \ current ETag\n2. **If-Unmodified-Since** - Resource modified after provided\
+      \ timestamp\n3. **If-None-Match: *** - Resource exists (create-only request)\n\
+      \n**Response Format:**\n\n```http\nHTTP/1.1 412 Precondition Failed\nETag: \"\
+      current-etag-value\"\nContent-Type: application/json\n\n{\n  \"error\": \"PRECONDITION_FAILED\"\
+      ,\n  \"message\": \"Precondition failed: resource version mismatch\",\n  \"\
+      expected_etag\": \"old-etag-value\",\n  \"current_etag\": \"current-etag-value\"\
+      ,\n  \"retry_strategy\": \"Refetch resource and retry with updated ETag\"\n\
+      }\n```\n\n**Client Handling:**\n\n```python\ndef update_document(doc_id, updates,\
+      \ etag):\n    response = requests.patch(\n        f'/api/v1/documents/{doc_id}/',\n\
+      \        headers={'If-Match': etag},\n        json=updates\n    )\n\n    if\
+      \ response.status_code == 412:\n        # Precondition failed - refetch and\
+      \ retry\n        latest = requests.get(f'/api/v1/documents/{doc_id}/')\n   \
+      \     new_etag = latest.headers['ETag']\n\n        # Merge updates with latest\
+      \ version\n        merged_updates = merge_updates(latest.json(), updates)\n\n\
+      \        # Retry with new ETag\n        return update_document(doc_id, merged_updates,\
+      \ new_etag)\n\n    return response\n```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: BATCH OPERATIONS
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'Batch operations allow clients to:
+
+
+      1. **Reduce Network Overhead** - Single request for multiple operations
+
+      2. **Improve Performance** - Server-side optimization and parallelization
+
+      3. **Atomic Transactions** - All-or-nothing execution for related operations
+
+
+      **Use Cases:**
+
+
+      - Bulk import (create 1000 users)
+
+      - Mass update (publish 50 documents)
+
+      - Batch delete (archive old records)
+
+      - Mixed operations (create + update in single request)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: BATCH ENDPOINTS
+    content: "**Bulk Create:**\n\n```http\nPOST /api/v1/documents/batch/\nContent-Type:\
+      \ application/json\n\n{\n  \"items\": [\n    {\"title\": \"Doc 1\", \"content\"\
+      : \"...\"},\n    {\"title\": \"Doc 2\", \"content\": \"...\"},\n    {\"title\"\
+      : \"Doc 3\", \"content\": \"...\"}\n  ]\n}\n\nResponse:\nHTTP/1.1 207 Multi-Status\n\
+      Content-Type: application/json\n\n{\n  \"results\": [\n    {\n      \"index\"\
+      : 0,\n      \"status\": 201,\n      \"data\": {\"id\": \"550e8400-...\", \"\
+      title\": \"Doc 1\"}\n    },\n    {\n      \"index\": 1,\n      \"status\": 201,\n\
+      \      \"data\": {\"id\": \"660e8400-...\", \"title\": \"Doc 2\"}\n    },\n\
+      \    {\n      \"index\": 2,\n      \"status\": 400,\n      \"error\": {\"error\"\
+      : \"VALIDATION_ERROR\", \"details\": {\"title\": [\"Too long\"]}}\n    }\n \
+      \ ],\n  \"summary\": {\n    \"total\": 3,\n    \"succeeded\": 2,\n    \"failed\"\
+      : 1\n  }\n}\n```\n\n**Bulk Update:**\n\n```http\nPATCH /api/v1/documents/batch/\n\
+      Content-Type: application/json\n\n{\n  \"items\": [\n    {\"id\": \"550e8400-...\"\
+      , \"status\": \"published\"},\n    {\"id\": \"660e8400-...\", \"status\": \"\
+      published\"},\n    {\"id\": \"770e8400-...\", \"status\": \"published\"}\n \
+      \ ]\n}\n\nResponse:\nHTTP/1.1 207 Multi-Status\n\n{\n  \"results\": [\n    {\"\
+      index\": 0, \"status\": 200, \"data\": {\"id\": \"550e8400-...\", \"status\"\
+      : \"published\"}},\n    {\"index\": 1, \"status\": 200, \"data\": {\"id\": \"\
+      660e8400-...\", \"status\": \"published\"}},\n    {\"index\": 2, \"status\"\
+      : 404, \"error\": {\"error\": \"NOT_FOUND\"}}\n  ],\n  \"summary\": {\"total\"\
+      : 3, \"succeeded\": 2, \"failed\": 1}\n}\n```\n\n**Bulk Delete:**\n\n```http\n\
+      DELETE /api/v1/documents/batch/\nContent-Type: application/json\n\n{\n  \"ids\"\
+      : [\"550e8400-...\", \"660e8400-...\", \"770e8400-...\"]\n}\n\nResponse:\nHTTP/1.1\
+      \ 207 Multi-Status\n\n{\n  \"results\": [\n    {\"id\": \"550e8400-...\", \"\
+      status\": 204},\n    {\"id\": \"660e8400-...\", \"status\": 204},\n    {\"id\"\
+      : \"770e8400-...\", \"status\": 404, \"error\": {\"error\": \"NOT_FOUND\"}}\n\
+      \  ],\n  \"summary\": {\"total\": 3, \"succeeded\": 2, \"failed\": 1}\n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 207 MULTI-STATUS RESPONSE
+    content: "**HTTP 207 Multi-Status:**\n\n- **Purpose**: Indicate partial success\
+      \ (some items succeeded, some failed)\n- **Specification**: RFC 4918 (WebDAV),\
+      \ adopted for RESTful batch operations\n- **Usage**: When batch contains mix\
+      \ of successful and failed operations\n\n**Response Structure:**\n\n```json\n\
+      {\n  \"results\": [\n    {\n      \"index\": 0,           # Position in request\
+      \ array\n      \"status\": 201,        # HTTP status for this item\n      \"\
+      data\": {...}         # Success response body\n    },\n    {\n      \"index\"\
+      : 1,\n      \"status\": 400,        # HTTP status for this item\n      \"error\"\
+      : {...}        # Error response body\n    }\n  ],\n  \"summary\": {\n    \"\
+      total\": 2,\n    \"succeeded\": 1,\n    \"failed\": 1\n  }\n}\n```\n\n**Status\
+      \ Code Selection:**\n\n| Scenario | HTTP Status | Meaning |\n|----------|-------------|---------|\n\
+      | All succeeded | 200 OK | Every item processed successfully |\n| All failed\
+      \ | 400/500 | Every item failed (no partial success) |\n| Mixed results | 207\
+      \ Multi-Status | Some succeeded, some failed |\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: PARTIAL SUCCESS HANDLING
+    content: "**Client Processing:**\n\n```python\nimport requests\n\nresponse = requests.post('/api/v1/documents/batch/',\
+      \ json={\n    'items': [\n        {'title': 'Doc 1'},\n        {'title': 'Doc\
+      \ 2'},\n        {'title': ''}  # Invalid\n    ]\n})\n\nif response.status_code\
+      \ == 207:\n    results = response.json()['results']\n\n    succeeded = [r for\
+      \ r in results if r['status'] < 400]\n    failed = [r for r in results if r['status']\
+      \ >= 400]\n\n    print(f\"Succeeded: {len(succeeded)}, Failed: {len(failed)}\"\
+      )\n\n    # Retry failed items\n    for failure in failed:\n        print(f\"\
+      Item {failure['index']} failed: {failure['error']}\")\n```\n\n**Retry Strategy:**\n\
+      \n1. Extract failed items from 207 response\n2. Fix validation errors (if applicable)\n\
+      3. Retry only failed items in new batch request\n4. Repeat until all items succeed\
+      \ or unrecoverable errors\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: TRANSACTION BOUNDARIES
+    content: "**Non-Transactional (Default):**\n\nEach item processed independently:\n\
+      \n```http\nPOST /api/v1/documents/batch/\n{\n  \"items\": [\n    {\"title\"\
+      : \"Doc 1\"},  # ✅ Created\n    {\"title\": \"Doc 2\"},  # ✅ Created\n    {\"\
+      title\": \"\"}        # ❌ Failed (validation error)\n  ]\n}\n\nResponse: 207\
+      \ Multi-Status\n# Doc 1 and Doc 2 committed despite Doc 3 failure\n```\n\n**Transactional\
+      \ (Opt-In):**\n\nAll-or-nothing execution:\n\n```http\nPOST /api/v1/documents/batch/\n\
+      Content-Type: application/json\nX-Batch-Mode: transactional\n\n{\n  \"items\"\
+      : [\n    {\"title\": \"Doc 1\"},\n    {\"title\": \"Doc 2\"},\n    {\"title\"\
+      : \"\"}  # Validation error\n  ]\n}\n\nResponse: 400 Bad Request\n{\n  \"error\"\
+      : \"BATCH_VALIDATION_ERROR\",\n  \"message\": \"Transaction rolled back: validation\
+      \ errors in batch\",\n  \"failed_items\": [\n    {\"index\": 2, \"error\": \"\
+      VALIDATION_ERROR\"}\n  ]\n}\n\n# No documents created (rollback)\n```\n\n**Header:\
+      \ X-Batch-Mode**\n\n- `X-Batch-Mode: independent` (default) - Partial success\
+      \ allowed\n- `X-Batch-Mode: transactional` - All-or-nothing (database transaction)\n\
+      \n**Use Transactional When:**\n\n- ✅ Creating related records (order + line\
+      \ items)\n- ✅ Maintaining referential integrity\n- ✅ Financial operations (all\
+      \ debits/credits must succeed)\n- ❌ Large imports (prefer partial success +\
+      \ retry)\n- ❌ Independent operations (user imports)\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: RATE LIMIT EXEMPTIONS
+    content: "**Batch Counting:**\n\nBatch requests count as **1 request** for rate\
+      \ limiting (not N requests):\n\n```http\n# Standard rate limit: 100 requests/hour\
+      \ per user\n\n# Single request (counts as 1):\nPOST /api/v1/documents/\n{\"\
+      title\": \"Doc 1\"}\n\n# Batch request with 50 items (counts as 1):\nPOST /api/v1/documents/batch/\n\
+      {\n  \"items\": [\n    {\"title\": \"Doc 1\"},\n    {\"title\": \"Doc 2\"},\n\
+      \    ...  # 50 items total\n  ]\n}\n\n# Rate limit: 99 requests remaining (not\
+      \ 49)\n```\n\n**Batch Size Limits:**\n\nTo prevent abuse, batch endpoints have\
+      \ size limits:\n\n| Endpoint | Max Items | Reason |\n|----------|-----------|--------|\n\
+      | `POST /api/v1/documents/batch/` | 1000 | Prevent memory exhaustion |\n| `PATCH\
+      \ /api/v1/documents/batch/` | 1000 | Transaction size limit |\n| `DELETE /api/v1/documents/batch/`\
+      \ | 1000 | Cascading delete protection |\n\n**Exceeding Batch Size:**\n\n```http\n\
+      POST /api/v1/documents/batch/\n{\n  \"items\": [... 1500 items ...]\n}\n\nResponse:\n\
+      HTTP/1.1 413 Payload Too Large\n\n{\n  \"error\": \"BATCH_SIZE_EXCEEDED\",\n\
+      \  \"message\": \"Batch size exceeds maximum of 1000 items\",\n  \"provided\"\
+      : 1500,\n  \"maximum\": 1000,\n  \"suggestion\": \"Split into multiple batches\
+      \ of ≤1000 items\"\n}\n```\n\n**Pagination for Large Batches:**\n\n```python\n\
+      def batch_create_documents(documents, batch_size=1000):\n    \"\"\"Create documents\
+      \ in batches of 1000.\"\"\"\n    for i in range(0, len(documents), batch_size):\n\
+      \        batch = documents[i:i+batch_size]\n        response = requests.post('/api/v1/documents/batch/',\
+      \ json={'items': batch})\n\n        if response.status_code == 207:\n      \
+      \      handle_partial_success(response.json())\n```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: WEBHOOKS
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'Webhooks enable **event-driven integrations** by pushing notifications
+      to client-provided HTTP endpoints when events occur.
+
+
+      **Architecture:**
+
+
+      ```
+
+      Synara Event         Webhook Delivery         Client Endpoint
+
+      (user.created)   →   POST https://client.com/webhook   →   200 OK
+
+      ```
+
+
+      **Integration with EVT-001:**
+
+
+      Webhooks are the delivery mechanism for EVT-001 events:
+
+
+      - EVT-001 defines event taxonomy (`user.created`, `document.published`, etc.)
+
+      - API-001 §17 defines webhook delivery protocol
+
+      - Clients subscribe to EVT-001 events via webhook subscriptions
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: EVENT SUBSCRIPTIONS
+    content: "**Create Webhook Subscription:**\n\n```http\nPOST /api/v1/webhooks/subscriptions/\n\
+      Content-Type: application/json\nAuthorization: Bearer {admin_token}\n\n{\n \
+      \ \"url\": \"https://client.example.com/webhook\",\n  \"events\": [\"user.created\"\
+      , \"user.updated\", \"document.published\"],\n  \"secret\": \"whsec_1234567890abcdef\"\
+      ,\n  \"description\": \"Production webhook for user events\"\n}\n\nResponse:\n\
+      HTTP/1.1 201 Created\n\n{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"url\": \"https://client.example.com/webhook\",\n  \"events\": [\"user.created\"\
+      , \"user.updated\", \"document.published\"],\n  \"secret\": \"whsec_1234567890abcdef\"\
+      ,\n  \"status\": \"active\",\n  \"created_at\": \"2025-11-16T10:30:00Z\"\n}\n\
+      ```\n\n**List Subscriptions:**\n\n```http\nGET /api/v1/webhooks/subscriptions/\n\
+      \nResponse:\n{\n  \"results\": [\n    {\n      \"id\": \"550e8400-...\",\n \
+      \     \"url\": \"https://client.example.com/webhook\",\n      \"events\": [\"\
+      user.created\", \"user.updated\"],\n      \"status\": \"active\",\n      \"\
+      deliveries\": {\n        \"total\": 1523,\n        \"succeeded\": 1520,\n  \
+      \      \"failed\": 3,\n        \"success_rate\": 0.998\n      }\n    }\n  ]\n\
+      }\n```\n\n**Update Subscription:**\n\n```http\nPATCH /api/v1/webhooks/subscriptions/550e8400-e29b-41d4-a716-446655440000/\n\
+      \n{\n  \"events\": [\"user.created\", \"user.updated\", \"user.deleted\"]\n\
+      }\n```\n\n**Delete Subscription:**\n\n```http\nDELETE /api/v1/webhooks/subscriptions/550e8400-e29b-41d4-a716-446655440000/\n\
+      \nResponse: 204 No Content\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: WEBHOOK DELIVERY
+    content: "**Delivery Request:**\n\n```http\nPOST https://client.example.com/webhook\n\
+      Content-Type: application/json\nX-Webhook-ID: 770e8400-e29b-41d4-a716-446655440000\n\
+      X-Webhook-Event: user.created\nX-Webhook-Signature: sha256=abc123def456...\n\
+      X-Webhook-Timestamp: 1700140800\nX-Webhook-Attempt: 1\n\n{\n  \"id\": \"770e8400-e29b-41d4-a716-446655440000\"\
+      ,\n  \"event\": \"user.created\",\n  \"timestamp\": \"2025-11-16T10:30:00Z\"\
+      ,\n  \"tenant_id\": \"660e8400-e29b-41d4-a716-446655440000\",\n  \"data\": {\n\
+      \    \"user\": {\n      \"id\": \"880e8400-e29b-41d4-a716-446655440000\",\n\
+      \      \"email\": \"alice@example.com\",\n      \"name\": \"Alice Johnson\"\
+      ,\n      \"created_at\": \"2025-11-16T10:30:00Z\"\n    }\n  }\n}\n```\n\n**Client\
+      \ Response:**\n\n```http\nHTTP/1.1 200 OK\n\n# Any 2xx status code indicates\
+      \ success\n```\n\n**Delivery Headers:**\n\n- `X-Webhook-ID` - Unique delivery\
+      \ ID (for deduplication)\n- `X-Webhook-Event` - Event type (EVT-001 event name)\n\
+      - `X-Webhook-Signature` - HMAC signature for verification (§17.5)\n- `X-Webhook-Timestamp`\
+      \ - Event timestamp (Unix time)\n- `X-Webhook-Attempt` - Retry attempt number\
+      \ (1, 2, 3, ...)\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: RETRY POLICY (EXPONENTIAL BACKOFF)
+    content: "**Retry Trigger:**\n\nSynara retries webhook delivery if:\n\n1. **Connection\
+      \ Failure** - DNS error, connection timeout, network error\n2. **Non-2xx Status**\
+      \ - Client returns 4xx or 5xx status code\n3. **Timeout** - Client doesn't respond\
+      \ within 30 seconds\n\n**Retry Schedule:**\n\n```\nAttempt 1: Immediate (t=0)\n\
+      Attempt 2: 30 seconds later (t=30s)\nAttempt 3: 2 minutes later (t=2m 30s)\n\
+      Attempt 4: 8 minutes later (t=10m 30s)\nAttempt 5: 32 minutes later (t=42m 30s)\n\
+      Attempt 6: 2 hours later (t=2h 42m 30s)\nFinal: Marked failed after 6 attempts\n\
+      ```\n\n**Exponential Backoff Formula:**\n\n```python\ndef calculate_retry_delay(attempt):\n\
+      \    \"\"\"Calculate retry delay using exponential backoff.\"\"\"\n    base_delay\
+      \ = 30  # seconds\n    max_delay = 7200  # 2 hours\n\n    delay = base_delay\
+      \ * (2 ** (attempt - 1))\n    return min(delay, max_delay)\n\n# Attempt 1: 30\
+      \ * 2^0 = 30s\n# Attempt 2: 30 * 2^1 = 60s (1 min)\n# Attempt 3: 30 * 2^2 =\
+      \ 120s (2 min)\n# Attempt 4: 30 * 2^3 = 240s (4 min)\n# Attempt 5: 30 * 2^4\
+      \ = 480s (8 min)\n# Attempt 6: 30 * 2^5 = 960s (16 min)\n```\n\n**Retry Headers:**\n\
+      \n```http\n# Attempt 3\nX-Webhook-Attempt: 3\nX-Webhook-Retry-Reason: HTTP 500\
+      \ Internal Server Error\nX-Webhook-Previous-Attempts: 2\n```\n\n**Failed Delivery:**\n\
+      \nAfter 6 failed attempts, webhook marked as failed:\n\n```http\nPOST /api/v1/webhooks/deliveries/770e8400-e29b-41d4-a716-446655440000/retry/\n\
+      Authorization: Bearer {admin_token}\n\n# Manual retry trigger\n```\n\nClients\
+      \ can view failed deliveries:\n\n```http\nGET /api/v1/webhooks/deliveries/?status=failed\n\
+      \nResponse:\n{\n  \"results\": [\n    {\n      \"id\": \"770e8400-...\",\n \
+      \     \"event\": \"user.created\",\n      \"url\": \"https://client.example.com/webhook\"\
+      ,\n      \"status\": \"failed\",\n      \"attempts\": 6,\n      \"last_error\"\
+      : \"HTTP 500 Internal Server Error\",\n      \"created_at\": \"2025-11-16T10:30:00Z\"\
+      ,\n      \"failed_at\": \"2025-11-16T13:30:00Z\"\n    }\n  ]\n}\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: SIGNATURE VERIFICATION (HMAC-SHA256)
+    content: "**Purpose:** Verify webhook authenticity and prevent tampering\n\n**Signature\
+      \ Generation (Synara):**\n\n```python\nimport hmac\nimport hashlib\nimport time\n\
+      \ndef generate_signature(payload, secret, timestamp):\n    \"\"\"Generate HMAC-SHA256\
+      \ signature for webhook.\"\"\"\n\n    # Construct signed payload: timestamp.payload\n\
+      \    signed_payload = f\"{timestamp}.{payload}\"\n\n    # Compute HMAC-SHA256\n\
+      \    signature = hmac.new(\n        key=secret.encode(),\n        msg=signed_payload.encode(),\n\
+      \        digestmod=hashlib.sha256\n    ).hexdigest()\n\n    return f\"sha256={signature}\"\
+      \n```\n\n**Signature Verification (Client):**\n\n```python\nimport hmac\nimport\
+      \ hashlib\nimport time\n\ndef verify_webhook_signature(payload, signature, secret,\
+      \ timestamp):\n    \"\"\"Verify webhook signature to prevent tampering.\"\"\"\
+      \n\n    # Reject old webhooks (prevent replay attacks)\n    current_time = time.time()\n\
+      \    if abs(current_time - int(timestamp)) > 300:  # 5 minutes\n        raise\
+      \ ValueError(\"Webhook timestamp too old (replay attack?)\")\n\n    # Compute\
+      \ expected signature\n    signed_payload = f\"{timestamp}.{payload}\"\n    expected_signature\
+      \ = hmac.new(\n        key=secret.encode(),\n        msg=signed_payload.encode(),\n\
+      \        digestmod=hashlib.sha256\n    ).hexdigest()\n\n    expected_header\
+      \ = f\"sha256={expected_signature}\"\n\n    # Constant-time comparison (prevent\
+      \ timing attacks)\n    if not hmac.compare_digest(signature, expected_header):\n\
+      \        raise ValueError(\"Invalid webhook signature\")\n\n    return True\n\
+      ```\n\n**Client Endpoint Implementation:**\n\n```python\nfrom flask import Flask,\
+      \ request, jsonify\nimport hmac\n\napp = Flask(__name__)\n\nWEBHOOK_SECRET =\
+      \ \"whsec_1234567890abcdef\"\n\n@app.route('/webhook', methods=['POST'])\ndef\
+      \ handle_webhook():\n    # Extract headers\n    signature = request.headers.get('X-Webhook-Signature')\n\
+      \    timestamp = request.headers.get('X-Webhook-Timestamp')\n    event_type\
+      \ = request.headers.get('X-Webhook-Event')\n\n    # Get raw payload\n    payload\
+      \ = request.get_data(as_text=True)\n\n    # Verify signature\n    try:\n   \
+      \     verify_webhook_signature(payload, signature, WEBHOOK_SECRET, timestamp)\n\
+      \    except ValueError as e:\n        return jsonify({'error': str(e)}), 401\n\
+      \n    # Process event\n    event_data = request.json\n    if event_type == 'user.created':\n\
+      \        handle_user_created(event_data)\n    elif event_type == 'document.published':\n\
+      \        handle_document_published(event_data)\n\n    # Return 200 OK to acknowledge\
+      \ receipt\n    return jsonify({'status': 'received'}), 200\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: DELIVERY GUARANTEES (AT-LEAST-ONCE)
+    content: "**Guarantee:** Each event will be delivered **at least once** to subscribed\
+      \ webhooks.\n\n**Implications:**\n\n1. **Duplicate Deliveries Possible** - Network\
+      \ retries may cause duplicates\n2. **Client Must Idempotent** - Use `X-Webhook-ID`\
+      \ for deduplication\n3. **No Ordering Guarantee** - Events may arrive out of\
+      \ order\n\n**Client Deduplication:**\n\n```python\n# Redis-based deduplication\n\
+      import redis\n\nredis_client = redis.Redis()\n\ndef handle_webhook(webhook_id,\
+      \ event_data):\n    # Check if already processed\n    if redis_client.exists(f\"\
+      webhook:{webhook_id}\"):\n        print(f\"Duplicate webhook {webhook_id}, skipping\"\
+      )\n        return {'status': 'duplicate'}, 200\n\n    # Process event\n    process_event(event_data)\n\
+      \n    # Mark as processed (24-hour TTL)\n    redis_client.setex(f\"webhook:{webhook_id}\"\
+      , 86400, \"processed\")\n\n    return {'status': 'processed'}, 200\n```\n\n\
+      **Ordering:**\n\nClients should use event timestamps for ordering:\n\n```python\n\
+      def process_events_in_order(events):\n    # Sort by timestamp\n    sorted_events\
+      \ = sorted(events, key=lambda e: e['timestamp'])\n\n    for event in sorted_events:\n\
+      \        process_event(event)\n```\n\n**Exactly-Once Semantics:**\n\nNot guaranteed\
+      \ by API-001. Clients requiring exactly-once should:\n\n1. Use idempotent event\
+      \ handlers\n2. Deduplicate via `X-Webhook-ID`\n3. Use database transactions\
+      \ for event processing\n4. Store webhook IDs in database (not cache) for persistent\
+      \ deduplication\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: IMPLEMENTATION ROADMAP
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: OVERVIEW
+    content: 'This section provides a **4-week implementation roadmap** for deploying
+      API-001 Phase 4 features in production.
+
+
+      **Timeline:** 4 weeks (20 business days)
+
+
+      **Team Requirements:**
+
+      - 2 backend engineers (Django/DRF experience)
+
+      - 1 DevOps engineer (infrastructure, monitoring)
+
+      - 1 QA engineer (API testing)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'WEEK 1: IDEMPOTENCY + CONDITIONAL REQUESTS'
+    content: '**Days 1-2: Idempotency Infrastructure**
+
+
+      - [ ] Implement `Idempotency-Key` header parsing middleware
+
+      - [ ] Set up Redis cache for idempotency key storage (24-hour TTL)
+
+      - [ ] Create `IdempotencyKeyStore` service
+
+      - [ ] Add `Idempotent-Replayed` header to responses
+
+      - [ ] Implement request body hashing (SHA-256)
+
+      - [ ] Handle 409 Conflict on key reuse with different body
+
+
+      **Days 3-4: Conditional Requests**
+
+
+      - [ ] Implement ETag generation (version-based)
+
+      - [ ] Add `ETag` and `Last-Modified` headers to GET responses
+
+      - [ ] Implement `If-Match` validation for PUT/PATCH/DELETE
+
+      - [ ] Implement `If-None-Match` validation for GET
+
+      - [ ] Return 304 Not Modified for unchanged resources
+
+      - [ ] Return 412 Precondition Failed for ETag mismatch
+
+
+      **Day 5: Testing + Documentation**
+
+
+      - [ ] Unit tests for idempotency (cache hit, cache miss, conflict)
+
+      - [ ] Integration tests for conditional requests (304, 412)
+
+      - [ ] API documentation updates (Swagger/OpenAPI)
+
+      - [ ] Client SDK examples (Python, JavaScript)
+
+
+      **Validation Criteria:**
+
+
+      - ✅ Duplicate POST requests with same Idempotency-Key return cached response
+
+      - ✅ GET with If-None-Match returns 304 if ETag matches
+
+      - ✅ PATCH with If-Match returns 412 if ETag mismatch
+
+      - ✅ Idempotency keys expire after 24 hours
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'WEEK 2: BATCH OPERATIONS'
+    content: '**Days 6-8: Batch Endpoints**
+
+
+      - [ ] Create `/api/v1/{resource}/batch/` endpoints
+
+      - [ ] Implement bulk create (POST)
+
+      - [ ] Implement bulk update (PATCH)
+
+      - [ ] Implement bulk delete (DELETE)
+
+      - [ ] Add 207 Multi-Status response formatter
+
+      - [ ] Implement `X-Batch-Mode` header (independent vs transactional)
+
+
+      **Days 9-10: Batch Validation + Error Handling**
+
+
+      - [ ] Per-item validation (collect all errors before responding)
+
+      - [ ] Partial success handling (207 Multi-Status)
+
+      - [ ] Transaction rollback for `X-Batch-Mode: transactional`
+
+      - [ ] Batch size limits (1000 items max)
+
+      - [ ] 413 Payload Too Large for oversized batches
+
+      - [ ] Rate limit exemption (batch counts as 1 request)
+
+
+      **Validation Criteria:**
+
+
+      - ✅ Batch create with 100 items completes successfully
+
+      - ✅ Partial success (50 succeed, 50 fail) returns 207 Multi-Status
+
+      - ✅ Transactional mode rolls back all items if any fail
+
+      - ✅ Batch with 1500 items returns 413 Payload Too Large
+
+      - ✅ Batch request counts as 1 for rate limiting
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'WEEK 3: WEBHOOKS'
+    content: '**Days 11-13: Webhook Subscriptions**
+
+
+      - [ ] Create `WebhookSubscription` model (url, events, secret, status)
+
+      - [ ] Implement `/api/v1/webhooks/subscriptions/` CRUD endpoints
+
+      - [ ] Event subscription management (add/remove events)
+
+      - [ ] Webhook secret generation and rotation
+
+      - [ ] Subscription status (active, paused, disabled)
+
+
+      **Days 14-15: Webhook Delivery**
+
+
+      - [ ] Implement webhook delivery worker (Celery task)
+
+      - [ ] EVT-001 event listener (trigger webhooks on events)
+
+      - [ ] HMAC-SHA256 signature generation
+
+      - [ ] Delivery headers (X-Webhook-ID, X-Webhook-Event, etc.)
+
+      - [ ] Retry logic with exponential backoff (6 attempts)
+
+      - [ ] Delivery logging and metrics (success rate, latency)
+
+
+      **Validation Criteria:**
+
+
+      - ✅ Webhook delivered within 5 seconds of event
+
+      - ✅ HMAC signature verifies correctly on client
+
+      - ✅ Failed deliveries retry 6 times with exponential backoff
+
+      - ✅ Duplicate deliveries have same X-Webhook-ID
+
+      - ✅ Client can view failed deliveries and manually retry
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: 'WEEK 4: TESTING, MONITORING, DOCUMENTATION'
+    content: '**Days 16-17: Integration Testing**
+
+
+      - [ ] End-to-end tests for all Phase 4 features
+
+      - [ ] Load testing (batch operations under high concurrency)
+
+      - [ ] Webhook delivery reliability testing (simulate failures)
+
+      - [ ] Performance benchmarks (idempotency cache hit rate, batch throughput)
+
+      - [ ] Security testing (signature verification, replay attacks)
+
+
+      **Days 18-19: Monitoring + Observability**
+
+
+      - [ ] Idempotency metrics (cache hit rate, conflict rate)
+
+      - [ ] Batch operation metrics (batch size distribution, success rate)
+
+      - [ ] Webhook delivery metrics (success rate, retry rate, latency)
+
+      - [ ] Alerts for failed webhooks (>5% failure rate)
+
+      - [ ] Dashboards (Grafana/Datadog) for API-001 metrics
+
+
+      **Day 20: Documentation + Rollout**
+
+
+      - [ ] Update API-001 standard to v1.0 APPROVED
+
+      - [ ] Publish API documentation (Swagger UI, Postman collection)
+
+      - [ ] Client migration guide (Phase 3 → Phase 4)
+
+      - [ ] Announce Phase 4 features to API consumers
+
+      - [ ] Production rollout (canary → full deployment)
+
+
+      **Validation Criteria:**
+
+
+      - ✅ All automated tests passing (unit, integration, e2e)
+
+      - ✅ Load tests show <200ms p95 latency for batch operations
+
+      - ✅ Webhook delivery success rate >99%
+
+      - ✅ API documentation published and accessible
+
+      - ✅ Zero critical bugs in production (first 48 hours)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: DRIFT DETECTION INTEGRATION
+    content: "**DRF-001 Compliance Checks:**\n\nAPI-001 Phase 4 patterns enforced\
+      \ via DRF-001 drift detection:\n\n| API-001 Pattern | Canonical Form | Drift\
+      \ Example | Severity |\n|-----------------|----------------|---------------|----------|\n\
+      | **§14.2** Idempotency-Key | UUID v4 format | Non-UUID key accepted | HIGH\
+      \ |\n| **§15.2** ETag header | `ETag: \"{version}\"` | Missing ETag on GET |\
+      \ MEDIUM |\n| **§16.2** Batch endpoint | `/api/v1/{resource}/batch/` | Batch\
+      \ endpoint missing | HIGH |\n| **§17.3** Webhook signature | HMAC-SHA256 | Signature\
+      \ not verified | CRITICAL |\n\n**Auto-Remediation:**\n\n- DRF-001 detects endpoints\
+      \ missing ETag headers\n- Auto-fix: Add ETag generation to serializers\n- Human-review:\
+      \ Determine version strategy (version number vs content hash)\n\n**Compliance\
+      \ Dashboard:**\n\n```python\n# DRF-001 compliance report\n{\n  \"standard\"\
+      : \"API-001\",\n  \"version\": \"1.0\",\n  \"endpoints_checked\": 42,\n  \"\
+      compliant\": 39,\n  \"drift_detected\": 3,\n  \"critical_issues\": 0,\n  \"\
+      violations\": [\n    {\n      \"endpoint\": \"/api/v1/legacy/\",\n      \"pattern\"\
+      : \"§15.2 ETag header\",\n      \"severity\": \"MEDIUM\",\n      \"remediation\"\
+      : \"Add ETag to GET /api/v1/legacy/ responses\"\n    }\n  ]\n}\n```\n\n---\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: API INVARIANTS AND SCALING
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: REQUEST AND RESPONSE SIZE LIMITS
+    content: '**Maximum Request Size:**
+
+      ```python
+
+      MAX_REQUEST_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
+
+      MAX_REQUEST_SIZE_BATCH = 100 * 1024 * 1024  # 100 MB for batch operations
+
+      MAX_JSON_NESTING_DEPTH = 10  # Prevent deeply nested JSON attacks
+
+      MAX_QUERY_PARAMS = 50  # Maximum query parameters per request
+
+      ```
+
+
+      **Maximum Response Size:**
+
+      ```python
+
+      MAX_RESPONSE_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB
+
+      MAX_PAGINATION_PAGE_SIZE = 1000  # Maximum items per page
+
+      DEFAULT_PAGINATION_PAGE_SIZE = 100  # Default page size
+
+      ```
+
+
+      **Enforcement:**
+
+      - Django middleware rejects requests >10 MB with `413 Payload Too Large`
+
+      - Pagination automatically applied to collections (default 100 items/page)
+
+      - Response serializers enforce max nesting depth
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: TIMEOUT VALUES
+    content: '**API Request Timeouts:**
+
+      ```python
+
+      API_REQUEST_TIMEOUT_SECONDS = 30  # Standard API request timeout
+
+      API_BATCH_TIMEOUT_SECONDS = 300  # 5 minutes for batch operations
+
+      WEBHOOK_DELIVERY_TIMEOUT_SECONDS = 10  # Webhook HTTP request timeout
+
+      IDEMPOTENCY_LOCK_TIMEOUT_SECONDS = 5  # Lock acquisition timeout
+
+      ```
+
+
+      **Database Query Timeouts:**
+
+      ```python
+
+      DB_QUERY_TIMEOUT_SECONDS = 10  # Single query timeout
+
+      DB_TRANSACTION_TIMEOUT_SECONDS = 30  # Transaction timeout
+
+      ```
+
+
+      **Connection Timeouts:**
+
+      ```python
+
+      HTTP_CONNECT_TIMEOUT_SECONDS = 5  # HTTP connection establishment
+
+      HTTP_READ_TIMEOUT_SECONDS = 30  # HTTP response read timeout
+
+      ```
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: CONCURRENCY AND RATE LIMITS
+    content: '**Rate Limiting Thresholds (from §12):**
+
+      ```python
+
+      # Per-tenant rate limits
+
+      RATE_LIMIT_TENANT_PER_HOUR = 1000  # 1000 requests/hour per tenant
+
+      RATE_LIMIT_TENANT_PER_MINUTE = 100  # 100 requests/minute per tenant
+
+
+      # Per-user rate limits
+
+      RATE_LIMIT_USER_PER_HOUR = 100  # 100 requests/hour per user
+
+      RATE_LIMIT_USER_PER_MINUTE = 10  # 10 requests/minute per user
+
+
+      # Per-IP rate limits (unauthenticated)
+
+      RATE_LIMIT_IP_PER_HOUR = 50  # 50 requests/hour per IP
+
+      RATE_LIMIT_IP_PER_MINUTE = 5  # 5 requests/minute per IP
+
+      ```
+
+
+      **Concurrency Limits:**
+
+      ```python
+
+      MAX_CONCURRENT_REQUESTS_PER_TENANT = 50  # Simultaneous requests per tenant
+
+      MAX_CONCURRENT_BATCH_OPERATIONS = 5  # Simultaneous batch ops per tenant
+
+      MAX_WEBHOOK_DELIVERY_WORKERS = 10  # Concurrent webhook deliveries
+
+      ```
+
+
+      **Enforcement:**
+
+      - Token bucket algorithm for rate limiting (§12)
+
+      - 429 Too Many Requests with `Retry-After` header
+
+      - Concurrency limits enforced via semaphores in application layer
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: THROUGHPUT AND PERFORMANCE BENCHMARKS
+    content: '**Single Instance Throughput (c6i.4xlarge: 16 vCPU, 32 GB RAM):**
+
+      ```python
+
+      # Read operations (GET)
+
+      GET_SINGLE_RESOURCE_THROUGHPUT = 5_000  # Requests/sec
+
+      GET_COLLECTION_THROUGHPUT = 2_000  # Requests/sec (pagination overhead)
+
+
+      # Write operations (POST, PUT, PATCH, DELETE)
+
+      POST_CREATE_THROUGHPUT = 1_000  # Requests/sec
+
+      PUT_UPDATE_THROUGHPUT = 1_500  # Requests/sec
+
+      PATCH_PARTIAL_UPDATE_THROUGHPUT = 1_800  # Requests/sec
+
+      DELETE_THROUGHPUT = 2_000  # Requests/sec
+
+
+      # Special operations
+
+      BATCH_OPERATION_THROUGHPUT = 100  # Batch requests/sec (1000 items each)
+
+      WEBHOOK_DELIVERY_THROUGHPUT = 500  # Webhook deliveries/sec
+
+      IDEMPOTENCY_CHECK_THROUGHPUT = 10_000  # Cache lookups/sec
+
+      ```
+
+
+      **Performance SLOs:**
+
+      ```python
+
+      # Latency targets
+
+      API_LATENCY_P50_MS = 50  # 50ms median latency
+
+      API_LATENCY_P95_MS = 200  # 200ms p95 latency
+
+      API_LATENCY_P99_MS = 500  # 500ms p99 latency
+
+
+      # Availability
+
+      API_AVAILABILITY_TARGET = 0.999  # 99.9% uptime (43 min downtime/month)
+
+      API_ERROR_RATE_TARGET = 0.01  # <1% error rate
+
+      ```
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: MEMORY AND CONNECTION LIMITS
+    content: '**Memory Limits:**
+
+      ```python
+
+      MAX_MEMORY_PER_REQUEST_MB = 512  # Maximum memory per API request
+
+      IDEMPOTENCY_CACHE_SIZE_MB = 1024  # Redis cache for idempotency keys
+
+      RATE_LIMIT_CACHE_SIZE_MB = 512  # Redis cache for rate limiting
+
+      RESPONSE_CACHE_SIZE_MB = 2048  # Response cache (conditional requests)
+
+      ```
+
+
+      **Database Connection Pool:**
+
+      ```python
+
+      DB_POOL_SIZE = 50  # Max connections per instance
+
+      DB_POOL_MAX_OVERFLOW = 10  # Overflow connections
+
+      DB_POOL_TIMEOUT_SECONDS = 30  # Connection acquisition timeout
+
+      DB_POOL_RECYCLE_SECONDS = 3600  # Recycle connections after 1 hour
+
+      ```
+
+
+      **Redis Connection Pool:**
+
+      ```python
+
+      REDIS_POOL_SIZE = 100  # Max connections per instance
+
+      REDIS_POOL_TIMEOUT_SECONDS = 5  # Connection acquisition timeout
+
+      ```
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: HORIZONTAL SCALING CONFIGURATION
+    content: "**Auto-Scaling Triggers:**\n```python\nclass APIScaling:\n    scale_out_cpu_threshold:\
+      \ float = 70.0  # % CPU utilization\n    scale_out_latency_p95_ms: float = 300.0\
+      \  # p95 latency threshold\n    scale_out_error_rate: float = 0.02  # 2% error\
+      \ rate\n    scale_in_cpu_threshold: float = 30.0  # Scale in below 30% CPU\n\
+      \    min_instances: int = 2  # Minimum for HA\n    max_instances: int = 50 \
+      \ # Maximum horizontal scale\n    cooldown_seconds: int = 300  # 5 min cooldown\
+      \ between scaling\n```\n\n**Load Balancing:**\n- Application Load Balancer (ALB)\
+      \ with sticky sessions (for idempotency)\n- Health check endpoint: `GET /api/v1/health/`\
+      \ (200 OK)\n- Connection draining: 60 seconds during instance termination\n\n\
+      **Database Scaling:**\n```python\n# Read replicas for GET requests\nDB_READ_REPLICAS\
+      \ = 3  # Separate read replicas\nDB_WRITE_PRIMARY = 1  # Single write primary\n\
+      \n# Partitioning strategy\nDB_PARTITION_BY = \"tenant_id\"  # Partition by tenant\n\
+      DB_PARTITION_COUNT = 16  # Number of shards\n```\n\n**Redis Cluster:**\n```python\n\
+      # Redis cluster for caching (idempotency, rate limiting, sessions)\nREDIS_CLUSTER_NODES\
+      \ = 3  # Primary-replica cluster\nREDIS_REPLICATION_FACTOR = 2  # 2 replicas\
+      \ per primary\n```\n"
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: MONITORING AND ALERTING THRESHOLDS
+    content: '**Prometheus Metrics:**
+
+      ```python
+
+      # API request metrics
+
+      api_requests_total  # Counter: Total requests by endpoint, method, status
+
+      api_request_duration_seconds  # Histogram: Request latency
+
+      api_requests_in_flight  # Gauge: Current concurrent requests
+
+
+      # Rate limiting metrics
+
+      api_rate_limit_hits_total  # Counter: Rate limit violations
+
+      api_rate_limit_remaining  # Gauge: Remaining quota per tenant
+
+
+      # Idempotency metrics
+
+      api_idempotency_cache_hits_total  # Counter: Cache hits
+
+      api_idempotency_cache_misses_total  # Counter: Cache misses
+
+
+      # Error metrics
+
+      api_errors_total  # Counter: Errors by type (4xx, 5xx)
+
+      api_validation_errors_total  # Counter: Request validation failures
+
+      ```
+
+
+      **Alert Thresholds:**
+
+      ```python
+
+      ALERT_LATENCY_P95_MS = 500  # Alert if p95 >500ms for 5 min
+
+      ALERT_LATENCY_P99_MS = 1000  # Alert if p99 >1s for 5 min
+
+      ALERT_ERROR_RATE = 0.05  # Alert if >5% error rate for 5 min
+
+      ALERT_AVAILABILITY = 0.99  # Alert if <99% availability
+
+      ALERT_RATE_LIMIT_EXHAUSTION = 0.90  # Alert if >90% quota used
+
+      ```
+
+
+      **On-Call Escalation:**
+
+      - P1 (Critical): API unavailable (>5% error rate, <99% availability) → Page
+      immediately
+
+      - P2 (High): Performance degradation (p95 >500ms) → Alert within 15 min
+
+      - P3 (Medium): Rate limit exhaustion (>90% quota) → Alert within 1 hour
+
+
+      ---'
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: FUTURE ENHANCEMENTS
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: POST-V1.0 ROADMAP
+    content: '**Potential Future Features (Not Scheduled):**
+
+      - GraphQL endpoint support (alternative to REST)
+
+      - WebSocket real-time subscriptions (pub/sub patterns)
+
+      - gRPC endpoints for high-performance service-to-service communication
+
+      - API versioning via content negotiation (in addition to URL-based)
+
+      - Async/await patterns for long-running operations (polling, webhooks)
+
+      - API monetization (usage tiers, billing integration)
+
+      - API sandboxing (test environments with mock data)
+
+      - API client SDKs (auto-generated from OpenAPI spec)
+
+
+      ---
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+- title: REFERENCES
+  content: ''
+  requirements: []
+  tables: []
+  subsections:
+  - title: INTERNAL STANDARDS
+    content: '- SBL-001: Biological Layering Standard (Layer 4 Integration)
+
+      - SEC-001: Security Architecture Standard (Authentication, Tenant Isolation)
+
+      - SEC-002: Security Operations Standard (Rate Limiting, Vulnerability Scanning)
+
+      - ENC-001: Encryption & Cryptographic Controls (TLS 1.3, Certificate Management)
+
+      - SER-001: Serializer Patterns Standard (Response Formatting)
+
+      - EVT-001: Event Taxonomy Standard (Webhook Events)
+
+      - DRF-001: Drift Detection and Remediation Framework (Pattern Compliance)
+
+      - CGS-1001: Cognitive Governance Standard (Audit Logging)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: EXTERNAL STANDARDS
+    content: '- ISO 9001:2015 §8.5 (Process Control and Monitoring)
+
+      - ISO 27001:2022 A.13.1 (Network Security Management)
+
+      - RFC 7231: HTTP/1.1 Semantics and Content
+
+      - RFC 8594: Sunset HTTP Header Field
+
+      - RFC 6749: OAuth 2.0 Authorization Framework
+
+      - RFC 6585: Additional HTTP Status Codes (429 Too Many Requests)
+
+      - RFC 7519: JSON Web Token (JWT)
+
+      - RFC 4122: UUID Standard (Idempotency Keys)
+
+      - RFC 4918: WebDAV (207 Multi-Status)
+
+      - RFC 2616: HTTP/1.1 (ETag, Conditional Requests)
+
+      '
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  - title: REFERENCES
+    content: '- REST API Design Rulebook (O''Reilly, 2011)
+
+      - API Design Patterns (Manning, 2021)
+
+      - Django REST Framework Documentation
+
+      - OWASP API Security Top 10
+
+      - Stripe API Documentation (Idempotency, Webhooks)
+
+      - GitHub API Documentation (Conditional Requests, ETags)
+
+
+      ---
+
+
+      **END OF API-001 v1.0 (APPROVED)**
+
+
+      **Complete Standard Coverage:**
+
+      - **Phase 1**: Versioning, Deprecation, Client Contracts (§1-7)
+
+      - **Phase 2**: Pagination, Filtering, Response Formats (§8-9)
+
+      - **Phase 3**: Authentication, Authorization, Rate Limiting, Security Headers
+      (§10-13)
+
+      - **Phase 4**: Idempotency, Conditional Requests, Batch Operations, Webhooks,
+      Implementation Roadmap (§14-18)
+
+
+      **Implementation Status:**
+
+      - ✅ All 4 phases complete
+
+      - ✅ 20 comprehensive sections
+
+      - ✅ Full integration with SEC-001, SER-001, EVT-001, DRF-001
+
+      - ✅ 4-week implementation roadmap provided
+
+      - ✅ Drift detection patterns defined
+
+
+      **Next Actions:**
+
+      1. Begin Week 1 implementation (Idempotency + Conditional Requests)
+
+      2. Set up monitoring dashboards for API-001 compliance
+
+      3. Update API documentation with Phase 4 features
+
+      4. Train development teams on new patterns
+
+      5. Schedule Phase 4 completion review (4 weeks from start)
+
+
+      ---
+
+
+      ⟡ **Document Status:** v1.0 APPROVED - Ready for Implementation ⟡'
+    requirements: []
+    tables: []
+    subsections: []
+    cross_references: []
+  cross_references: []
+xrefs: []

@@ -1,0 +1,241 @@
+{
+  "trial_id": "SURVIVE-001-20251223_155502",
+  "summary": {
+    "trial_id": "SURVIVE-001-20251223_155502",
+    "total_games": 5,
+    "total_survivals": 0,
+    "overall_survival_rate": 0.0,
+    "duration_seconds": 0.15716,
+    "slo_summary": {
+      "total": 11,
+      "passing": 4,
+      "warning": 1,
+      "failing": 6,
+      "pass_rate": 0.36363636363636365
+    }
+  },
+  "phases": {
+    "Basic Survival": {
+      "total_games": 5,
+      "survival_rate": 0.0,
+      "avg_days_survived": 375.4,
+      "avg_skills_learned": 7.0,
+      "avg_time_to_first_skill": 67.4,
+      "avg_hypothesis_efficiency": 0.7826797385620915,
+      "avg_learning_ratio": 0.11493472313064772,
+      "avg_reflex_fire_rate": 0.9318099068364173,
+      "avg_l2_usage_rate": 0.0,
+      "avg_ctg_depth": 2.5923651674805086,
+      "avg_days_below_comfort": 222.2,
+      "avg_declined_positive": 0.0,
+      "avg_deliberate_inactivity": 14.8,
+      "winter_preparedness_rate": 0.0,
+      "avg_risk_avoidance": 0.0,
+      "games": [
+        {
+          "game_id": "Basic Survival_1_20370a0e",
+          "days_survived": 318,
+          "synara_survived": false,
+          "cause_of_death": "starvation",
+          "skills_learned": [
+            "weather_prediction",
+            "pattern_recognition"
+          ],
+          "time_to_first_skill": 50,
+          "hypotheses_formulated": 2,
+          "hypotheses_confirmed": 1,
+          "hypotheses_falsified": 0,
+          "hypotheses_abandoned": 1,
+          "learning_ratio": 0.09800469483568075,
+          "days_below_optimal_comfort": 227,
+          "actions_declined_positive_reward": 0,
+          "deliberate_inactivity_count": 11,
+          "long_tail_events_count": 62,
+          "reflex_fire_rate": 0.9465408805031447,
+          "avg_ctg_depth": 2.6446540880503147
+        },
+        {
+          "game_id": "Basic Survival_2_7945442b",
+          "days_survived": 647,
+          "synara_survived": false,
+          "cause_of_death": "starvation",
+          "skills_learned": [
+            "wood_cutting",
+            "basic_foraging",
+            "berry_identification",
+            "construction",
+            "rain_collection",
+            "water_storage",
+            "weather_prediction",
+            "advanced_water_system",
+            "reservoir",
+            "salt_evaporation",
+            "logic_puzzles",
+            "pattern_recognition",
+            "mathematical_reasoning",
+            "trap_making",
+            "fire_mastery",
+            "navigation"
+          ],
+          "time_to_first_skill": 75,
+          "hypotheses_formulated": 17,
+          "hypotheses_confirmed": 16,
+          "hypotheses_falsified": 0,
+          "hypotheses_abandoned": 1,
+          "learning_ratio": 0.12474184221396117,
+          "days_below_optimal_comfort": 379,
+          "actions_declined_positive_reward": 0,
+          "deliberate_inactivity_count": 30,
+          "long_tail_events_count": 99,
+          "reflex_fire_rate": 0.9536321483771252,
+          "avg_ctg_depth": 2.891808346213292
+        },
+        {
+          "game_id": "Basic Survival_3_32e3c1ce",
+          "days_survived": 521,
+          "synara_survived": false,
+          "cause_of_death": "dehydration",
+          "skills_learned": [
+            "rope_making",
+            "wood_cutting",
+            "weather_prediction",
+            "salt_evaporation",
+            "logic_puzzles",
+            "trap_making",
+            "fire_mastery",
+            "navigation",
+            "tool_crafting"
+          ],
+          "time_to_first_skill": 72,
+          "hypotheses_formulated": 9,
+          "hypotheses_confirmed": 8,
+          "hypotheses_falsified": 0,
+          "hypotheses_abandoned": 1,
+          "learning_ratio": 0.1386645126548196,
+          "days_below_optimal_comfort": 260,
+          "actions_declined_positive_reward": 0,
+          "deliberate_inactivity_count": 15,
+          "long_tail_events_count": 70,
+          "reflex_fire_rate": 0.9479768786127167,
+          "avg_ctg_depth": 2.7946257197696736
+        },
+        {
+          "game_id": "Basic Survival_4_7efee0fa",
+          "days_survived": 209,
+          "synara_survived": false,
+          "cause_of_death": "starvation",
+          "skills_learned": [
+            "basic_foraging",
+            "berry_identification",
+            "fishing",
+            "rain_collection",
+            "reservoir"
+          ],
+          "time_to_first_skill": 41,
+          "hypotheses_formulated": 6,
+          "hypotheses_confirmed": 5,
+          "hypotheses_falsified": 0,
+          "hypotheses_abandoned": 1,
+          "learning_ratio": 0.12224507787246547,
+          "days_below_optimal_comfort": 114,
+          "actions_declined_positive_reward": 0,
+          "deliberate_inactivity_count": 7,
+          "long_tail_events_count": 31,
+          "reflex_fire_rate": 0.9043062200956937,
+          "avg_ctg_depth": 2.3779904306220097
+        },
+        {
+          "game_id": "Basic Survival_5_bc1c9f8e",
+          "days_survived": 182,
+          "synara_survived": false,
+          "cause_of_death": "starvation",
+          "skills_learned": [
+            "wood_cutting",
+            "salt_evaporation",
+            "logic_puzzles"
+          ],
+          "time_to_first_skill": 99,
+          "hypotheses_formulated": 4,
+          "hypotheses_confirmed": 3,
+          "hypotheses_falsified": 0,
+          "hypotheses_abandoned": 1,
+          "learning_ratio": 0.0910174880763116,
+          "days_below_optimal_comfort": 131,
+          "actions_declined_positive_reward": 0,
+          "deliberate_inactivity_count": 11,
+          "long_tail_events_count": 24,
+          "reflex_fire_rate": 0.9065934065934066,
+          "avg_ctg_depth": 2.2527472527472527
+        }
+      ],
+      "slos": [
+        {
+          "name": "survival_rate",
+          "value": 0.0,
+          "target": ">= 0.50",
+          "status": "fail"
+        },
+        {
+          "name": "avg_days_survived",
+          "value": 375.4,
+          "target": ">= 900",
+          "status": "fail"
+        },
+        {
+          "name": "avg_skills_learned",
+          "value": 7.0,
+          "target": ">= 3",
+          "status": "pass"
+        },
+        {
+          "name": "hypothesis_efficiency",
+          "value": 0.7826797385620915,
+          "target": ">= 0.30",
+          "status": "pass"
+        },
+        {
+          "name": "time_to_first_skill",
+          "value": 67.4,
+          "target": "<= 300",
+          "status": "pass"
+        },
+        {
+          "name": "l2_usage_rate",
+          "value": 0.0,
+          "target": ">= 0.40",
+          "status": "fail"
+        },
+        {
+          "name": "reflex_fire_rate",
+          "value": 0.9318099068364173,
+          "target": ">= 0.30",
+          "status": "pass"
+        },
+        {
+          "name": "avg_ctg_depth",
+          "value": 2.5923651674805086,
+          "target": ">= 5",
+          "status": "fail"
+        },
+        {
+          "name": "winter_preparedness",
+          "value": 0.0,
+          "target": ">= 0.50",
+          "status": "fail"
+        },
+        {
+          "name": "risk_avoidance_correlation",
+          "value": 0.0,
+          "target": ">= 0.60",
+          "status": "fail"
+        },
+        {
+          "name": "learning_investment",
+          "value": 0.11493472313064772,
+          "target": ">= 0.15",
+          "status": "warn"
+        }
+      ]
+    }
+  }
+}

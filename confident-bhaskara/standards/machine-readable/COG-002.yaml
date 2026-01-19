@@ -1,0 +1,620 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: COG-002
+  title: SYNARA COGNITION ENGINE STANDARD
+  version: "1.0"
+  status: DRAFT
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara Architecture Guild
+    role: Cognition Engine Authors
+  category: cognition
+  machine_readable_source: COG-002.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Canonical documentation structure
+      section: "§1–§16"
+    - standard: COG-001
+      min_version: "1.0"
+      description: Cognition module specification (models, events, primitives, reflexes)
+      section: "All"
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Primitive architecture and execution contract
+      section: "§4–§7"
+    - standard: REF-001
+      min_version: "1.0"
+      description: Reflex orchestration and cascades
+      section: "§4–§10"
+    - standard: SCH-001
+      min_version: "1.0"
+      description: Cognitive scheduler, task lifecycle, rate limiting
+      section: "§5–§15"
+    - standard: CTG-001
+      min_version: "1.0"
+      description: Causal Trace Graph structure and invariants
+      section: "All"
+    - standard: IO-001
+      min_version: "1.0"
+      description: Input/Output contract for engine APIs
+      section: "§3–§6"
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Tenant isolation, secret handling
+      section: "§3–§7"
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Governance-before-autonomy for cognitive operations
+      section: "Clause 4–8"
+    - standard: TST-001
+      min_version: "1.0"
+      description: Core testing architecture
+    - standard: PRF-001
+      min_version: "1.0"
+      description: Performance testing and SLO verification
+    - standard: CMP-001
+      min_version: "1.0"
+      description: Compliance and security testing
+    - standard: VIZ-003
+      min_version: "1.0"
+      description: Cognitive Visualization - neural/attention/trace display
+
+related_standards:
+  - standard: VIZ-001
+    version: "≥ 1.0"
+    relationship: "visualization engine - base primitives"
+  - standard: VIZ-002
+    version: "≥ 1.0"
+    relationship: "visualization implementation - advanced patterns"
+  - standard: VIZ-003
+    version: "≥ 1.0"
+    relationship: "cognitive visualization - neural/attention/explainability"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    COG-002 defines the **Cognition Engine**: the runtime that executes
+    reasoning loops over the Cognitive Session Graph (CSG) defined in COG-001,
+    orchestrating primitives (PRM-001), reflexes (REF-001), CTG integration
+    (CTG-001), scheduler behavior (SCH-001), and governance rules (CGS-1001).
+    Where COG-001 describes **what** cognition is (models, events, primitives,
+    reflexes), COG-002 describes **how** cognition runs as an engine.
+
+  subsections:
+    - title: Purpose
+      content: >
+        The Cognition Engine provides:
+        - a stateful reasoning loop over CognitiveSessions
+        - stepwise execution of cognitive primitives and reflexes
+        - integration with CTG for causal tracing
+        - integration with SCH-001 for scheduling and concurrency
+        - governance gating at key decision points
+        - safety mechanisms (timeouts, step limits, depth limits)
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All automated cognition workflows MUST execute via the Cognition Engine defined in COG-002; ad-hoc reasoning loops are prohibited.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - all services executing cognitive reasoning loops
+          - Reflex-driven cognitive workflows (`cognition.*` events)
+          - scheduler tasks invoking cognition primitives
+          - CTG-backed reasoning and lineage reconstruction
+        excludes:
+          - single-call stateless primitive usage (pure PRM-001 scenarios)
+          - UI-only/manual reasoning without engine assistance
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    COG-002 builds directly on the cognition module and supporting standards.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: normative-references
+          columns: [Standard, Version, Description]
+          rows:
+            - ["COG-001", "≥1.0", "Cognition module spec (models, primitives, reflexes, governance)"]
+            - ["PRM-001", "≥1.1", "Primitive execution contract"]
+            - ["REF-001", "≥1.0", "Reflex orchestration"]
+            - ["SCH-001", "≥1.0", "Cognitive scheduler"]
+            - ["CTG-001", "≥1.0", "Causal Trace Graph"]
+            - ["CGS-1001", "≥2025-RC3", "Governance ruleset"]
+            - ["IO-001", "≥1.0", "Input/Output contracts"]
+            - ["SEC-001", "≥1.0", "Security & tenant isolation"]
+            - ["DOC-001", "≥2.2", "Documentation structure"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Key terms used in COG-002.
+
+  subsections:
+    - title: Engine Concepts
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Cognition Engine", "Runtime component that executes multi-step reasoning loops over CognitiveSessions :contentReference[oaicite:1]{index=1}"]
+            - ["Reasoning Loop", "Iterative cycle: observe → propose → evaluate → update graph → apply governance → emit events."]
+            - ["Engine Step", "Atomic unit of reasoning: a single primitive invocation and its graph mutation."]
+            - ["Engine Mode", "Execution style of engine (interactive, batch, auto, streaming)."]
+            - ["Session Runtime", "Active, in-memory representation of a CognitiveSession during engine execution."]
+            - ["Engine State", "Lifecycle state of the engine: IDLE, LOADED, RUNNING, PAUSED, COMPLETED, FAILED, ABORTED."]
+            - ["Action Plan", "Ordered list of scheduled engine steps to progress a session toward conclusion."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. ENGINE ARCHITECTURE
+# -------------------------------------------------------------------
+- title: ENGINE ARCHITECTURE
+  content: >
+    The Cognition Engine is composed of several cooperating components that
+    implement the reasoning loop.
+
+  subsections:
+    - title: Components
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Component, Responsibility, Standards]
+          rows:
+            - ["EngineController", "Top-level control of loop execution and state transitions.", "COG-002, SCH-001"]
+            - ["Planner", "Constructs and updates Action Plans (step ordering).", "COG-001 (reasoning modes)"]
+            - ["Evaluator", "Executes primitives, applies governance, updates graph.", "PRM-001, CGS-1001"]
+            - ["CTGAdapter", "Writes CTG nodes/edges and queries CTG for history.", "CTG-001, SYS-100"]
+            - ["SchedulerAdapter", "Submits/receives tasks from SCH-001 worker pool.", "SCH-001"]
+            - ["GovernanceAdapter", "Invokes CGS-1001 for preflight & rule checks.", "CGS-1001"]
+            - ["SessionStore", "Loads/saves CognitiveSession runtime state.", "DAT-001"]
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Cognition Engine implementations MUST expose these components or their equivalents with the documented responsibilities.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. ENGINE STATES & LIFECYCLE
+# -------------------------------------------------------------------
+- title: ENGINE STATES & LIFECYCLE
+  content: >
+    The engine has a well-defined lifecycle state machine to ensure safe and
+    auditable operation.
+
+  subsections:
+    - title: State Machine
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [State, Description, Allowed Transitions]
+          rows:
+            - ["IDLE", "Engine not processing any session.", "→ LOADED"]
+            - ["LOADED", "Session runtime loaded but not executing.", "→ RUNNING, → ABORTED"]
+            - ["RUNNING", "Reasoning loop executing steps.", "→ PAUSED, → COMPLETED, → FAILED, → ABORTED"]
+            - ["PAUSED", "Execution temporarily halted (user or system).", "→ RUNNING, → ABORTED"]
+            - ["COMPLETED", "Session successfully concluded.", "→ IDLE"]
+            - ["FAILED", "Execution error occurred.", "→ ABORTED (after handling)"]
+            - ["ABORTED", "Session terminated intentionally or due to safety limit.", "→ IDLE"]
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: EngineController MUST implement the documented state machine and MUST NOT allow undefined transitions.
+          normative: true
+
+    - title: Safety Limits
+      content: >
+        The engine enforces strict safety limits to prevent runaway reasoning
+        or resource exhaustion.
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Reasoning loops MUST enforce a maximum step count per session (e.g., 1000 engine steps) configurable per tenant.
+          normative: true
+        - id: REQ-5.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Per-step execution MUST have a timeout (e.g., 5s) enforced via SCH-001 task timeouts.
+          normative: true
+        - id: REQ-5.2-3
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Engine MUST abort with state ABORTED when safety limits are exceeded and emit a governance event describing the reason.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. REASONING LOOP
+# -------------------------------------------------------------------
+- title: REASONING LOOP
+  content: >
+    The Cognition Engine implements an iterative reasoning loop over a
+    CognitiveSession, orchestrating primitives and reflexes.
+
+  subsections:
+    - title: Loop Phases
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Phase, Description, Typical Operations]
+          rows:
+            - ["OBSERVE", "Ingest new events or graph changes.", "Import CTG events, read new Evidence nodes."]
+            - ["PROPOSE", "Generate or update hypotheses.", "generate_hypotheses, suggest_hypotheses_ml (future)."]
+            - ["EVALUATE", "Test hypotheses against evidence & constraints.", "update_confidence, detect_bias, differential_diagnosis."]
+            - ["UPDATE_GRAPH", "Apply graph mutations.", "add_node, add_edge, attach_evidence, collapse_hypotheses."]
+            - ["GOVERN", "Apply governance checks and rules.", "graph_integrity rules, bias rules, evidence quality checks."]
+            - ["EMIT", "Emit events / conclusions.", "cognition.root_cause.identified, cognition.effectiveness.validated."]
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Each engine step MUST belong to exactly one phase and execute in the order OBSERVE → PROPOSE → EVALUATE → UPDATE_GRAPH → GOVERN → EMIT for each reasoning cycle.
+          normative: true
+
+    - title: Single Engine Step Contract
+      content: >
+        Every engine step is a pure call to a PRM-001 primitive plus side-effect
+        handling via events and CTG writes.
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Engine steps MUST call only PRM-001 compliant primitives; direct ORM operations are prohibited.
+          normative: true
+        - id: REQ-6.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Engine steps MUST emit events via Cortex or CTGAdapter, not directly mutate CTG models, in compliance with SBL-001 and CTG-001.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. ENGINE MODES
+# -------------------------------------------------------------------
+- title: ENGINE MODES
+  content: >
+    COG-002 supports multiple execution modes for different use cases.
+
+  subsections:
+    - title: Mode Definitions
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Mode, Description, Typical Use Case]
+          rows:
+            - ["INTERACTIVE", "User-driven, step-by-step reasoning with UI.", "RCA workshops, live investigations."]
+            - ["BATCH", "Offline batch processing of many sessions.", "Periodic CAPA validations, bulk RCA imports."]
+            - ["AUTO", "Automatic reasoning triggered by events without UI.", "Simple CAPA effectiveness checks."]
+            - ["STREAMING", "Continuous reasoning over event streams.", "Advanced, future extension for real-time pattern detection."]
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Engine implementations MUST support at least INTERACTIVE and AUTO modes; BATCH and STREAMING are optional but recommended for large deployments.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. SCHEDULER & WORKER INTEGRATION
+# -------------------------------------------------------------------
+- title: SCHEDULER & WORKER INTEGRATION
+  content: >
+    The engine executes steps using SCH-001 scheduler tasks with cognitive
+    prioritization and quotas.
+
+  subsections:
+    - title: Task Model Integration
+      content: ""
+      tables:
+        - schema_type: section-structure
+          columns: [Scheduler Artifact, Cognition Mapping, Notes]
+          rows:
+            - ["Task", "Single engine step execution (primitive call).", "Uses SCH-001 Task model."]
+            - ["TaskDAG", "Multi-step Action Plan for session.", "COG-002 action plans map to TaskDAG graphs."]
+            - ["Priority", "Derived from risk & severity in COG-001.", "Higher risk sessions get higher scheduling priority."]
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Engine steps MUST be submitted as SCH-001 tasks; direct background threads are prohibited.
+          normative: true
+
+    - title: Rate Limiting & Quotas
+      content: >
+        SCH-001’s rate limiting and tenant quotas apply to cognitive workloads.
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Cognitive tasks MUST respect SCH-001 per-tenant quotas and MUST fail gracefully when quotas are exceeded.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. CTG & AUDIT INTEGRATION
+# -------------------------------------------------------------------
+- title: CTG & AUDIT INTEGRATION
+  content: >
+    All reasoning operations produce CTG entries for lineage and audit.
+
+  subsections:
+    - title: Node & Edge Emission
+      content: >
+        CTGAdapter is responsible for construction of node/edge payloads in
+        compliance with CTG-001.
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CTGAdapter MUST emit CTG nodes and edges following CTG-001 node_schema and edge_schema definitions.
+          normative: true
+
+    - title: Audit Trail Requirements
+      content: >
+        Reasoning operations must produce audit entries via AUD-001.
+      requirements:
+        - id: REQ-9.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Each engine step that changes the graph MUST produce an audit event with correlation_id, user_id, tenant_id, and timestamp.
+          normative: true
+
+# -------------------------------------------------------------------
+# 10. GOVERNANCE & SAFETY
+# -------------------------------------------------------------------
+- title: GOVERNANCE & SAFETY
+  content: >
+    GovernanceAdapter enforces CGS-1001 rules over reasoning operations.
+
+  subsections:
+    - title: Preflight Checks
+      content: >
+        Before executing any mutating primitive, the engine consults governance.
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Mutating engine steps (graph changes, conclusion creation) MUST pass CGS-1001 preflight checks before execution.
+          normative: true
+
+    - title: Bias & Ethics Rules
+      content: >
+        Metacognitive rules from COG-001 (e.g., confirmation bias detection)
+        are enforced at loop boundaries.
+      requirements:
+        - id: REQ-10.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Engine SHOULD invoke bias detection primitives at key milestones (e.g., before closing a session) and block closure on critical biases.
+          normative: true
+
+# -------------------------------------------------------------------
+# 11. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    The following engine behaviors are forbidden.
+
+  subsections: []
+  requirements:
+    - id: REQ-11.1-1
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Engines MUST NOT bypass SCH-001 and run ad-hoc threads or processes for cognition workloads.
+      normative: true
+    - id: REQ-11.1-2
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Engines MUST NOT bypass CTG-001 when recording reasoning operations; direct non-CTG logs are insufficient.
+      normative: true
+    - id: REQ-11.1-3
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Engines MUST NOT suppress governance failures (BLOCK or ESCALATE judgments); doing so invalidates compliance.
+      normative: true
+    - id: REQ-11.1-4
+      rule_type: prohibited
+      rfc2119_keyword: MUST NOT
+      content: Engines MUST NOT execute primitives outside the PRM-001 contract (no direct ORM without ExecutionContext).
+      normative: true
+
+# -------------------------------------------------------------------
+# 12. TESTING REQUIREMENTS
+# -------------------------------------------------------------------
+- title: TESTING REQUIREMENTS
+  content: >
+    COG-002 engines must be validated with a full testing strategy per TST-001
+    and TST-004.
+
+  subsections: []
+  requirements:
+    - id: REQ-12.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Unit tests MUST validate EngineController state transitions, ensuring only allowed transitions occur.
+      normative: true
+    - id: REQ-12.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Integration tests MUST validate end-to-end loops (OBSERVE → EMIT) for at least RCA, CAPA, and FMEA workflows.
+      normative: true
+    - id: REQ-12.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Performance tests MUST validate that the engine meets PRF-001 latency and throughput SLOs under configured load.
+      normative: true
+    - id: REQ-12.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Compliance tests MUST validate enforcement of tenant isolation, governance rules, and audit emission.
+      normative: true
+
+# -------------------------------------------------------------------
+# 13. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    COG-002 is considered implemented when all criteria below are satisfied.
+
+  subsections: []
+  requirements:
+    - id: REQ-13.1-1
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: All cognition workflows MUST execute through the engine’s reasoning loop with state transitions logged.
+      normative: true
+    - id: REQ-13.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Safety limits (step count, timeouts) MUST be enforced and tested with deliberate overload scenarios.
+      normative: true
+    - id: REQ-13.1-3
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: CTG, governance, and scheduler integrations MUST be demonstrated with passing integration tests.
+      normative: true
+    - id: REQ-13.1-4
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: No anti-patterns listed in §11 may be present in engine code or configuration.
+      normative: true
+
+# -------------------------------------------------------------------
+# 14. VISUALIZATION INTEGRATION (VIZ-003)
+# -------------------------------------------------------------------
+- title: VISUALIZATION INTEGRATION (VIZ-003)
+  content: >
+    The Cognition Engine exposes state for visualization per VIZ-003
+    (Cognitive Visualization Standard). This enables neural state,
+    attention patterns, trace graphs, limbic state, governance flows,
+    confidence metrics, and explainability visualizations.
+
+  subsections:
+    - title: Cognitive Visualization Support
+      content: >
+        The engine provides hooks for visualization primitives:
+        - Neural State: engine.get_layer_state() → NeuralMap, WeightMatrix
+        - Attention: engine.get_attention_weights() → AttentionHeatmap, AttentionRiver
+        - Trace Graph: engine.get_ctg_snapshot() → CTGTrace (per CTG-001)
+        - Limbic State: engine.get_limbic_state() → LimbicState, LimbicRadar (per LIM-001)
+        - Governance: engine.get_governance_flow() → GovernanceFlow
+        - Confidence: engine.get_confidence() → ConfidenceGauge, UncertaintyBand
+        - Explainability: engine.get_explanation() → SHAPWaterfall, LIMEBar
+
+    - title: Real-Time Streaming
+      content: >
+        The engine emits visualization events to the WebSocket endpoint
+        defined in VIZ-003 §realtime for live dashboard updates.
+
+    - title: Visualization Permissions
+      content: >
+        Visualization endpoints require permissions per VIZ-003 §permissions:
+        cog:read (view), cog:export (export), cog:debug (admin layer access).
+
+  requirements:
+    - id: REQ-14.1-1
+      rule_type: recommended
+      rfc2119_keyword: SHOULD
+      content: The engine SHOULD emit visualization events to the WebSocket endpoint defined in VIZ-003 §realtime.
+      normative: true
+    - id: REQ-14.1-2
+      rule_type: mandatory
+      rfc2119_keyword: MUST
+      content: Visualization endpoints MUST enforce permissions per VIZ-003 §permissions.
+      normative: true
+
+# -------------------------------------------------------------------
+# 15. FUTURE EXTENSIONS
+# -------------------------------------------------------------------
+- title: FUTURE EXTENSIONS
+  content: >
+    Future COG-002 revisions will define advanced execution patterns:
+    - distributed reasoning across nodes
+    - multi-session reasoning loops (portfolio analysis)
+    - ML-driven planning (auto Action Plan generation)
+    - stream reasoning over live CTG updates.
+
+  subsections: []
+  requirements: []
+
+# -------------------------------------------------------------------
+# MACHINE-READABLE ENGINE CONFIG
+# -------------------------------------------------------------------
+
+engine_config_schema:
+  version: "1.0"
+  fields:
+    - name: max_steps_per_session
+      type: integer
+      default: 1000
+      min: 10
+      description: Maximum number of engine steps before automatic ABORT.
+    - name: step_timeout_ms
+      type: integer
+      default: 5000
+      min: 100
+      description: Maximum time allowed per step before timeout.
+    - name: default_mode
+      type: string
+      enum: ["INTERACTIVE", "BATCH", "AUTO"]
+      default: "INTERACTIVE"
+    - name: enabled_reasoning_modes
+      type: array
+      items: string
+      description: Subset of COG-001 reasoning modes enabled for this tenant/session.
+    - name: enable_ml_assistance
+      type: boolean
+      default: false
+      description: Controls whether ML-enhanced hypotheses are available.
+
+xrefs:
+  - target: COG-001
+    type: internal
+  - target: PRM-001
+    type: internal
+  - target: REF-001
+    type: internal
+  - target: SCH-001
+    type: internal
+  - target: CTG-001
+    type: internal
+  - target: CGS-1001
+    type: internal
+  - target: IO-001
+    type: internal
+  - target: SEC-001
+    type: internal
+  - target: TST-001
+    type: internal
+  - target: PRF-001
+    type: internal
+  - target: CMP-001
+    type: internal
+  - target: VIZ-001
+    type: internal
+    description: "Visualization Engine - base primitives"
+  - target: VIZ-002
+    type: internal
+    description: "Visualization Implementation - advanced patterns"
+  - target: VIZ-003
+    type: internal
+    description: "Cognitive Visualization - neural/attention/explainability"

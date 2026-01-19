@@ -1,0 +1,636 @@
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: DOC-003
+  title: COMPLIANCE & VALIDATION STANDARD
+  version: "1.1"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: DOC-003 v1.0, DOC-001 v2.2 §9-§12 (Testing, Migration, Compliance)
+  author:
+    name: Claude
+    role: Systems Architect
+  category: documentation
+  machine_readable_source: DOC-003.md
+  generated_at: "2025-11-27T12:00:00Z"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation Structure - Core standard dependency
+      section: "§4"
+    - standard: DOC-002
+      min_version: "1.1"
+      description: Cross-Reference Patterns - Marker syntax
+      section: "§5"
+    - standard: XRF-001
+      min_version: "1.0"
+      description: Cross-Reference Engine - Validation integration
+      section: "§6"
+    - standard: LST-001
+      min_version: "1.0"
+      description: Linting Standard - Automated enforcement
+      section: "§4"
+  external:
+    - framework: ISO 9001:2015
+      clause: "§9.1"
+      description: Monitoring, Measurement, Analysis
+    - framework: ISO 27001:2022
+      clause: "A.5.36"
+      description: Compliance with Policies and Standards
+
+related_standards:
+  - standard: DOC-001
+    min_version: "3.0"
+    relationship: "structure foundation"
+  - standard: DOC-002
+    min_version: "1.1"
+    relationship: "cross-reference patterns"
+  - standard: XRF-001
+    min_version: "1.0"
+    relationship: "automated validation"
+  - standard: LST-001
+    min_version: "1.0"
+    relationship: "linting enforcement"
+  - standard: DRF-001
+    min_version: "1.0"
+    relationship: "drift detection"
+
+# DOC Triad Split Architecture
+split_architecture:
+  doc_001:
+    focus: Structure & Format
+    content:
+      - Mandatory section structure
+      - Metadata requirements
+      - Section templates
+      - Formatting guidelines
+    key_sections: "§4-7"
+
+  doc_002:
+    focus: Cross-References
+    content:
+      - § syntax and notation
+      - Machine-readable markers
+      - XRF-001 integration
+      - Canonical triplet alignment
+    key_sections: "§4-7"
+
+  doc_003:
+    focus: Compliance
+    content:
+      - Testing procedures
+      - Compliance scoring
+      - Migration paths
+      - External framework mapping
+      - Audit requirements
+    key_sections: "§4-8"
+    applies_to:
+      - Compliance validation
+      - Compliance scoring
+      - Migration procedures
+      - External framework mappings
+      - Audit evidence collection
+    does_not_apply_to:
+      - Document structure (DOC-001)
+      - Cross-reference syntax (DOC-002)
+      - Code-level compliance (LST-001)
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. SCOPE AND PURPOSE
+# -------------------------------------------------------------------
+- title: SCOPE AND PURPOSE
+  content: >
+    DOC-003 defines the Compliance & Validation Standard for Synara—establishing
+    mandatory procedures for testing, validating, scoring, and auditing standards compliance.
+
+  subsections:
+    - title: Purpose
+      content: >
+        This standard establishes testing procedures for standards validation,
+        compliance scoring algorithms and thresholds, migration paths for standards
+        adoption and evolution, compliance mapping patterns to external frameworks,
+        and audit requirements for regulatory evidence.
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Compliance MUST NOT be optional. Every standard MUST be testable, measurable, and auditable with automated enforcement wherever possible.
+          normative: true
+
+    - title: Scope
+      content: >
+        Applies to all standards compliance validation, all migration and adoption
+        procedures, all external framework mappings (ISO, SOC 2, NIST), and all
+        audit evidence collection.
+        Does NOT apply to document formatting (covered by DOC-001),
+        cross-reference syntax (covered by DOC-002), or code-level compliance (covered by LST-001).
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. NORMATIVE REFERENCES
+# -------------------------------------------------------------------
+- title: NORMATIVE REFERENCES
+  content: >
+    DOC-003 references the following standards for validation and compliance.
+
+  subsections:
+    - title: Synara Standards
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Standard, Section, Requirement, DOC-003 Implementation]
+          rows:
+            - ["DOC-001", "§4", "Mandatory section structure", "DOC-003 follows DOC-001 §4"]
+            - ["DOC-002", "§5", "Machine-readable markers", "All tables marked per DOC-002"]
+            - ["XRF-001", "§6", "Validation rules", "§4 integrates XRF-001 validation"]
+            - ["LST-001", "§4", "Linting rules", "§4.3 automated enforcement"]
+            - ["DRF-001", "§4", "Drift detection", "§8.3 compliance drift monitoring"]
+      requirements: []
+
+    - title: External Standards
+      content: >
+        ISO 9001:2015 §9.1 Monitoring, Measurement, Analysis, Evaluation.
+        ISO 9001:2015 §9.2 Internal Audit.
+        ISO 9001:2015 §10.2 Nonconformity and Corrective Action.
+        ISO 27001:2022 A.5.36 Compliance with Policies, Rules, and Standards.
+        ISO 27001:2022 A.5.35 Independent Review of Information Security.
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    DOC-003 defines the following terms for compliance and validation.
+
+  subsections:
+    - title: Compliance Terms
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Compliance", "Adherence to all normative requirements in a standard. Measured as a score from 0.0 to 1.0."]
+            - ["Compliance Score", "Weighted metric representing standard adherence. Calculated per §5.2 algorithm."]
+            - ["Validation", "Process of verifying compliance through automated or manual checks. Produces pass/fail/warning results."]
+            - ["Audit", "Formal examination of compliance evidence. Generates audit report per §8."]
+            - ["Nonconformity", "Failure to meet a normative requirement. Classified by severity (CRITICAL, MAJOR, MINOR)."]
+      requirements: []
+
+    - title: Migration Terms
+      content: ""
+      tables:
+        - schema_type: terminology
+          columns: [Term, Definition]
+          rows:
+            - ["Migration Path", "Documented procedure for transitioning to a new standard version. Includes timeline, breaking changes, and mitigation steps."]
+            - ["Deprecation", "Formal notice that a feature/requirement will be removed. Minimum 90-day notice period."]
+            - ["Backward Compatibility", "Ability to work with previous standard versions. MAJOR version changes may break compatibility."]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 4. TESTING
+# -------------------------------------------------------------------
+- title: TESTING
+  content: >
+    Mandatory validation procedures for all standards.
+
+  subsections:
+    - title: Validation Strategy
+      content: >
+        All standards MUST be validated through five layers.
+      tables:
+        - schema_type: type-enumeration
+          columns: [Layer, Validation Type, Automation, Trigger]
+          rows:
+            - ["1. Metadata", "Required fields, format", "Full", "Pre-commit"]
+            - ["2. Structure", "Section presence, ordering", "Full", "Pre-commit"]
+            - ["3. Cross-Reference", "Link integrity, versions", "Full", "CI/CD"]
+            - ["4. Format", "Markdown lint, code blocks", "Full", "Pre-commit"]
+            - ["5. Content", "Completeness, quality", "Partial", "Review"]
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All standards MUST be validated through all five layers (Metadata, Structure, Cross-Reference, Format, Content).
+          normative: true
+
+    - title: Automated Test Suite
+      content: >
+        Test suite location: tests/standards/. Required tests include metadata
+        validation, mandatory sections presence, cross-reference validity, and
+        compliance score threshold checks.
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All standards MUST have automated test coverage for metadata, structure, and cross-references.
+          normative: true
+
+    - title: Pre-commit Integration
+      content: >
+        Required pre-commit hooks: validate-standards-metadata,
+        validate-standards-structure, validate-machine-markers, validate-cross-references.
+      requirements:
+        - id: REQ-4.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Pre-commit hooks MUST block commits with invalid metadata or structure.
+          normative: true
+
+    - title: CI/CD Pipeline Integration
+      content: >
+        GitHub Actions workflow validates all standards on push and pull request.
+        Steps include metadata validation, structure validation, cross-reference
+        validation, circular dependency detection, and compliance score calculation.
+      requirements:
+        - id: REQ-4.4-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI/CD pipeline MUST validate all standards before merge.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. COMPLIANCE SCORING
+# -------------------------------------------------------------------
+- title: COMPLIANCE SCORING
+  content: >
+    Algorithms and thresholds for measuring standards compliance.
+
+  subsections:
+    - title: Score Components
+      content: >
+        Compliance score is calculated from four weighted components.
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Component, Weight, Criteria, Validation]
+          rows:
+            - ["Metadata", "20%", "All required fields present and valid", "Automated"]
+            - ["Structure", "30%", "Mandatory sections present and ordered", "Automated"]
+            - ["Content", "30%", "Cross-refs valid, markers present, examples", "Mixed"]
+            - ["Quality", "20%", "Markdown lint, terminology consistent", "Automated"]
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Compliance score MUST be calculated using the four-component weighted algorithm (Metadata 20%, Structure 30%, Content 30%, Quality 20%).
+          normative: true
+
+    - title: Scoring Algorithm
+      content: >
+        The calculate_compliance_score function returns a score from 0.0 to 1.0.
+        Metadata score from validate_metadata, structure score from validate_structure,
+        content score from cross-refs (40%), markers (30%), examples (30%),
+        quality score from markdown lint (50%) and terminology (50%).
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Compliance scoring algorithm MUST be deterministic and reproducible.
+          normative: true
+
+    - title: Score Thresholds
+      content: ""
+      tables:
+        - schema_type: severity-levels
+          columns: [Score Range, Status, Implication, Action Required]
+          rows:
+            - ["0.95 - 1.00", "APPROVED", "Production ready", "None"]
+            - ["0.80 - 0.94", "REVIEW", "Needs improvements", "Address gaps before approval"]
+            - ["0.60 - 0.79", "DRAFT", "Work in progress", "Continue development"]
+            - ["0.00 - 0.59", "REJECTED", "Does not meet standard", "Major revision required"]
+      requirements:
+        - id: REQ-5.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Standards with score below 0.80 MUST NOT be merged to main branch.
+          normative: true
+        - id: REQ-5.3-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Standards with score below 0.95 MUST NOT be released to production.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. MIGRATION PATH
+# -------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Procedures for adopting new standards and evolving existing ones.
+
+  subsections:
+    - title: New Standards Adoption
+      content: ""
+      tables:
+        - schema_type: implementation-schedule
+          columns: [Phase, Action, Owner, Deliverable]
+          rows:
+            - ["1", "Use DOC-001 templates", "Author", "Initial draft"]
+            - ["2", "Include all mandatory sections (DOC-001 §4.1)", "Author", "Complete structure"]
+            - ["3", "Add machine-readable markers (DOC-002 §5)", "Author", "Marked tables"]
+            - ["4", "Run automated validation", "CI/CD", "Compliance report"]
+            - ["5", "Obtain peer review", "Reviewer", "Review approval"]
+            - ["6", "Calculate compliance score", "CI/CD", "Score ≥0.95"]
+            - ["7", "Update status DRAFT → APPROVED", "Standards Lead", "Version bump"]
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: New standards MUST follow the 7-phase adoption process.
+          normative: true
+
+    - title: Existing Standards Migration
+      content: >
+        Process: Assess (run compliance_score.py), Identify Gaps (review missing
+        sections and markers), Prioritize (focus on APPROVED standards first),
+        Add Sections (missing mandatory sections), Add Markers (tag all tables
+        per DOC-002 §5.1), Validate (run full test suite), Version Bump
+        (increment version, MAJOR if structure changes).
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Existing standards MUST be migrated to DOC-003 compliance within 90 days of DOC-003 approval.
+          normative: true
+
+    - title: Breaking Change Management
+      content: ""
+      tables:
+        - schema_type: type-enumeration
+          columns: [Change Type, Version Impact, Notice Period, Approval]
+          rows:
+            - ["Section removed", "MAJOR", "90 days", "Architecture Review"]
+            - ["Section renamed", "MAJOR", "90 days", "Standards Lead"]
+            - ["Requirement added", "MINOR", "30 days", "Standards Lead"]
+            - ["Requirement clarified", "PATCH", "None", "Author"]
+            - ["Format changed", "MINOR", "30 days", "Standards Lead"]
+      requirements:
+        - id: REQ-6.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: MAJOR version changes MUST have 90-day deprecation notice.
+          normative: true
+        - id: REQ-6.3-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Breaking changes MUST be approved by Architecture Review Board or Standards Lead.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. COMPLIANCE MAPPING PATTERNS
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING PATTERNS
+  content: >
+    Patterns for mapping Synara standards to external frameworks.
+
+  subsections:
+    - title: ISO Framework Mapping
+      content: >
+        Required table format with columns: ISO Control, Standard Section,
+        Implementation, Evidence.
+      tables:
+        - schema_type: compliance-mapping
+          columns: [ISO 27001 Control, Standard Section, Implementation, Evidence]
+          rows:
+            - ["A.5.1 Policies", "DOC-001 §1", "Standards define mandatory policies", "standards/*.md"]
+            - ["A.5.36 Compliance", "DOC-003 §4-5", "Automated compliance validation", "CI/CD logs"]
+            - ["A.8.1 Asset Inventory", "DAT-001 §1.2", "Data models as documented assets", "Model definitions"]
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All standards MUST include ISO 27001:2022 compliance mapping where applicable.
+          normative: true
+
+    - title: SOC 2 Mapping
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [SOC 2 Criteria, Standard Section, Implementation, Evidence]
+          rows:
+            - ["CC1.1 COSO Principles", "DOC-001 §4", "Documented standards structure", "Standards canon"]
+            - ["CC2.1 Information Quality", "DOC-003 §5", "Compliance scoring", "Score reports"]
+            - ["CC3.1 Risk Assessment", "SEC-001 §4", "Security risk assessment", "Threat models"]
+            - ["CC6.1 Logical Access", "SEC-001 §3", "Tenant isolation", "Test coverage"]
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Security-related standards MUST include SOC 2 Trust Service Criteria mapping.
+          normative: true
+
+    - title: NIST Framework Mapping
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [NIST Function, Standard Section, Implementation, Evidence]
+          rows:
+            - ["ID.AM Asset Mgmt", "DAT-001 §1.2", "Data model documentation", "Model catalog"]
+            - ["PR.AC Access Control", "SEC-001 §3", "Tenant isolation", "Middleware tests"]
+            - ["PR.DS Data Security", "SEC-001 §5", "Encryption at rest", "Audit logs"]
+            - ["DE.CM Monitoring", "EVT-001 §10", "CTG event tracking", "Event traces"]
+      requirements:
+        - id: REQ-7.3-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Standards SHOULD include NIST Cybersecurity Framework mapping for cross-framework alignment.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. AUDIT REQUIREMENTS
+# -------------------------------------------------------------------
+- title: AUDIT REQUIREMENTS
+  content: >
+    Requirements for maintaining audit trails and generating compliance reports.
+
+  subsections:
+    - title: Audit Trail
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Audit Item, Source, Retention, Access]
+          rows:
+            - ["Version history", "Git commits", "Permanent", "Public"]
+            - ["Approval records", "PR reviews", "7 years", "Team"]
+            - ["Compliance scores", "CI/CD artifacts", "3 years", "Team"]
+            - ["Migration evidence", "Issue tracker", "7 years", "Team"]
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All standards changes MUST be auditable through Git commits.
+          normative: true
+        - id: REQ-8.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Approval records MUST be retained for 7 years.
+          normative: true
+
+    - title: Audit Report Format
+      content: >
+        Quarterly audit report structure includes Executive Summary (total
+        standards, APPROVED/REVIEW/DRAFT counts), Compliance Scores table
+        (standard, previous, current, trend), Nonconformities table (ID,
+        standard, section, severity, status), and Recommendations list.
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Quarterly compliance audits MUST be conducted and documented.
+          normative: true
+
+    - title: Compliance Drift Monitoring
+      content: >
+        Integration with DRF-001 for detecting compliance score degradation
+        over time. WARNING threshold at 5% drop, CRITICAL threshold at 10% drop.
+      requirements:
+        - id: REQ-8.3-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Compliance drift exceeding 5% MUST trigger a WARNING alert.
+          normative: true
+        - id: REQ-8.3-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Compliance drift exceeding 10% MUST trigger a CRITICAL alert and block deployment.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Forbidden patterns in compliance and validation.
+
+  subsections:
+    - title: Untested Standards
+      content: >
+        FORBIDDEN: Standards without validation (Status: APPROVED with no
+        automated validation, no compliance score).
+        CORRECT: Validated standards (Status: APPROVED, Compliance Score: 0.97,
+        Test Coverage: 100% metadata, structure, cross-refs).
+        Untested standards cannot be reliably enforced. Compliance must be measurable.
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: Standards MUST NOT be marked APPROVED without automated validation passing.
+          normative: true
+
+    - title: Missing Compliance Mapping
+      content: >
+        FORBIDDEN: Empty or missing COMPLIANCE MAPPING section.
+        CORRECT: Complete compliance mapping with ISO, SOC 2, and applicable framework mappings.
+        External framework mapping enables audit efficiency and regulatory compliance.
+      requirements:
+        - id: REQ-9.2-1
+          rule_type: prohibited
+          rfc2119_keyword: MUST NOT
+          content: Standards MUST NOT have empty COMPLIANCE MAPPING sections.
+          normative: true
+
+# -------------------------------------------------------------------
+# 10. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    DOC-003 compliance is complete when all criteria are met.
+
+  subsections:
+    - title: Implementation Completeness
+      content: ""
+      tables:
+        - schema_type: acceptance-criteria
+          columns: [Criterion, Metric, Validation Method]
+          rows:
+            - ["Test Coverage", "All 5 validation layers implemented", "CI/CD pipeline check"]
+            - ["Pre-commit Hooks", "4 hooks configured and active", ".pre-commit-config.yaml"]
+            - ["Scoring Algorithm", "Produces scores for all standards", "Script execution"]
+            - ["Compliance Mapping", "ISO 27001, SOC 2, NIST mapped", "Table presence"]
+            - ["Audit Trail", "7-year retention configured", "Retention policy"]
+            - ["Drift Detection", "Alerts on >5% score drop", "DRF-001 integration"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 11. IMPLEMENTATION ROADMAP
+# -------------------------------------------------------------------
+- title: IMPLEMENTATION ROADMAP
+  content: >
+    Adoption timeline for DOC-003 compliance.
+
+  subsections:
+    - title: Adoption Timeline
+      content: ""
+      tables:
+        - schema_type: implementation-schedule
+          columns: [Week, Phase, Deliverable, Owner]
+          rows:
+            - ["1", "Infrastructure", "Pre-commit hooks, CI/CD workflow", "DevOps"]
+            - ["2", "Validation Scripts", "validate_standards.py, compliance_score.py", "Standards Team"]
+            - ["3", "Baseline Audit", "Initial compliance scores for all standards", "QMS Lead"]
+            - ["4", "Gap Remediation", "Address CRITICAL/MAJOR nonconformities", "Authors"]
+            - ["5", "Monitoring", "DRF-001 drift detection integration", "DevOps"]
+            - ["6", "Audit Process", "Quarterly audit template, first audit", "QMS Lead"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# 12. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    DOC-003 compliance with external frameworks.
+
+  subsections:
+    - title: ISO 9001:2015
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Control, Requirement, DOC-003 Implementation, Evidence]
+          rows:
+            - ["§9.1", "Monitoring and measurement", "§5 Compliance scoring", "Score reports"]
+            - ["§9.2", "Internal audit", "§8 Audit requirements", "Audit reports"]
+            - ["§10.2", "Nonconformity and corrective action", "§8 Compliance drift", "Alert logs"]
+      requirements: []
+
+    - title: ISO 27001:2022
+      content: ""
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Control, Requirement, DOC-003 Implementation, Evidence]
+          rows:
+            - ["A.5.35", "Independent review", "§8.2 Audit report format", "Quarterly audits"]
+            - ["A.5.36", "Compliance with policies", "§4-§5 Testing and scoring", "CI/CD logs"]
+      requirements: []
+
+# -------------------------------------------------------------------
+# CROSS-REFERENCES
+# -------------------------------------------------------------------
+xrefs:
+  - target: DOC-001
+    type: dependency
+    description: Documentation Structure - Core standard dependency
+  - target: DOC-002
+    type: dependency
+    description: Cross-Reference Patterns - Marker syntax
+  - target: XRF-001
+    type: dependency
+    description: Cross-Reference Engine
+  - target: LST-001
+    type: dependency
+    description: Linting Standard - Automated enforcement
+  - target: DRF-001
+    type: dependency
+    description: Drift Detection - Compliance drift monitoring
+  - target: SEC-001
+    type: reference
+    description: Security Architecture - SOC 2/NIST mapping examples
+  - target: DAT-001
+    type: reference
+    description: Data Model Design - Asset inventory compliance
+  - target: EVT-001
+    type: reference
+    description: Event Taxonomy - Monitoring compliance

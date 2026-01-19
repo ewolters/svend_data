@@ -1,0 +1,83 @@
+# CTG-002: Causal Trace Graph Implementation Standard
+# Machine-Readable Specification
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: CTG-002
+  title: "Causal Trace Graph Implementation Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  author: { name: Claude, role: Systems Architect }
+  module_location: syn/ctg/
+
+compliance:
+  internal:
+    - { standard: CTG-001, min_version: "2.0", description: "CTG Core Concepts" }
+    - { standard: DAT-001, min_version: "2.0", description: "Data Model Core" }
+    - { standard: DAT-002, min_version: "1.0", description: "Data Model Relationships" }
+  external:
+    - { framework: "SOC 2", clause: "CC6.1", description: "System Operations" }
+    - { framework: "ISO 27001:2022", clause: "A.12.4.1", description: "Event Logging" }
+
+split_architecture:
+  family: CTG
+  pattern: dyad
+  standards:
+    - { code: CTG-001, focus: "Core Concepts" }
+    - { code: CTG-002, focus: "Implementation" }
+
+models:
+  CausalEdge:
+    module: syn.ctg.models
+    description: "Directed edge in causal graph"
+    fields:
+      - { name: id, type: UUIDField, primary_key: true }
+      - { name: tenant_id, type: UUIDField, db_index: true, null: true }
+      - { name: parent_correlation_id, type: UUIDField, db_index: true, null: true }
+      - { name: child_correlation_id, type: UUIDField, db_index: true }
+      - { name: event_name, type: CharField, max_length: 255, db_index: true }
+      - { name: metadata, type: JSONField }
+      - { name: created_at, type: DateTimeField, auto_now_add: true }
+    constraints:
+      - type: UniqueConstraint
+        fields: [tenant_id, parent_correlation_id, child_correlation_id]
+        name: unique_ctg_edge
+
+  EvidenceNode:
+    module: syn.ctg.models
+    description: "Terminal/milestone evidence node"
+    fields:
+      - { name: id, type: UUIDField, primary_key: true }
+      - { name: tenant_id, type: UUIDField, db_index: true, null: true }
+      - { name: correlation_id, type: UUIDField, db_index: true, unique: true }
+      - { name: entity_type, type: CharField, max_length: 100, db_index: true }
+      - { name: status, type: CharField, max_length: 50, db_index: true }
+      - { name: status_reason, type: TextField, blank: true }
+      - { name: completed_at, type: DateTimeField, null: true }
+      - { name: duration_seconds, type: IntegerField, null: true }
+      - { name: evidence_payload, type: JSONField }
+      - { name: verified_by, type: CharField, max_length: 255, blank: true }
+      - { name: verified_at, type: DateTimeField, null: true }
+
+reflexes:
+  - name: ctg_create_edge
+    events: [ctg.edge.created]
+    idempotent: true
+    atomic: true
+  - name: ctg_record_evidence
+    events: [ctg.evidence.recorded]
+    atomic: true
+
+events:
+  - { event: ctg.edge.created, trigger: "New causal edge" }
+  - { event: ctg.evidence.recorded, trigger: "Evidence upsert" }
+
+queries:
+  - { name: get_ancestors, description: "Traverse up to find all ancestors" }
+  - { name: get_descendants, description: "Get direct children of correlation_id" }
+
+acceptance_criteria:
+  - { criterion: "Edge uniqueness", metric: "UniqueConstraint enforced" }
+  - { criterion: "Idempotent creation", metric: "get_or_create pattern" }
+  - { criterion: "Ancestor traversal", metric: "Correct chain returned" }

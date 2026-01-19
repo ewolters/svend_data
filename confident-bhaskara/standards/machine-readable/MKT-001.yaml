@@ -1,0 +1,812 @@
+# MKT-001: Synara Marketplace & Distribution Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-11
+
+metadata:
+  standard_id: MKT-001
+  title: "Synara Marketplace & Distribution Standard"
+  version: "1.1"
+  status: APPROVED
+  date: "2025-12-13"
+  author: "Eric Wolters, Claude (Systems Architect)"
+  machine_readable: MKT-001.yaml
+
+compliance:
+  internal:
+    - standard: DOC-001
+      version: ">= 3.0"
+      section: "§4"
+      requirement: "Documentation Structure"
+    - standard: XRF-001
+      version: ">= 1.0"
+      section: "§3"
+      requirement: "Cross-Reference Validation"
+    - standard: SDK-001
+      version: ">= 1.0"
+      section: "§2-7"
+      requirement: "Developer Kit Integration"
+    - standard: SEC-001
+      version: ">= 2.0"
+      section: "§5-6"
+      requirement: "Security Review"
+    - standard: AUD-001
+      version: ">= 1.1"
+      section: "§5"
+      requirement: "Transaction Audit"
+  external:
+    - standard: PCI-DSS
+      version: "4.0"
+      requirement: "Payment Processing"
+    - standard: SOC2
+      version: "Type II"
+      requirement: "Trust Services Criteria"
+
+related_standards:
+  - standard: SDK-001
+    version: ">= 1.0"
+    relationship: "Developer Kit"
+  - standard: SYS-500
+    version: ">= 1.0"
+    relationship: "App Packaging"
+  - standard: PRM-001
+    version: ">= 1.1"
+    relationship: "Primitive Contracts"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: normative
+  - number: 2
+    title: "MARKETPLACE ARCHITECTURE"
+    type: normative
+  - number: 3
+    title: "LISTING REQUIREMENTS"
+    type: normative
+  - number: 4
+    title: "REVENUE MODEL"
+    type: normative
+  - number: 5
+    title: "REVIEW & APPROVAL"
+    type: normative
+  - number: 6
+    title: "DISTRIBUTION"
+    type: normative
+  - number: 7
+    title: "ANALYTICS & REPORTING"
+    type: normative
+  - number: 8
+    title: "SELLER DASHBOARD"
+    type: normative
+
+# =============================================================================
+# SECTION 1: SCOPE AND PURPOSE
+# =============================================================================
+
+scope:
+  purpose: |
+    Define marketplace operations, revenue sharing, listing requirements,
+    and distribution mechanisms for Synara primitives, reflexes, and apps.
+
+  audience:
+    - "Third-party developers"
+    - "Partner organizations"
+    - "Marketplace administrators"
+    - "Finance/accounting teams"
+
+  definitions:
+    listing: "A marketplace entry for a sellable item"
+    seller: "Developer or organization offering items for sale"
+    buyer: "Tenant or user purchasing marketplace items"
+    platform_fee: "Percentage retained by Synara on sales"
+    net_revenue: "Gross sales minus platform fees and processing"
+    payout: "Payment to seller of their net revenue"
+
+# =============================================================================
+# SECTION 2: MARKETPLACE ARCHITECTURE
+# =============================================================================
+
+marketplace:
+  registry_model:
+    name: "MarketplaceListing"
+    table: "mkt_listing"
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: listing_id
+        type: CharField
+        max_length: 100
+        unique: true
+        pattern: "^[a-z0-9-]+$"
+        help: "URL-safe listing identifier"
+      - name: seller_id
+        type: ForeignKey
+        to: "DeveloperAccount"
+      - name: item_type
+        type: CharField
+        choices: [primitive, reflex, app, bundle]
+      - name: item_id
+        type: CharField
+        max_length: 255
+        help: "Reference to primitive_id, reflex_id, or app_id"
+      - name: version
+        type: CharField
+        max_length: 20
+      - name: title
+        type: CharField
+        max_length: 200
+      - name: short_description
+        type: CharField
+        max_length: 500
+      - name: full_description
+        type: TextField
+      - name: category
+        type: ForeignKey
+        to: "MarketplaceCategory"
+      - name: tags
+        type: JSONField
+        default: []
+      - name: pricing_model
+        type: CharField
+        choices: [free, one_time, subscription, usage_based]
+      - name: price_cents
+        type: IntegerField
+        null: true
+        help: "Price in cents (USD)"
+      - name: subscription_interval
+        type: CharField
+        choices: [monthly, yearly]
+        null: true
+      - name: usage_unit
+        type: CharField
+        max_length: 50
+        null: true
+        help: "e.g., 'execution', 'api_call', 'gb_processed'"
+      - name: usage_price_cents
+        type: IntegerField
+        null: true
+        help: "Price per usage unit in cents"
+      - name: status
+        type: CharField
+        choices: [draft, pending_review, approved, published, suspended, archived]
+        default: draft
+      - name: visibility
+        type: CharField
+        choices: [public, unlisted, private]
+        default: public
+      - name: featured
+        type: BooleanField
+        default: false
+      - name: featured_rank
+        type: IntegerField
+        null: true
+      - name: review_score
+        type: DecimalField
+        max_digits: 3
+        decimal_places: 2
+        null: true
+      - name: review_count
+        type: IntegerField
+        default: 0
+      - name: install_count
+        type: IntegerField
+        default: 0
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: published_at
+        type: DateTimeField
+        null: true
+      - name: updated_at
+        type: DateTimeField
+        auto_now: true
+
+  category_model:
+    name: "MarketplaceCategory"
+    table: "mkt_category"
+    fields:
+      - name: id
+        type: UUIDField
+        primary_key: true
+      - name: code
+        type: CharField
+        max_length: 50
+        unique: true
+      - name: label
+        type: CharField
+        max_length: 100
+      - name: parent
+        type: ForeignKey
+        to: self
+        null: true
+      - name: icon
+        type: CharField
+        max_length: 50
+      - name: display_order
+        type: IntegerField
+        default: 0
+
+    default_categories:
+      - code: automation
+        label: "Automation & Workflow"
+        icon: "git-branch"
+      - code: integration
+        label: "Integrations"
+        icon: "link"
+      - code: analytics
+        label: "Analytics & Reporting"
+        icon: "bar-chart"
+      - code: compliance
+        label: "Compliance & Governance"
+        icon: "shield"
+      - code: security
+        label: "Security"
+        icon: "lock"
+      - code: ai_ml
+        label: "AI & Machine Learning"
+        icon: "brain"
+      - code: communication
+        label: "Communication"
+        icon: "message-circle"
+      - code: data
+        label: "Data Processing"
+        icon: "database"
+      - code: utilities
+        label: "Utilities"
+        icon: "tool"
+
+# =============================================================================
+# SECTION 3: LISTING REQUIREMENTS
+# =============================================================================
+
+listing_requirements:
+  mandatory_fields:
+    - field: title
+      validation: "3-200 characters, no special chars except hyphens"
+    - field: short_description
+      validation: "50-500 characters"
+    - field: full_description
+      validation: "200-10000 characters, markdown supported"
+    - field: category
+      validation: "Must be valid category code"
+    - field: pricing_model
+      validation: "One of: free, one_time, subscription, usage_based"
+    - field: version
+      validation: "SemVer 2.0.0 format"
+
+  required_assets:
+    - type: icon
+      format: "PNG or SVG"
+      size: "512x512 minimum"
+      required: true
+    - type: screenshots
+      format: "PNG or JPG"
+      size: "1280x720 minimum"
+      count: "1-10"
+      required: true
+    - type: demo_video
+      format: "MP4 or YouTube URL"
+      duration: "30s-5min"
+      required: false
+    - type: documentation
+      format: "Markdown"
+      required: true
+      sections:
+        - "Overview"
+        - "Installation"
+        - "Configuration"
+        - "Usage Examples"
+
+  legal_requirements:
+    - requirement: "Privacy Policy URL (if data collected)"
+    - requirement: "Terms of Service URL"
+    - requirement: "SPDX License identifier"
+    - requirement: "Data retention disclosure"
+    - requirement: "Third-party dependency disclosure"
+
+  quality_requirements:
+    minimum_test_coverage: 80
+    required_tests:
+      - "Unit tests"
+      - "Integration tests (if applicable)"
+    code_scanning:
+      - "Static analysis (no critical/high issues)"
+      - "Dependency vulnerability scan"
+      - "License compatibility check"
+
+# =============================================================================
+# SECTION 4: REVENUE MODEL
+# =============================================================================
+
+revenue_model:
+  platform_fees:
+    description: |
+      Synara retains a percentage of all marketplace sales as a platform fee.
+      Fees vary based on seller verification tier and sale type.
+
+    fee_schedule:
+      # Standard fees by verification tier
+      - tier: unverified
+        one_time_fee_percent: 30
+        subscription_fee_percent: 30
+        usage_fee_percent: 25
+        notes: "Higher fees reflect additional review burden"
+
+      - tier: verified
+        one_time_fee_percent: 20
+        subscription_fee_percent: 20
+        usage_fee_percent: 15
+        notes: "Standard marketplace rate"
+
+      - tier: partner
+        one_time_fee_percent: 15
+        subscription_fee_percent: 15
+        usage_fee_percent: 10
+        notes: "Preferred rate for strategic partners"
+
+    volume_discounts:
+      description: "Additional fee reductions based on monthly revenue"
+      tiers:
+        - monthly_revenue_usd: 0
+          discount_percent: 0
+        - monthly_revenue_usd: 10000
+          discount_percent: 2
+        - monthly_revenue_usd: 50000
+          discount_percent: 5
+        - monthly_revenue_usd: 100000
+          discount_percent: 8
+        - monthly_revenue_usd: 500000
+          discount_percent: 10
+          notes: "Maximum discount, custom terms available"
+
+  payment_processing:
+    provider: "Stripe Connect"
+    processing_fee_percent: 2.9
+    processing_fee_fixed_cents: 30
+    currency: "USD"
+    supported_currencies:
+      - USD
+      - EUR
+      - GBP
+      - CAD
+      - AUD
+    notes: "Processing fees are in addition to platform fees"
+
+  payout_schedule:
+    frequency: "monthly"
+    minimum_payout_cents: 5000  # $50 minimum
+    hold_period_days: 30
+    payout_methods:
+      - type: bank_transfer
+        supported: true
+        fee_cents: 0
+      - type: paypal
+        supported: true
+        fee_percent: 1
+      - type: wire
+        supported: true
+        fee_cents: 2500
+        minimum_cents: 100000
+
+  example_calculations:
+    - scenario: "Verified seller, $100 one-time purchase"
+      gross_amount_cents: 10000
+      platform_fee_percent: 20
+      platform_fee_cents: 2000
+      processing_fee_cents: 320  # 2.9% + $0.30
+      net_to_seller_cents: 7680
+
+    - scenario: "Partner seller, $50/month subscription"
+      gross_amount_cents: 5000
+      platform_fee_percent: 15
+      platform_fee_cents: 750
+      processing_fee_cents: 175
+      net_to_seller_cents: 4075
+
+    - scenario: "Verified seller, 1000 executions at $0.01/execution"
+      gross_amount_cents: 1000
+      platform_fee_percent: 15
+      platform_fee_cents: 150
+      processing_fee_cents: 59
+      net_to_seller_cents: 791
+
+  refund_policy:
+    one_time_purchases:
+      window_days: 14
+      conditions:
+        - "Item does not function as described"
+        - "Security vulnerability discovered"
+        - "Compatibility issues not disclosed"
+      platform_fee_refunded: false
+      processing_fee_refunded: false
+
+    subscriptions:
+      cancellation: "Anytime, pro-rated refund for unused period"
+      platform_fee_on_refund: "Retained on used portion only"
+
+    usage_based:
+      refund_eligible: false
+      dispute_process: "Case-by-case review"
+
+# =============================================================================
+# SECTION 5: REVIEW & APPROVAL
+# =============================================================================
+
+review_process:
+  stages:
+    - stage: 1
+      name: "Automated Validation"
+      duration_hours: 1
+      checks:
+        - "Package signature verification"
+        - "Manifest schema validation"
+        - "Dependency vulnerability scan"
+        - "License compatibility check"
+        - "Static code analysis"
+        - "Test suite execution"
+      auto_reject_criteria:
+        - "Invalid signature"
+        - "Critical security vulnerabilities"
+        - "License incompatibility"
+        - "Test failures"
+
+    - stage: 2
+      name: "Content Review"
+      duration_hours: 24
+      checks:
+        - "Listing content appropriateness"
+        - "Screenshot/media validation"
+        - "Documentation completeness"
+        - "Pricing reasonableness"
+      reviewer: "marketplace_moderator"
+
+    - stage: 3
+      name: "Security Review"
+      duration_hours: 48
+      checks:
+        - "Manual code review (for new sellers)"
+        - "Capability usage justification"
+        - "Data handling review"
+        - "Third-party API review"
+      reviewer: "security_team"
+      conditional: "Required for unverified sellers and sensitive capabilities"
+
+    - stage: 4
+      name: "Final Approval"
+      duration_hours: 4
+      checks:
+        - "All previous stages passed"
+        - "No outstanding issues"
+      reviewer: "marketplace_admin"
+
+  review_outcomes:
+    - outcome: approved
+      action: "Listing moves to published status"
+    - outcome: changes_requested
+      action: "Seller notified with specific feedback"
+      resubmit_allowed: true
+    - outcome: rejected
+      action: "Listing archived with rejection reason"
+      appeal_allowed: true
+      appeal_window_days: 30
+
+  expedited_review:
+    eligible_tiers: [verified, partner]
+    fee_cents: 0  # No fee for expedited
+    target_duration_hours: 24
+    priority_queue: true
+
+# =============================================================================
+# SECTION 6: DISTRIBUTION
+# =============================================================================
+
+distribution:
+  cdn:
+    provider: "CloudFront"
+    regions:
+      - us-east-1
+      - us-west-2
+      - eu-west-1
+      - ap-southeast-1
+    cache_ttl_seconds: 86400
+    signed_urls: true
+    signed_url_expiry_seconds: 3600
+
+  download_flow:
+    steps:
+      - step: 1
+        action: "Verify purchase/license"
+        validation: "Check tenant has active license for item"
+      - step: 2
+        action: "Generate signed download URL"
+        expiry: "1 hour"
+      - step: 3
+        action: "Serve from nearest CDN edge"
+      - step: 4
+        action: "Log download for analytics"
+
+  installation:
+    primitives:
+      method: "Registry import"
+      location: "Primitive registry with seller namespace"
+      activation: "Automatic after download"
+
+    reflexes:
+      method: "Template import"
+      location: "Reflex template library"
+      activation: "Manual instantiation required"
+
+    apps:
+      method: "Package installation"
+      location: "App sandbox directory"
+      activation: "Enable via App Registry"
+
+  updates:
+    notification: "In-app notification for available updates"
+    auto_update:
+      primitives: true
+      reflexes: false  # User must review changes
+      apps: false  # User must approve
+    rollback:
+      supported: true
+      retention_versions: 3
+
+# =============================================================================
+# SECTION 7: ANALYTICS & REPORTING
+# =============================================================================
+
+analytics:
+  seller_metrics:
+    - metric: total_installs
+      description: "Cumulative installation count"
+      granularity: [daily, weekly, monthly, all_time]
+    - metric: active_installs
+      description: "Currently active installations"
+      granularity: [current]
+    - metric: uninstalls
+      description: "Uninstallation count"
+      granularity: [daily, weekly, monthly]
+    - metric: gross_revenue
+      description: "Total sales before fees"
+      granularity: [daily, weekly, monthly, all_time]
+    - metric: net_revenue
+      description: "Revenue after platform/processing fees"
+      granularity: [daily, weekly, monthly, all_time]
+    - metric: average_rating
+      description: "Average review score (1-5)"
+      granularity: [current]
+    - metric: review_count
+      description: "Total number of reviews"
+      granularity: [all_time]
+    - metric: conversion_rate
+      description: "Views to installs percentage"
+      granularity: [daily, weekly, monthly]
+    - metric: churn_rate
+      description: "Subscription cancellation rate"
+      granularity: [monthly]
+      applicable_to: [subscription]
+
+  platform_metrics:
+    - metric: total_listings
+      by: [category, item_type, pricing_model]
+    - metric: total_gmv
+      description: "Gross Merchandise Value"
+      granularity: [daily, weekly, monthly]
+    - metric: platform_revenue
+      description: "Platform fees collected"
+      granularity: [daily, weekly, monthly]
+    - metric: active_sellers
+      granularity: [monthly]
+    - metric: new_listings
+      granularity: [daily, weekly, monthly]
+
+  reporting:
+    seller_reports:
+      - name: "Monthly Revenue Report"
+        format: [PDF, CSV, JSON]
+        schedule: "1st of month"
+        contents:
+          - "Sales summary by listing"
+          - "Fee breakdown"
+          - "Payout calculation"
+          - "Tax summary (1099-K eligible)"
+
+      - name: "Usage Report"
+        format: [CSV, JSON]
+        schedule: "Weekly"
+        contents:
+          - "Execution counts by primitive/reflex"
+          - "API call counts"
+          - "Error rates"
+
+    tax_documents:
+      - document: "1099-K"
+        threshold_usd: 600
+        deadline: "January 31"
+        delivery: "Email + Dashboard"
+
+# =============================================================================
+# SECTION 8: SELLER DASHBOARD
+# =============================================================================
+
+seller_dashboard:
+  sections:
+    - section: overview
+      widgets:
+        - type: metric_card
+          metrics: [gross_revenue_mtd, net_revenue_mtd, active_installs, average_rating]
+        - type: chart
+          chart_type: line
+          metric: daily_revenue
+          period: 30_days
+        - type: table
+          data: recent_sales
+          limit: 10
+
+    - section: listings
+      features:
+        - "Create new listing"
+        - "Edit existing listings"
+        - "View listing status"
+        - "Manage versions"
+        - "View reviews"
+        - "Respond to reviews"
+
+    - section: analytics
+      features:
+        - "Revenue charts"
+        - "Installation trends"
+        - "Geographic distribution"
+        - "Conversion funnel"
+        - "Churn analysis"
+
+    - section: payouts
+      features:
+        - "View payout history"
+        - "Configure payout method"
+        - "Download tax documents"
+        - "View fee breakdown"
+
+    - section: settings
+      features:
+        - "Company profile"
+        - "Bank/payout settings"
+        - "Team members"
+        - "API keys"
+        - "Webhooks"
+
+  api_access:
+    enabled: true
+    endpoints:
+      - endpoint: "/api/v1/marketplace/listings"
+        methods: [GET, POST, PATCH, DELETE]
+        auth: "API Key"
+      - endpoint: "/api/v1/marketplace/analytics"
+        methods: [GET]
+        auth: "API Key"
+      - endpoint: "/api/v1/marketplace/payouts"
+        methods: [GET]
+        auth: "API Key"
+    rate_limits:
+      requests_per_minute: 60
+      requests_per_day: 10000
+
+# =============================================================================
+# INVARIANTS
+# =============================================================================
+
+invariants:
+  - id: MKT-INV-001
+    name: "Platform Fee Collection"
+    description: "All marketplace sales MUST have platform fees collected"
+    enforcement: "Transaction processor blocks sales without fee calculation"
+    audit: "Monthly reconciliation report"
+
+  - id: MKT-INV-002
+    name: "Signed Package Distribution"
+    description: "All distributed packages MUST have valid Ed25519 signatures"
+    enforcement: "CDN validates signature before serving"
+    audit: "Download logs include signature verification status"
+
+  - id: MKT-INV-003
+    name: "Review Before Publish"
+    description: "All listings MUST pass review before publishing"
+    enforcement: "State machine prevents draft->published transition"
+    audit: "Review history maintained for all listings"
+
+  - id: MKT-INV-004
+    name: "Seller Payout Audit"
+    description: "All payouts MUST have audit trail"
+    enforcement: "Payout service creates ChangeControlLog entry"
+    audit: "Monthly payout reconciliation"
+
+  - id: MKT-INV-005
+    name: "Dependency Validation"
+    description: "All listings MUST have dependencies validated before installation"
+    enforcement: "DependencyResolver validates before purchase/install"
+    audit: "Dependency resolution logged in ChangeControlLog"
+    reference: "SDK-001 §8"
+
+  - id: MKT-INV-006
+    name: "App Decomposition"
+    description: "Users MAY decompose installed apps to use components independently"
+    enforcement: "AppDecomposition model tracks extracted components"
+    capabilities:
+      - "Extract events, primitives, reflexes, models, UI components"
+      - "Mark components as standalone to survive app uninstall"
+      - "Track component usage for analytics"
+      - "Create custom aliases for decomposed components"
+    audit: "All decompositions create ChangeControlLog entry"
+    reference: "SDK-001 §14"
+
+  - id: MKT-INV-007
+    name: "App Extension"
+    description: "Users MAY extend installed apps with custom components in isolated namespaces"
+    enforcement: "AppExtension model tracks all extensions"
+    capabilities:
+      - "Add custom fields to app models"
+      - "Create custom primitives targeting app data"
+      - "Build custom reflexes triggered by app events"
+      - "Define custom API endpoints"
+      - "Add lifecycle hooks"
+    isolation:
+      - "Extensions namespaced to tenant SDK"
+      - "Extensions survive app updates (auto-reapply)"
+      - "Extensions can be exported as SDK modules"
+    audit: "All extensions create ChangeControlLog entry"
+    reference: "SDK-001 §15"
+
+  - id: MKT-INV-008
+    name: "Atomic Installation"
+    description: "All app installations MUST be atomic (all-or-nothing)"
+    enforcement: "AppInstallationService wraps all operations in transaction.atomic()"
+    requirements:
+      - "TenantLicense AND InstalledApp created in single transaction"
+      - "Capability grants occur BEFORE app enable (security)"
+      - "Rollback on any failure in 7-phase installation"
+      - "No partial installations left in database"
+    audit: "InstallationResult contains full audit trail"
+    reference: "SDK-001 §16"
+
+  - id: MKT-INV-009
+    name: "Dual-Table Consistency"
+    description: "TenantLicense and InstalledApp tables MUST be synchronized"
+    enforcement: "AppInstallationService.check_installation_status() validates consistency"
+    requirements:
+      - "Both tables created/deleted together"
+      - "Inconsistencies can be repaired via repair_installation()"
+      - "Status checks detect mismatched records"
+    audit: "Inconsistencies logged with warning level"
+    reference: "SDK-001 §16.7"
+
+  - id: MKT-INV-010
+    name: "Capability Grant Before Enable"
+    description: "Capability grants MUST occur BEFORE app is enabled"
+    enforcement: "AppInstallationService Phase 5 grants, Phase 6 enables"
+    rationale: "Prevents security gap where app runs without proper permissions"
+    audit: "AppCapabilityGrant audit trail per APP-INV-002"
+    reference: "SDK-001 §16.5"
+
+# =============================================================================
+# COMPLIANCE CHECKLIST
+# =============================================================================
+
+compliance_checklist:
+  seller_onboarding:
+    - item: "Developer account verified (SDK-001 §2)"
+    - item: "Bank/payout method configured"
+    - item: "Tax information collected (W-9/W-8BEN)"
+    - item: "Marketplace agreement signed"
+
+  listing_submission:
+    - item: "All mandatory fields completed"
+    - item: "Required assets uploaded"
+    - item: "Legal requirements satisfied"
+    - item: "Package signed with seller key"
+    - item: "Test coverage meets minimum (80%)"
+
+  ongoing_compliance:
+    - item: "Security updates within 30 days of CVE"
+    - item: "Review response within 7 days"
+    - item: "Support response SLA (48 hours)"
+    - item: "Annual security review for high-revenue items"

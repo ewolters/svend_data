@@ -1,0 +1,398 @@
+# SCH-004: Backpressure & Auto-Throttling Standard
+# Machine-readable specification
+# Version: 1.0
+# Date: 2025-12-08
+
+standard:
+  id: SCH-004
+  title: Backpressure & Auto-Throttling Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-08"
+  author: Claude (Systems Architect)
+  module_location: syn/sched/backpressure/
+
+compliance:
+  requires:
+    - id: SCH-001
+      version: ">=2.0"
+      description: CognitiveScheduler Standard
+    - id: SCH-002
+      version: ">=1.0"
+      description: Task Model Standard
+    - id: SCH-003
+      version: ">=1.0"
+      description: Worker Pool Architecture
+    - id: GOV-001
+      version: ">=1.0"
+      description: Governance Patterns
+    - id: DOC-002
+      version: ">=1.0"
+      description: Documentation Standards
+
+architecture:
+  overview: |
+    SystemHealthMonitor → BackpressureController → ThrottlePolicy → Scheduler
+  core_goal: Transform Synara from "I run tasks" to "I regulate systemic load"
+
+  components:
+    system_health_monitor:
+      location: syn/sched/backpressure/health.py
+      class: SystemHealthMonitor
+      description: Collects real-time system health metrics
+      methods:
+        - name: start
+          returns: None
+          description: Start background metric collection
+        - name: stop
+          returns: None
+          description: Stop metric collection
+        - name: get_metrics
+          returns: HealthMetrics
+          description: Get current health snapshot
+        - name: get_history
+          params:
+            - name: minutes
+              type: Optional[int]
+          returns: List[HealthMetrics]
+          description: Get historical metrics
+
+    throttle_policy:
+      location: syn/sched/backpressure/throttle.py
+      class: ThrottlePolicy
+      description: Evaluates throttle rules and produces decisions
+      methods:
+        - name: evaluate
+          params:
+            - name: metrics
+              type: HealthMetrics
+            - name: task_name
+              type: Optional[str]
+            - name: priority
+              type: Optional[int]
+            - name: is_batch
+              type: bool
+          returns: ThrottleDecision
+          description: Evaluate policy against metrics
+
+    backpressure_controller:
+      location: syn/sched/backpressure/controller.py
+      class: BackpressureController
+      description: Orchestrates backpressure decisions
+      methods:
+        - name: should_schedule
+          params:
+            - name: task_name
+              type: Optional[str]
+            - name: priority
+              type: Optional[int]
+            - name: is_batch
+              type: bool
+          returns: ThrottleDecision
+          description: Determine if task should be scheduled
+        - name: should_trigger_schedule
+          params:
+            - name: schedule_name
+              type: str
+          returns: ThrottleDecision
+          description: Determine if schedule should trigger
+        - name: get_confidence_penalty
+          returns: float
+          description: Get current confidence penalty
+        - name: adjust_governance_confidence
+          params:
+            - name: base_confidence
+              type: float
+          returns: float
+          description: Apply penalty to confidence score
+
+health_status:
+  enum: HealthStatus
+  values:
+    - name: HEALTHY
+      value: healthy
+      description: All metrics nominal
+    - name: DEGRADED
+      value: degraded
+      description: 2+ warning conditions
+    - name: STRESSED
+      value: stressed
+      description: 2+ severe conditions
+    - name: CRITICAL
+      value: critical
+      description: Any emergency condition
+
+throttle_levels:
+  enum: ThrottleLevel
+  values:
+    - name: NONE
+      value: 0.0
+      reduction: 0%
+      effect: Normal operation
+    - name: LIGHT
+      value: 0.25
+      reduction: 25%
+      effect: Skip batch tasks
+    - name: MODERATE
+      value: 0.5
+      reduction: 50%
+      effect: Skip batch + low priority
+    - name: HEAVY
+      value: 0.75
+      reduction: 75%
+      effect: Pause schedules, critical only
+    - name: CRITICAL
+      value: 1.0
+      reduction: 100%
+      effect: Full stop (emergency)
+
+health_metrics:
+  queue:
+    - name: queue_depth
+      type: int
+      description: Pending + scheduled tasks
+      default_threshold: 1000
+    - name: queue_utilization
+      type: float
+      description: Depth / threshold
+      default_threshold: 0.8
+    - name: queue_growth_rate
+      type: float
+      description: Tasks/minute increase
+      default_threshold: 50
+
+  dlq:
+    - name: dlq_size
+      type: int
+      description: Total DLQ entries
+      default_threshold: 100
+    - name: dlq_growth_rate
+      type: float
+      description: DLQ entries/minute
+      default_threshold: 5.0
+    - name: dlq_pending_count
+      type: int
+      description: Unresolved DLQ entries
+      default_threshold: 100
+
+  governance:
+    - name: governance_denial_rate
+      type: float
+      description: Blocked / total
+      default_threshold: 0.3
+    - name: governance_escalation_rate
+      type: float
+      description: Escalated / total
+      default_threshold: 0.2
+
+  circuits:
+    - name: circuit_open_ratio
+      type: float
+      description: Open circuits / total
+      default_threshold: 0.2
+
+  workers:
+    - name: worker_utilization
+      type: float
+      description: Active / capacity
+      default_threshold: 0.9
+
+  latency:
+    - name: avg_task_latency_ms
+      type: float
+      description: Average execution time
+    - name: latency_trend
+      type: float
+      description: Latency change rate
+      default_threshold: 0.5
+
+default_throttle_rules:
+  - name: queue_light
+    metric: queue_utilization
+    threshold: 0.6
+    comparison: gte
+    level: LIGHT
+    actions:
+      - skip_batch
+
+  - name: queue_moderate
+    metric: queue_utilization
+    threshold: 0.8
+    comparison: gte
+    level: MODERATE
+    actions:
+      - skip_batch
+      - skip_low_priority
+
+  - name: queue_heavy
+    metric: queue_utilization
+    threshold: 0.95
+    comparison: gte
+    level: HEAVY
+    actions:
+      - skip_batch
+      - skip_low_priority
+      - pause_schedules
+
+  - name: dlq_growing
+    metric: dlq_growth_rate
+    threshold: 5.0
+    comparison: gt
+    level: LIGHT
+    actions:
+      - confidence_penalty:0.1
+
+  - name: dlq_large
+    metric: dlq_pending_count
+    threshold: 100
+    comparison: gte
+    level: MODERATE
+    actions:
+      - confidence_penalty:0.2
+      - pause_failing_tasks
+
+  - name: dlq_critical
+    metric: dlq_pending_count
+    threshold: 500
+    comparison: gte
+    level: HEAVY
+    actions:
+      - confidence_penalty:0.3
+      - pause_failing_tasks
+      - pause_schedules
+
+  - name: governance_denying
+    metric: governance_denial_rate
+    threshold: 0.3
+    comparison: gte
+    level: LIGHT
+    actions:
+      - confidence_penalty:0.15
+
+  - name: governance_blocking
+    metric: governance_denial_rate
+    threshold: 0.6
+    comparison: gte
+    level: HEAVY
+    actions:
+      - confidence_penalty:0.4
+      - pause_schedules
+
+  - name: circuits_opening
+    metric: circuit_open_ratio
+    threshold: 0.2
+    comparison: gte
+    level: LIGHT
+    actions:
+      - skip_circuit_open_tasks
+
+  - name: circuits_many_open
+    metric: circuit_open_ratio
+    threshold: 0.5
+    comparison: gte
+    level: HEAVY
+    actions:
+      - skip_circuit_open_tasks
+      - pause_schedules
+
+  - name: workers_saturated
+    metric: worker_utilization
+    threshold: 0.9
+    comparison: gte
+    level: MODERATE
+    actions:
+      - skip_batch
+      - delay_schedules:2.0
+
+  - name: latency_increasing
+    metric: latency_trend
+    threshold: 0.5
+    comparison: gt
+    level: LIGHT
+    actions:
+      - skip_batch
+
+default_config:
+  health_collection_interval_seconds: 10
+  health_history_window_minutes: 5
+  queue_depth_threshold: 1000
+  dlq_threshold: 100
+  governance_denial_threshold: 0.3
+  enable_confidence_degradation: true
+  max_confidence_penalty: 0.5
+  confidence_recovery_rate: 0.1
+  enable_emergency_shutdown: true
+  emergency_queue_threshold: 0.99
+  emergency_dlq_threshold: 1000
+  emergency_circuit_threshold: 0.8
+  decision_cache_seconds: 5
+
+emergency:
+  conditions:
+    - metric: queue_utilization
+      threshold: 0.99
+      comparison: gte
+    - metric: dlq_pending_count
+      threshold: 1000
+      comparison: gte
+    - metric: circuit_open_ratio
+      threshold: 0.8
+      comparison: gte
+
+  response:
+    - Apply CRITICAL throttle level
+    - Reject all new task submissions
+    - Pause all schedule triggers
+    - Emit scheduler.backpressure.emergency event
+    - Workers continue draining existing tasks
+
+  recovery:
+    - All emergency conditions resolved
+    - System returns to STRESSED or better status
+
+events:
+  - name: scheduler.backpressure.level_changed
+    payload:
+      - old_level
+      - new_level
+      - old_value
+      - new_value
+      - timestamp
+
+  - name: scheduler.backpressure.emergency
+    payload:
+      - reason
+      - timestamp
+
+invariants:
+  - id: INV-BP-001
+    name: Throttle Level Consistency
+    description: The effective throttle level MUST be the maximum of all triggered rule levels
+
+  - id: INV-BP-002
+    name: Confidence Penalty Bounds
+    description: Confidence penalty MUST remain within [0.0, max_confidence_penalty]
+
+  - id: INV-BP-003
+    name: Emergency Supremacy
+    description: Emergency state MUST override all other throttle decisions with CRITICAL level
+
+  - id: INV-BP-004
+    name: Health Collection Required
+    description: Throttle decisions MUST NOT be made without recent health metrics
+
+exceptions:
+  - name: ThrottledError
+    location: syn/sched/core.py
+    attributes:
+      - name: throttle_level
+        type: ThrottleLevel
+      - name: retry_after_seconds
+        type: float
+    description: Raised when backpressure throttling prevents task submission
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-08"
+    author: Claude
+    changes: Initial release - Backpressure & Auto-Throttling

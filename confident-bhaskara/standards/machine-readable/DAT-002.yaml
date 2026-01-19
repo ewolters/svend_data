@@ -1,0 +1,271 @@
+# DAT-002: Data Model Relationship Patterns Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-27
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: DAT-002
+  title: "Data Model Relationship Patterns Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-27"
+  supersedes: "Split from DAT-001 v1.0 §6, §7, §14"
+  author:
+    name: Claude
+    role: Systems Architect
+  category: data-model-relationships
+  module_location: syn/models/
+  machine_readable_source: DAT-002.md
+  generated_at: "2025-11-27T12:00:00Z"
+
+# DAT Triad Split Architecture
+split_architecture:
+  dat_001:
+    focus: Core
+    content:
+      - Field type definitions
+      - Mandatory audit fields
+      - Soft delete patterns
+      - Canonical triplet alignment
+    key_sections: "§4-5, §9, §18"
+
+  dat_002:
+    focus: Relationships
+    content:
+      - ForeignKey patterns
+      - ManyToMany with through tables
+      - OneToOne relationships
+      - Cascade behavior (CASCADE, PROTECT, SET_NULL)
+      - Self-referential hierarchies
+      - Polymorphic patterns (GenericForeignKey)
+    key_sections: "§4-7"
+    applies_to:
+      - ForeignKey relationships
+      - OneToOneField relationships
+      - ManyToManyField with through tables
+      - Self-referential patterns
+      - Cascade behavior
+      - Polymorphic models
+    does_not_apply_to:
+      - Field type definitions (DAT-001)
+      - Database constraints (DAT-003)
+      - Query optimization (DAT-003)
+      - Migration safety (DAT-003)
+
+  dat_003:
+    focus: Constraints
+    content:
+      - UniqueConstraint
+      - CheckConstraint
+      - Indexing strategy
+      - Query optimization
+      - Migration safety
+    key_sections: "§4-10"
+
+compliance:
+  internal:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation Structure - Mandatory Sections
+      sections: ["§4"]
+    - standard: DAT-001
+      min_version: "2.0"
+      description: Data Model Core - Field Types, Audit Fields
+      sections: ["§4"]
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Security Architecture - Tenant Isolation
+      sections: ["§5.2"]
+    - standard: FLD-001
+      min_version: "1.0"
+      description: Field Naming Conventions
+      sections: ["§3"]
+  external:
+    - framework: "ISO 9001:2015"
+      clause: "§7.5"
+      description: Documented Information
+    - framework: "ISO 27001:2022"
+      clause: "A.8.1"
+      description: Asset Management
+
+related_standards:
+  - standard: DAT-001
+    min_version: "2.0"
+    relationship: "core field types"
+  - standard: DAT-003
+    min_version: "1.0"
+    relationship: "constraints and performance"
+  - standard: FLD-001
+    min_version: "1.0"
+    relationship: "field naming"
+
+# Relationship Patterns
+relationship_patterns:
+  foreign_key:
+    description: Many-to-one relationship
+    requirements:
+      - ALWAYS specify on_delete
+      - ALWAYS specify related_name
+      - Use db_index=True for performance
+      - Follow FLD-001 naming conventions
+    on_delete_options:
+      CASCADE:
+        use_when: Child is owned by parent
+        example: "GovernanceJudgement → GovernanceRule"
+      PROTECT:
+        use_when: Reference is critical
+        example: "Reflex → Primitive"
+      SET_NULL:
+        use_when: Reference is optional (null=True)
+        example: "Rule → approved_by"
+      DO_NOTHING:
+        use_when: NEVER USE
+        reason: Violates referential integrity
+
+  one_to_one:
+    description: One-to-one relationship with unique constraint
+    use_cases:
+      - User profiles (User → UserProfile)
+      - Model extensions
+      - 1:1 external mappings
+
+  many_to_many:
+    description: Many-to-many via join table
+    requirements:
+      - ALWAYS use explicit through tables
+      - Through tables MUST have audit fields
+      - Through tables MUST have tenant_id
+      - Use unique_together to prevent duplicates
+
+  self_referential:
+    description: Model referencing itself
+    patterns:
+      - Tree hierarchy (parent/children)
+      - Linked list (next_item)
+      - Version history (previous_version)
+
+  generic_foreign_key:
+    description: Polymorphic relationship via ContentType
+    use_cases:
+      - Audit logs for any model
+      - Comments on any entity
+      - Attachments
+
+# Cascade Decision Matrix
+cascade_matrix:
+  - relationship: "GovernanceJudgement → GovernanceRule"
+    on_delete: CASCADE
+    rationale: "Owned child"
+  - relationship: "ReflexExecution → Reflex"
+    on_delete: CASCADE
+    rationale: "Execution belongs to reflex"
+  - relationship: "Reflex → Primitive"
+    on_delete: PROTECT
+    rationale: "Primitive is shared resource"
+  - relationship: "GovernanceRule → approved_by"
+    on_delete: SET_NULL
+    rationale: "Optional reviewer"
+  - relationship: "UserProfile → User"
+    on_delete: CASCADE
+    rationale: "Profile extends user"
+  - relationship: "Event → Tenant"
+    on_delete: PROTECT
+    rationale: "Never cascade tenant deletion"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: normative
+      - number: "1.3"
+        title: "Split Architecture"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+
+  - number: 4
+    title: "FOREIGNKEY RELATIONSHIPS"
+    type: normative
+    rule: mandatory
+
+  - number: 5
+    title: "CASCADE BEHAVIOR"
+    type: normative
+    rule: mandatory
+
+  - number: 6
+    title: "ONETOONE AND MANYTOMANY RELATIONSHIPS"
+    type: normative
+    rule: mandatory
+
+  - number: 7
+    title: "SELF-REFERENTIAL AND POLYMORPHIC PATTERNS"
+    type: normative
+
+  - number: 8
+    title: "ANTI-PATTERNS"
+    type: normative
+    rule: prohibited
+
+  - number: 9
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+
+  - number: 10
+    title: "COMPLIANCE MAPPING"
+    type: normative
+
+# Anti-patterns
+anti_patterns:
+  - name: "Missing related_name"
+    severity: WARNING
+    description: "ForeignKey without explicit related_name"
+    correct_pattern: "related_name='judgements'"
+
+  - name: "DO_NOTHING on_delete"
+    severity: CRITICAL
+    description: "Using DO_NOTHING violates referential integrity"
+    correct_pattern: "Use CASCADE, PROTECT, or SET_NULL"
+
+  - name: "Auto-generated through tables"
+    severity: CRITICAL
+    description: "ManyToManyField without explicit through table"
+    correct_pattern: "through='ExplicitThroughModel'"
+
+  - name: "Missing tenant_id in through tables"
+    severity: CRITICAL
+    description: "Through table missing tenant isolation"
+    correct_pattern: "tenant_id = models.UUIDField(db_index=True)"
+
+acceptance_criteria:
+  - criterion: "ForeignKey on_delete"
+    metric: "100% explicit on_delete behavior"
+    method: "Model inspection"
+  - criterion: "ForeignKey related_name"
+    metric: "100% explicit related_name"
+    method: "Model inspection"
+  - criterion: "ForeignKey indexing"
+    metric: "100% db_index=True"
+    method: "Model inspection"
+  - criterion: "ManyToMany through tables"
+    metric: "100% explicit through tables"
+    method: "Model inspection"
+  - criterion: "Through table audit fields"
+    metric: "100% have created_at, updated_at, is_deleted, deleted_at"
+    method: "Model inspection"
+  - criterion: "Through table tenant isolation"
+    metric: "100% have tenant_id"
+    method: "Model inspection"

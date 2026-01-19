@@ -1,0 +1,562 @@
+# AUTH-001: Authentication Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-26
+
+metadata:
+  standard_id: AUTH-001
+  title: Authentication Standard
+  version: "1.0"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: null
+  author: "Claude (Systems Architect)"
+  machine_readable: AUTH-001.yaml
+
+compliance:
+  internal:
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§5"
+      requirement: "Security governance pipeline"
+    - standard: SEC-002
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Access control framework"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.1"
+      requirement: "Layer 1 gateway"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4"
+      requirement: "Event taxonomy"
+    - standard: DAT-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Credential classification"
+    - standard: ORG-001
+      version: "≥ 1.0"
+      section: "§10"
+      requirement: "Domain-linked identity"
+    - standard: CGS-1001
+      version: "≥ 2025-RC3"
+      section: "§4"
+      requirement: "Security governance rules"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.9.2"
+      requirement: "User access management"
+    - standard: "NIST SP 800-63B"
+      section: "§4-6"
+      requirement: "Digital identity guidelines"
+
+related_standards:
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "security architecture"
+  - standard: SEC-002
+    version: "≥ 1.0"
+    relationship: "security controls"
+  - standard: ORG-001
+    version: "≥ 1.0"
+    relationship: "domain-linked identity"
+  - standard: AUD-001
+    version: "≥ 1.0"
+    relationship: "authentication audit logging"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Core Authentication Terms"
+        type: normative
+      - number: "3.2"
+        title: "Authentication Flow Terms"
+        type: normative
+
+  - number: 4
+    title: "AUTHENTICATION ARCHITECTURE"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "SBL-001 Integration"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Authentication Event Flow"
+        type: normative
+      - number: "4.3"
+        title: "Domain-Linked Identity"
+        type: normative
+
+  - number: 5
+    title: "CREDENTIAL MANAGEMENT"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Password Requirements"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Multi-Factor Authentication"
+        type: normative
+        rule: mandatory
+      - number: "5.3"
+        title: "API Key Management"
+        type: normative
+        rule: mandatory
+
+  - number: 6
+    title: "SESSION MANAGEMENT"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "Session Lifecycle"
+        type: normative
+        rule: mandatory
+      - number: "6.2"
+        title: "Session Security Controls"
+        type: normative
+
+  - number: 7
+    title: "TOKEN ARCHITECTURE"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "JWT Structure"
+        type: normative
+        rule: mandatory
+      - number: "7.2"
+        title: "Token Refresh Flow"
+        type: normative
+
+  - number: 8
+    title: "STARTER REFLEXES"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "Authentication Security Reflexes"
+        type: normative
+
+  - number: 9
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Plaintext Credential Storage"
+        type: normative
+        rule: prohibited
+      - number: "9.2"
+        title: "Session Token in URL"
+        type: normative
+        rule: prohibited
+      - number: "9.3"
+        title: "Timing Attack Vulnerability"
+        type: normative
+        rule: prohibited
+      - number: "9.4"
+        title: "Missing Rate Limiting"
+        type: normative
+        rule: prohibited
+
+  - number: 10
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "10.2"
+        title: "Quality Gates"
+        type: normative
+
+  - number: 11
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "ISO 27001:2022"
+        type: normative
+      - number: "11.2"
+        title: "NIST SP 800-63B"
+        type: normative
+      - number: "11.3"
+        title: "SOC 2 (2023 TSC)"
+        type: normative
+
+# Authentication events (EVT-001 compliant)
+authentication_events:
+  - event: "identity.auth.attempt"
+    description: "Authentication initiated"
+    trigger: "Credentials submitted"
+
+  - event: "identity.auth.success"
+    description: "Authentication succeeded"
+    trigger: "Valid credentials"
+
+  - event: "identity.auth.failure"
+    description: "Authentication failed"
+    trigger: "Invalid credentials"
+
+  - event: "identity.auth.blocked"
+    description: "Authentication blocked by governance"
+    trigger: "Governance BLOCK judgment"
+
+  - event: "identity.session.created"
+    description: "Session established"
+    trigger: "Post-authentication"
+
+  - event: "identity.session.expired"
+    description: "Session timeout"
+    trigger: "Inactivity or absolute timeout"
+
+  - event: "identity.session.revoked"
+    description: "Session terminated"
+    trigger: "Logout or admin action"
+
+  - event: "identity.mfa.required"
+    description: "MFA challenge issued"
+    trigger: "MFA policy triggered"
+
+  - event: "identity.mfa.verified"
+    description: "MFA challenge passed"
+    trigger: "Valid MFA token"
+
+# Authentication governance rules
+governance_rules:
+  - id: "sec-auth-001"
+    name: "Block brute force login attempts"
+    trigger_event: "identity.auth.attempt"
+    condition: "≥5 failures/hour"
+    judgment: "BLOCK"
+    classification: "security.authentication"
+
+  - id: "sec-auth-002"
+    name: "Require MFA for privileged operations"
+    trigger_event: "identity.auth.attempt"
+    condition: "admin/superuser role + no MFA"
+    judgment: "BLOCK"
+    classification: "security.authentication"
+
+  - id: "sec-auth-003"
+    name: "Block blacklisted IPs"
+    trigger_event: "identity.auth.attempt"
+    condition: "IP in blacklist"
+    judgment: "BLOCK"
+    classification: "security.authentication"
+
+  - id: "sec-auth-004"
+    name: "Enforce password policy"
+    trigger_event: "identity.password.set"
+    condition: "complexity < threshold"
+    judgment: "BLOCK"
+    classification: "security.authentication"
+
+  - id: "sec-auth-005"
+    name: "Detect credential stuffing"
+    trigger_event: "identity.auth.attempt"
+    condition: "pattern match"
+    judgment: "BLOCK"
+    classification: "security.authentication"
+
+# Session governance rules
+session_rules:
+  - id: "sec-session-001"
+    name: "Session idle timeout"
+    condition: "30 min inactivity"
+    action: "Invalidate"
+
+  - id: "sec-session-002"
+    name: "Session hijacking detection"
+    condition: "IP change mid-session"
+    action: "Invalidate + alert"
+
+  - id: "sec-session-003"
+    name: "Password change invalidation"
+    condition: "Password updated"
+    action: "Invalidate all sessions"
+
+  - id: "sec-session-004"
+    name: "Concurrent session limit"
+    condition: ">3 active sessions"
+    action: "Block new"
+
+# Credential specifications
+credential_specs:
+  password:
+    min_length: 12
+    max_length: 128
+    complexity: "NIST (no forced special chars)"
+    breach_check: "HaveIBeenPwned API"
+    history: 12
+    hashing: "Argon2id (memory: 64MB, iterations: 3)"
+
+  mfa:
+    - method: "WebAuthn/FIDO2"
+      aal_level: "AAL3"
+      priority: "Primary"
+    - method: "TOTP"
+      aal_level: "AAL2"
+      priority: "Secondary"
+    - method: "SMS OTP"
+      aal_level: "AAL1"
+      priority: "Fallback only"
+
+  api_key:
+    format: "syn_[env]_[32-char-random]"
+    entropy: "256 bits"
+    storage: "SHA-256 hash only"
+    rotation: "90 days"
+    rate_limit: "1000 req/min default"
+
+# Session specifications
+session_specs:
+  absolute_timeout: "8 hours"
+  idle_timeout: "30 minutes"
+  token_rotation: "Every 2 hours"
+  concurrent_limit: 3
+  storage: "Redis (tenant-prefixed keys)"
+
+# JWT specifications
+jwt_specs:
+  algorithm: "RS256"
+  access_token_ttl: "15 minutes"
+  refresh_token_ttl: "7 days"
+  key_rotation: "30 days"
+  signing_key: "RSA 2048-bit minimum"
+
+# Starter reflexes
+starter_reflexes:
+  - id: "AUTH-001-RF-001"
+    name: "Failed Login Alert"
+    section: "§8.1"
+    trigger: "identity.auth.failure"
+    purpose: "Alert on multiple failed login attempts"
+    action: "notification.send"
+    confidence: 0.90
+    governance_category: security
+
+  - id: "AUTH-001-RF-002"
+    name: "Account Lockout Handler"
+    section: "§8.1"
+    trigger: "identity.auth.blocked"
+    purpose: "Automatically lock accounts after brute force detection"
+    action: "identity.lock_account"
+    confidence: 0.95
+    governance_category: security
+
+  - id: "AUTH-001-RF-003"
+    name: "Session Revocation on Password Change"
+    section: "§8.1"
+    trigger: "identity.password.changed"
+    purpose: "Revoke all sessions when password changes"
+    action: "identity.revoke_all_sessions"
+    confidence: 0.99
+    governance_category: security
+
+  - id: "AUTH-001-RF-004"
+    name: "Suspicious IP Monitor"
+    section: "§8.1"
+    trigger: "identity.auth.attempt"
+    purpose: "Flag authentication attempts from low-reputation IPs"
+    action: "security.flag_suspicious"
+    confidence: 0.85
+    governance_category: security
+
+  - id: "AUTH-001-RF-005"
+    name: "MFA Enrollment Reminder"
+    section: "§8.1"
+    trigger: "identity.auth.success"
+    purpose: "Remind users to enable MFA after multiple logins"
+    action: "notification.send"
+    confidence: 0.90
+    governance_category: operational
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "AUTH-001-AP-001"
+    name: "Plaintext Credential Storage"
+    section: "§9.1"
+    description: "Storing credentials in plaintext"
+    rule: prohibited
+    severity: critical
+
+  - id: "AUTH-001-AP-002"
+    name: "Session Token in URL"
+    section: "§9.2"
+    description: "Passing session tokens via URL parameters"
+    rule: prohibited
+    severity: high
+
+  - id: "AUTH-001-AP-003"
+    name: "Timing Attack Vulnerability"
+    section: "§9.3"
+    description: "Early return on username check revealing valid usernames"
+    rule: prohibited
+    severity: high
+
+  - id: "AUTH-001-AP-004"
+    name: "Missing Rate Limiting"
+    section: "§9.4"
+    description: "Allowing unlimited authentication attempts"
+    rule: prohibited
+    severity: critical
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Governance Rules"
+      metric: "All sec-auth-* rules active"
+      validation: "GovernanceRule query"
+
+    - criterion: "Password Hashing"
+      metric: "Argon2id for all passwords"
+      validation: "Configuration audit"
+
+    - criterion: "MFA Support"
+      metric: "WebAuthn + TOTP operational"
+      validation: "Feature test"
+
+    - criterion: "Session Management"
+      metric: "Redis with tenant-prefixed keys"
+      validation: "Cache audit"
+
+    - criterion: "Token Architecture"
+      metric: "RS256 JWT with rotation"
+      validation: "Token validation test"
+
+    - criterion: "API Key Management"
+      metric: "90-day rotation enforced"
+      validation: "Expiry monitoring"
+
+    - criterion: "Starter Reflexes"
+      metric: "All 5 reflexes deployed"
+      validation: "Reflex inventory"
+
+  quality_gates:
+    - gate: "Security Test Coverage"
+      requirement: "≥95% for authentication"
+      evidence: "pytest --cov"
+
+    - gate: "Brute Force Protection"
+      requirement: "Block after 5 attempts"
+      evidence: "sec-auth-001 test"
+
+    - gate: "MFA Enforcement"
+      requirement: "100% for privileged"
+      evidence: "sec-auth-002 test"
+
+    - gate: "Session Hijacking Detection"
+      requirement: "IP change detected"
+      evidence: "sec-session-002 test"
+
+    - gate: "Credential Breach Check"
+      requirement: "HaveIBeenPwned integration"
+      evidence: "API test"
+
+# Cross-references
+cross_references:
+  - source: "AUTH-001 §4.1"
+    target: "SBL-001 §6.1"
+    relationship: "Layer 1 gateway integration"
+
+  - source: "AUTH-001 §4.3"
+    target: "ORG-001 §10.2"
+    relationship: "Domain-linked identity"
+
+  - source: "AUTH-001 §4.3"
+    target: "SEC-001 §9.8.3"
+    relationship: "Identity propagation"
+
+  - source: "AUTH-001 §5.2"
+    target: "SEC-002 §4.1"
+    relationship: "MFA requirements"
+
+  - source: "AUTH-001 §6.1"
+    target: "SEC-002 §4.3"
+    relationship: "Session management"
+
+  - source: "AUTH-001 §6.1"
+    target: "SEC-001 §9.7"
+    relationship: "Cache security patterns"
+
+# Compliance mapping
+compliance_mapping:
+  iso_27001:
+    - control: "A.9.2.1"
+      requirement: "User Registration"
+      implementation: "§5.1 password policy"
+
+    - control: "A.9.2.4"
+      requirement: "Secret Authentication Info"
+      implementation: "§5.1-5.3 credential management"
+
+    - control: "A.9.3.1"
+      requirement: "Use of Secret Auth Info"
+      implementation: "§5.2 MFA, §7 tokens"
+
+    - control: "A.9.4.2"
+      requirement: "Secure Log-on Procedures"
+      implementation: "§4 authentication architecture"
+
+    - control: "A.9.4.3"
+      requirement: "Password Management"
+      implementation: "§5.1 password requirements"
+
+  nist_800_63b:
+    - section: "§4.1"
+      requirement: "AAL1 Requirements"
+      implementation: "§5.1 password policy"
+
+    - section: "§4.2"
+      requirement: "AAL2 Requirements"
+      implementation: "§5.2 MFA (TOTP)"
+
+    - section: "§4.3"
+      requirement: "AAL3 Requirements"
+      implementation: "§5.2 MFA (WebAuthn)"
+
+    - section: "§5.1"
+      requirement: "Memorized Secrets"
+      implementation: "§5.1 password requirements"
+
+    - section: "§6"
+      requirement: "Session Management"
+      implementation: "§6 session lifecycle"
+
+  soc2:
+    - criteria: "CC6.1"
+      requirement: "Logical Access"
+      implementation: "§4 authentication architecture"
+
+    - criteria: "CC6.3"
+      requirement: "Auth Mechanisms"
+      implementation: "§5 credential management"
+
+    - criteria: "CC6.7"
+      requirement: "Access Removal"
+      implementation: "§6.2 session revocation"

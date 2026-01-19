@@ -1,0 +1,815 @@
+# ECONF-001: Event Configuration Standard
+# Machine-readable specification per SCG-001/SCG-002
+
+standard_id: ECONF-001
+title: Event Configuration Standard
+version: 1.0.0
+status: draft
+category: configuration
+
+metadata:
+  author: Synara Standards Committee
+  created: "2025-11-29"
+  last_updated: "2025-11-29"
+
+dependencies:
+  - DOC-001   # Documentation standard
+  - XRF-001   # Cross-reference standard
+  - EVT-001   # Event taxonomy
+  - EVT-002   # Event implementation
+  - SCG-001   # Code generator
+  - DAT-001   # Data types
+  - AUD-001   # Audit standard
+  - SEC-001   # Security architecture
+  - COG-001   # Cognition module standard
+  - COG-002   # Cognition engine standard
+  - SCH-001   # Cognitive Scheduler standard
+  - SCH-002   # Scheduler Advanced Operations
+  - SCH-003   # Scheduler Intelligence
+
+# Priority Levels
+priority_levels:
+  - name: CRITICAL
+    value: 1
+    retention_days: 365
+    audit_required: true
+  - name: HIGH
+    value: 2
+    retention_days: 180
+    audit_required: true
+  - name: ELEVATED
+    value: 3
+    retention_days: 90
+    audit_required: true
+  - name: NORMAL
+    value: 4
+    retention_days: 90
+    audit_required: false
+  - name: LOW
+    value: 5
+    retention_days: 30
+    audit_required: false
+  - name: BACKGROUND
+    value: 6
+    retention_days: 7
+    audit_required: false
+
+# Event Namespaces
+namespaces:
+  security:
+    category: security
+    handler_module: syn.security.events
+    event_count: 19
+    events:
+      # Authentication
+      - security.auth.login_attempted
+      - security.auth.login_succeeded
+      - security.auth.login_failed
+      - security.auth.logout
+      - security.auth.mfa_challenged
+      - security.auth.mfa_verified
+      - security.auth.mfa_failed
+      # Session
+      - security.session.created
+      - security.session.expired
+      - security.session.revoked
+      # Access
+      - security.access.granted
+      - security.access.denied
+      - security.access.elevated
+      # Token
+      - security.token.issued
+      - security.token.refreshed
+      - security.token.revoked
+      # Threat
+      - security.threat.detected
+      - security.threat.blocked
+      - security.policy.violated
+
+  identity:
+    category: identity
+    handler_module: syn.iam.events
+    event_count: 16
+    events:
+      # User
+      - identity.user.created
+      - identity.user.updated
+      - identity.user.deleted
+      - identity.user.activated
+      - identity.user.deactivated
+      - identity.user.locked
+      - identity.user.unlocked
+      - identity.user.password_changed
+      - identity.user.password_reset_requested
+      - identity.user.email_verified
+      # Role
+      - identity.role.assigned
+      - identity.role.revoked
+      # Permission
+      - identity.permission.granted
+      - identity.permission.revoked
+      # API Key
+      - identity.api_key.created
+      - identity.api_key.revoked
+
+  tenant:
+    category: tenant
+    handler_module: syn.org.events
+    event_count: 12
+    events:
+      # Lifecycle
+      - tenant.created
+      - tenant.updated
+      - tenant.activated
+      - tenant.suspended
+      - tenant.terminated
+      # Quota
+      - tenant.quota.updated
+      - tenant.quota.exceeded
+      # Feature
+      - tenant.feature.enabled
+      - tenant.feature.disabled
+      # Domain
+      - tenant.domain.added
+      - tenant.domain.removed
+      - tenant.billing.updated
+
+  forms:
+    category: domain
+    handler_module: syn.forms.events
+    event_count: 16
+    events:
+      # Schema
+      - forms.schema.created
+      - forms.schema.updated
+      - forms.schema.published
+      - forms.schema.unpublished
+      - forms.schema.deleted
+      # Instance
+      - forms.instance.created
+      - forms.instance.updated
+      - forms.instance.submitted
+      - forms.instance.approved
+      - forms.instance.rejected
+      - forms.instance.validation_failed
+      # Draft
+      - forms.draft.saved
+      - forms.draft.converted
+      - forms.draft.deleted
+      # Reflex
+      - forms.reflex.triggered
+      - forms.reflex.completed
+
+  binder:
+    category: domain
+    handler_module: syn.binder.events
+    event_count: 17
+    events:
+      # Document
+      - binder.document.created
+      - binder.document.updated
+      - binder.document.submitted
+      - binder.document.approved
+      - binder.document.rejected
+      - binder.document.superseded
+      - binder.document.archived
+      # Signature
+      - binder.signature.created
+      - binder.signature.verified
+      # Training
+      - binder.training.assigned
+      - binder.training.completed
+      - binder.training.expired
+      - binder.training.expiring_soon
+      # Integrity
+      - binder.integrity.verified
+      - binder.integrity.violation
+      # Review
+      - binder.review.due
+      - binder.review.overdue
+
+  task:
+    category: domain
+    handler_module: syn.tasks.events
+    event_count: 6
+    events:
+      - task.created
+      - task.updated
+      - task.assigned
+      - task.status_changed
+      - task.completed
+      - task.overdue.high_priority
+
+  audit:
+    category: system
+    handler_module: syn.audit.events
+    event_count: 2
+    events:
+      - audit.entry.created
+      - audit.correction
+
+  risk:
+    category: domain
+    handler_module: syn.audit.events
+    event_count: 13
+    events:
+      # Lifecycle (7)
+      - risk.created
+      - risk.updated
+      - risk.mitigated
+      - risk.failed
+      - risk.accepted
+      - risk.retired
+      - risk.closed
+      # RPN/Level (3) - RCONF-001 §3.8 ARC-RISK-TASK
+      - risk.scores.changed
+      - risk.rpn.recalculated
+      - risk.level.changed
+      # Analysis (2)
+      - risk.high_rpn_detected
+      - risk.fmea.requested
+      # Cross-domain
+      - governance.risk_alerted
+
+  # Analysis Namespace (COG-RCA trigger events)
+  analysis:
+    _section: "ECONF-001 §9.7"
+    _reference: "COG-001 §5, RCONF-001 §10"
+    category: system
+    handler_module: syn.cognition.events
+    event_count: 2
+    events:
+      - analysis.rca.requested
+      - analysis.fmea.requested
+
+  governance:
+    _section: "ECONF-001 §9.4-9.6"
+    _reference: "GOV-001 §5, GOV-002 §6"
+    category: system
+    handler_module: syn.synara.events
+    event_count: 15
+    events:
+      # Rule events (3)
+      - governance.rule.created
+      - governance.rule.evaluated
+      - governance.rule.updated
+      # Escalation events (3)
+      - governance.escalation.triggered
+      - governance.escalation.resolved
+      - governance.escalation.escalated_up
+      # Approval events (7) - GOV-001 §5.2
+      - governance.approval.required
+      - governance.approval.pending
+      - governance.approval.signed
+      - governance.approval.approved
+      - governance.approval.rejected
+      - governance.approval.expired
+      - governance.approval.cancelled
+      # Judgment events (2) - GOV-002 §6.3
+      - governance.judgment.rendered
+      - governance.judgment.logged
+
+  policy:
+    _section: "ECONF-001 §9.6"
+    _reference: "POL-001 §4"
+    category: system
+    handler_module: syn.synara.events
+    event_count: 3
+    events:
+      - policy.decision.evaluated
+      - policy.decision.aggregated
+      - policy.confidence.updated
+
+  erm:
+    _section: "ECONF-001 §10"
+    _reference: "ERM-002 §4"
+    category: domain
+    handler_module: syn.erm.events
+    event_count: 15
+    events:
+      # Party lifecycle (5)
+      - erm.party.created
+      - erm.party.updated
+      - erm.party.status_changed
+      - erm.party.tier_changed
+      - erm.party.deleted
+      # Contact (3)
+      - erm.contact.created
+      - erm.contact.updated
+      - erm.contact.deactivated
+      # Interaction (2)
+      - erm.interaction.logged
+      - erm.interaction.follow_up_required
+      # Health/Risk (5)
+      - erm.health.threshold_crossed
+      - erm.health.recalculated
+      - erm.risk.indicator_triggered
+      - erm.review.due
+      - erm.no_contact.warning
+
+  cognition:
+    _section: "ECONF-001 §11"
+    _reference: "COG-001 §5, COG-002 §5"
+    category: system
+    handler_module: syn.cognition.events
+    event_count: 23
+    events:
+      # Session Events (4) - COG-001 §5.1
+      - cognition.session.started
+      - cognition.session.status_changed
+      - cognition.session.closed
+      - cognition.session.reopened
+      # Graph Events (6) - COG-001 §5.2
+      - cognition.node.added
+      - cognition.node.updated
+      - cognition.node.status_changed
+      - cognition.edge.added
+      - cognition.evidence.attached
+      - cognition.graph.initialized
+      # Reasoning Events (10) - COG-002 §5.3
+      - cognition.hypothesis.generated
+      - cognition.hypothesis.validated
+      - cognition.hypotheses.collapsed
+      - cognition.contradiction.detected
+      - cognition.dissonance.detected
+      - cognition.counterfactual.simulated
+      - cognition.root_cause.identified
+      - cognition.effectiveness.validated
+      - cognition.mitigation.approved
+      - cognition.failure_mode.escalated
+      # Confidence Events (3) - COG-001 §5.4
+      - cognition.confidence.updated
+      - cognition.bias.detected
+      - cognition.engine.governance_escalated
+
+  scheduler:
+    _section: "ECONF-001 §9.17-9.25"
+    _reference: "SCH-001 §4-6, SCH-002 §4-10, SCH-003 §4-11"
+    category: system
+    handler_module: syn.scheduler.events
+    event_count: 32
+    events:
+      # Task Lifecycle (7) - SCH-001 §4-5
+      - sched.task.enqueued
+      - sched.task.started
+      - sched.task.completed
+      - sched.task.failed
+      - sched.task.rejected
+      - sched.task.throttled
+      - sched.task.cancelled
+      # Worker/Queue (5) - SCH-001 §5, PCONF-001 §16
+      - sched.worker.started
+      - sched.worker.stopped
+      - sched.queue.depth_warning
+      - sched.queue.purged
+      - sched.queue.drained
+      # Circuit Breaker (3) - SCH-002 §4
+      - sched.circuit.opened
+      - sched.circuit.half_opened
+      - sched.circuit.closed
+      # DLQ (3) - SCH-002 §10
+      - sched.dlq.entry_added
+      - sched.dlq.entry_retried
+      - sched.dlq.entry_discarded
+      # Quota/Rate (4) - SCH-002 §6-7, SCH-001 §7
+      - sched.quota.exceeded
+      - sched.cascade.depth_exceeded
+      - sched.confidence.decayed
+      - sched.sla.violated
+      # Priority/Governance (4) - SCH-003 §4-5
+      - sched.priority.recalculated
+      - sched.governance.approved
+      - sched.governance.denied
+      - sched.governance.escalated
+      # DAG (6) - SCH-003 §8
+      - sched.dag.created
+      - sched.dag.started
+      - sched.dag.node_completed
+      - sched.dag.node_failed
+      - sched.dag.completed
+      - sched.dag.cancelled
+      # ML (2) - SCH-003 §11
+      - sched.ml.model_updated
+      - sched.anomaly.detected
+
+  # ---------------------------------------------------------------------------
+  # QMS - Quality Management System Events (QMS-001 §5)
+  # ---------------------------------------------------------------------------
+  qms:
+    _section: "ECONF-001 §12"
+    _reference: "QMS-001 §5"
+    category: domain
+    handler_module: syn.qms.events
+    event_count: 85
+    events:
+      # NCR Events (11) - QMS-001 §3.2
+      - qms.ncr.identified
+      - qms.ncr.created
+      - qms.ncr.containment_assigned
+      - qms.ncr.containment_complete
+      - qms.ncr.investigation_started
+      - qms.ncr.investigation_complete
+      - qms.ncr.disposition_requested
+      - qms.ncr.disposition_approved
+      - qms.ncr.closed
+      - qms.ncr.escalated_to_capa
+      - qms.ncr.reopened
+      # CAPA Events (14) - QMS-001 §3.3
+      - qms.capa.initiated
+      - qms.capa.created
+      - qms.capa.investigation_started
+      - qms.capa.root_cause_identified
+      - qms.capa.actions_planned
+      - qms.capa.implementation_started
+      - qms.capa.implementation_complete
+      - qms.capa.effectiveness_review_started
+      - qms.capa.effectiveness_validated
+      - qms.capa.effectiveness_failed
+      - qms.capa.closure_requested
+      - qms.capa.closed
+      - qms.capa.reopened
+      - qms.capa.overdue
+      # Complaint Events (12) - QMS-001 §3.5
+      - qms.complaint.received
+      - qms.complaint.created
+      - qms.complaint.acknowledged
+      - qms.complaint.investigation_started
+      - qms.complaint.investigation_complete
+      - qms.complaint.resolution_started
+      - qms.complaint.resolution_complete
+      - qms.complaint.response_sent
+      - qms.complaint.closed
+      - qms.complaint.escalated_to_capa
+      - qms.complaint.regulatory_reportable
+      - qms.complaint.pattern_detected
+      # Supplier Events (13) - QMS-001 §3.4
+      - qms.supplier.identified
+      - qms.supplier.assessment_started
+      - qms.supplier.assessment_complete
+      - qms.supplier.evaluation_requested
+      - qms.supplier.evaluation_approved
+      - qms.supplier.evaluation_rejected
+      - qms.supplier.approved
+      - qms.supplier.conditionally_approved
+      - qms.supplier.suspended
+      - qms.supplier.disqualified
+      - qms.supplier.review_due
+      - qms.supplier.performance_updated
+      - qms.supplier.issue_escalated_to_capa
+      - qms.supplier.performance_issue
+      # Supplier Claim Events (14) - QMS-001 §3.4.1
+      - qms.supplier_claim.created
+      - qms.supplier_claim.notified
+      - qms.supplier_claim.response_received
+      - qms.supplier_claim.response_logged
+      - qms.supplier_claim.resolution_approved
+      - qms.supplier_claim.credit_received
+      - qms.supplier_claim.replacement_received
+      - qms.supplier_claim.material_returned
+      - qms.supplier_claim.resolution_complete
+      - qms.supplier_claim.closed
+      - qms.supplier_claim.escalated
+      - qms.supplier_claim.dispute
+      - qms.supplier_claim.pattern_detected
+      - qms.supplier_claim.scar_issued
+      # SCAR Events (5) - QMS-001 §3.4.1.1
+      - qms.scar.created
+      - qms.scar.response_received
+      - qms.scar.implemented
+      - qms.scar.effectiveness_verified
+      - qms.scar.closed
+      # Receiving Events (2) - QMS-001 §3.4
+      - qms.receiving.inspection_complete
+      - qms.receiving.inspection_failed
+      # Audit Events (15) - QMS-001 §3.6
+      - qms.audit.program_due
+      - qms.audit.scheduled
+      - qms.audit.plan_created
+      - qms.audit.plan_approved
+      - qms.audit.started
+      - qms.audit.completed
+      - qms.audit.report_drafted
+      - qms.audit.report_issued
+      - qms.audit.external_scheduled
+      - qms.finding.created
+      - qms.finding.response_due
+      - qms.finding.response_submitted
+      - qms.finding.response_complete
+      - qms.finding.escalated_to_capa
+      - qms.finding.closed
+      # Training Events (12) - QMS-001 §3.7
+      - qms.training.need_identified
+      - qms.training.created
+      - qms.training.assigned
+      - qms.training.started
+      - qms.training.completed
+      - qms.training.assessment_started
+      - qms.training.assessment_passed
+      - qms.training.assessment_failed
+      - qms.training.recorded
+      - qms.training.acknowledge_required
+      - qms.training.acknowledged
+      - qms.training.overdue
+      # Management Review Events (8) - QMS-001 §3.8
+      - qms.mgmt_review.due
+      - qms.mgmt_review.scheduled
+      - qms.mgmt_review.inputs_requested
+      - qms.mgmt_review.inputs_ready
+      - qms.mgmt_review.started
+      - qms.mgmt_review.completed
+      - qms.mgmt_review.documented
+      - qms.mgmt_review.actions_assigned
+
+# SCG Folder Structure
+scg_structure:
+  base_path: standards/events
+  folders:
+    - path: _base
+      files: [priority.yaml, event_schema.yaml, registration.yaml]
+    - path: security
+      files: [auth.yaml, session.yaml, access.yaml, token.yaml, threat.yaml]
+    - path: identity
+      files: [user.yaml, role.yaml, api_key.yaml]
+    - path: tenant
+      files: [lifecycle.yaml, quota.yaml, feature.yaml, domain.yaml]
+    - path: forms
+      files: [schema.yaml, instance.yaml, draft.yaml, reflex.yaml]
+    - path: binder
+      files: [document.yaml, signature.yaml, training.yaml, integrity.yaml, review.yaml]
+    - path: task
+      files: [lifecycle.yaml]
+    - path: audit
+      files: [entry.yaml]
+    - path: risk
+      files: [lifecycle.yaml, rpn.yaml, fmea.yaml]
+    - path: analysis
+      files: [_namespace.yaml, rca.yaml, capa.yaml, fmea.yaml]
+    - path: capa
+      files: [_namespace.yaml, lifecycle.yaml, effectiveness.yaml]
+    - path: governance
+      files: [rule.yaml, escalation.yaml]
+    - path: erm
+      files: [_namespace.yaml, party.yaml, contact.yaml, interaction.yaml, health.yaml]
+    - path: cognition
+      files: [_namespace.yaml, session.yaml, graph.yaml, reasoning.yaml, confidence.yaml]
+    - path: scheduler
+      files: [_namespace.yaml, task.yaml, worker.yaml, circuit.yaml, dlq.yaml, quota.yaml, priority.yaml, dag.yaml, ml.yaml]
+    - path: qms
+      files: [_namespace.yaml, ncr.yaml, capa.yaml, complaint.yaml, supplier.yaml, audit.yaml, training.yaml, mgmt_review.yaml]
+
+# Reflex Arc Integration (per REF-002 §3.3, ECONF-001 §3.7)
+reflex_arc_integration:
+  _section: "ECONF-001 §3.7"
+  _reference: "REF-002 §3.3, RCONF-001 §3.8"
+  description: "Events serve as sensory input and output signals of reflex arcs"
+
+  event_roles:
+    - role: trigger_event
+      description: "Initiates reflex execution"
+      example: "sched.task.failed → TaskFailedRetryReflex"
+    - role: emitted_event
+      description: "Output from reflex/primitive execution"
+      example: "sched.task.enqueued ← reflex output"
+    - role: cascade_event
+      description: "Triggers downstream reflex arc"
+      example: "sched.task.enqueued → GovernancePreflightReflex"
+
+  arc_trigger_events:
+    security: [security.auth.failed, security.threat.detected, security.privilege.changed]
+    scheduler: [sched.task.failed, sched.task.completed, sched.quota.exceeded, sched.dag.node_completed]
+    analysis: [analysis.rca.requested, analysis.capa.requested, analysis.fmea.requested]
+    capa: [capa.created, capa.effectiveness.submitted]
+    cognition: [cognition.session.started, cognition.node.added, cognition.hypothesis.generated, cognition.evidence.attached]
+    risk: [risk.scores.changed, risk.rpn.recalculated, risk.level.changed, risk.fmea.requested]
+
+  arc_emitted_events:
+    scheduler: [sched.task.enqueued, sched.circuit.opened, sched.dlq.entry_added, sched.dag.created]
+    cognition: [cognition.session.started, cognition.graph.initialized, cognition.root_cause.identified, cognition.effectiveness.validated]
+    capa: [capa.effectiveness.validated, capa.closed]
+    risk: [risk.rpn.recalculated, risk.level.changed, task.created]
+
+# Reflex-Triggered Events
+reflex_events:
+  - event: binder.training.expired
+    trigger: scheduled
+    frequency: daily
+  - event: binder.training.expiring_soon
+    trigger: scheduled
+    frequency: daily
+  - event: binder.review.due
+    trigger: scheduled
+    frequency: annual
+  - event: task.overdue.high_priority
+    trigger: scheduled
+    frequency: daily
+  - event: risk.high_rpn_detected
+    trigger: on_save
+    frequency: immediate
+  - event: erm.review.due
+    trigger: scheduled
+    frequency: daily
+  - event: erm.no_contact.warning
+    trigger: scheduled
+    frequency: daily
+  # Scheduler reflex events
+  - event: sched.circuit.opened
+    trigger: on_failure_threshold
+    frequency: immediate
+  - event: sched.dlq.entry_added
+    trigger: on_max_retries
+    frequency: immediate
+  - event: sched.quota.exceeded
+    trigger: on_threshold
+    frequency: immediate
+  - event: sched.cascade.depth_exceeded
+    trigger: on_cascade
+    frequency: immediate
+  - event: sched.sla.violated
+    trigger: on_deadline
+    frequency: immediate
+  - event: sched.anomaly.detected
+    trigger: on_ml_analysis
+    frequency: immediate
+
+# Specification Compliance Tracking
+specification_compliance:
+  coverage_percentage: 88
+  status: COMPLIANT
+  last_audit: "2025-11-29"
+  by_section:
+    priority_levels: 100
+    security_events: 100
+    identity_events: 100
+    tenant_events: 100
+    forms_events: 100
+    binder_events: 100
+    governance_events: 100
+    cognition_events: 100
+    scheduler_events: 100
+    qms_events: 100
+    erm_events: 100
+  scg_readiness:
+    yaml_valid: true
+    references_resolved: true
+    event_schemas_complete: true
+
+# Event Summary Statistics
+summary:
+  total_events: 292  # 185 base + 107 QMS
+  by_priority:
+    CRITICAL: 24  # +5 QMS (regulatory, escalations) +2 (claim disputes)
+    HIGH: 88  # +20 QMS (CAPA, NCR, complaints) +10 (supplier claims)
+    ELEVATED: 28  # +10 QMS (supplier, audit) +8 (SCAR, receiving)
+    NORMAL: 132  # +45 QMS (training, mgmt review, lifecycle) +2 (claim resolution)
+    LOW: 16  # +5 QMS
+    BACKGROUND: 4  # +1 QMS
+  by_category:
+    security: 19
+    identity: 16
+    tenant: 12
+    domain: 179  # +107 QMS
+    system: 65  # cognition + scheduler + analysis
+  by_namespace:
+    security: 19
+    identity: 16
+    tenant: 12
+    forms: 16
+    binder: 17
+    task: 6
+    audit: 2
+    risk: 13  # +4: scores.changed, rpn.recalculated, level.changed, fmea.requested
+    analysis: 3  # rca.requested, capa.requested, fmea.requested
+    capa: 5  # created, updated, effectiveness.submitted, effectiveness.validated, closed
+    governance: 6
+    erm: 15
+    cognition: 23  # Session:4, Graph:6, Reasoning:10, Confidence:3
+    scheduler: 32  # Task:7, Worker:5, Circuit:3, DLQ:3, Quota:4, Priority:4, DAG:6, ML:2
+    qms: 107  # NCR:11, CAPA:14, Complaint:12, Supplier:14, SupplierClaim:14, SCAR:5, Receiving:2, Audit:15, Training:12, MgmtReview:8
+
+# Taxonomy Scope (ECONF-001 §3.6, SYS-100 §8.7)
+taxonomy_scope:
+  _section: "ECONF-001 §3.6"
+  principle: "Event configuration taxonomies are system infrastructure, not user-facing domain concepts"
+  polymorphic_taxonomy_reference: "SYS-100 §8.7"
+
+  system_level_constants:
+    _note: "Fixed infrastructure - NOT user-customizable"
+    - { taxonomy: priority_levels, purpose: "Event processing order", customizable: false }
+    - { taxonomy: namespaces, purpose: "Module organization", customizable: false }
+    - { taxonomy: categories, purpose: "Routing and handling", customizable: false }
+
+  user_extensions:
+    _note: "Users extend via catalog registration, not by modifying core definitions"
+    pattern: "Register domain-specific events in config/events/custom/"
+    example_namespace: crm
+    payload_taxonomies: "Reference registries (e.g., StatusRegistry) for domain values"
+
+# Acceptance Criteria
+acceptance_criteria:
+  configuration:
+    - id: ACC-ECF-001
+      criterion: Events follow namespace.entity.action pattern
+      method: regex_validation
+    - id: ACC-ECF-002
+      criterion: Payload schemas are valid JSON Schema
+      method: schema_validation
+    - id: ACC-ECF-003
+      criterion: Priority levels match defined enum
+      method: enum_check
+    - id: ACC-ECF-004
+      criterion: Required fields present in payloads
+      method: field_check
+    - id: ACC-ECF-005
+      criterion: Audit flags correctly set
+      method: category_rules
+    - id: ACC-ECF-006
+      criterion: Handler modules importable
+      method: import_test
+  scg_integration:
+    - id: ACC-SCG-001
+      criterion: YAML files parseable by SCG
+      method: scg_parse_test
+    - id: ACC-SCG-002
+      criterion: Generated classes match specs
+      method: diff_comparison
+    - id: ACC-SCG-003
+      criterion: Event registration works
+      method: registration_test
+
+# Compliance Mapping
+compliance:
+  soc2:
+    - control: CC6.1
+      implementation: security.access.*, identity.role.*
+    - control: CC6.6
+      implementation: All security.* events
+    - control: CC6.7
+      implementation: security.threat.*, security.access.denied
+    - control: CC7.2
+      implementation: audit.entry.created
+    - control: CC8.1
+      implementation: binder.document.*, forms.schema.*
+  iso27001:
+    - control: A.5.15
+      implementation: identity.*, security.access.*
+    - control: A.8.15
+      implementation: All events with requires_audit=true
+    - control: A.8.16
+      implementation: All HIGH/CRITICAL priority events
+  cfr21_part11:
+    - requirement: "§11.10(a)"
+      implementation: forms.instance.validation_failed
+    - requirement: "§11.10(d)"
+      implementation: binder.*, forms.* with audit
+    - requirement: "§11.10(e)"
+      implementation: security.auth.*, security.access.*
+    - requirement: "§11.50"
+      implementation: binder.signature.* events
+    - requirement: "§11.70"
+      implementation: binder.signature.created payload
+
+# Cross-References
+cross_references:
+  - section: S3
+    standards: [EVT-001, EVT-002, SCG-001]
+    topic: Event Architecture
+  - section: S4
+    standards: [SEC-001, AUD-001]
+    topic: Security Events
+  - section: S5
+    standards: [IAM-001, ORG-001]
+    topic: Identity/Tenant Events
+  - section: S6
+    standards: [FORM-001, FORM-002]
+    topic: Forms Events
+  - section: S7
+    standards: [BIND-001, BIND-002]
+    topic: Binder Events
+  - section: S8
+    standards: [TASK-001, AUD-002]
+    topic: Task/Audit Events
+  - section: S9
+    standards: [RISK-002, GOV-002]
+    topic: Risk/Governance Events
+
+# Supersedes
+supersedes:
+  - standard: EVT-002
+    section: Event definitions
+  - standard: FORM-002
+    section: "§4 Events"
+  - standard: BIND-002
+    section: "§4 Events"
+  - standard: TASK-002
+    section: Event section
+  - standard: RISK-002
+    section: Event section
+  - standard: GOV-002
+    section: Event section
+
+# Revision History
+revision_history:
+  - version: 1.0.0
+    date: "2025-11-29"
+    author: Synara Standards Committee
+    changes: Initial event configuration standard

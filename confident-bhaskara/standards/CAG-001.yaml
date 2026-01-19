@@ -1,0 +1,780 @@
+# =============================================================================
+# CAG-001: Cognitive Agent Architecture Standard (Machine-Readable)
+# =============================================================================
+# Standard Code: CAG-001
+# Version: 1.0.0
+# Status: APPROVED
+# Created: 2025-12-20
+# Author: Claude Opus 4.5
+# XRF-001 Compliant: true
+# DOC-001 Compliant: v3.0
+# =============================================================================
+
+metadata:
+  standard_code: "CAG-001"
+  title: "Cognitive Agent Architecture Standard"
+  version: "1.0.0"
+  status: "APPROVED"
+  created: "2025-12-20"
+  author: "Claude Opus 4.5"
+  process: "S_feature_deployment.yaml (COG-AGENT-001)"
+  human_readable: "CAG-001.md"
+
+# =============================================================================
+# XRF METADATA (Cross-Reference Format per XRF-001)
+# =============================================================================
+
+xrf:
+  document_id: "CAG-001"
+  version: "1.0.0"
+  canonical_sections:
+    - id: "§1"
+      title: "SCOPE AND PURPOSE"
+    - id: "§2"
+      title: "NORMATIVE REFERENCES"
+    - id: "§3"
+      title: "TERMINOLOGY"
+    - id: "§4"
+      title: "DATA MODELS"
+    - id: "§5"
+      title: "LIFECYCLE"
+    - id: "§6"
+      title: "GOVERNANCE"
+    - id: "§7"
+      title: "DOMAIN ISOLATION"
+    - id: "§8"
+      title: "API"
+    - id: "§9"
+      title: "CTG INTEGRATION"
+    - id: "§10"
+      title: "EVENTS"
+    - id: "§11"
+      title: "ANTI-PATTERNS"
+    - id: "§12"
+      title: "ACCEPTANCE CRITERIA"
+    - id: "§13"
+      title: "COMPLIANCE MAPPING"
+
+  outbound_references:
+    - target: "DOC-001"
+      version: ">=3.0"
+      sections: ["§4"]
+      relationship: "complies_with"
+    - target: "DOC-002"
+      version: ">=1.0"
+      sections: ["§8"]
+      relationship: "complies_with"
+    - target: "XRF-001"
+      version: ">=1.0"
+      sections: ["§3"]
+      relationship: "complies_with"
+    - target: "SDK-001"
+      version: ">=1.0"
+      sections: ["§2"]
+      relationship: "implements"
+    - target: "SBL-001"
+      version: ">=1.0"
+      sections: ["§2"]
+      relationship: "complies_with"
+    - target: "REF-001"
+      version: ">=1.0"
+      sections: ["§2", "§3"]
+      relationship: "extends"
+    - target: "GOV-001"
+      version: ">=1.0"
+      sections: ["§5", "§6"]
+      relationship: "complies_with"
+    - target: "SEC-001"
+      version: ">=1.0"
+      sections: ["§3", "§7"]
+      relationship: "complies_with"
+    - target: "DAT-001"
+      version: ">=1.0"
+      sections: ["§2"]
+      relationship: "complies_with"
+    - target: "EVT-001"
+      version: ">=1.0"
+      sections: ["§4"]
+      relationship: "complies_with"
+    - target: "BOOT-001"
+      version: ">=1.0"
+      sections: ["§3", "§4"]
+      relationship: "implements"
+    - target: "CTG-001"
+      version: ">=2.0"
+      sections: ["§4", "§5"]
+      relationship: "extends"
+
+# =============================================================================
+# COMPLIANCE DECLARATIONS
+# =============================================================================
+
+compliance:
+  documentation:
+    - code: "DOC-001"
+      version: ">=3.0"
+      description: "Documentation Structure"
+    - code: "DOC-002"
+      version: ">=1.0"
+      description: "Cross-Reference Syntax"
+    - code: "XRF-001"
+      version: ">=1.0"
+      description: "Cross-Reference Engine"
+  required:
+    - code: "SBL-001"
+      version: ">=1.0"
+      description: "Biological Layering"
+    - code: "REF-001"
+      version: ">=1.0"
+      description: "Reflex Orchestration"
+    - code: "GOV-001"
+      version: ">=1.0"
+      description: "Governance Rules"
+    - code: "SEC-001"
+      version: ">=1.0"
+      description: "Security Architecture"
+    - code: "DAT-001"
+      version: ">=1.0"
+      description: "Data Model Design"
+    - code: "EVT-001"
+      version: ">=1.0"
+      description: "Event Taxonomy"
+    - code: "BOOT-001"
+      version: ">=1.0"
+      description: "Beta Distribution Learning"
+
+related_standards:
+  - code: "COG-001"
+    version: ">=1.0"
+    relationship: "extends"
+    description: "Cognition Module - CognitiveSession"
+  - code: "COG-002"
+    version: ">=1.0"
+    relationship: "extends"
+    description: "Cognition Implementation"
+  - code: "REF-001"
+    version: ">=1.0"
+    relationship: "extends"
+    description: "Reflex Orchestration - domain_id extension"
+  - code: "BOOT-001"
+    version: ">=1.0"
+    relationship: "implements"
+    description: "Beta Distribution Learning - AgentBelief"
+  - code: "CTG-001"
+    version: ">=2.0"
+    relationship: "extends"
+    description: "Causal Trace Graph - agent context"
+
+# =============================================================================
+# DATA MODELS
+# =============================================================================
+
+models:
+  CognitiveAgent:
+    description: "Domain-scoped learning agent within Synara"
+    location: "syn/cognitive/models.py"
+    base_class: "SynaraEntity"
+    fields:
+      # Identity
+      name:
+        type: "CharField"
+        max_length: 100
+        required: true
+        description: "Human-readable agent name"
+      domain_id:
+        type: "SlugField"
+        max_length: 100
+        required: true
+        unique: true
+        db_index: true
+        immutable: true
+        description: "Unique domain identifier"
+      description:
+        type: "TextField"
+        required: false
+        default: ""
+      # Organization
+      org_domain:
+        type: "ForeignKey"
+        to: "org.OrgDomain"
+        on_delete: "CASCADE"
+        required: true
+      # Lifecycle
+      status:
+        type: "CharField"
+        max_length: 20
+        required: true
+        default: "DRAFT"
+        choices:
+          - "DRAFT"
+          - "PENDING_APPROVAL"
+          - "ACTIVE"
+          - "PAUSED"
+          - "RETIRED"
+      activated_at:
+        type: "DateTimeField"
+        required: false
+      deactivated_at:
+        type: "DateTimeField"
+        required: false
+      # Configuration
+      priors_config:
+        type: "JSONField"
+        required: false
+        default: {}
+        description: "Initial reflexes and beliefs"
+      learning_config:
+        type: "JSONField"
+        required: false
+        default: {}
+        description: "Learning parameters"
+      # Governance
+      requires_approval:
+        type: "BooleanField"
+        default: true
+      approval_request:
+        type: "ForeignKey"
+        to: "governance.ApprovalRequest"
+        on_delete: "SET_NULL"
+        required: false
+      # Metrics
+      total_reflex_fires:
+        type: "IntegerField"
+        default: 0
+      total_beliefs:
+        type: "IntegerField"
+        default: 0
+      last_activity_at:
+        type: "DateTimeField"
+        required: false
+
+    indexes:
+      - fields: ["tenant_id", "status"]
+        name: "cognitive_agent_tenant_status_idx"
+      - fields: ["tenant_id", "org_domain_id"]
+        name: "cognitive_agent_tenant_org_idx"
+      - fields: ["domain_id"]
+        name: "cognitive_agent_domain_idx"
+      - fields: ["status", "last_activity_at"]
+        name: "cognitive_agent_status_activity_idx"
+
+    constraints:
+      - type: "unique"
+        fields: ["tenant_id", "domain_id"]
+        name: "unique_agent_domain_per_tenant"
+
+  AgentBelief:
+    description: "Agent-scoped Bayesian belief (Beta distribution)"
+    location: "syn/cognitive/models.py"
+    base_class: "SynaraEntity"
+    fields:
+      agent:
+        type: "ForeignKey"
+        to: "cognitive.CognitiveAgent"
+        on_delete: "CASCADE"
+        related_name: "beliefs"
+        required: true
+      pattern_key:
+        type: "CharField"
+        max_length: 500
+        db_index: true
+        required: true
+      belief_type:
+        type: "CharField"
+        max_length: 20
+        default: "MOVE"
+        choices:
+          - "MOVE"
+          - "PATTERN"
+          - "POSITION"
+          - "LIBERTY"
+      alpha:
+        type: "FloatField"
+        default: 1.0
+        min_value: 0.0
+        max_value: 1000000.0
+        description: "Beta distribution alpha"
+      beta_param:
+        type: "FloatField"
+        default: 1.0
+        min_value: 0.0
+        max_value: 1000000.0
+        description: "Beta distribution beta"
+      update_count:
+        type: "IntegerField"
+        default: 0
+      last_updated_at:
+        type: "DateTimeField"
+        auto_now: true
+
+    computed_properties:
+      mean:
+        formula: "alpha / (alpha + beta_param)"
+        description: "Expected value of Beta distribution"
+      confidence:
+        formula: "1 - 1 / (1 + (alpha + beta_param - 2) / 10)"
+        description: "Confidence based on sample size"
+      variance:
+        formula: "(alpha * beta_param) / ((alpha + beta_param)^2 * (alpha + beta_param + 1))"
+        description: "Variance of Beta distribution"
+      sample_size:
+        formula: "alpha + beta_param - 2"
+        description: "Effective sample size"
+
+    indexes:
+      - fields: ["agent_id", "belief_type"]
+        name: "agent_belief_type_idx"
+      - fields: ["agent_id", "pattern_key"]
+        name: "agent_belief_pattern_idx"
+
+    constraints:
+      - type: "unique"
+        fields: ["agent_id", "pattern_key", "belief_type"]
+        name: "unique_belief_per_agent"
+
+# =============================================================================
+# LIFECYCLE STATE MACHINE
+# =============================================================================
+
+lifecycle:
+  states:
+    DRAFT:
+      description: "Under development"
+      initial: true
+      transitions_to:
+        - "PENDING_APPROVAL"
+    PENDING_APPROVAL:
+      description: "Awaiting governance"
+      transitions_to:
+        - "ACTIVE"
+        - "DRAFT"
+    ACTIVE:
+      description: "Production ready"
+      transitions_to:
+        - "PAUSED"
+        - "RETIRED"
+    PAUSED:
+      description: "Temporarily disabled"
+      transitions_to:
+        - "ACTIVE"
+        - "RETIRED"
+    RETIRED:
+      description: "Permanently disabled"
+      terminal: true
+      transitions_to: []
+
+  transitions:
+    - from: "DRAFT"
+      to: "PENDING_APPROVAL"
+      trigger: "request_activation"
+      governance_required: false
+      event: "cognitive.agent.activation_requested"
+
+    - from: "PENDING_APPROVAL"
+      to: "ACTIVE"
+      trigger: "approve"
+      governance_required: true
+      governance_level: "domain_admin"
+      event: "cognitive.agent.activated"
+
+    - from: "PENDING_APPROVAL"
+      to: "DRAFT"
+      trigger: "reject"
+      governance_required: false
+      event: "cognitive.agent.activation_rejected"
+
+    - from: "ACTIVE"
+      to: "PAUSED"
+      trigger: "pause"
+      governance_required: false
+      event: "cognitive.agent.paused"
+
+    - from: "PAUSED"
+      to: "ACTIVE"
+      trigger: "resume"
+      governance_required: false
+      event: "cognitive.agent.resumed"
+
+    - from: "ACTIVE"
+      to: "RETIRED"
+      trigger: "retire"
+      governance_required: true
+      governance_level: "domain_admin"
+      event: "cognitive.agent.retired"
+
+    - from: "PAUSED"
+      to: "RETIRED"
+      trigger: "retire"
+      governance_required: true
+      governance_level: "domain_admin"
+      event: "cognitive.agent.retired"
+
+# =============================================================================
+# GOVERNANCE RULES
+# =============================================================================
+
+governance:
+  rules:
+    - code: "GOV-CAG-001"
+      trigger: "agent.activate"
+      approval_required: true
+      approval_level: "domain_admin"
+      auto_approve_conditions: null
+
+    - code: "GOV-CAG-002"
+      trigger: "agent.configure_reflexes"
+      approval_required: true
+      approval_level: "team_lead"
+      auto_approve_conditions:
+        reflex.confidence:
+          lt: 0.5
+
+    - code: "GOV-CAG-003"
+      trigger: "agent.retire"
+      approval_required: true
+      approval_level: "domain_admin"
+      requires_post_mortem: true
+
+# =============================================================================
+# API ENDPOINTS
+# =============================================================================
+
+api:
+  base_path: "/api/v1/cognitive/agents"
+  endpoints:
+    - method: "GET"
+      path: "/"
+      description: "List agents"
+      permission: "cognitive.agent.view"
+
+    - method: "POST"
+      path: "/"
+      description: "Create agent"
+      permission: "cognitive.agent.create"
+
+    - method: "GET"
+      path: "/{id}/"
+      description: "Get agent"
+      permission: "cognitive.agent.view"
+
+    - method: "PUT"
+      path: "/{id}/"
+      description: "Update agent"
+      permission: "cognitive.agent.update"
+
+    - method: "DELETE"
+      path: "/{id}/"
+      description: "Retire agent"
+      permission: "cognitive.agent.delete"
+
+    - method: "POST"
+      path: "/{id}/activate/"
+      description: "Request activation"
+      permission: "cognitive.agent.activate"
+
+    - method: "POST"
+      path: "/{id}/pause/"
+      description: "Pause agent"
+      permission: "cognitive.agent.update"
+
+    - method: "POST"
+      path: "/{id}/resume/"
+      description: "Resume agent"
+      permission: "cognitive.agent.update"
+
+    - method: "GET"
+      path: "/{id}/beliefs/"
+      description: "List beliefs"
+      permission: "cognitive.agent.view_beliefs"
+
+    - method: "GET"
+      path: "/{id}/beliefs/top/"
+      description: "Top beliefs"
+      permission: "cognitive.agent.view_beliefs"
+
+    - method: "GET"
+      path: "/{id}/reflexes/"
+      description: "List reflexes"
+      permission: "cognitive.agent.view"
+
+    - method: "GET"
+      path: "/{id}/metrics/"
+      description: "Get metrics"
+      permission: "cognitive.agent.view_metrics"
+
+  permissions:
+    - code: "cognitive.agent.view"
+      description: "View agents"
+      default_roles: ["user", "admin"]
+
+    - code: "cognitive.agent.create"
+      description: "Create agents"
+      default_roles: ["admin"]
+
+    - code: "cognitive.agent.update"
+      description: "Update configuration"
+      default_roles: ["admin"]
+
+    - code: "cognitive.agent.delete"
+      description: "Retire agents"
+      default_roles: ["admin"]
+
+    - code: "cognitive.agent.activate"
+      description: "Activate agents"
+      default_roles: ["admin"]
+
+    - code: "cognitive.agent.view_beliefs"
+      description: "View beliefs"
+      default_roles: ["admin", "analyst"]
+
+    - code: "cognitive.agent.view_metrics"
+      description: "View metrics"
+      default_roles: ["user", "admin"]
+
+# =============================================================================
+# EVENTS
+# =============================================================================
+
+events:
+  namespace: "cognitive"
+  definitions:
+    - type: "cognitive.agent.created"
+      description: "Agent creation"
+      payload:
+        - "agent_id"
+        - "domain_id"
+        - "name"
+
+    - type: "cognitive.agent.activation_requested"
+      description: "Activation request"
+      payload:
+        - "agent_id"
+        - "requested_by"
+
+    - type: "cognitive.agent.activated"
+      description: "Governance approval"
+      payload:
+        - "agent_id"
+        - "approval_id"
+
+    - type: "cognitive.agent.paused"
+      description: "Agent paused"
+      payload:
+        - "agent_id"
+        - "reason"
+
+    - type: "cognitive.agent.resumed"
+      description: "Agent resumed"
+      payload:
+        - "agent_id"
+
+    - type: "cognitive.agent.retired"
+      description: "Agent retired"
+      payload:
+        - "agent_id"
+        - "reason"
+
+    - type: "cognitive.belief.created"
+      description: "New belief"
+      payload:
+        - "agent_id"
+        - "pattern_key"
+        - "belief_type"
+
+    - type: "cognitive.belief.updated"
+      description: "Belief update"
+      payload:
+        - "agent_id"
+        - "pattern_key"
+        - "mean"
+        - "confidence"
+
+    - type: "cognitive.reflex.fired"
+      description: "Reflex evaluation"
+      payload:
+        - "agent_id"
+        - "reflex_id"
+        - "matches"
+
+# =============================================================================
+# SECURITY
+# =============================================================================
+
+security:
+  tenant_isolation:
+    enforced: true
+    field: "tenant_id"
+    inherited_from: "SynaraEntity"
+
+  data_classification:
+    CognitiveAgent:
+      classification: "INTERNAL"
+      pii: false
+      phi: false
+    AgentBelief:
+      classification: "INTERNAL"
+      pii: false
+      phi: false
+    priors_config:
+      classification: "SENSITIVE"
+      pii: false
+      phi: false
+
+  audit_requirements:
+    lifecycle_events:
+      retention: "7 years"
+      sampling: 100
+    reflex_fires:
+      retention: "1 year"
+      sampling: 10
+    belief_updates:
+      retention: "1 year"
+      sampling: 10
+    governance_decisions:
+      retention: "permanent"
+      sampling: 100
+
+# =============================================================================
+# DOMAIN ISOLATION
+# =============================================================================
+
+domain_isolation:
+  reflex_filtering:
+    description: "Reflexes filtered by domain_id"
+    query: |
+      Reflex.objects.filter(
+        Q(domain_id=agent.domain_id) | Q(domain_id__isnull=True),
+        tenant_id=agent.tenant_id,
+        is_active=True,
+      )
+    semantics:
+      null_domain: "Global reflex - fires for all agents"
+      non_null_domain: "Domain-specific - only matching agents"
+
+  belief_isolation:
+    description: "Beliefs strictly isolated per agent"
+    access_pattern: "agent.beliefs.filter(...)"
+    forbidden: "AgentBelief.objects.filter(...) without agent context"
+
+# =============================================================================
+# TESTING
+# =============================================================================
+
+testing:
+  coverage_targets:
+    unit: 85
+    integration: 70
+    security: 100
+
+  test_scenarios:
+    - "Agent CRUD operations"
+    - "Lifecycle transitions (all paths)"
+    - "Governance approval flow"
+    - "Domain isolation verification"
+    - "Belief isolation verification"
+    - "CTG edge creation"
+    - "Tenant isolation"
+    - "Permission enforcement"
+
+  locations:
+    unit: "syn/cognitive/tests/test_models.py"
+    integration: "syn/cognitive/tests/test_integration.py"
+    security: "syn/cognitive/tests/test_security.py"
+
+# =============================================================================
+# IMPLEMENTATION
+# =============================================================================
+
+implementation:
+  module: "syn.cognitive"
+  files:
+    - path: "__init__.py"
+      description: "Module entry with lazy loading"
+    - path: "types.py"
+      description: "Enums and constants"
+    - path: "apps.py"
+      description: "Django AppConfig"
+    - path: "models.py"
+      description: "CognitiveAgent, AgentBelief"
+    - path: "services.py"
+      description: "AgentLifecycleService, AgentBeliefStore"
+    - path: "events.py"
+      description: "Event emission"
+    - path: "views.py"
+      description: "REST API ViewSet"
+    - path: "urls.py"
+      description: "URL routing"
+    - path: "serializers.py"
+      description: "DRF serializers"
+    - path: "admin.py"
+      description: "Django admin"
+    - path: "migrations/0001_initial.py"
+      description: "Initial migration"
+    - path: "tests/test_models.py"
+      description: "Model unit tests"
+
+  dependencies:
+    - "syn.core.base_models.SynaraEntity"
+    - "syn.org.models.OrgDomain"
+    - "syn.governance.models.ApprovalRequest"
+    - "syn.reflex.models.Reflex"
+
+# =============================================================================
+# VALIDATION
+# =============================================================================
+
+validation:
+  experiment: "GO-LEARN-002"
+  results:
+    reflex_domain_filtering: 13244
+    belief_patterns: 3820
+    performance: "acceptable"
+    ctg_integration: "verified"
+  artifacts:
+    - "lab/GO-LEARN-002/synara_full_player.py"
+    - "lab/GO-LEARN-002/priors.yaml"
+    - "debug/testing/20251220_DOMAIN_ISOLATION_REFLEXES.yaml"
+
+# =============================================================================
+# APPROVAL
+# =============================================================================
+
+approval:
+  - role: "Architecture"
+    agent: "Claude_arch_mgr"
+    status: "APPROVED"
+    date: "2025-12-20"
+
+  - role: "Security"
+    agent: "Claude_sec_mgr"
+    status: "APPROVED"
+    date: "2025-12-20"
+
+  - role: "SBL/Cognition"
+    agent: "Claude_sbl_mgr"
+    status: "APPROVED"
+    date: "2025-12-20"
+
+  - role: "Standards"
+    agent: "Claude_doc_mgr"
+    status: "APPROVED"
+    date: "2025-12-20"
+
+  - role: "System Engineer"
+    agent: "Claude"
+    status: "APPROVED"
+    date: "2025-12-20"
+
+# =============================================================================
+# BUILDER'S MARK
+# =============================================================================
+# This standard was created during the Synara Cognitive Agent initiative.
+#
+# The Cognitive Agent Architecture enables domain-isolated learning within
+# the Synara governance platform, allowing multiple specialized agents
+# (RCM, Clinical Quality, etc.) to coexist with isolated reflexes and
+# beliefs while sharing organizational context.
+#
+# Architected: 2025-12-20
+# Builder: Claude Opus 4.5 (claude-opus-4-5-20251101)
+# =============================================================================

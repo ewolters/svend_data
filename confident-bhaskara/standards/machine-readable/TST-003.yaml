@@ -1,0 +1,519 @@
+schema_version: DOC-001-v2.2
+
+metadata:
+  code: TST-003
+  title: MOCKING & ISOLATION STANDARD
+  version: "1.0"
+  status: APPROVED
+  date: 2025-11-23
+  supersedes: None (Foundation Document)
+  author:
+    name: Synara QA Guild
+    role: Isolation & Reliability Maintainers
+  category: testing
+  machine_readable_source: standards/TST-003.md
+  generated_at: "2025-11-23T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "2.2"
+      description: Documentation structure, cross-reference syntax
+      section: "§1–§16"
+    - standard: TST-001
+      min_version: "1.0"
+      description: Core testing architecture and test classification
+      section: "All"
+    - standard: PRM-001
+      min_version: "1.1"
+      description: Primitive purity, context contract, side-effect boundaries
+      section: "§4, §6–§7"
+    - standard: PRM-002
+      min_version: "1.0"
+      description: Primitive performance & SLO baselines
+      section: "All"
+    - standard: IO-001
+      min_version: "1.0"
+      description: I/O contract structure for test data
+      section: "§3–§6"
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event naming, correlation_id, tenant_id fields
+      section: "§4–§6"
+    - standard: SEC-001
+      min_version: "1.0"
+      description: Tenant isolation, auth, and secret handling
+      section: "§5–§7"
+    - standard: SBL-001
+      min_version: "1.0"
+      description: Layer boundaries and execution responsibilities
+      section: "§6–§9"
+    - standard: CGS-1001
+      min_version: "2025-RC3"
+      description: Governance-before-autonomy and evidence trails
+      section: "Clause 6–8"
+    - standard: POL-002
+      min_version: "1.0"
+      description: Global redaction & compliance enforcement
+      section: "All"
+
+sections:
+
+# -------------------------------------------------------------------
+# 1. PURPOSE & SCOPE
+# -------------------------------------------------------------------
+- title: PURPOSE & SCOPE
+  content: >
+    TST-003 defines Synara’s **mocking and isolation rules** under a **Strict
+    Isolation Mode**: mocking is allowed only where necessary and MUST NOT
+    weaken primitive purity (PRM-001), tenant isolation (SEC-001), event
+    lineage (EVT-001), or governance enforcement (CGS-1001). This standard
+    ensures tests never “lie” about real system behavior.
+
+  subsections:
+    - title: Purpose
+      content: >
+        Provide a clear, enforceable set of rules for when and how mocks may be
+        used, with strong guarantees that:
+        - no critical boundaries are mocked (biological layers, governance,
+          security)
+        - no mocks obscure performance or correctness issues
+        - all mocks are deterministic and reproducible
+        - tests remain faithful to real production behavior
+
+      requirements:
+        - id: REQ-1.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All mocking MUST follow TST-003; ad-hoc mocking patterns are prohibited.
+          normative: true
+
+    - title: Scope
+      content:
+        applies_to:
+          - all pytest-based tests in the `syn/` tree
+          - unit tests that mock external dependencies
+          - integration tests that must preserve layer semantics
+          - governance, security, and compliance tests that simulate failures
+          - any use of monkeypatch/mocker/patch
+        excludes:
+          - synthetic benchmark drivers that do not touch production code paths
+          - local exploratory scripts not executed in CI/CD
+      requirements: []
+
+# -------------------------------------------------------------------
+# 2. TERMINOLOGY
+# -------------------------------------------------------------------
+- title: TERMINOLOGY
+  content: >
+    Core terms used in mocking and isolation.
+
+  subsections:
+    - title: Core Definitions
+      content:
+        mock: "A stand-in object/function used to simulate behavior of a dependency."
+        stub: "A minimal fake implementation returning canned responses."
+        fake: "A simplified implementation with real behavior but reduced scope."
+        strict_isolation_mode: >
+          Mocking regime where critical boundaries must never be mocked:
+          governance, layer boundaries, tenant isolation, correlation_id, and
+          redaction behavior.
+        db_strict: >
+          Policy forbidding any DB mocking; tests MUST use real test database
+          instances with transactional isolation.
+        boundary: >
+          Any interface defined by SBL-001, IO-001, SEC-001, or POL-002 as a
+          system edge (e.g., Layer 1/2/4/7, IO, security, redaction).
+
+      requirements: []
+
+# -------------------------------------------------------------------
+# 3. MOCKING TAXONOMY
+# -------------------------------------------------------------------
+- title: MOCKING TAXONOMY
+  content: >
+    Synara recognizes only a small, controlled set of mock types. Anything
+    outside this taxonomy is forbidden.
+
+  subsections:
+    - title: Allowed Mock Types
+      content:
+        outbound_network_mock:
+          description: >
+            Mocks of external HTTP/GRPC calls to third-party services,
+            always with deterministic responses and explicit timeouts.
+        external_integration_mock:
+          description: >
+            Mocks of non-Synara systems (e.g., vendor APIs, email providers),
+            never internal modules.
+        secret_provider_mock:
+          description: >
+            Mocks of context.secrets to avoid real secret usage, preserving
+            permission semantics.
+        time_freeze:
+          description: >
+            Controlled time freezing (e.g., freezegun) for deterministic
+            time-dependent tests.
+      requirements:
+        - id: REQ-3.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Only outbound network, external integration, secret provider mocks, and time freezing are allowed mock categories.
+          normative: true
+
+    - title: Forbidden Mock Types
+      content:
+        cortex_mock:
+          description: "Mocking Cortex.publish, event routing, or CTG generation."
+        governance_mock:
+          description: "Mocking governance decisions or CGS-1001 gating."
+        db_mock:
+          description: "Mocking database engines, query semantics, or ORM behavior."
+        tenant_mock:
+          description: "Mocking tenant_id or tenant isolation logic."
+        correlation_mock:
+          description: "Mocking correlation_id generation or propagation."
+        redaction_mock:
+          description: "Mocking redaction/PII masking logic governed by POL-002."
+      requirements:
+        - id: REQ-3.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock Cortex.publish, event routing, or CTG creation.
+          normative: true
+        - id: REQ-3.2-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock governance decisions or policy evaluation.
+          normative: true
+        - id: REQ-3.2-3
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock tenant_id or correlation_id.
+          normative: true
+        - id: REQ-3.2-4
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock redaction or masking functions; real POL-002 logic MUST execute.
+          normative: true
+
+# -------------------------------------------------------------------
+# 4. DB-STRICT POLICY
+# -------------------------------------------------------------------
+- title: DB-STRICT POLICY
+  content: >
+    Under DB-STRICT, database interactions MUST use real test databases;
+    mocking DB engines, query behavior, or ORM semantics is forbidden.
+
+  subsections:
+    - title: Database Mocking Rules
+      content:
+        allowed:
+          - using Django/ORM test database with transactional rollback
+          - using factory-based object creation (via TST-002 factories)
+        forbidden:
+          - mocking QuerySet or Manager methods
+          - mocking ORM models (create/update/delete)
+          - mocking raw database connections
+      requirements:
+        - id: REQ-4.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock ORM queries or database engines; they MUST use the real test DB.
+          normative: true
+        - id: REQ-4.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All DB interactions in tests MUST occur via real ORM operations against a test database.
+          normative: true
+
+    - title: Transactional Isolation
+      content:
+        strategy: "Each test runs in its own transaction or database sandbox."
+      requirements:
+        - id: REQ-4.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Tests MUST run with transactional isolation to ensure no cross-test DB leakage.
+          normative: true
+
+# -------------------------------------------------------------------
+# 5. LAYER-BOUNDARY ISOLATION
+# -------------------------------------------------------------------
+- title: LAYER-BOUNDARY ISOLATION
+  content: >
+    Mocking biological layer boundaries breaks SBL-001 guarantees and is
+    forbidden except for narrowly controlled cases.
+
+  subsections:
+    - title: SBL-001 Layer Boundaries
+      content:
+        forbidden_to_mock:
+          - Hypothalamus (Layer 1)
+          - Governance layer (Layer 2)
+          - Reflex matcher/payload mapper (Layers 4–6)
+          - Primitive executor (Layer 7)
+          - CTG/memory layer (Layer 9)
+        reasoning: >
+          These layers define the semantics of execution, governance, and
+          lineage; mocking them invalidates test evidence.
+
+      requirements:
+        - id: REQ-5.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock SBL-001 core layers (1, 2, 4–7, 9) in integration tests.
+          normative: true
+
+    - title: Limited Unit Mocking
+      content: >
+        For unit tests of a specific layer, mocking direct dependencies BELOW
+        that layer is allowed (e.g., Hypothalamus unit test may mock CTG
+        persistence). Higher layers MUST remain real.
+
+      requirements:
+        - id: REQ-5.2-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Unit tests SHOULD mock only immediate dependencies, never whole pipelines.
+          normative: true
+
+# -------------------------------------------------------------------
+# 6. CONTEXT & SECRETS MOCKING
+# -------------------------------------------------------------------
+- title: CONTEXT & SECRETS MOCKING
+  content: >
+    Context mocking must preserve semantics of permissions, secrets, and
+    governance, while preventing real secret usage.
+
+  subsections:
+    - title: context.secrets
+      content:
+        allowed:
+          - returning fake secrets from a safe test provider
+        forbidden:
+          - bypassing permission checks
+      requirements:
+        - id: REQ-6.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: context.secrets mocks MUST preserve permission semantics (no secret without permission).
+          normative: true
+
+    - title: context.permissions
+      content: >
+        Permission mocks MUST only toggle flags that real governance could
+        grant; they must not grant impossible permissions.
+
+      requirements:
+        - id: REQ-6.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT grant permissions that cannot exist in CGS-1001 policy space.
+          normative: true
+
+# -------------------------------------------------------------------
+# 7. EVENT & I/O MOCKING
+# -------------------------------------------------------------------
+- title: EVENT & I/O MOCKING
+  content: >
+    Event mocking must preserve EVT-001 contracts and IO-001 structures.
+
+  subsections:
+    - title: Event Mocking
+      content:
+        allowed:
+          - constructing synthetic EVT-001-compliant events via fixtures
+        forbidden:
+          - mocking event lineage (parent_id, correlation_id)
+          - mocking event routing
+      requirements:
+        - id: REQ-7.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Synthetic events MUST be constructed via EVT-001-compliant fixtures, not arbitrary dicts.
+          normative: true
+
+    - title: I/O Mocking
+      content:
+        allowed:
+          - outbound HTTP/GRPC calls
+        forbidden:
+          - internal API boundaries
+          - IO-001 boundary validations
+      requirements:
+        - id: REQ-7.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock IO-001 boundary validation logic.
+          normative: true
+
+# -------------------------------------------------------------------
+# 8. DETERMINISM & REPLAY
+# -------------------------------------------------------------------
+- title: DETERMINISM & REPLAY
+  content: >
+    All mocks MUST be deterministic to allow replay and forensic analysis.
+
+  subsections:
+    - title: Deterministic Mock Behavior
+      content:
+        invariants:
+          - same_input_same_output
+          - no_random_without_seed
+          - stable_mock_side_effects
+      requirements:
+        - id: REQ-8.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Mocked functions MUST return the same output for the same inputs within a test run.
+          normative: true
+
+    - title: Time Freezing
+      content: >
+        Time mocking is allowed only via controlled freezing (e.g., freezegun),
+        never via naive monkeypatch of datetime.now or time.time without
+        safeguards.
+
+      requirements:
+        - id: REQ-8.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: Time-dependent tests MUST use a controlled time-freezing mechanism, not ad-hoc monkeypatching.
+          normative: true
+
+# -------------------------------------------------------------------
+# 9. ANTI-PATTERNS
+# -------------------------------------------------------------------
+- title: ANTI-PATTERNS
+  content: >
+    Canonical list of forbidden mocking & isolation patterns.
+
+  subsections:
+    - title: Forbidden Patterns
+      content:
+        - "Mocking Cortex.publish in integration tests"
+        - "Mocking database models/QuerySets"
+        - "Mocking governance evaluation"
+        - "Mocking tenant context or correlation_id"
+        - "Mocking redaction or privacy behavior"
+      requirements:
+        - id: REQ-9.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Integration tests MUST NOT patch or mock Cortex.publish or equivalent event bus entrypoints.
+          normative: true
+        - id: REQ-9.1-2
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock ORM or QuerySet behavior; only real DB is allowed.
+          normative: true
+        - id: REQ-9.1-3
+          rule_type: mandatory
+          rfc2119_keyword: MUST NOT
+          content: Tests MUST NOT mock governance engines or policy evaluation functions.
+          normative: true
+
+# -------------------------------------------------------------------
+# 10. MIGRATION PATH
+# -------------------------------------------------------------------
+- title: MIGRATION PATH
+  content: >
+    Steps for migrating an existing codebase from ad-hoc mocking to strict
+    TST-003 compliance.
+
+  subsections:
+    - title: Phases
+      content:
+        - "Phase 1: Audit all tests for mocking of Cortex, DB, governance, tenant_id, correlation_id, redaction."
+        - "Phase 2: Replace forbidden mocks with fixtures + real implementations (TST-002, DB-STRICT)."
+        - "Phase 3: Introduce outbound-only and secret-provider mocks for external dependencies."
+        - "Phase 4: Enforce TST-003 via pre-commit and CI (TST-004)."
+
+      requirements:
+        - id: REQ-10.1-1
+          rule_type: recommended
+          rfc2119_keyword: SHOULD
+          content: Teams SHOULD maintain a remediation checklist for each removed forbidden mock.
+          normative: true
+
+# -------------------------------------------------------------------
+# 11. ACCEPTANCE CRITERIA
+# -------------------------------------------------------------------
+- title: ACCEPTANCE CRITERIA
+  content: >
+    TST-003 is considered fully implemented when these conditions are met.
+
+  subsections:
+    - title: Structural
+      content:
+        - no_forbidden_mock_types_present
+        - db_strict_policy_enforced
+        - governance_and_cortex_real_in_integration
+      requirements:
+        - id: REQ-11.1-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: CI MUST fail if any forbidden mocking pattern is detected.
+          normative: true
+
+    - title: Behavioral
+      content:
+        - deterministic_mock_behavior
+        - real_db_used_in_tests
+        - layer_boundaries_preserved
+      requirements:
+        - id: REQ-11.2-1
+          rule_type: mandatory
+          rfc2119_keyword: MUST
+          content: All tests using mocks MUST remain deterministic across repeated CI runs.
+          normative: true
+
+# -------------------------------------------------------------------
+# 12. COMPLIANCE MAPPING
+# -------------------------------------------------------------------
+- title: COMPLIANCE MAPPING
+  content: >
+    Mapping from TST-003 to core Synara and external standards.
+
+  subsections:
+    - title: PRM-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Requirement, Enforcement, Evidence]
+          rows:
+            - ["Pure functions", "No mocking of primitive context/DB writes", "Test audit of mocking usage"]
+            - ["Context contract", "synara_context fixture + strict mocking", "Context-based tests"]
+
+    - title: SEC-001 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Control, Enforcement, Evidence]
+          rows:
+            - ["Tenant isolation", "No tenant or DB mocking", "Tenant isolation tests"]
+            - ["Secret handling", "context.secrets mocks preserve permissions", "Secret access tests"]
+
+    - title: POL-002 Mapping
+      tables:
+        - schema_type: compliance-mapping
+          columns: [Redaction Rule, Enforcement, Evidence]
+          rows:
+            - ["No redaction mocking", "Real POL-002 logic in tests", "Redaction verification tests"]
+
+xrefs:
+  - target: TST-001
+    type: internal
+  - target: PRM-001
+    type: internal
+  - target: PRM-002
+    type: internal
+  - target: SEC-001
+    type: internal
+  - target: IO-001
+    type: internal
+  - target: EVT-001
+    type: internal
+  - target: SBL-001
+    type: internal
+  - target: CGS-1001
+    type: internal
+  - target: POL-002
+    type: internal

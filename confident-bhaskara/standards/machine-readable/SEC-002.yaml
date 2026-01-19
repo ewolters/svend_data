@@ -1,0 +1,715 @@
+# SEC-002: Security Operations & Runtime Controls Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-11-26
+
+metadata:
+  standard_id: SEC-002
+  title: Security Operations & Runtime Controls Standard
+  version: "2.0"
+  status: APPROVED
+  date: "2025-11-26"
+  supersedes: "SEC-002 v1.0 (Refactored for Operations Focus)"
+  author: "Claude (Systems Architect)"
+  machine_readable: SEC-002.yaml
+
+compliance:
+  internal:
+    - standard: SEC-001
+      version: "≥ 2.0"
+      section: "§4-8"
+      requirement: "Security architecture"
+    - standard: ENC-001
+      version: "≥ 1.0"
+      section: "§4-8"
+      requirement: "Cryptographic controls"
+    - standard: SST-001
+      version: "≥ 1.0"
+      section: "§2"
+      requirement: "Standards hierarchy"
+    - standard: SBL-001
+      version: "≥ 1.0"
+      section: "§6.2, §6.9"
+      requirement: "Security layers"
+    - standard: AUD-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Audit logging"
+    - standard: EVT-001
+      version: "≥ 1.0"
+      section: "§4-5"
+      requirement: "Event taxonomy"
+    - standard: CTG-001
+      version: "≥ 1.0"
+      section: "§5"
+      requirement: "Correlation tracking"
+  external:
+    - standard: "ISO 27001:2022"
+      section: "A.9, A.12.6, A.16, A.18"
+      requirement: "Information security controls"
+    - standard: "SOC 2 (2023 TSC)"
+      section: "CC6, CC7"
+      requirement: "Trust service criteria"
+    - standard: "NIST SP 800-53 Rev. 5"
+      section: "AC, AU, IR, RA, SI"
+      requirement: "Security and privacy controls"
+    - standard: "NIST CSF 2.0"
+      section: "ID, PR, DE, RS, RC"
+      requirement: "Cybersecurity framework"
+
+related_standards:
+  - standard: SEC-001
+    version: "≥ 2.0"
+    relationship: "architecture dependency"
+  - standard: ENC-001
+    version: "≥ 1.0"
+    relationship: "cryptographic controls"
+  - standard: AUD-001
+    version: "≥ 1.1"
+    relationship: "audit logging §14"
+  - standard: LOG-001
+    version: "≥ 1.1"
+    relationship: "security context §18"
+  - standard: ERR-001
+    version: "≥ 1.0"
+    relationship: "security errors §11, auth errors §5"
+  - standard: ERR-002
+    version: "≥ 0.1"
+    relationship: "security error registry §7, SIEM integration §12"
+  - standard: IO-002
+    version: "≥ 1.0"
+    relationship: "rate limiting alignment"
+  - standard: CTG-001
+    version: "≥ 1.0"
+    relationship: "incident forensics"
+  - standard: DB-001
+    version: "≥ 1.1"
+    relationship: "encrypted columns §12, query audit"
+  - standard: SCHEMA-001
+    version: "≥ 1.1"
+    relationship: "security schema validation"
+
+sections:
+  - number: 1
+    title: "SCOPE AND PURPOSE"
+    type: informative
+    subsections:
+      - number: "1.1"
+        title: "Purpose"
+        type: normative
+      - number: "1.2"
+        title: "Scope"
+        type: informative
+
+  - number: 2
+    title: "NORMATIVE REFERENCES"
+    type: normative
+    subsections:
+      - number: "2.1"
+        title: "Synara Standards"
+        type: normative
+      - number: "2.2"
+        title: "External Standards"
+        type: normative
+
+  - number: 3
+    title: "TERMINOLOGY"
+    type: normative
+    subsections:
+      - number: "3.1"
+        title: "Security Operations Terms"
+        type: normative
+
+  - number: 4
+    title: "RUNTIME ACCESS CONTROLS"
+    type: normative
+    subsections:
+      - number: "4.1"
+        title: "Authentication Controls"
+        type: normative
+        rule: mandatory
+      - number: "4.2"
+        title: "Tenant Isolation"
+        type: normative
+        rule: mandatory
+      - number: "4.3"
+        title: "Session Management"
+        type: normative
+
+  - number: 5
+    title: "VULNERABILITY MANAGEMENT"
+    type: normative
+    subsections:
+      - number: "5.1"
+        title: "Vulnerability Scanning"
+        type: normative
+        rule: mandatory
+      - number: "5.2"
+        title: "Vulnerability Classification"
+        type: normative
+      - number: "5.3"
+        title: "Patch Management"
+        type: normative
+
+  - number: 6
+    title: "SECURITY OPERATIONS CENTER (SOC)"
+    type: normative
+    subsections:
+      - number: "6.1"
+        title: "SOC Responsibilities"
+        type: normative
+      - number: "6.2"
+        title: "SOC Playbooks"
+        type: normative
+
+  - number: 7
+    title: "INCIDENT RESPONSE"
+    type: normative
+    subsections:
+      - number: "7.1"
+        title: "Incident Classification"
+        type: normative
+      - number: "7.2"
+        title: "Incident Response SLAs"
+        type: normative
+        rule: mandatory
+      - number: "7.3"
+        title: "Post-Incident Review"
+        type: normative
+
+  - number: 8
+    title: "SECURITY MONITORING & SIEM"
+    type: normative
+    subsections:
+      - number: "8.1"
+        title: "SIEM Integration"
+        type: normative
+        rule: mandatory
+      - number: "8.2"
+        title: "Real-Time Metrics"
+        type: normative
+
+  - number: 9
+    title: "PENETRATION TESTING & RED TEAM"
+    type: normative
+    subsections:
+      - number: "9.1"
+        title: "Penetration Testing Schedule"
+        type: normative
+        rule: mandatory
+      - number: "9.2"
+        title: "Findings Remediation"
+        type: normative
+
+  - number: 10
+    title: "ANTI-PATTERNS"
+    type: normative
+    subsections:
+      - number: "10.1"
+        title: "Security Alert Fatigue"
+        type: normative
+        rule: prohibited
+      - number: "10.2"
+        title: "Manual Security Processes"
+        type: normative
+        rule: prohibited
+
+  - number: 11
+    title: "ACCEPTANCE CRITERIA"
+    type: normative
+    subsections:
+      - number: "11.1"
+        title: "Implementation Completeness"
+        type: normative
+      - number: "11.2"
+        title: "Quality Gates"
+        type: normative
+
+  - number: 12
+    title: "COMPLIANCE MAPPING"
+    type: normative
+    subsections:
+      - number: "12.1"
+        title: "ISO 27001:2022 Mapping"
+        type: normative
+      - number: "12.2"
+        title: "NIST CSF 2.0 Mapping"
+        type: normative
+      - number: "12.3"
+        title: "SOC 2 Mapping"
+        type: normative
+
+# Authentication security rules
+authentication_rules:
+  - id: sec-auth-001
+    name: "Block brute force"
+    condition: "≥5 failures/hour"
+    judgment: BLOCK
+
+  - id: sec-auth-002
+    name: "Require MFA for privileged"
+    condition: "admin role + no MFA"
+    judgment: BLOCK
+
+  - id: sec-auth-003
+    name: "Block blacklisted IPs"
+    condition: "IP in threat feed"
+    judgment: BLOCK
+
+  - id: sec-auth-004
+    name: "Enforce password complexity"
+    condition: "<12 chars or common"
+    judgment: BLOCK
+
+  - id: sec-auth-005
+    name: "Detect credential stuffing"
+    condition: "pattern match"
+    judgment: BLOCK
+
+# Session management rules
+session_rules:
+  - id: sec-session-001
+    name: "Session timeout"
+    condition: "30 min inactivity"
+    action: "Invalidate"
+
+  - id: sec-session-002
+    name: "Session hijacking"
+    condition: "IP change mid-session"
+    action: "Invalidate"
+
+  - id: sec-session-003
+    name: "Password change"
+    condition: "Password updated"
+    action: "Invalidate all"
+
+  - id: sec-session-004
+    name: "Concurrent limit"
+    condition: ">3 concurrent"
+    action: "Block new"
+
+# Authentication rate limits
+rate_limits:
+  max_login_attempts_per_hour: 10
+  max_login_attempts_per_ip_hour: 50
+  account_lockout_threshold: 5
+  account_lockout_duration_minutes: 30
+  mfa_required_for_roles:
+    - admin
+    - security
+    - compliance
+
+# Session parameters
+session_parameters:
+  session_timeout_hours: 8
+  session_idle_timeout_minutes: 30
+  session_rotation_interval_hours: 2
+  max_concurrent_sessions: 3
+
+# Vulnerability scanning requirements
+vulnerability_scanning:
+  - scan_type: "SAST"
+    frequency: "Every commit"
+    tools: ["Semgrep", "CodeQL"]
+    coverage: "100% codebase"
+
+  - scan_type: "DAST"
+    frequency: "Weekly"
+    tools: ["OWASP ZAP", "Burp"]
+    coverage: "All endpoints"
+
+  - scan_type: "Container"
+    frequency: "Every build"
+    tools: ["Trivy", "Snyk"]
+    coverage: "All images"
+
+  - scan_type: "Dependency"
+    frequency: "Daily"
+    tools: ["Dependabot", "Snyk"]
+    coverage: "All packages"
+
+  - scan_type: "Infrastructure"
+    frequency: "Weekly"
+    tools: ["Prowler", "ScoutSuite"]
+    coverage: "All cloud resources"
+
+  - scan_type: "Secret Scan"
+    frequency: "Every commit"
+    tools: ["TruffleHog", "GitLeaks"]
+    coverage: "All repos"
+
+# Vulnerability severity and SLAs
+vulnerability_severity:
+  - severity: "Critical"
+    cvss_range: "9.0-10.0"
+    sla_hours: 24
+    examples: ["RCE", "SQLi", "auth bypass"]
+
+  - severity: "High"
+    cvss_range: "7.0-8.9"
+    sla_days: 7
+    examples: ["XSS", "SSRF", "privilege escalation"]
+
+  - severity: "Medium"
+    cvss_range: "4.0-6.9"
+    sla_days: 30
+    examples: ["Information disclosure", "DoS"]
+
+  - severity: "Low"
+    cvss_range: "0.1-3.9"
+    sla_days: 90
+    examples: ["Best practice violations"]
+
+# Vulnerability governance rules
+vulnerability_rules:
+  - id: sec-vuln-001
+    name: "Block deployment with CRITICAL vulnerabilities"
+    judgment: BLOCK
+
+  - id: sec-vuln-002
+    name: "Block deployment with HIGH vulnerabilities >7 days old"
+    judgment: BLOCK
+
+  - id: sec-vuln-003
+    name: "Alert on new HIGH/CRITICAL in production"
+    judgment: ESCALATE
+
+# SOC playbooks
+soc_playbooks:
+  - id: "PB-001"
+    name: "Brute Force"
+    trigger: "sec-auth-001 BLOCK"
+    actions: ["Block IP", "alert SOC", "create incident"]
+
+  - id: "PB-002"
+    name: "Credential Stuffing"
+    trigger: "sec-auth-005 BLOCK"
+    actions: ["Block IP range", "force password reset"]
+
+  - id: "PB-003"
+    name: "Privilege Escalation"
+    trigger: "sec-authz-002 ESCALATE"
+    actions: ["Lock account", "notify manager", "investigate"]
+
+  - id: "PB-004"
+    name: "Data Exfiltration"
+    trigger: "sec-data-003 BLOCK"
+    actions: ["Isolate system", "preserve evidence", "notify legal"]
+
+  - id: "PB-005"
+    name: "Malware Detection"
+    trigger: "sec-malware-001 BLOCK"
+    actions: ["Quarantine host", "scan adjacent systems"]
+
+  - id: "PB-006"
+    name: "Crypto Violation"
+    trigger: "ENC-001 through ENC-014"
+    actions: ["Block deployment", "notify security", "remediate"]
+
+# Incident severity levels
+incident_severity:
+  - severity: "P1 Critical"
+    definition: "Active breach, data exfiltration"
+    response_time: "Immediate"
+    escalation: "CEO, CISO, Legal"
+
+  - severity: "P2 High"
+    definition: "Confirmed attack, no breach"
+    response_time: "<15 min"
+    escalation: "CISO, Security Lead"
+
+  - severity: "P3 Medium"
+    definition: "Suspicious activity, investigation needed"
+    response_time: "<1 hour"
+    escalation: "Security Team"
+
+  - severity: "P4 Low"
+    definition: "Policy violation, minor security event"
+    response_time: "<4 hours"
+    escalation: "Logged, reviewed"
+
+# Incident response SLAs
+incident_response_slas:
+  - metric: "Acknowledge"
+    p1_critical: "5 min"
+    p2_high: "15 min"
+    p3_medium: "1 hour"
+    p4_low: "4 hours"
+
+  - metric: "Triage"
+    p1_critical: "15 min"
+    p2_high: "30 min"
+    p3_medium: "2 hours"
+    p4_low: "8 hours"
+
+  - metric: "Contain"
+    p1_critical: "1 hour"
+    p2_high: "4 hours"
+    p3_medium: "24 hours"
+    p4_low: "72 hours"
+
+  - metric: "Eradicate"
+    p1_critical: "4 hours"
+    p2_high: "24 hours"
+    p3_medium: "72 hours"
+    p4_low: "7 days"
+
+  - metric: "Post-mortem"
+    p1_critical: "48 hours"
+    p2_high: "72 hours"
+    p3_medium: "7 days"
+    p4_low: "14 days"
+
+# SIEM log sources
+siem_log_sources:
+  - source: "EventTrace (CTG)"
+    events: "All events"
+    retention: "7 years"
+    siem_forward: true
+
+  - source: "GovernanceEventLog"
+    events: "Security decisions"
+    retention: "7 years"
+    siem_forward: true
+
+  - source: "Authentication"
+    events: "Login attempts"
+    retention: "2 years"
+    siem_forward: true
+
+  - source: "API Access"
+    events: "All API calls"
+    retention: "1 year"
+    siem_forward: "Sampled"
+
+  - source: "Infrastructure"
+    events: "Cloud audit logs"
+    retention: "1 year"
+    siem_forward: true
+
+# Security metrics
+security_metrics:
+  - metric: "Security rule confidence (avg)"
+    target: ">0.80"
+    alert_threshold: "<0.70"
+
+  - metric: "False positive rate"
+    target: "<5%"
+    alert_threshold: ">10%"
+
+  - metric: "Governance evaluation latency"
+    target: "<100ms p95"
+    alert_threshold: ">250ms"
+
+  - metric: "Threat detection rate"
+    target: ">95%"
+    alert_threshold: "<90%"
+
+  - metric: "MTTD"
+    target: "<5 min"
+    alert_threshold: ">15 min"
+
+  - metric: "MTTR (high severity)"
+    target: "<30 min"
+    alert_threshold: ">60 min"
+
+# Penetration testing schedule
+pentest_schedule:
+  - test_type: "External Pentest"
+    frequency: "Quarterly"
+    scope: "All external APIs"
+    provider: "Third-party"
+
+  - test_type: "Internal Pentest"
+    frequency: "Semi-annually"
+    scope: "Internal networks"
+    provider: "Third-party"
+
+  - test_type: "Web App Pentest"
+    frequency: "Quarterly"
+    scope: "All web applications"
+    provider: "Third-party"
+
+  - test_type: "Red Team Exercise"
+    frequency: "Annually"
+    scope: "Full attack simulation"
+    provider: "Third-party"
+
+  - test_type: "Purple Team"
+    frequency: "Quarterly"
+    scope: "Collaborative testing"
+    provider: "Internal + Third-party"
+
+# Pentest findings remediation SLAs
+pentest_remediation_slas:
+  - severity: "Critical"
+    sla_days: 7
+    retest: "Required"
+
+  - severity: "High"
+    sla_days: 14
+    retest: "Required"
+
+  - severity: "Medium"
+    sla_days: 30
+    retest: "Sampled"
+
+  - severity: "Low"
+    sla_days: 90
+    retest: "Not required"
+
+# Anti-patterns (prohibited)
+anti_patterns:
+  - id: "SEC-002-AP-001"
+    name: "Security Alert Fatigue"
+    section: "§10.1"
+    description: "Untuned alert thresholds generating false positives"
+    rule: prohibited
+
+  - id: "SEC-002-AP-002"
+    name: "Manual Security Processes"
+    section: "§10.2"
+    description: "Manual compliance evidence and security operations"
+    rule: prohibited
+
+# Acceptance criteria
+acceptance_criteria:
+  implementation:
+    - criterion: "Authentication Controls"
+      metric: "All sec-auth-* rules active"
+      validation: "GovernanceRule query"
+
+    - criterion: "Tenant Isolation"
+      metric: "Zero cross-tenant leaks"
+      validation: "Quarterly pentest"
+
+    - criterion: "Vulnerability SLAs"
+      metric: "100% critical <24h"
+      validation: "Vuln mgmt report"
+
+    - criterion: "SIEM Integration"
+      metric: "All sources forwarding"
+      validation: "Log verification"
+
+    - criterion: "Incident Response"
+      metric: "P1 MTTR <1 hour"
+      validation: "Incident metrics"
+
+    - criterion: "Pentest Cadence"
+      metric: "Quarterly completed"
+      validation: "Third-party report"
+
+  quality_gates:
+    - gate: "Security Test Coverage"
+      requirement: "≥95% for security rules"
+      evidence: "pytest --cov"
+
+    - gate: "Tenant Isolation Test"
+      requirement: "100% pass rate"
+      evidence: "Test execution"
+
+    - gate: "MTTD Target"
+      requirement: "<5 min average"
+      evidence: "SIEM metrics"
+
+    - gate: "MTTR Target"
+      requirement: "<30 min high severity"
+      evidence: "Incident metrics"
+
+    - gate: "Pentest Pass"
+      requirement: "Zero critical findings"
+      evidence: "Pentest report"
+
+# Cross-references
+cross_references:
+  - source: "SEC-002 §4.1"
+    target: "SEC-001 §6.2"
+    relationship: "Authentication rule implementation"
+
+  - source: "SEC-002 §4.2"
+    target: "SEC-001 §9.3"
+    relationship: "Tenant isolation enforcement"
+
+  - source: "SEC-002 §4.2"
+    target: "ENC-001 §5.2"
+    relationship: "Per-tenant encryption keys"
+
+  - source: "SEC-002 §5.1"
+    target: "ENC-001 §9"
+    relationship: "Encryption code scanning"
+
+  - source: "SEC-002 §6.2"
+    target: "ENC-001 §9.1"
+    relationship: "Crypto violation playbook"
+
+  - source: "SEC-002 §7"
+    target: "AUD-001 §5"
+    relationship: "Incident audit trail"
+
+  - source: "SEC-002 §8.1"
+    target: "CTG-001 §5"
+    relationship: "SIEM correlation"
+
+# Compliance mapping
+compliance_mapping:
+  iso_27001:
+    - control: "A.9.2.1"
+      requirement: "User Registration"
+      section: "§4.1"
+      evidence: "EventTrace"
+
+    - control: "A.9.4.2"
+      requirement: "Secure Log-on"
+      section: "§4.3"
+      evidence: "Session logs"
+
+    - control: "A.12.6.1"
+      requirement: "Vulnerability Management"
+      section: "§5"
+      evidence: "Vuln reports"
+
+    - control: "A.16.1.1"
+      requirement: "Incident Management"
+      section: "§7"
+      evidence: "Incident logs"
+
+    - control: "A.18.2.3"
+      requirement: "Technical Compliance"
+      section: "§9"
+      evidence: "Pentest reports"
+
+  nist_csf:
+    - function: "PROTECT"
+      category: "PR.AC"
+      section: "§4 Access Controls"
+      evidence: "Auth logs"
+
+    - function: "DETECT"
+      category: "DE.CM"
+      section: "§8 Monitoring"
+      evidence: "SIEM dashboard"
+
+    - function: "RESPOND"
+      category: "RS.AN"
+      section: "§7 Incident Response"
+      evidence: "Incident reports"
+
+    - function: "RECOVER"
+      category: "RC.RP"
+      section: "§7.3 Post-Incident"
+      evidence: "Post-mortem docs"
+
+  soc2:
+    - criteria: "CC6.1"
+      requirement: "Logical Access"
+      section: "§4.2 Tenant Isolation"
+      evidence: "Test reports"
+
+    - criteria: "CC7.2"
+      requirement: "System Monitoring"
+      section: "§8 SIEM"
+      evidence: "Dashboard"
+
+    - criteria: "CC7.4"
+      requirement: "Monitoring Response"
+      section: "§7 Incident Response"
+      evidence: "SLA metrics"

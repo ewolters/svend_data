@@ -1,0 +1,1263 @@
+# DCS-001: Data Classification and Automated Redaction Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: DCS-001
+  title: "Data Classification and Automated Redaction Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  author:
+    name: "Eric Wolters, Claude (Systems Architect)"
+    role: "Systems Architect"
+  category: security
+  module_path: syn/classification/
+  machine_readable_source: standards/DCS-001.md
+  generated_at: "2025-12-12T00:00:00Z"
+  compliance:
+    - standard: DOC-001
+      min_version: "3.0"
+      description: Documentation structure
+    - standard: POL-001
+      min_version: "1.0"
+      description: Cognitive policy framework
+    - standard: POL-002
+      min_version: "1.0"
+      description: Global compliance and redaction
+    - standard: SEC-001
+      min_version: "2.0"
+      description: Security architecture
+    - standard: DAT-001
+      min_version: "2.0"
+      description: Data model design
+    - standard: AUD-001
+      min_version: "1.1"
+      description: Audit logging
+    - standard: CTG-001
+      min_version: "1.0"
+      description: Causal trace graph
+    - standard: SRX-001
+      min_version: "1.0"
+      description: Serializer boundary
+    - standard: EVT-001
+      min_version: "1.0"
+      description: Event taxonomy
+
+# =============================================================================
+# SECTION 1: PURPOSE AND SCOPE
+# =============================================================================
+
+purpose: |
+  DCS-001 establishes the enterprise standard for automated data classification,
+  sensitive field discovery, and intelligent redaction across the Synara platform.
+
+  This is a PRIVACY COMPLIANCE REQUIREMENT: No automated classification = No
+  GDPR/HIPAA/SOC2 compliance at scale.
+
+  Key Capabilities:
+  - Data classification engine with ML-assisted pattern detection
+  - Sensitive field registry with schema introspection
+  - Automated redaction service integrated with SRX-001 boundaries
+  - Redaction audit trail with evidence preservation
+  - Policy builder for custom classification rules
+  - Classification drift detection and alerting
+
+scope:
+  in_scope:
+    - "Field-level data classification (PII, PHI, Financial, Proprietary)"
+    - "Automated sensitive data discovery across schema registry"
+    - "Pattern-based and ML-based classification engines"
+    - "Redaction service with multiple strategies (mask, tokenize, encrypt, hash)"
+    - "Audit logging of all classification and redaction operations"
+    - "Policy builder for tenant-specific classification rules"
+    - "Integration with CTG-001 for lineage tracking"
+    - "REST API for classification management"
+  out_of_scope:
+    - "Network-level data loss prevention (DLP)"
+    - "Email/document scanning (see separate DLP standard)"
+    - "Encryption key management (see SEC-001 §7)"
+    - "Access control policies (see SEC-002)"
+
+# =============================================================================
+# SECTION 2: COMPLIANCE
+# =============================================================================
+
+compliance:
+  internal:
+    - standard: POL-001
+      min_version: "1.0"
+      section: "§4-7"
+      description: "Cognitive policy framework"
+    - standard: POL-002
+      min_version: "1.0"
+      section: "§3-9"
+      description: "Global compliance and redaction"
+    - standard: SEC-001
+      min_version: "2.0"
+      section: "§5, §7"
+      description: "Security architecture, encryption"
+    - standard: DAT-001
+      min_version: "2.0"
+      section: "§4, §18"
+      description: "Data model design, field types"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Audit logging requirements"
+    - standard: CTG-001
+      min_version: "1.0"
+      section: "§4-6"
+      description: "Causal trace graph, lineage"
+    - standard: SRX-001
+      min_version: "1.0"
+      section: "§4-5"
+      description: "Serializer reflex boundary"
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§4-6"
+      description: "Event taxonomy and emission"
+    - standard: SCHEMA-001
+      min_version: "1.0"
+      section: "§3-4"
+      description: "Schema registry"
+    - standard: GOV-001
+      min_version: "1.0"
+      section: "§6-7"
+      description: "Governance approval workflows"
+  external:
+    - standard: GDPR
+      version: "2016/679"
+      description: "EU General Data Protection Regulation"
+    - standard: HIPAA
+      version: "45 CFR 164"
+      description: "Health Insurance Portability and Accountability"
+    - standard: PCI DSS
+      version: "4.0"
+      description: "Payment Card Industry Data Security Standard"
+    - standard: ISO 27001:2022
+      controls: ["A.8.2"]
+      description: "Information classification"
+    - standard: SOC2
+      version: "Type II"
+      controls: ["CC6.1"]
+      description: "Trust service criteria"
+    - standard: NIST SP 800-122
+      description: "Guide to Protecting PII"
+    - standard: CCPA
+      version: "Cal. Civ. Code § 1798"
+      description: "California Consumer Privacy Act"
+
+# =============================================================================
+# SECTION 3: TERMINOLOGY
+# =============================================================================
+
+terminology:
+  classification_level: "Security/sensitivity label applied to data"
+  sensitive_field: "A model field containing data requiring protection"
+  redaction: "Irreversible removal/replacement of sensitive data"
+  masking: "Partial obfuscation preserving structure"
+  tokenization: "Reversible replacement with surrogate value"
+  classification_rule: "Pattern or ML model that identifies sensitive data"
+  discovery_scan: "Automated process to identify sensitive fields"
+  redaction_strategy: "Method for protecting sensitive data"
+  classification_confidence: "Bayesian confidence score (0.0-1.0)"
+
+# =============================================================================
+# SECTION 4: CLASSIFICATION LEVELS
+# =============================================================================
+
+classification_levels:
+  - code: PUB
+    name: PUBLIC
+    description: "Publicly shareable data"
+    severity_order: 0
+    default_action: NONE
+    log_access: false
+    redact_in_logs: false
+    redact_in_events: false
+    redact_in_responses: false
+    governance_required: false
+    regulatory_frameworks: []
+
+  - code: INT
+    name: INTERNAL
+    description: "Internal use only"
+    severity_order: 10
+    default_action: LOG
+    log_access: true
+    redact_in_logs: false
+    redact_in_events: false
+    redact_in_responses: false
+    governance_required: false
+    regulatory_frameworks: []
+
+  - code: CON
+    name: CONFIDENTIAL
+    description: "Business sensitive"
+    severity_order: 20
+    default_action: MASK
+    log_access: true
+    redact_in_logs: true
+    redact_in_events: false
+    redact_in_responses: false
+    governance_required: false
+    regulatory_frameworks: ["SOX"]
+
+  - code: RES
+    name: RESTRICTED
+    description: "Highly restricted access"
+    severity_order: 30
+    default_action: REDACT
+    log_access: true
+    redact_in_logs: true
+    redact_in_events: true
+    redact_in_responses: false
+    governance_required: true
+    regulatory_frameworks: []
+
+  - code: PII
+    name: PII
+    description: "Personally Identifiable Information"
+    severity_order: 40
+    default_action: REDACT
+    log_access: true
+    redact_in_logs: true
+    redact_in_events: true
+    redact_in_responses: true
+    governance_required: true
+    regulatory_frameworks: ["GDPR", "CCPA", "NIST 800-122"]
+
+  - code: PHI
+    name: PHI
+    description: "Protected Health Information"
+    severity_order: 50
+    default_action: REDACT
+    log_access: true
+    redact_in_logs: true
+    redact_in_events: true
+    redact_in_responses: true
+    governance_required: true
+    regulatory_frameworks: ["HIPAA", "GDPR"]
+
+  - code: FIN
+    name: FINANCIAL
+    description: "Financial/payment data"
+    severity_order: 45
+    default_action: MASK
+    log_access: true
+    redact_in_logs: true
+    redact_in_events: true
+    redact_in_responses: true
+    governance_required: true
+    regulatory_frameworks: ["PCI DSS", "SOX"]
+
+  - code: SAF
+    name: SAFETY
+    description: "Safety-critical data"
+    severity_order: 35
+    default_action: REDACT
+    log_access: true
+    redact_in_logs: true
+    redact_in_events: false
+    redact_in_responses: false
+    governance_required: true
+    regulatory_frameworks: []
+
+  - code: PRO
+    name: PROPRIETARY
+    description: "Trade secrets/IP"
+    severity_order: 25
+    default_action: REDACT
+    log_access: true
+    redact_in_logs: true
+    redact_in_events: true
+    redact_in_responses: false
+    governance_required: true
+    regulatory_frameworks: []
+
+# =============================================================================
+# SECTION 5: DATA MODELS
+# =============================================================================
+
+models:
+  ClassificationLevel:
+    table: classification_level
+    base_class: SynaraEntity
+    description: "Enumeration of data classification levels"
+    fields:
+      - name: code
+        type: CharField
+        max_length: 10
+        unique: true
+        help: "Short code (PUB, INT, CON, RES, PII, PHI, FIN, SAF, PRO)"
+      - name: name
+        type: CharField
+        max_length: 50
+        help: "Display name"
+      - name: description
+        type: TextField
+        help: "Detailed description of classification"
+      - name: severity_order
+        type: IntegerField
+        default: 0
+        help: "Ordering for severity comparison"
+      - name: default_redaction_strategy
+        type: CharField
+        max_length: 20
+        choices: [NONE, LOG, MASK, REDACT, TOKENIZE, ENCRYPT, HASH]
+      - name: log_access
+        type: BooleanField
+        default: false
+      - name: redact_in_logs
+        type: BooleanField
+        default: false
+      - name: redact_in_events
+        type: BooleanField
+        default: false
+      - name: redact_in_responses
+        type: BooleanField
+        default: false
+      - name: governance_required
+        type: BooleanField
+        default: false
+      - name: retention_days
+        type: IntegerField
+        nullable: true
+      - name: regulatory_frameworks
+        type: JSONField
+        default: []
+    indexes:
+      - fields: [tenant_id, code]
+        unique: true
+      - fields: [severity_order]
+
+  SensitiveFieldRegistry:
+    table: classification_sensitive_field
+    base_class: SynaraEntity
+    description: "Registry of fields requiring classification-based protection"
+    fields:
+      - name: model_name
+        type: CharField
+        max_length: 255
+        indexed: true
+        help: "Django model name (e.g., 'iam.User')"
+      - name: field_name
+        type: CharField
+        max_length: 100
+        help: "Field name within model"
+      - name: classification
+        type: ForeignKey
+        to: ClassificationLevel
+        on_delete: PROTECT
+      - name: detection_method
+        type: CharField
+        max_length: 20
+        choices: [MANUAL, PATTERN, ML, SCHEMA_HINT]
+      - name: detection_confidence
+        type: FloatField
+        default: 1.0
+        help: "Confidence score (0.0-1.0)"
+      - name: pattern_matched
+        type: CharField
+        max_length: 255
+        nullable: true
+      - name: redaction_strategy
+        type: CharField
+        max_length: 20
+        choices: [INHERIT, REDACT, MASK, TOKENIZE, ENCRYPT, HASH]
+        default: INHERIT
+      - name: masking_pattern
+        type: CharField
+        max_length: 100
+        nullable: true
+      - name: is_verified
+        type: BooleanField
+        default: false
+      - name: verified_by
+        type: ForeignKey
+        to: User
+        nullable: true
+        on_delete: SET_NULL
+      - name: verified_at
+        type: DateTimeField
+        nullable: true
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: notes
+        type: TextField
+        nullable: true
+    indexes:
+      - fields: [tenant_id, model_name, field_name]
+        unique: true
+      - fields: [tenant_id, classification_id]
+      - fields: [detection_method, is_verified]
+    events:
+      domain: "syn.classification.field"
+      emit: [created, updated, deleted, verified]
+
+  ClassificationRule:
+    table: classification_rule
+    base_class: SynaraEntity
+    description: "Custom rule for detecting sensitive data"
+    fields:
+      - name: name
+        type: CharField
+        max_length: 100
+      - name: description
+        type: TextField
+        nullable: true
+      - name: classification
+        type: ForeignKey
+        to: ClassificationLevel
+        on_delete: PROTECT
+      - name: rule_type
+        type: CharField
+        max_length: 20
+        choices: [REGEX, FIELD_NAME, FIELD_TYPE, ML_MODEL, COMPOSITE]
+      - name: pattern
+        type: TextField
+        nullable: true
+      - name: field_name_pattern
+        type: CharField
+        max_length: 255
+        nullable: true
+      - name: field_types
+        type: JSONField
+        default: []
+      - name: ml_model_id
+        type: CharField
+        max_length: 100
+        nullable: true
+      - name: composite_rules
+        type: JSONField
+        default: []
+      - name: composite_operator
+        type: CharField
+        max_length: 10
+        choices: [AND, OR]
+        default: AND
+      - name: priority
+        type: IntegerField
+        default: 100
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: requires_governance
+        type: BooleanField
+        default: false
+      - name: confidence_threshold
+        type: FloatField
+        default: 0.80
+    indexes:
+      - fields: [tenant_id, rule_type, is_active]
+      - fields: [priority]
+    events:
+      domain: "syn.classification.rule"
+      emit: [created, updated, deleted, activated, deactivated]
+
+  RedactionAuditLog:
+    table: classification_redaction_audit
+    base_class: SynaraEntity
+    description: "Immutable audit log of redaction operations"
+    fields:
+      - name: correlation_id
+        type: UUIDField
+        indexed: true
+      - name: model_name
+        type: CharField
+        max_length: 255
+      - name: field_name
+        type: CharField
+        max_length: 100
+      - name: record_id
+        type: UUIDField
+        indexed: true
+      - name: classification
+        type: ForeignKey
+        to: ClassificationLevel
+        on_delete: PROTECT
+      - name: redaction_strategy
+        type: CharField
+        max_length: 20
+        choices: [REDACT, MASK, TOKENIZE, ENCRYPT, HASH]
+      - name: original_hash
+        type: CharField
+        max_length: 64
+      - name: redacted_preview
+        type: CharField
+        max_length: 255
+        nullable: true
+      - name: context
+        type: CharField
+        max_length: 50
+        choices: [API_RESPONSE, EVENT, LOG, CTG_NODE, EXPORT, AUDIT]
+      - name: triggered_by
+        type: CharField
+        max_length: 50
+        choices: [SRX_BOUNDARY, MANUAL, POLICY, EVENT_EMIT, LOG_FILTER]
+      - name: user_id
+        type: UUIDField
+        nullable: true
+      - name: timestamp
+        type: DateTimeField
+        auto_now_add: true
+      - name: rule_id
+        type: UUIDField
+        nullable: true
+      - name: evidence
+        type: JSONField
+        default: {}
+    indexes:
+      - fields: [tenant_id, timestamp]
+      - fields: [tenant_id, model_name, field_name]
+      - fields: [correlation_id]
+      - fields: [record_id]
+    constraints:
+      - type: immutable
+        description: "Records cannot be modified after creation"
+
+  TokenizationVault:
+    table: classification_token_vault
+    base_class: SynaraEntity
+    description: "Secure storage for tokenized sensitive values"
+    fields:
+      - name: token
+        type: UUIDField
+        unique: true
+      - name: encrypted_value
+        type: BinaryField
+      - name: classification
+        type: ForeignKey
+        to: ClassificationLevel
+        on_delete: PROTECT
+      - name: source_model
+        type: CharField
+        max_length: 255
+      - name: source_field
+        type: CharField
+        max_length: 100
+      - name: source_record_id
+        type: UUIDField
+      - name: value_hash
+        type: CharField
+        max_length: 64
+        indexed: true
+      - name: encryption_key_id
+        type: CharField
+        max_length: 100
+      - name: expires_at
+        type: DateTimeField
+        nullable: true
+        indexed: true
+      - name: access_count
+        type: IntegerField
+        default: 0
+      - name: last_accessed_at
+        type: DateTimeField
+        nullable: true
+    indexes:
+      - fields: [tenant_id, token]
+      - fields: [tenant_id, value_hash]
+      - fields: [expires_at]
+    events:
+      domain: "syn.classification.token"
+      emit: [created, accessed, expired, rotated]
+
+  DiscoveryScan:
+    table: classification_discovery_scan
+    base_class: SynaraEntity
+    description: "Record of automated classification discovery scan"
+    fields:
+      - name: scan_type
+        type: CharField
+        max_length: 20
+        choices: [FULL, INCREMENTAL, MODEL_SPECIFIC]
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [PENDING, RUNNING, COMPLETED, FAILED]
+      - name: started_at
+        type: DateTimeField
+        nullable: true
+      - name: completed_at
+        type: DateTimeField
+        nullable: true
+      - name: models_scanned
+        type: IntegerField
+        default: 0
+      - name: fields_analyzed
+        type: IntegerField
+        default: 0
+      - name: fields_classified
+        type: IntegerField
+        default: 0
+      - name: fields_updated
+        type: IntegerField
+        default: 0
+      - name: errors
+        type: JSONField
+        default: []
+      - name: scan_config
+        type: JSONField
+        default: {}
+      - name: triggered_by
+        type: CharField
+        max_length: 20
+        choices: [SCHEDULED, MANUAL, SCHEMA_CHANGE, DEPLOYMENT]
+      - name: triggered_by_user
+        type: ForeignKey
+        to: User
+        nullable: true
+        on_delete: SET_NULL
+    indexes:
+      - fields: [tenant_id, status]
+      - fields: [started_at]
+    events:
+      domain: "syn.classification.scan"
+      emit: [started, completed, failed]
+
+# =============================================================================
+# SECTION 6: PATTERN DETECTOR
+# =============================================================================
+
+pattern_detector:
+  patterns:
+    - id: PAT-SSN
+      name: "US Social Security Number"
+      pattern: "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+      classification: PII
+      confidence: 0.95
+      examples:
+        positive: ["123-45-6789", "999-99-9999"]
+        negative: ["123-456-7890", "12-34-5678"]
+
+    - id: PAT-SSN-RAW
+      name: "SSN (no dashes)"
+      pattern: "\\b\\d{9}\\b"
+      classification: PII
+      confidence: 0.70
+      context_required: true
+      notes: "Requires context validation (field name)"
+
+    - id: PAT-EMAIL
+      name: "Email Address"
+      pattern: "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b"
+      classification: PII
+      confidence: 0.95
+
+    - id: PAT-PHONE
+      name: "Phone Number"
+      pattern: "\\b(\\+?1?[-.]?)?\\(?\\d{3}\\)?[-.]?\\d{3}[-.]?\\d{4}\\b"
+      classification: PII
+      confidence: 0.85
+
+    - id: PAT-CC
+      name: "Credit Card Number"
+      pattern: "\\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\\b"
+      classification: FINANCIAL
+      confidence: 0.95
+      validation: luhn
+      notes: "Luhn algorithm validation required"
+
+    - id: PAT-IBAN
+      name: "IBAN"
+      pattern: "\\b[A-Z]{2}\\d{2}[A-Z0-9]{4}\\d{7}([A-Z0-9]?){0,16}\\b"
+      classification: FINANCIAL
+      confidence: 0.90
+
+    - id: PAT-IP
+      name: "IP Address"
+      pattern: "\\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\b"
+      classification: INTERNAL
+      confidence: 0.95
+
+    - id: PAT-MRN
+      name: "Medical Record Number"
+      pattern: "\\b[A-Z]{2,3}\\d{6,10}\\b"
+      classification: PHI
+      confidence: 0.75
+      context_required: true
+
+    - id: PAT-DOB
+      name: "Date of Birth"
+      pattern: "\\b(0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\\d|3[01])[-/](19|20)\\d{2}\\b"
+      classification: PII
+      confidence: 0.80
+      context_required: true
+
+    - id: PAT-API-KEY
+      name: "API Key"
+      pattern: "\\b[A-Za-z0-9_-]{32,}\\b"
+      classification: RESTRICTED
+      confidence: 0.70
+      context_required: true
+
+    - id: PAT-JWT
+      name: "JWT Token"
+      pattern: "eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"
+      classification: RESTRICTED
+      confidence: 0.95
+
+    - id: PAT-PASSWORD
+      name: "Password Field"
+      pattern: null
+      classification: RESTRICTED
+      confidence: 0.95
+      field_name_hint: true
+      notes: "Detection by field name heuristics"
+
+# =============================================================================
+# SECTION 7: FIELD NAME HEURISTICS
+# =============================================================================
+
+field_name_heuristics:
+  - pattern: "*_ssn"
+    classification: PII
+    confidence: 0.95
+  - pattern: "ssn_*"
+    classification: PII
+    confidence: 0.95
+  - pattern: "social_security*"
+    classification: PII
+    confidence: 0.95
+  - pattern: "*_email"
+    classification: PII
+    confidence: 0.90
+  - pattern: "email_*"
+    classification: PII
+    confidence: 0.90
+  - pattern: "*_phone"
+    classification: PII
+    confidence: 0.90
+  - pattern: "phone_*"
+    classification: PII
+    confidence: 0.90
+  - pattern: "mobile*"
+    classification: PII
+    confidence: 0.90
+  - pattern: "*password*"
+    classification: RESTRICTED
+    confidence: 0.95
+  - pattern: "*secret*"
+    classification: RESTRICTED
+    confidence: 0.95
+  - pattern: "*token*"
+    classification: RESTRICTED
+    confidence: 0.85
+  - pattern: "*credit_card*"
+    classification: FINANCIAL
+    confidence: 0.95
+  - pattern: "card_number*"
+    classification: FINANCIAL
+    confidence: 0.95
+  - pattern: "*dob*"
+    classification: PII
+    confidence: 0.90
+  - pattern: "date_of_birth*"
+    classification: PII
+    confidence: 0.90
+  - pattern: "birthdate*"
+    classification: PII
+    confidence: 0.90
+  - pattern: "*address*"
+    classification: PII
+    confidence: 0.80
+  - pattern: "street*"
+    classification: PII
+    confidence: 0.80
+  - pattern: "city*"
+    classification: PII
+    confidence: 0.75
+  - pattern: "zip*"
+    classification: PII
+    confidence: 0.80
+  - pattern: "*diagnosis*"
+    classification: PHI
+    confidence: 0.90
+  - pattern: "*icd_*"
+    classification: PHI
+    confidence: 0.90
+  - pattern: "*medication*"
+    classification: PHI
+    confidence: 0.90
+  - pattern: "*salary*"
+    classification: CONFIDENTIAL
+    confidence: 0.85
+  - pattern: "*income*"
+    classification: CONFIDENTIAL
+    confidence: 0.85
+  - pattern: "*wage*"
+    classification: CONFIDENTIAL
+    confidence: 0.85
+  - pattern: "api_key*"
+    classification: RESTRICTED
+    confidence: 0.95
+  - pattern: "access_token*"
+    classification: RESTRICTED
+    confidence: 0.95
+
+# =============================================================================
+# SECTION 8: REDACTION STRATEGIES
+# =============================================================================
+
+redaction_strategies:
+  - code: REDACT
+    name: "Full Redaction"
+    description: "Replace with placeholder token"
+    reversible: false
+    placeholder: "***REDACTED***"
+
+  - code: MASK
+    name: "Masking"
+    description: "Partial obfuscation preserving structure"
+    reversible: false
+    patterns:
+      ssn: "***-**-{last4}"
+      credit_card: "****-****-****-{last4}"
+      phone: "***-***-{last4}"
+      email: "{first2}***@{domain}"
+      api_key: "{first4}...{last4}"
+
+  - code: TOKENIZE
+    name: "Tokenization"
+    description: "Replace with secure token stored in vault"
+    reversible: true
+    storage: TokenizationVault
+
+  - code: ENCRYPT
+    name: "Encryption"
+    description: "AES-256-GCM encryption"
+    reversible: true
+    algorithm: "AES-256-GCM"
+    key_management: "SEC-001 §7"
+
+  - code: HASH
+    name: "Hashing"
+    description: "SHA-256 hash with salt"
+    reversible: false
+    algorithm: "SHA-256"
+    salted: true
+
+# =============================================================================
+# SECTION 9: EVENTS
+# =============================================================================
+
+events:
+  domain: "syn.classification"
+
+  lifecycle:
+    - event: "classification.field.registered"
+      payload: [field_id, model_name, field_name, classification]
+      description: "New field classified"
+
+    - event: "classification.field.updated"
+      payload: [field_id, old_classification, new_classification]
+      description: "Classification changed"
+
+    - event: "classification.field.verified"
+      payload: [field_id, verifier_id, verification_notes]
+      description: "Human verification completed"
+
+    - event: "classification.rule.created"
+      payload: [rule_id, rule_type, classification]
+      description: "New rule created"
+
+    - event: "classification.rule.updated"
+      payload: [rule_id, changes]
+      description: "Rule modified"
+
+    - event: "classification.scan.started"
+      payload: [scan_id, scan_type, triggered_by]
+      description: "Discovery scan started"
+
+    - event: "classification.scan.completed"
+      payload: [scan_id, models_scanned, fields_classified, fields_updated]
+      description: "Discovery scan completed"
+
+    - event: "classification.scan.failed"
+      payload: [scan_id, error_message]
+      description: "Discovery scan failed"
+
+    - event: "classification.redaction.applied"
+      payload: [audit_id, model_name, field_name, strategy, context]
+      description: "Redaction performed"
+
+    - event: "classification.token.created"
+      payload: [token_id, classification, source_model, source_field]
+      description: "Value tokenized"
+
+    - event: "classification.token.accessed"
+      payload: [token_id, accessor_id, purpose]
+      description: "Token detokenized"
+
+    - event: "classification.token.expired"
+      payload: [token_id]
+      description: "Token expired"
+
+    - event: "classification.drift.detected"
+      payload: [field_id, expected_classification, actual_classification]
+      description: "Classification drift detected"
+
+# =============================================================================
+# SECTION 10: INVARIANTS
+# =============================================================================
+
+invariants:
+  - id: DCS-INV-001
+    name: "Tenant Isolation"
+    description: "Classification data MUST only be accessible to owning tenant"
+    enforcement: "All queries filter by tenant_id"
+
+  - id: DCS-INV-002
+    name: "Immutable Audit"
+    description: "Redaction audit logs MUST NOT be modified after creation"
+    enforcement: "Database triggers, no update permissions"
+
+  - id: DCS-INV-003
+    name: "Encrypted Vault"
+    description: "Tokenized values MUST be AES-256-GCM encrypted"
+    enforcement: "Vault service enforces encryption"
+
+  - id: DCS-INV-004
+    name: "Classification Required"
+    description: "All PII/PHI fields MUST have classification"
+    enforcement: "Discovery scan alerting"
+
+  - id: DCS-INV-005
+    name: "Redaction Completeness"
+    description: "Redaction MUST apply to all configured contexts"
+    enforcement: "SRX-001 boundary hooks"
+
+  - id: DCS-INV-006
+    name: "Confidence Threshold"
+    description: "Auto-classification below threshold MUST require verification"
+    enforcement: "Registry service validation"
+
+  - id: DCS-INV-007
+    name: "Governance Approval"
+    description: "PHI/FINANCIAL rule changes MUST have governance approval"
+    enforcement: "GOV-001 workflow integration"
+
+# =============================================================================
+# SECTION 11: API ENDPOINTS
+# =============================================================================
+
+api:
+  classification_management:
+    - path: "/api/v1/classification/levels"
+      methods: [GET]
+      auth: user
+      description: "List classification levels"
+
+    - path: "/api/v1/classification/levels/{id}"
+      methods: [GET]
+      auth: user
+      description: "Get classification level"
+
+    - path: "/api/v1/classification/fields"
+      methods: [GET, POST]
+      auth: admin
+      description: "List/register sensitive fields"
+
+    - path: "/api/v1/classification/fields/{id}"
+      methods: [GET, PATCH, DELETE]
+      auth: admin
+      description: "Manage field classification"
+
+    - path: "/api/v1/classification/fields/{id}/verify"
+      methods: [POST]
+      auth: admin
+      description: "Verify field classification"
+
+    - path: "/api/v1/classification/rules"
+      methods: [GET, POST]
+      auth: admin
+      description: "List/create classification rules"
+
+    - path: "/api/v1/classification/rules/{id}"
+      methods: [GET, PATCH, DELETE]
+      auth: admin
+      description: "Manage classification rule"
+
+    - path: "/api/v1/classification/rules/{id}/test"
+      methods: [POST]
+      auth: admin
+      description: "Test rule against sample data"
+
+  discovery:
+    - path: "/api/v1/classification/discovery/scan"
+      methods: [POST]
+      auth: admin
+      description: "Trigger discovery scan"
+
+    - path: "/api/v1/classification/discovery/scans"
+      methods: [GET]
+      auth: admin
+      description: "List discovery scans"
+
+    - path: "/api/v1/classification/discovery/scans/{id}"
+      methods: [GET]
+      auth: admin
+      description: "Get scan details"
+
+  redaction:
+    - path: "/api/v1/classification/redact"
+      methods: [POST]
+      auth: service
+      description: "Apply redaction to data"
+
+    - path: "/api/v1/classification/tokens/{token}/detokenize"
+      methods: [POST]
+      auth: admin
+      description: "Retrieve original value"
+
+  audit:
+    - path: "/api/v1/classification/audit"
+      methods: [GET]
+      auth: admin
+      description: "Query redaction audit logs"
+
+    - path: "/api/v1/classification/audit/export"
+      methods: [POST]
+      auth: admin
+      description: "Export audit logs"
+
+    - path: "/api/v1/classification/reports/coverage"
+      methods: [GET]
+      auth: admin
+      description: "Classification coverage report"
+
+# =============================================================================
+# SECTION 12: ANTI-PATTERNS
+# =============================================================================
+
+anti_patterns:
+  - id: AP-DCS-001
+    name: "Logging Unclassified Sensitive Data"
+    description: "Logging data without classification check"
+    rule: prohibited
+    enforcement: "Log filter middleware, CI/CD scanner"
+
+  - id: AP-DCS-002
+    name: "Bypassing Redaction Boundary"
+    description: "Returning unredacted data from SRX boundary"
+    rule: prohibited
+    enforcement: "SRX-001 serializer hooks"
+
+  - id: AP-DCS-003
+    name: "Hard-Coded Classification"
+    description: "Hard-coding classification in application code"
+    rule: prohibited
+    enforcement: "Code review, static analysis"
+
+  - id: AP-DCS-004
+    name: "Missing Audit Trail"
+    description: "Redacting without audit log entry"
+    rule: prohibited
+    enforcement: "Redaction service always creates audit record"
+
+  - id: AP-DCS-005
+    name: "Unencrypted Token Vault"
+    description: "Storing tokenized values without encryption"
+    rule: prohibited
+    enforcement: "Vault service enforces AES-256-GCM"
+
+  - id: AP-DCS-006
+    name: "Classification Drift Ignored"
+    description: "Ignoring classification drift alerts"
+    rule: prohibited
+    enforcement: "Governance escalation, deployment blocking"
+
+# =============================================================================
+# SECTION 13: REQUIREMENTS
+# =============================================================================
+
+requirements:
+  # ML Classification
+  - id: REQ-DCS-ML-001
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "ML models MUST achieve ≥95% precision before production use"
+    normative: true
+
+  - id: REQ-DCS-ML-002
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "ML confidence scores MUST be included in audit logs"
+    normative: true
+
+  - id: REQ-DCS-ML-003
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Human review REQUIRED for ML classifications below 0.85 confidence"
+    normative: true
+
+  # Governance
+  - id: REQ-DCS-GOV-001
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Classification rules modifying PHI/FINANCIAL MUST require governance approval"
+    normative: true
+
+  - id: REQ-DCS-GOV-002
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Rule changes MUST include change justification"
+    normative: true
+
+  - id: REQ-DCS-GOV-003
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Approval workflow MUST follow GOV-001 §6"
+    normative: true
+
+  # Audit
+  - id: REQ-DCS-AUD-001
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "All redaction operations MUST be logged with 7-year retention"
+    normative: true
+
+  - id: REQ-DCS-AUD-002
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Audit logs MUST include correlation_id"
+    normative: true
+
+  - id: REQ-DCS-AUD-003
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Classification changes MUST be audited"
+    normative: true
+
+  - id: REQ-DCS-AUD-004
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Detokenization requests MUST be logged"
+    normative: true
+
+  - id: REQ-DCS-AUD-005
+    rule_type: mandatory
+    rfc2119_keyword: MUST
+    content: "Discovery scans MUST be logged with 3-year retention"
+    normative: true
+
+# =============================================================================
+# SECTION 14: ACCEPTANCE CRITERIA
+# =============================================================================
+
+acceptance_criteria:
+  functional:
+    - criterion: "PII Detection Rate"
+      measurement: "Discovery scan accuracy"
+      target: "≥98%"
+
+    - criterion: "Classification Coverage"
+      measurement: "Fields with classification"
+      target: "100% of sensitive fields"
+
+    - criterion: "Redaction Completeness"
+      measurement: "Unredacted leaks"
+      target: "0 violations"
+
+    - criterion: "Audit Trail Coverage"
+      measurement: "Operations with audit"
+      target: "100%"
+
+  performance:
+    - criterion: "Redaction Latency"
+      measurement: "p95 redaction time"
+      target: "<10ms"
+
+    - criterion: "Discovery Scan Time"
+      measurement: "Full scan duration"
+      target: "<30 minutes"
+
+    - criterion: "Tokenize/Detokenize"
+      measurement: "p95 operation time"
+      target: "<50ms"
+
+    - criterion: "Classification Lookup"
+      measurement: "p95 registry query"
+      target: "<5ms"
+
+  compliance:
+    - criterion: "GDPR Compliance"
+      evidence: "Audit export"
+      target: "Complete mapping"
+
+    - criterion: "HIPAA Compliance"
+      evidence: "PHI redaction"
+      target: "Zero PHI exposure"
+
+    - criterion: "PCI DSS Compliance"
+      evidence: "PAN masking"
+      target: "Luhn-safe masking"
+
+    - criterion: "SOC 2 Evidence"
+      evidence: "Audit reports"
+      target: "Weekly generation"
+
+# =============================================================================
+# SECTION 15: REVISION HISTORY
+# =============================================================================
+
+revision_history:
+  - version: "1.0"
+    date: "2025-12-12"
+    status: APPROVED
+    changes:
+      - "Initial release of Data Classification and Automated Redaction Standard"
+      - "Classification levels: PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED, PII, PHI, FINANCIAL, SAFETY, PROPRIETARY"
+      - "Pattern detector with 14 built-in patterns"
+      - "Field name heuristics with 27 patterns"
+      - "Redaction strategies: REDACT, MASK, TOKENIZE, ENCRYPT, HASH"
+      - "TokenizationVault for reversible tokenization"
+      - "Discovery scan for automated classification"
+      - "Full audit trail with 7-year retention"
+
+# =============================================================================
+# SECTION 16: CROSS-REFERENCES
+# =============================================================================
+
+xrefs:
+  - target: POL-001
+    description: "Cognitive policy framework"
+    type: internal
+  - target: POL-002
+    description: "Global compliance and redaction"
+    type: internal
+  - target: SEC-001
+    description: "Security architecture"
+    type: internal
+  - target: DAT-001
+    description: "Data model design"
+    type: internal
+  - target: AUD-001
+    description: "Audit logging"
+    type: internal
+  - target: CTG-001
+    description: "Causal trace graph"
+    type: internal
+  - target: SRX-001
+    description: "Serializer boundary"
+    type: internal
+  - target: EVT-001
+    description: "Event taxonomy"
+    type: internal
+  - target: GOV-001
+    description: "Governance workflows"
+    type: internal
+  - target: GDPR
+    description: "EU data protection"
+    type: external
+  - target: HIPAA
+    description: "US health data protection"
+    type: external
+  - target: PCI DSS
+    description: "Payment card security"
+    type: external

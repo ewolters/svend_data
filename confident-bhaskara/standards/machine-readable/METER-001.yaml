@@ -1,0 +1,691 @@
+# METER-001: Cost and Usage Metering Standard
+# Machine-Readable Specification per DOC-002 §5.1
+# Generated: 2025-12-12
+
+schema_version: DOC-001-v3.0
+
+metadata:
+  code: METER-001
+  title: "Cost and Usage Metering Standard"
+  version: "1.0"
+  status: APPROVED
+  date: "2025-12-12"
+  supersedes: null
+  author:
+    name: Claude
+    role: Systems Architect
+  category: infrastructure
+  machine_readable_source: standards/METER-001.md
+  generated_at: "2025-12-12T00:00:00Z"
+  module_path: syn/metering/
+
+compliance:
+  internal:
+    - standard: SBL-001
+      min_version: "2.0"
+      section: "§5.2-5.3, §5.10"
+      description: "Biological Layering - Metering in Dermis/Immune/Cascade"
+    - standard: SEC-001
+      min_version: "1.0"
+      section: "§5.2, §6.1"
+      description: "Security Architecture - Tenant Isolation, PII"
+    - standard: CTG-001
+      min_version: "2.0"
+      section: "§4, §7"
+      description: "Causal Trace Graph - Usage Event Lineage"
+    - standard: AUD-001
+      min_version: "1.1"
+      section: "§4-5"
+      description: "Audit Logging - Financial Audit Trail"
+    - standard: EVT-001
+      min_version: "1.0"
+      section: "§3-4"
+      description: "Event Taxonomy - Usage Events"
+  external:
+    - framework: "Stripe Billing API"
+      version: "2023-10-16"
+      description: "Usage-based billing integration"
+    - framework: "ISO 27001:2022"
+      clause: "A.8.24"
+      description: "Cryptography for financial data"
+
+related_standards:
+  - standard: EVT-001
+    min_version: "1.0"
+    relationship: "usage events follow event taxonomy"
+  - standard: AUD-001
+    min_version: "1.1"
+    relationship: "financial audit trail"
+  - standard: ORG-001
+    min_version: "1.0"
+    relationship: "tenant billing context"
+  - standard: NOT-001
+    min_version: "1.0"
+    relationship: "usage alert notifications"
+  - standard: TEL-001
+    min_version: "1.0"
+    relationship: "metering telemetry"
+  - standard: FLG-001
+    min_version: "1.0"
+    relationship: "plan-based feature flags"
+
+# Data Models
+models:
+  SubscriptionPlan:
+    table: metering_subscription_plan
+    base_class: SynaraEntity
+    standard_section: "§4.1"
+    description: "Subscription plan definition with quotas and entitlements"
+    fields:
+      - name: code
+        type: CharField
+        max_length: 50
+        unique: true
+      - name: name
+        type: CharField
+        max_length: 100
+      - name: description
+        type: TextField
+        blank: true
+      - name: price_monthly
+        type: DecimalField
+        max_digits: 10
+        decimal_places: 2
+        default: 0
+      - name: price_yearly
+        type: DecimalField
+        max_digits: 10
+        decimal_places: 2
+        default: 0
+      - name: currency
+        type: CharField
+        max_length: 3
+        default: "USD"
+      - name: stripe_price_id
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: stripe_product_id
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: is_public
+        type: BooleanField
+        default: true
+      - name: default_quotas
+        type: JSONField
+        default: {}
+      - name: entitlements
+        type: JSONField
+        default: []
+      - name: display_order
+        type: IntegerField
+        default: 0
+      - name: badge_text
+        type: CharField
+        max_length: 50
+        blank: true
+    synara_meta:
+      event_domain: "metering.plan"
+      emit_events: [created, updated, archived]
+
+  TenantSubscription:
+    table: metering_tenant_subscription
+    base_class: SynaraEntity
+    standard_section: "§4.2"
+    description: "Tenant's active subscription"
+    fields:
+      - name: plan
+        type: ForeignKey
+        to: SubscriptionPlan
+        on_delete: PROTECT
+      - name: billing_cycle
+        type: CharField
+        max_length: 20
+        choices: [monthly, yearly]
+        default: monthly
+      - name: current_period_start
+        type: DateTimeField
+      - name: current_period_end
+        type: DateTimeField
+      - name: status
+        type: CharField
+        max_length: 20
+        choices: [active, trialing, past_due, canceled, paused]
+        default: active
+        indexed: true
+      - name: trial_end
+        type: DateTimeField
+        nullable: true
+      - name: stripe_subscription_id
+        type: CharField
+        max_length: 100
+        blank: true
+        indexed: true
+      - name: stripe_customer_id
+        type: CharField
+        max_length: 100
+        blank: true
+        indexed: true
+      - name: quota_overrides
+        type: JSONField
+        default: {}
+      - name: cancel_at_period_end
+        type: BooleanField
+        default: false
+      - name: canceled_at
+        type: DateTimeField
+        nullable: true
+      - name: cancellation_reason
+        type: TextField
+        blank: true
+    synara_meta:
+      event_domain: "metering.subscription"
+      emit_events: [created, upgraded, downgraded, canceled, renewed]
+
+  MeterDefinition:
+    table: metering_meter_definition
+    base_class: SynaraEntity
+    standard_section: "§4.3"
+    description: "Definition of a metered resource"
+    fields:
+      - name: key
+        type: CharField
+        max_length: 100
+        unique: true
+      - name: name
+        type: CharField
+        max_length: 100
+      - name: description
+        type: TextField
+        blank: true
+      - name: unit
+        type: CharField
+        max_length: 50
+      - name: aggregation_type
+        type: CharField
+        max_length: 20
+        choices: [count, sum, max, unique, last]
+        default: count
+      - name: reset_period
+        type: CharField
+        max_length: 20
+        choices: [never, monthly, daily, hourly]
+        default: monthly
+      - name: display_unit
+        type: CharField
+        max_length: 20
+        blank: true
+      - name: display_multiplier
+        type: FloatField
+        default: 1.0
+      - name: overage_price
+        type: DecimalField
+        max_digits: 10
+        decimal_places: 6
+        default: 0
+      - name: is_active
+        type: BooleanField
+        default: true
+      - name: is_billable
+        type: BooleanField
+        default: false
+
+  UsageRecord:
+    table: metering_usage_record
+    base_class: models.Model
+    standard_section: "§4.4"
+    description: "Individual usage event (high-volume)"
+    fields:
+      - name: id
+        type: BigAutoField
+        primary_key: true
+      - name: tenant_id
+        type: UUIDField
+        indexed: true
+      - name: user_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+      - name: domain_id
+        type: UUIDField
+        nullable: true
+      - name: meter_key
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: quantity
+        type: BigIntegerField
+        default: 1
+      - name: resource_type
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: resource_id
+        type: CharField
+        max_length: 100
+        blank: true
+      - name: correlation_id
+        type: UUIDField
+        nullable: true
+        indexed: true
+      - name: request_id
+        type: UUIDField
+        nullable: true
+      - name: properties
+        type: JSONField
+        default: {}
+      - name: recorded_at
+        type: DateTimeField
+        indexed: true
+      - name: created_at
+        type: DateTimeField
+        auto_now_add: true
+      - name: processed
+        type: BooleanField
+        default: false
+        indexed: true
+
+  MeterReading:
+    table: metering_meter_reading
+    base_class: models.Model
+    standard_section: "§4.5"
+    description: "Aggregated meter value"
+    fields:
+      - name: id
+        type: BigAutoField
+        primary_key: true
+      - name: tenant_id
+        type: UUIDField
+        indexed: true
+      - name: meter_key
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: period_start
+        type: DateTimeField
+      - name: period_end
+        type: DateTimeField
+      - name: current_value
+        type: BigIntegerField
+        default: 0
+      - name: quota_limit
+        type: BigIntegerField
+        nullable: true
+      - name: alert_80_sent
+        type: BooleanField
+        default: false
+      - name: alert_90_sent
+        type: BooleanField
+        default: false
+      - name: alert_100_sent
+        type: BooleanField
+        default: false
+      - name: last_updated
+        type: DateTimeField
+        auto_now: true
+    constraints:
+      unique_together: [["tenant_id", "meter_key", "period_start"]]
+
+  Quota:
+    table: metering_quota
+    base_class: SynaraEntity
+    standard_section: "§4.6"
+    description: "Usage quota/limit"
+    fields:
+      - name: plan
+        type: ForeignKey
+        to: SubscriptionPlan
+        on_delete: CASCADE
+        nullable: true
+      - name: meter_key
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: limit_value
+        type: BigIntegerField
+      - name: limit_type
+        type: CharField
+        max_length: 20
+        choices: [hard, soft, unlimited]
+        default: hard
+      - name: allow_overage
+        type: BooleanField
+        default: false
+      - name: overage_price
+        type: DecimalField
+        max_digits: 10
+        decimal_places: 6
+        nullable: true
+      - name: alert_threshold_1
+        type: IntegerField
+        default: 80
+      - name: alert_threshold_2
+        type: IntegerField
+        default: 90
+
+  UsageAlert:
+    table: metering_usage_alert
+    base_class: SynaraImmutableLog
+    standard_section: "§4.7"
+    description: "Usage alert record"
+    fields:
+      - name: meter_key
+        type: CharField
+        max_length: 100
+        indexed: true
+      - name: alert_type
+        type: CharField
+        max_length: 20
+        choices: [threshold_80, threshold_90, threshold_100, overage, quota_reset]
+      - name: current_usage
+        type: BigIntegerField
+      - name: quota_limit
+        type: BigIntegerField
+      - name: usage_percentage
+        type: FloatField
+      - name: notification_sent
+        type: BooleanField
+        default: false
+      - name: notification_id
+        type: UUIDField
+        nullable: true
+
+# Standard Meters
+standard_meters:
+  - key: api_calls
+    name: "API Calls"
+    unit: requests
+    aggregation_type: count
+    reset_period: monthly
+    display_unit: "requests"
+
+  - key: storage_bytes
+    name: "Storage"
+    unit: bytes
+    aggregation_type: sum
+    reset_period: never
+    display_unit: "GB"
+    display_multiplier: 1.0e-9
+
+  - key: document_count
+    name: "Documents"
+    unit: documents
+    aggregation_type: count
+    reset_period: never
+
+  - key: user_count
+    name: "Active Users"
+    unit: users
+    aggregation_type: unique
+    reset_period: never
+
+  - key: ai_tokens
+    name: "AI Tokens"
+    unit: tokens
+    aggregation_type: sum
+    reset_period: monthly
+    is_billable: true
+
+  - key: export_rows
+    name: "Export Rows"
+    unit: rows
+    aggregation_type: count
+    reset_period: monthly
+
+  - key: webhook_calls
+    name: "Webhook Calls"
+    unit: calls
+    aggregation_type: count
+    reset_period: monthly
+
+  - key: email_sent
+    name: "Emails Sent"
+    unit: emails
+    aggregation_type: count
+    reset_period: monthly
+
+# Standard Plans
+standard_plans:
+  - code: free
+    name: "Free"
+    price_monthly: 0
+    price_yearly: 0
+    quotas:
+      api_calls: 1000
+      storage_bytes: 107374182400  # 100 GB
+      document_count: 100
+      user_count: 3
+      ai_tokens: 0
+    entitlements: []
+    is_public: true
+
+  - code: starter
+    name: "Starter"
+    price_monthly: 29
+    price_yearly: 290
+    quotas:
+      api_calls: 50000
+      storage_bytes: 536870912000  # 500 GB
+      document_count: 1000
+      user_count: 10
+      ai_tokens: 100000
+    entitlements:
+      - api_access
+      - email_support
+    is_public: true
+
+  - code: professional
+    name: "Professional"
+    price_monthly: 99
+    price_yearly: 990
+    badge_text: "Popular"
+    quotas:
+      api_calls: 500000
+      storage_bytes: 2199023255552  # 2 TB
+      document_count: -1  # unlimited
+      user_count: 50
+      ai_tokens: 1000000
+    entitlements:
+      - api_access
+      - priority_support
+      - advanced_analytics
+      - custom_integrations
+    is_public: true
+
+  - code: enterprise
+    name: "Enterprise"
+    price_monthly: 0  # custom
+    price_yearly: 0
+    badge_text: "Custom"
+    quotas:
+      api_calls: -1  # unlimited
+      storage_bytes: -1
+      document_count: -1
+      user_count: -1
+      ai_tokens: -1
+    entitlements:
+      - api_access
+      - dedicated_support
+      - advanced_analytics
+      - custom_integrations
+      - sso
+      - audit_logs
+      - sla_guarantee
+    is_public: true
+
+# Events
+events:
+  metering.usage.recorded:
+    domain: metering
+    entity: usage
+    action: recorded
+    version: "1.0"
+    payload:
+      tenant_id: { type: uuid, required: true }
+      meter_key: { type: string, required: true }
+      quantity: { type: integer, required: true }
+      user_id: { type: uuid, required: false }
+      resource_type: { type: string, required: false }
+      resource_id: { type: string, required: false }
+      correlation_id: { type: uuid, required: false }
+      recorded_at: { type: datetime, required: true }
+
+  metering.quota.exceeded:
+    domain: metering
+    entity: quota
+    action: exceeded
+    version: "1.0"
+    payload:
+      tenant_id: { type: uuid, required: true }
+      meter_key: { type: string, required: true }
+      current_usage: { type: integer, required: true }
+      quota_limit: { type: integer, required: true }
+      limit_type: { type: string, required: true }
+      allow_overage: { type: boolean, required: true }
+
+  metering.quota.warning:
+    domain: metering
+    entity: quota
+    action: warning
+    version: "1.0"
+    payload:
+      tenant_id: { type: uuid, required: true }
+      meter_key: { type: string, required: true }
+      current_usage: { type: integer, required: true }
+      quota_limit: { type: integer, required: true }
+      percentage: { type: float, required: true }
+      threshold: { type: integer, required: true }
+
+  metering.subscription.changed:
+    domain: metering
+    entity: subscription
+    action: changed
+    version: "1.0"
+    payload:
+      tenant_id: { type: uuid, required: true }
+      old_plan: { type: string, required: false }
+      new_plan: { type: string, required: true }
+      change_type: { type: string, required: true }
+      effective_at: { type: datetime, required: true }
+
+# SDK Methods
+sdk_methods:
+  - method: record_usage
+    signature: "record_usage(tenant_id, meter_key, quantity=1, **kwargs) -> UsageRecord"
+    description: "Record a usage event"
+
+  - method: check_quota
+    signature: "check_quota(tenant_id, meter_key, requested=1) -> QuotaCheckResult"
+    description: "Check if usage is within quota"
+
+  - method: get_usage
+    signature: "get_usage(tenant_id, meter_key, period_start=None) -> MeterReading"
+    description: "Get current meter reading"
+
+  - method: get_all_usage
+    signature: "get_all_usage(tenant_id, period_start=None) -> Dict[str, MeterReading]"
+    description: "Get all meter readings"
+
+  - method: get_subscription
+    signature: "get_subscription(tenant_id) -> TenantSubscription"
+    description: "Get tenant's active subscription"
+
+  - method: get_entitlements
+    signature: "get_entitlements(tenant_id) -> List[str]"
+    description: "Get list of entitled features"
+
+  - method: has_entitlement
+    signature: "has_entitlement(tenant_id, feature_key) -> bool"
+    description: "Check if tenant has entitlement"
+
+# Quota Check Result
+quota_check_result:
+  fields:
+    - name: allowed
+      type: bool
+      description: "Can proceed with usage"
+    - name: remaining
+      type: int
+      description: "Units remaining before quota"
+    - name: limit
+      type: int
+      description: "Total quota limit"
+    - name: current_usage
+      type: int
+      description: "Current usage in period"
+    - name: limit_type
+      type: str
+      description: "hard, soft, or unlimited"
+    - name: message
+      type: str
+      description: "Human-readable status"
+    - name: allow_overage
+      type: bool
+      description: "Can exceed with charges"
+    - name: overage_price
+      type: Decimal
+      description: "Price per unit over quota"
+
+# Implementation Phases
+implementation:
+  phase_1:
+    name: "Foundation"
+    items:
+      - "Create syn/metering/ Django app"
+      - "Implement SubscriptionPlan model (§4.1)"
+      - "Implement TenantSubscription model (§4.2)"
+      - "Implement MeterDefinition model (§4.3)"
+      - "Implement UsageRecord model (§4.4)"
+      - "Implement MeterReading model (§4.5)"
+      - "Implement Quota model (§4.6)"
+      - "Create MeteringService (§5.1)"
+      - "Seed standard meters and plans (§9)"
+
+  phase_2:
+    name: "Enforcement"
+    items:
+      - "Implement QuotaEnforcementMiddleware (§6.1)"
+      - "Implement @require_quota decorator (§6.2)"
+      - "Implement @require_entitlement decorator (§6.3)"
+      - "Add usage alert generation (§4.7)"
+
+  phase_3:
+    name: "Billing"
+    items:
+      - "Implement StripeIntegration (§7.1)"
+      - "Create checkout/portal endpoints"
+      - "Implement webhook handler"
+      - "Create UsageReport generation (§7.2)"
+
+  phase_4:
+    name: "UI & API"
+    items:
+      - "Create usage dashboard API"
+      - "Create billing settings API"
+      - "Create admin interfaces"
+
+# Cross-references
+cross_references:
+  - source: "METER-001 §4"
+    target: "SEC-001 §5.2"
+    relationship: "Tenant isolation"
+
+  - source: "METER-001 §5"
+    target: "EVT-001 §3"
+    relationship: "Usage event taxonomy"
+
+  - source: "METER-001 §6"
+    target: "GOV-001 §5"
+    relationship: "Quota governance"
+
+  - source: "METER-001 §7"
+    target: "External Stripe API"
+    relationship: "Billing integration"
+
+  - source: "METER-001 §8"
+    target: "CTG-001 §4"
+    relationship: "Usage event lineage"
